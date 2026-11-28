@@ -162,7 +162,7 @@ function PickerInput({ ids, picker, field }: PickerInputProps) {
       />
       {field.value && (
         <span className={styles.check} aria-label="Carta identificada no catálogo">
-          <Icon name="verifiedUser" size={20} />
+          <Icon name="checkCircle" size={20} />
         </span>
       )}
     </div>

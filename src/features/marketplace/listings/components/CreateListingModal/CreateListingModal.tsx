@@ -80,6 +80,7 @@ function PriceAndQuantity({ form }: { form: CreateListingForm }) {
           label="Preço de Venda (R$)"
           plainLabel
           inputMode="decimal"
+          prefixText="R$"
           placeholder="0,00"
           error={form.errors.price?.message}
           {...form.register('price')}
@@ -152,9 +153,9 @@ export function CreateListingModal({ initialCard, conditions, ...props }: Create
       open
       title="Criar anúncio"
       subtitle="Escolha a carta no catálogo e informe a condição, o preço e as fotos."
-      icon="addCircle"
+      icon="addBox"
       size="form"
-      variant="framed"
+      variant="dense"
       dismissible={!props.isSubmitting}
       onClose={props.onClose}
       footer={
