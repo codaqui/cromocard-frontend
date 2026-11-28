@@ -10,4 +10,5 @@ export const collectionRoutes: RouteObject[] = [
     title: 'Solicitar cadastro da carta',
     story: 'CCD023',
   }),
+  underConstructionRoute({ path: paths.albumDetail, title: 'Álbum', story: 'CCD013' }),
 ];

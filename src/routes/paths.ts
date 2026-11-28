@@ -15,6 +15,7 @@ export const paths = {
   search: '/pesquisar',
   categories: '/categorias',
   albums: '/albuns',
+  albumDetail: '/albuns/:id',
   communities: '/comunidades',
   help: '/ajuda',
   howItWorks: '/como-funciona',
@@ -94,6 +95,10 @@ export type MarketplaceSort = 'recentes';
 
 export function marketplacePathFor({ sort }: { sort: MarketplaceSort }): string {
   return `${paths.marketplace}?${new URLSearchParams({ ordem: sort }).toString()}`;
+}
+
+export function albumDetailPathFor(id: string): string {
+  return paths.albumDetail.replace(':id', id);
 }
 
 export function cardProfilePathFor(id: string): string {
