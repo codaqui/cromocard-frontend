@@ -1,3 +1,5 @@
+import type { SellerLocation } from './listing-detail.types';
+
 export interface CardOption {
   id: string;
   name: string;
@@ -47,7 +49,7 @@ export interface ListingSummary {
   id: string;
   price: string;
   condition: { name: string } | null;
-  seller: { id: string; username: string | null };
+  seller: { id: string; username: string | null; location: SellerLocation | null };
 }
 
 export interface CardListingsParams {
