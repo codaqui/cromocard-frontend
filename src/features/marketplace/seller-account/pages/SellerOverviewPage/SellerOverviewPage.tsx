@@ -8,8 +8,7 @@ import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Toast } from '@/components/Toast/Toast';
 import { paths } from '@/routes/paths';
 
-import { CreateListingFlow, useCreateListingFlow } from '@/features/marketplace';
-
+import { CreateListingTrigger } from '@/features/marketplace';
 import { StripeAccountNotice } from '../../components/StripeAccountNotice/StripeAccountNotice';
 import { NOT_READY_REASON, noticeFor, ONBOARDING_ERROR } from '../../seller-account.labels';
 import { useStripeAccount, useStripeOnboarding } from '../../seller-account.queries';
@@ -19,35 +18,28 @@ import styles from './SellerOverviewPage.module.css';
 
 const goTo = (url: string) => window.location.assign(url);
 
-/** Estado de navegação que a renovação do link (`StripeRefreshPage`) manda quando a Stripe falha. */
 export interface SellerOverviewState {
   onboardingError?: boolean;
 }
 
 interface OverviewHeaderProps {
   isReady: boolean;
-  /** Id do texto que explica por que o anúncio está bloqueado (a ajuda do aviso). */
   reasonId?: string;
 }
 
-function CreateListingAction({ isReady, reasonId }: OverviewHeaderProps) {
-  const flow = useCreateListingFlow();
+function CreateListingAction({ isReady, reasonId = '' }: OverviewHeaderProps) {
   const onboarding = useStripeOnboarding(goTo);
 
   return (
-    <>
-      <Button
-        className={styles.createListing}
-        disabled={!isReady}
-        title={isReady ? undefined : NOT_READY_REASON}
-        aria-describedby={isReady ? undefined : reasonId}
-        onClick={() => flow.start()}
-      >
-        <Icon name="addBox" size={18} />
-        Criar Novo Anúncio
-      </Button>
-      <CreateListingFlow flow={flow} onConnectAccount={() => onboarding.mutate()} />
-    </>
+    <CreateListingTrigger
+      label="Criar Novo Anúncio"
+      icon="addBox"
+      className={styles.createListing}
+      canPublish={isReady}
+      notReadyReason={NOT_READY_REASON}
+      reasonId={reasonId}
+      onConnectAccount={() => onboarding.mutate()}
+    />
   );
 }
 

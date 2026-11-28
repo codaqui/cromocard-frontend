@@ -1,17 +1,15 @@
 import { useId } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 
-import { Button } from '@/components/Button/Button';
 import { Header } from '@/components/Header/Header';
 import { Icon } from '@/components/Icon/Icon';
 import { NavItem } from '@/components/NavItem/NavItem';
 import { SearchBar, type SearchQuery } from '@/components/SearchBar/SearchBar';
 import { UserMenu } from '@/components/UserMenu/UserMenu';
 import {
-  CreateListingFlow,
+  CreateListingTrigger,
   NOT_READY_REASON,
   useCanPublishListing,
-  useCreateListingFlow,
   useStripeOnboarding,
 } from '@/features/marketplace';
 import { roleLabels, useMe } from '@/features/users';
@@ -136,24 +134,21 @@ function NotReadyReason({ id }: { id: string }) {
 function CreateListingButton() {
   const canPublish = useCanPublishListing();
   const reasonId = useId();
-  const flow = useCreateListingFlow();
   const onboarding = useStripeOnboarding(goTo);
 
   return (
     <>
-      <Button
+      <CreateListingTrigger
+        label="Criar Anúncio"
+        icon="add"
         variant="secondary"
         className={styles.createListing}
-        disabled={!canPublish}
-        title={canPublish ? undefined : NOT_READY_REASON}
-        aria-describedby={canPublish ? undefined : reasonId}
-        onClick={() => flow.start()}
-      >
-        <Icon name="add" size={18} />
-        Criar Anúncio
-      </Button>
+        canPublish={canPublish}
+        notReadyReason={NOT_READY_REASON}
+        reasonId={reasonId}
+        onConnectAccount={() => onboarding.mutate()}
+      />
       {!canPublish && <NotReadyReason id={reasonId} />}
-      <CreateListingFlow flow={flow} onConnectAccount={() => onboarding.mutate()} />
     </>
   );
 }

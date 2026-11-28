@@ -6,7 +6,8 @@ import { ApiError } from '@/lib/api-error';
 import { eligibilityQuery } from '../listings.queries';
 import type { CardOption, ListingEligibility } from '../listings.types';
 
-export type CreateListingStep = 'closed' | 'checking' | 'blocked' | 'address' | 'form';
+export type CreateListingStep =
+  'closed' | 'checking' | 'unavailable' | 'blocked' | 'address' | 'form';
 
 const stepByErrorCode: Record<string, CreateListingStep> = {
   STRIPE_ACCOUNT_NOT_READY: 'blocked',
@@ -32,13 +33,15 @@ export function useCreateListingFlow() {
     setCard(chosenCard);
     setStep('checking');
     const eligibility = await queryClient.fetchQuery(eligibilityQuery()).catch(() => null);
-    setStep(eligibility ? stepFor(eligibility) : 'form');
+    setStep(eligibility ? stepFor(eligibility) : 'unavailable');
   };
 
   return {
     step,
     card,
+    isChecking: step === 'checking',
     start: (chosenCard?: CardOption | null) => void start(chosenCard),
+    retry: () => void start(card),
     showStep: setStep,
     close: () => setStep('closed'),
   };

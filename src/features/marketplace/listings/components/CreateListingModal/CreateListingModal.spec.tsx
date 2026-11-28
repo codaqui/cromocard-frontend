@@ -22,7 +22,7 @@ function renderModal(props: Partial<CreateListingModalProps> = {}) {
     <QueryClientProvider client={new QueryClient()}>
       <CreateListingModal
         initialCard={charizard}
-        conditions={conditions}
+        conditions={{ items: conditions, status: 'ready', retry: vi.fn() }}
         isSubmitting={false}
         apiError={null}
         onClose={onClose}
@@ -109,7 +109,7 @@ describe('CreateListingModal', () => {
       <QueryClientProvider client={new QueryClient()}>
         <CreateListingModal
           initialCard={charizard}
-          conditions={conditions}
+          conditions={{ items: conditions, status: 'ready', retry: vi.fn() }}
           isSubmitting={false}
           apiError={new ApiError({ status: 500, code: 'INTERNAL', message: 'Tente de novo.' })}
           onClose={onClose}

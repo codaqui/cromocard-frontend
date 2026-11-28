@@ -13,6 +13,12 @@ export interface CardCondition {
   sortOrder: number;
 }
 
+export interface ConditionOptions {
+  items: CardCondition[];
+  status: 'loading' | 'error' | 'ready';
+  retry: () => void;
+}
+
 export interface ListingEligibility {
   canCreate: boolean;
   stripeAccountReady: boolean;

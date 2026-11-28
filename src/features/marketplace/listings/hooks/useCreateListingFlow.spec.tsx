@@ -130,8 +130,35 @@ describe('useCreateListingFlow', () => {
     expect(await screen.findByRole('button', { name: 'Cadastrar endereço' })).toBeInTheDocument();
   });
 
+  it('não abre o formulário quando a verificação falha, e tenta de novo', async () => {
+    vi.mocked(listingsApi.getEligibility).mockRejectedValueOnce(new Error('rede'));
+    await renderFlow();
+
+    expect(
+      await screen.findByText(
+        'Não foi possível verificar se você já pode anunciar. Tente de novo.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Criar anúncio' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Criar anúncio' })).toBeInTheDocument();
+  });
+
+  it('L8: "Agora não" fecha o aviso de conta bloqueada', async () => {
+    vi.mocked(listingsApi.getEligibility).mockResolvedValue({
+      canCreate: false,
+      stripeAccountReady: false,
+      hasPrimaryAddress: true,
+    });
+    await renderFlow();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Agora não' }));
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
   it('CA10: outro erro da API mantém o formulário aberto com a mensagem', async () => {
-    vi.mocked(listingsApi.getEligibility).mockRejectedValue(new Error('rede'));
     vi.mocked(listingsApi.create).mockRejectedValue(
       new ApiError({ status: 500, code: 'INTERNAL', message: 'Tente de novo.' }),
     );

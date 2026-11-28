@@ -11,7 +11,7 @@ import type { ApiError } from '@/lib/api-error';
 
 import { type CreateListingForm, useCreateListingForm } from '../../hooks/useCreateListingForm';
 import type { CreateListingInput } from '../../listings.schemas';
-import type { CardCondition, CardOption } from '../../listings.types';
+import type { ConditionOptions, CardOption } from '../../listings.types';
 import { CardCatalogPicker } from '../CardCatalogPicker/CardCatalogPicker';
 import { ConditionChips } from '../ConditionChips/ConditionChips';
 import { ListingFeeSummary } from '../ListingFeeSummary/ListingFeeSummary';
@@ -20,7 +20,7 @@ import styles from './CreateListingModal.module.css';
 
 export interface CreateListingModalProps {
   initialCard: CardOption | null;
-  conditions: CardCondition[];
+  conditions: ConditionOptions;
   isSubmitting: boolean;
   apiError: ApiError | null;
   onClose: () => void;
@@ -50,7 +50,7 @@ function CardAndPhotos({ form }: { form: CreateListingForm }) {
   );
 }
 
-function ConditionField({ form, options }: { form: CreateListingForm; options: CardCondition[] }) {
+function ConditionField({ form, options }: { form: CreateListingForm; options: ConditionOptions }) {
   return (
     <Controller
       control={form.control}
@@ -102,7 +102,7 @@ function ListingFields({
   conditions,
 }: {
   form: CreateListingForm;
-  conditions: CardCondition[];
+  conditions: ConditionOptions;
 }) {
   return (
     <>

@@ -1,7 +1,4 @@
-import { Button } from '@/components/Button/Button';
-import { Modal } from '@/components/Modal/Modal';
-
-import styles from './ListingBlockedDialog.module.css';
+import { ListingNoticeDialog } from '../ListingNoticeDialog/ListingNoticeDialog';
 
 interface ListingBlockedDialogProps {
   onClose: () => void;
@@ -10,25 +7,14 @@ interface ListingBlockedDialogProps {
 
 export function ListingBlockedDialog({ onClose, onConnectAccount }: ListingBlockedDialogProps) {
   return (
-    <Modal
-      open
-      role="alertdialog"
+    <ListingNoticeDialog
       title="Conecte sua conta de recebimento antes de anunciar"
-      variant="compact"
+      text="Para publicar um anúncio, sua conta Stripe precisa estar pronta para receber. O cadastro leva poucos minutos."
+      actions={[
+        { label: 'Agora não', onClick: onClose, variant: 'secondary' },
+        { label: 'Conectar conta Stripe', onClick: onConnectAccount },
+      ]}
       onClose={onClose}
-      footer={
-        <div className={styles.footer}>
-          <Button variant="secondary" onClick={onClose}>
-            Agora não
-          </Button>
-          <Button onClick={onConnectAccount}>Conectar conta Stripe</Button>
-        </div>
-      }
-    >
-      <p className={styles.text}>
-        Para publicar um anúncio, sua conta Stripe precisa estar pronta para receber. O cadastro
-        leva poucos minutos.
-      </p>
-    </Modal>
+    />
   );
 }
