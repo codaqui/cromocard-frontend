@@ -38,8 +38,12 @@ export const siteMainMenu: SiteMenuItem[] = [
   { to: paths.suggestions, label: 'Sugestões', icon: 'howToVote', hiddenFor: 'ADMIN' },
 ];
 
+const homeFor = (role?: UserRole) => (role && role !== 'ADMIN' ? paths.dashboard : paths.home);
+
 export const mainMenuFor = (role?: UserRole) =>
-  siteMainMenu.filter(({ hiddenFor }) => hiddenFor === undefined || hiddenFor !== role);
+  siteMainMenu
+    .filter(({ hiddenFor }) => hiddenFor === undefined || hiddenFor !== role)
+    .map((item) => (item.to === paths.home ? { ...item, to: homeFor(role) } : item));
 
 interface SiteMenuGroup {
   label: string;
