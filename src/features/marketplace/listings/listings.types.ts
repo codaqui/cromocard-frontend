@@ -55,4 +55,5 @@ export interface ListingSummary {
 export interface CardListingsParams {
   page: number;
   pageSize: number;
+  excludeListingId?: string;
 }

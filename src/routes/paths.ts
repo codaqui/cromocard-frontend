@@ -23,6 +23,12 @@ export const paths = {
   publicProfile: '/usuarios/:id',
   cardProfile: '/cartas/:id',
   listingDetail: '/anuncios/:id',
+  checkout: '/anuncios/:id/checkout',
+  listingFavorite: '/anuncios/:id/favoritar',
+  listingContact: '/anuncios/:id/contato',
+  listingReport: '/anuncios/:id/denunciar',
+  paymentResult: '/pedidos/:id/pagamento',
+  orderDetail: '/pedidos/:id',
   seller: {
     overview: '/vendedor',
     stripeReturn: '/vendedor/stripe/retorno',
@@ -80,4 +86,22 @@ export function listingDetailPathFor(id: string): string {
 
 export function publicProfilePathFor(userId: string): string {
   return paths.publicProfile.replace(':id', userId);
+}
+
+export function listingActionPathFor(
+  path:
+    | typeof paths.checkout
+    | typeof paths.listingFavorite
+    | typeof paths.listingContact
+    | typeof paths.listingReport,
+  id: string,
+): string {
+  return path.replace(':id', id);
+}
+
+export function orderPathFor(
+  path: typeof paths.paymentResult | typeof paths.orderDetail,
+  id: string,
+): string {
+  return path.replace(':id', id);
 }
