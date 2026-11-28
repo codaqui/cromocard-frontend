@@ -10,12 +10,14 @@ export interface FeeBreakdown {
   netAmount: string;
 }
 
+const THOUSANDS_ONLY = /^\d{1,3}(?:\.\d{3})+$/;
+
+const withoutThousands = (amount: string) => amount.replace(/\./g, '');
+
 export function toApiPrice(typed: string): string {
-  return typed
-    .trim()
-    .replace(/^R\$\s*/, '')
-    .replace(/\./g, '')
-    .replace(',', '.');
+  const amount = typed.trim().replace(/^R\$\s*/, '');
+  if (amount.includes(',')) return withoutThousands(amount).replace(',', '.');
+  return THOUSANDS_ONLY.test(amount) ? withoutThousands(amount) : amount;
 }
 
 export function isValidApiPrice(price: string): boolean {

@@ -38,4 +38,18 @@ describe('listings.fee', () => {
     expect(isValidApiPrice('123456789.00')).toBe(false);
     expect(isValidApiPrice('10.999')).toBe(false);
   });
+
+  it.each([
+    ['10.50', '10.50'],
+    ['10.5', '10.5'],
+    ['1.850', '1850'],
+    ['1.234.567', '1234567'],
+    ['1850', '1850'],
+  ])('R5: lê %s, com ponto decimal ou de milhar, como %s', (typed, price) => {
+    expect(toApiPrice(typed)).toBe(price);
+  });
+
+  it('R6: a taxa de 10.50 é sobre R$ 10,50, não sobre R$ 1.050,00', () => {
+    expect(normalize(feeBreakdownOf('10.50')?.platformFee)).toBe('R$ 0,52');
+  });
 });
