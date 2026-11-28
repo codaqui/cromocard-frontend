@@ -1,4 +1,4 @@
-import { type ChangeEvent, useId, useState } from 'react';
+import { type ChangeEvent, type KeyboardEvent, useId, useState } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -17,24 +17,66 @@ interface CardCatalogPickerProps {
   error?: string;
 }
 
-function useCardPicker({ value, onChange }: CardCatalogPickerProps) {
+const nextIndex = (key: string, active: number, total: number) =>
+  key === 'ArrowDown' ? Math.min(active + 1, total - 1) : Math.max(active - 1, 0);
+
+function usePickerQuery() {
   const [query, setQuery] = useState('');
+  const [active, setActive] = useState(-1);
+  const reset = () => {
+    setQuery('');
+    setActive(-1);
+  };
+  return { query, setQuery, active, setActive, reset };
+}
+
+function useCardPicker({ value, onChange }: CardCatalogPickerProps) {
+  const { query, setQuery, active, setActive, reset } = usePickerQuery();
   const search = useCardSearch(useDebounce(query, SEARCH_DELAY_MS));
   const typing = !value && query.trim().length >= MIN_CARD_SEARCH_LENGTH;
+  const cards = typing ? (search.data?.data ?? []) : [];
+
+  const choose = (card: CardOption) => {
+    onChange(card);
+    reset();
+  };
 
   return {
     search,
     typing,
+    cards,
+    active,
+    choose,
     text: value ? cardOptionLabel(value) : query,
     type: (event: ChangeEvent<HTMLInputElement>) => {
       if (value) onChange(null);
       setQuery(event.target.value);
     },
-    choose: (card: CardOption) => {
-      onChange(card);
-      setQuery('');
-    },
+    keyDown: (event: KeyboardEvent<HTMLInputElement>) =>
+      handleKey(event, { cards, active, setActive, choose, close: reset }),
   };
+}
+
+interface KeyContext {
+  cards: CardOption[];
+  active: number;
+  setActive: (index: number) => void;
+  choose: (card: CardOption) => void;
+  close: () => void;
+}
+
+function handleKey(event: KeyboardEvent<HTMLInputElement>, keys: KeyContext) {
+  if (event.key === 'Escape') return keys.close();
+  if (keys.cards.length === 0) return;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    return keys.setActive(nextIndex(event.key, keys.active, keys.cards.length));
+  }
+  const card = keys.cards[keys.active];
+  if (event.key === 'Enter' && card) {
+    event.preventDefault();
+    keys.choose(card);
+  }
 }
 
 type CardPicker = ReturnType<typeof useCardPicker>;
@@ -48,19 +90,25 @@ function SearchStatus({ search }: Pick<CardPicker, 'search'>) {
   return null;
 }
 
-function CardOptions({ picker, listId }: { picker: CardPicker; listId: string }) {
-  const cards = picker.search.data?.data ?? [];
+const optionIdOf = (listId: string, index: number) => `${listId}-${index}`;
 
+function CardOptions({ picker, listId }: { picker: CardPicker; listId: string }) {
   return (
     <div className={styles.results}>
       <SearchStatus search={picker.search} />
-      {cards.length > 0 && (
+      {picker.cards.length > 0 && (
         <ul id={listId} role="listbox" aria-label="Cartas do catálogo" className={styles.list}>
-          {cards.map((card) => (
-            <li key={card.id} role="option" aria-selected="false">
-              <button type="button" className={styles.option} onClick={() => picker.choose(card)}>
-                {cardOptionLabel(card)}
-              </button>
+          {picker.cards.map((card, index) => (
+            <li
+              key={card.id}
+              id={optionIdOf(listId, index)}
+              role="option"
+              aria-selected={index === picker.active}
+              className={cn(styles.option, index === picker.active && styles.active)}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => picker.choose(card)}
+            >
+              {cardOptionLabel(card)}
             </li>
           ))}
         </ul>
@@ -87,6 +135,15 @@ interface PickerInputProps {
   field: CardCatalogPickerProps;
 }
 
+function comboboxStateOf(picker: CardPicker, listId: string) {
+  const expanded = picker.cards.length > 0;
+  return {
+    'aria-expanded': expanded,
+    'aria-controls': expanded ? listId : undefined,
+    'aria-activedescendant': picker.active >= 0 ? optionIdOf(listId, picker.active) : undefined,
+  };
+}
+
 function PickerInput({ ids, picker, field }: PickerInputProps) {
   return (
     <div className={cn(styles.control, field.error && styles.invalid)}>
@@ -94,14 +151,14 @@ function PickerInput({ ids, picker, field }: PickerInputProps) {
       <input
         id={ids.input}
         role="combobox"
-        aria-expanded={picker.typing}
-        aria-controls={ids.list}
+        {...comboboxStateOf(picker, ids.list)}
         aria-invalid={Boolean(field.error)}
         className={styles.input}
         placeholder="Busque a carta pelo nome"
         autoComplete="off"
         value={picker.text}
         onChange={picker.type}
+        onKeyDown={picker.keyDown}
       />
       {field.value && (
         <span className={styles.check} aria-label="Carta identificada no catálogo">

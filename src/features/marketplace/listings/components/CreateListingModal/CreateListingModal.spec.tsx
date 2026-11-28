@@ -129,7 +129,7 @@ describe('CreateListingModal', () => {
     expect(await screen.findByText('Escolha a carta no catálogo')).toBeInTheDocument();
 
     await userEvent.type(screen.getByRole('combobox', { name: 'Carta do catálogo' }), 'char');
-    await userEvent.click(await screen.findByRole('button', { name: /Charizard VMAX/ }));
+    await userEvent.click(await screen.findByRole('option', { name: /Charizard VMAX/ }));
 
     expect(screen.queryByText('Escolha a carta no catálogo')).not.toBeInTheDocument();
     await userEvent.type(screen.getByRole('combobox', { name: 'Carta do catálogo' }), 'x');
@@ -140,7 +140,7 @@ describe('CreateListingModal', () => {
     vi.mocked(listingsApi.searchCards).mockResolvedValue(cardPage([charizard]));
     renderModal({ initialCard: null });
     await userEvent.type(screen.getByRole('combobox', { name: 'Carta do catálogo' }), 'char');
-    await userEvent.click(await screen.findByRole('button', { name: /Charizard VMAX/ }));
+    await userEvent.click(await screen.findByRole('option', { name: /Charizard VMAX/ }));
     await fillListing('10');
     await publish();
 

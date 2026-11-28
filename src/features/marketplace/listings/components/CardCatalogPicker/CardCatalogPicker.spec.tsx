@@ -46,7 +46,7 @@ describe('CardCatalogPicker', () => {
   it('CA15: escolhe a carta da busca e mostra a ajuda do catálogo oficial', async () => {
     const input = renderPicker();
     await userEvent.type(input, 'char');
-    await userEvent.click(await screen.findByRole('button', { name: CHARIZARD_LABEL }));
+    await userEvent.click(await screen.findByRole('option', { name: CHARIZARD_LABEL }));
 
     expect(listingsApi.searchCards).toHaveBeenCalledWith('char');
     expect(onChange).toHaveBeenLastCalledWith(charizard);
@@ -70,7 +70,7 @@ describe('CardCatalogPicker', () => {
   it('R3: digitar de novo desfaz a escolha', async () => {
     const input = renderPicker();
     await userEvent.type(input, 'char');
-    await userEvent.click(await screen.findByRole('button', { name: CHARIZARD_LABEL }));
+    await userEvent.click(await screen.findByRole('option', { name: CHARIZARD_LABEL }));
     await userEvent.type(input, 'x');
 
     expect(onChange).toHaveBeenLastCalledWith(null);
@@ -87,5 +87,27 @@ describe('CardCatalogPicker', () => {
     await userEvent.type(input, 'char');
 
     expect(await screen.findByText('Não foi possível buscar as cartas.')).toBeInTheDocument();
+  });
+
+  it('escolhe a carta pelo teclado e fecha a lista com o Esc', async () => {
+    const input = renderPicker();
+
+    await userEvent.type(input, 'char');
+    await screen.findByRole('option', { name: CHARIZARD_LABEL });
+    await userEvent.keyboard('{ArrowDown}');
+    expect(input).toHaveAttribute('aria-activedescendant');
+    await userEvent.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ name: charizard.name }));
+  });
+
+  it('fecha a lista com o Esc', async () => {
+    const input = renderPicker();
+
+    await userEvent.type(input, 'char');
+    await screen.findByRole('option', { name: CHARIZARD_LABEL });
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-expanded', 'false');
   });
 });

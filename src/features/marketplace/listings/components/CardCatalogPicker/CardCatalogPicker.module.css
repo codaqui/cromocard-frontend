@@ -86,7 +86,7 @@
 }
 
 .option:hover,
-.option:focus-visible {
+.active {
   background: var(--color-primary-tint);
   outline: none;
 }
