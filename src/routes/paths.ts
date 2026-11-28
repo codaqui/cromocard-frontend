@@ -14,6 +14,7 @@ export const paths = {
   search: '/pesquisar',
   categories: '/categorias',
   albums: '/albuns',
+  albumDetail: '/albuns/:id',
   communities: '/comunidades',
   help: '/ajuda',
   settings: '/configuracoes',
@@ -78,6 +79,10 @@ export function searchPathFor(term: string, scope: string): string {
 
 export function userDetailPathFor(id: string): string {
   return `${paths.backoffice.users}/${id}`;
+}
+
+export function albumDetailPathFor(id: string): string {
+  return paths.albumDetail.replace(':id', id);
 }
 
 export function cardProfilePathFor(id: string): string {

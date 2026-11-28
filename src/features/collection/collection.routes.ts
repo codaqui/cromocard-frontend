@@ -5,4 +5,5 @@ import { paths } from '@/routes/paths';
 
 export const collectionRoutes: RouteObject[] = [
   underConstructionRoute({ path: paths.albums, title: 'Álbuns', story: 'CCD008' }),
+  underConstructionRoute({ path: paths.albumDetail, title: 'Álbum', story: 'CCD013' }),
 ];
