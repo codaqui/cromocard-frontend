@@ -36,6 +36,11 @@
   pointer-events: none;
 }
 
+.prefix {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
 .end {
   right: var(--space-3);
 }

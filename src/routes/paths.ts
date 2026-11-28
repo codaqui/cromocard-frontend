@@ -23,7 +23,6 @@ export const paths = {
   publicProfile: '/usuarios/:id',
   cardProfile: '/cartas/:id',
   listingDetail: '/anuncios/:id',
-  newListing: '/anuncios/novo',
   seller: {
     overview: '/vendedor',
     stripeReturn: '/vendedor/stripe/retorno',
