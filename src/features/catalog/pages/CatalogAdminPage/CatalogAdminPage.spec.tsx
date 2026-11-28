@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { paths } from '@/routes/paths';
+import { financeApi } from '@/features/admin';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
 import { catalogApi } from '../../catalog.api';
@@ -163,6 +164,8 @@ describe('CatalogAdminPage', () => {
   it('CCD106 CA2: o filtro Rascunhos lista só os rascunhos, com o selo e sem duplicar', async () => {
     const draft = { ...secondCard, status: 'DRAFT' as const };
     vi.mocked(catalogApi.listCards).mockResolvedValue(pageOf([draft]));
+    const stats = { id: draft.id, averagePriceCents: 1500, prices: 2, population: 7 };
+    vi.spyOn(financeApi, 'getCardStats').mockResolvedValue([stats]);
     renderPage();
 
     await userEvent.selectOptions(await screen.findByLabelText('Status'), 'Rascunhos');
@@ -174,6 +177,8 @@ describe('CatalogAdminPage', () => {
     expect(screen.getByText('Rascunho')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: `Editar ${draft.name}` })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: `Duplicar ${draft.name}` })).toBeNull();
+    await vi.waitFor(() => expect(financeApi.getCardStats).toHaveBeenCalled());
+    expect(screen.queryByText(/7 un\./)).not.toBeInTheDocument();
   });
 
   it('R2: a ação Duplicar só existe nas cartas e abre o "Duplicar carta"', async () => {

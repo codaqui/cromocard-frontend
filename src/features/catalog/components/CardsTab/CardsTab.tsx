@@ -137,17 +137,22 @@ function cardActionsColumn(dialogs: CatalogItemDialogs<Card>): DataTableColumn<C
   };
 }
 
+/** O rascunho está fora do catálogo: sem população nem preço, como o "–" do frame 832-4379. */
+function publishedStatsOf(card: Card, stats: StatsById<CardFinanceStats>) {
+  return card.status === 'DRAFT' ? undefined : stats[card.id];
+}
+
 function financeColumns(stats: StatsById<CardFinanceStats> = {}): CatalogTable<Card>['columns'] {
   return [
     {
       key: 'population',
       header: 'População',
-      render: (card) => <PopulationCell stats={stats[card.id]} />,
+      render: (card) => <PopulationCell stats={publishedStatsOf(card, stats)} />,
     },
     {
       key: 'averagePrice',
       header: 'Preço médio',
-      render: (card) => <AveragePriceCell stats={stats[card.id]} />,
+      render: (card) => <AveragePriceCell stats={publishedStatsOf(card, stats)} />,
     },
   ];
 }
