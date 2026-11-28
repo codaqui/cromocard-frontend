@@ -150,6 +150,17 @@ describe('CreateListingModal', () => {
     );
   });
 
+  it('CA3: carta que saiu do catálogo marca o erro só no campo da carta', () => {
+    const apiError = new ApiError({
+      status: 404,
+      code: 'CARD_NOT_FOUND',
+      message: 'Carta não encontrada',
+    });
+    renderModal({ apiError });
+
+    expect(screen.getAllByText('Carta não encontrada')).toHaveLength(1);
+  });
+
   it('cancelar fecha o modal', async () => {
     renderModal();
 

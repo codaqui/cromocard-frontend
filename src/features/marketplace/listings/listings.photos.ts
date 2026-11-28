@@ -1,4 +1,5 @@
-import { INITIAL_PHOTO_SLOTS, MAX_LISTING_PHOTOS } from './listings.types';
+export const MAX_LISTING_PHOTOS = 4;
+export const INITIAL_PHOTO_SLOTS = 2;
 
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;

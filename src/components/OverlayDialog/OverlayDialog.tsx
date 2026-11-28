@@ -26,7 +26,6 @@ export interface OverlayDialogProps {
    * `narrow` (35rem) para os modais do chat, como o de bloquear ou denunciar (1160-34298);
    * `wide` para formulários de duas colunas (48rem), como o cadastro de usuário no Figma;
    * `form` para formulários de uma coluna larga (42rem), como o Criar anúncio;
-   * `form` para formulários de uma coluna larga (42rem), como o Criar anúncio;
    * `large` para formulários com dois painéis (64rem), como o cadastro de carta.
    */
   size?: DialogSize;

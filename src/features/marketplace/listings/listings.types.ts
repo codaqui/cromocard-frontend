@@ -43,9 +43,6 @@ export interface StoredListingPhoto {
   url: string;
 }
 
-export const MAX_LISTING_PHOTOS = 4;
-export const INITIAL_PHOTO_SLOTS = 2;
-
 export interface ListingSummary {
   id: string;
   price: string;

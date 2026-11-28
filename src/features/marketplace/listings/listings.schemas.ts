@@ -1,7 +1,7 @@
 import { z } from '@/lib/zod';
 
 import { isValidApiPrice, toApiPrice } from './listings.fee';
-import { MAX_LISTING_PHOTOS } from './listings.types';
+import { MAX_LISTING_PHOTOS } from './listings.photos';
 
 export const INVALID_PRICE_MESSAGE = 'Por favor, insira um valor válido maior que zero';
 export const MIN_AVAILABLE_QUANTITY = 1;
@@ -35,7 +35,7 @@ export const createListingSchema = z.object({
       error: `A descrição pode ter no máximo ${MAX_DESCRIPTION_LENGTH} caracteres`,
     })
     .transform((description) => description || undefined),
-  photoUrls: z.array(z.string()).max(MAX_LISTING_PHOTOS),
+  photoUrls: z.array(z.url()).max(MAX_LISTING_PHOTOS),
 });
 
 export type CreateListingFormValues = z.input<typeof createListingSchema>;
