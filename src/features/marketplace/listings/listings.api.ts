@@ -3,6 +3,8 @@ import { api } from '@/lib/http';
 import type { CreateListingInput } from './listings.schemas';
 import type {
   CardCondition,
+  CardListingsParams,
+  ListingSummary,
   CardOption,
   CreatedListing,
   ListingEligibility,
@@ -19,6 +21,8 @@ function photoForm(file: File): FormData {
 }
 
 export const listingsApi = {
+  listByCard: (cardId: string, params: CardListingsParams) =>
+    api.getPage<ListingSummary>(`/cards/${cardId}/listings`, { ...params, sort: 'price' }),
   getEligibility: () => api.get<ListingEligibility>('/me/listings/eligibility'),
   create: (input: CreateListingInput) => api.post<CreatedListing>('/me/listings', input),
   searchCards: (q: string) =>

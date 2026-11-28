@@ -39,3 +39,15 @@ export interface StoredListingPhoto {
 
 export const MAX_LISTING_PHOTOS = 4;
 export const INITIAL_PHOTO_SLOTS = 2;
+
+export interface ListingSummary {
+  id: string;
+  price: string;
+  condition: { name: string } | null;
+  seller: { id: string; username: string | null };
+}
+
+export interface CardListingsParams {
+  page: number;
+  pageSize: number;
+}
