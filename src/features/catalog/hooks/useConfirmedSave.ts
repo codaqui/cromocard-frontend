@@ -8,12 +8,25 @@ export interface ConfirmedSaveControls<TInput> {
   isSaving: boolean;
   apiError: ApiError | null;
   review: (input: TInput) => void;
+  saveNow: (input: TInput) => void;
   back: () => void;
   confirm: () => void;
 }
 
+type SaveMutation<TInput> = UseMutationResult<unknown, Error, TInput>;
+
+function saveWithoutReview<TInput>(
+  mutation: SaveMutation<TInput>,
+  onSaved: (input: TInput) => void,
+) {
+  return (input: TInput) => {
+    mutation.reset();
+    mutation.mutate(input, { onSuccess: () => onSaved(input) });
+  };
+}
+
 export function useConfirmedSave<TInput>(
-  mutation: UseMutationResult<unknown, Error, TInput>,
+  mutation: SaveMutation<TInput>,
   onSaved: (input: TInput) => void,
 ): ConfirmedSaveControls<TInput> {
   const [pending, setPending] = useState<{ input: TInput } | null>(null);
@@ -34,6 +47,7 @@ export function useConfirmedSave<TInput>(
     isSaving: mutation.isPending,
     apiError: mutation.error instanceof ApiError ? mutation.error : null,
     review,
+    saveNow: saveWithoutReview(mutation, onSaved),
     back: () => setPending(null),
     confirm,
   };

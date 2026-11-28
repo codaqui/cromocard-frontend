@@ -1,5 +1,7 @@
 import { type ChangeEvent, type DragEvent, useEffect, useId, useState } from 'react';
 
+import { Badge } from '@/components/Badge/Badge';
+
 import {
   belowMinMetaOf,
   fileNameOfUrl,
@@ -34,6 +36,13 @@ export interface ImageUploadFieldProps {
   minSize?: ImageSize;
   /** Linha compacta, como a imagem do verso no Figma. */
   compact?: boolean;
+  /** Imagem usada quando nenhuma é enviada, como o verso padrão da franquia (CCD106, R9). */
+  fallback?: ImageFallback;
+}
+
+export interface ImageFallback {
+  url: string;
+  description: string;
 }
 
 interface SelectedImage {
@@ -255,7 +264,33 @@ function CompactPicker({ field, selection }: ImageContentProps) {
   );
 }
 
+/** Linha do verso sem envio, mostrando o verso padrão da franquia (frame 278-3246). */
+function CompactFallback({ field, selection }: ImageContentProps) {
+  const fallback = field.fallback;
+  if (!fallback) return null;
+
+  return (
+    <div className={styles.row} onDragOver={allowDrop} onDrop={selection.dropFile}>
+      <img className={styles.thumb} src={fallback.url} alt={`Padrão: ${field.label}`} />
+      <span className={styles.caption}>
+        <span className={styles.nameRow}>
+          <strong className={styles.name}>{fileNameOfUrl(fallback.url)}</strong>
+          <Badge tone="info" shape="tag">
+            Padrão
+          </Badge>
+        </span>
+        <span className={styles.meta}>{fallback.description}</span>
+      </span>
+      <label className={styles.upload}>
+        <CatalogIcon name="cloudUpload" size={18} />
+        <HiddenFileInput label={`Escolher ${lowerFirst(field.label)}`} selection={selection} />
+      </label>
+    </div>
+  );
+}
+
 const imageContents = {
+  compactFallback: CompactFallback,
   preview: ImagePreview,
   picker: ImagePicker,
   compactPreview: CompactPreview,
@@ -264,7 +299,8 @@ const imageContents = {
 
 function contentKindOf(field: ImageUploadFieldProps, selection: ImageSelection) {
   const hasImage = Boolean(field.value || selection.selected?.previewUrl);
-  if (field.compact) return hasImage ? 'compactPreview' : 'compactPicker';
+  if (field.compact && hasImage) return 'compactPreview';
+  if (field.compact) return field.fallback ? 'compactFallback' : 'compactPicker';
   return hasImage ? 'preview' : 'picker';
 }
 

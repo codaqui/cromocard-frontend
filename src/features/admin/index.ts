@@ -26,3 +26,5 @@ export type {
   SellerVerificationPeriodParams,
   SellerVerificationSummary,
 } from './seller-verifications';
+export { useDefaultCategories } from './settings';
+export type { DefaultCategory } from './settings';

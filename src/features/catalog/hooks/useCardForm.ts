@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type ChangeEvent, type FormEvent, useEffect } from 'react';
+import { type ChangeEvent, type FormEvent, useEffect, useRef } from 'react';
 import {
+  type Resolver,
   type UseFormGetValues,
   type UseFormSetError,
   type UseFormReturn,
@@ -11,9 +12,18 @@ import {
 import { useApiFieldErrors } from '@/hooks/useApiFieldErrors';
 import type { ApiError } from '@/lib/api-error';
 
-import { type CardFormValues, type CardInput, cardFormSchema } from '../catalog.schemas';
+import {
+  type CardFormValues,
+  type CardInput,
+  type CardSave,
+  type CardSaveIntent,
+  cardDraftSchema,
+  cardFormSchema,
+} from '../catalog.schemas';
 import type { Card } from '../catalog.types';
 import type { CatalogFormOptions } from './catalogFormOptions';
+import type { ReportWarning } from '../components/CatalogFormModal/CatalogFormModal';
+import { useCardDuplicateWarning } from './useCardDuplicateWarning';
 import { useAlbumCategoryOf } from './useCatalogFilterOptions';
 import { useReportInvalid } from './useReportInvalid';
 
@@ -23,6 +33,7 @@ const cardFields = [
   'code',
   'variants',
   'description',
+  'releaseYear',
   'frontImageUrl',
   'backImageUrl',
   'albumId',
@@ -43,6 +54,7 @@ function cardFormDefaults(card?: Card): CardFormValues {
     code: card?.code ?? '',
     variants: card?.variants ?? '',
     description: card?.description ?? '',
+    releaseYear: card?.releaseYear ? String(card.releaseYear) : '',
     frontImageUrl: card?.frontImageUrl ?? '',
     backImageUrl: card?.backImageUrl ?? '',
     albumId: card?.albumId ?? '',
@@ -94,23 +106,54 @@ function useAlbumField(
   return { albumField, albumId };
 }
 
+export const DRAFT_INTENT_ATTRIBUTE = 'data-intent';
+
+const resolverByIntent: Record<CardSaveIntent, Resolver<CardFormValues, unknown, CardInput>> = {
+  ACTIVE: zodResolver(cardFormSchema),
+  DRAFT: zodResolver(cardDraftSchema),
+};
+
+function intentOf(event: FormEvent): CardSaveIntent {
+  const { submitter } = event.nativeEvent as SubmitEvent;
+  return submitter?.getAttribute(DRAFT_INTENT_ATTRIBUTE) === 'DRAFT' ? 'DRAFT' : 'ACTIVE';
+}
+
+/** "Salvar como Rascunho" só exige o nome; "Cadastrar" valida tudo (CCD106, R2 e R5). */
+function useIntentForm(card: Card | undefined, onSubmit: (save: CardSave) => void) {
+  const intentRef = useRef<CardSaveIntent>('ACTIVE');
+  const form = useForm<CardFormValues, unknown, CardInput>({
+    resolver: (...args) => resolverByIntent[intentRef.current](...args),
+    defaultValues: cardFormDefaults(card),
+  });
+  const submit = (event: FormEvent) => {
+    intentRef.current = intentOf(event);
+    const save = (input: CardInput) => onSubmit({ input, intent: intentRef.current });
+    void form.handleSubmit(save)(event);
+  };
+  return { form, submit };
+}
+
+export interface CardFormOptions extends CatalogFormOptions<Card, CardSave> {
+  excludeId?: string;
+  onWarningChange?: ReportWarning;
+}
+
 export function useCardForm({
   item: card,
   onSubmit,
   apiError,
   onInvalidChange,
-}: CatalogFormOptions<Card, CardInput>) {
-  const { register, control, handleSubmit, setError, getValues, setValue, formState } = useForm<
-    CardFormValues,
-    unknown,
-    CardInput
-  >({ resolver: zodResolver(cardFormSchema), defaultValues: cardFormDefaults(card) });
+  excludeId,
+  onWarningChange,
+}: CardFormOptions) {
+  const { form, submit } = useIntentForm(card, onSubmit);
+  const { register, control, setError, getValues, setValue, formState } = form;
 
   const apiFormError = useApiFieldErrors(apiError, cardFields, setError);
   const isNumberTaken = useNumberTakenError(apiError, setError, getValues);
   useReportInvalid(formState.errors, onInvalidChange);
   const album = useAlbumField({ register, setValue, control }, card);
-  const submit = (event: FormEvent) => void handleSubmit(onSubmit)(event);
+  const duplicate = useCardDuplicateWarning({ control, excludeId, onWarningChange });
 
   return {
     register,
@@ -118,6 +161,7 @@ export function useCardForm({
     control,
     errors: formState.errors,
     formError: isNumberTaken ? undefined : apiFormError,
+    duplicate,
     submit,
   };
 }

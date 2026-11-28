@@ -1,5 +1,5 @@
 import { type ReactNode, useId } from 'react';
-import type { Control, FieldErrors, UseFormRegister } from 'react-hook-form';
+import { type Control, type FieldErrors, type UseFormRegister, useWatch } from 'react-hook-form';
 
 import { describedByOf } from '@/components/FormField/field-ids';
 import { FormError } from '@/components/FormError/FormError';
@@ -9,9 +9,10 @@ import type { ApiError } from '@/lib/api-error';
 import { formatAlbumNumber } from '../../catalog.format';
 import { CARD_IMAGE_MIN_SIZE, formatImageSize } from '../../catalog.image';
 import { EMPTY_VALUE } from '@/utils/emptyValue';
-import type { CardFormValues, CardInput } from '../../catalog.schemas';
+import type { CardFormValues, CardInput, CardSave } from '../../catalog.schemas';
 import type { Card } from '../../catalog.types';
 import { useCardForm } from '../../hooks/useCardForm';
+import { useDefaultBack } from '../../hooks/useDefaultBack';
 import {
   optionOfAlbum,
   optionOfReference,
@@ -22,8 +23,9 @@ import {
   useRarityOptions,
 } from '../../hooks/useCatalogFilterOptions';
 import { DescriptionField, IconInput, IconSelect, WideRow } from '../CatalogFields/CatalogFields';
-import type { ReportInvalid } from '../CatalogFormModal/CatalogFormModal';
+import type { ReportInvalid, ReportWarning } from '../CatalogFormModal/CatalogFormModal';
 import { CatalogFormPanel } from '../CatalogFormPanel/CatalogFormPanel';
+import { DuplicateWarning } from '../DuplicateWarning/DuplicateWarning';
 import { ImageUploadController } from '../ImageUploadController/ImageUploadController';
 import styles from './CardForm.module.css';
 
@@ -33,8 +35,11 @@ interface CardFormProps {
   formId: string;
   card?: Card;
   apiError: ApiError | null;
-  onSubmit: (input: CardInput) => void;
+  onSubmit: (save: CardSave) => void;
   onInvalidChange?: ReportInvalid;
+  /** Carta em edição, que não conta como duplicata dela mesma. */
+  excludeId?: string;
+  onWarningChange?: ReportWarning;
 }
 
 interface CardFieldsProps {
@@ -118,9 +123,17 @@ function PairRow({ children }: { children: ReactNode }) {
   );
 }
 
-function ReleaseYearField() {
+function ReleaseYearField({ register, errors }: CardFieldsProps) {
   return (
-    <IconInput label="Ano de lançamento" icon="calendar" iconEnd disabled placeholder="AAAA" />
+    <IconInput
+      label="Ano de lançamento"
+      icon="calendar"
+      iconEnd
+      inputMode="numeric"
+      placeholder="AAAA"
+      error={errors.releaseYear?.message}
+      {...register('releaseYear')}
+    />
   );
 }
 
@@ -137,7 +150,7 @@ function IdentityFields({ register, errors, card }: CardFieldsProps & { card?: C
           error={errors.categoryId?.message}
           {...register('categoryId')}
         />
-        <ReleaseYearField />
+        <ReleaseYearField register={register} errors={errors} />
       </PairRow>
     </>
   );
@@ -186,6 +199,11 @@ function CardDataPanel({ form, card }: { form: CardFormState; card?: Card }) {
   return (
     <CatalogFormPanel icon="shield" title="Dados da carta">
       <div className={styles.fields}>
+        {form.duplicate && (
+          <WideRow>
+            <DuplicateWarning duplicate={form.duplicate} inAlbum={Boolean(form.albumId)} />
+          </WideRow>
+        )}
         <IdentityFields register={register} errors={errors} card={card} />
         <CodeFields register={register} errors={errors} />
         <AlbumField form={form} card={card} />
@@ -199,6 +217,7 @@ function CardDataPanel({ form, card }: { form: CardFormState; card?: Card }) {
 
 function CardImagesPanel({ control }: { control: Control<CardFormValues, unknown, CardInput> }) {
   const minimum = `Mín. ${formatImageSize(CARD_IMAGE_MIN_SIZE)}`;
+  const defaultBack = useDefaultBack(useWatch({ control, name: 'categoryId' }));
 
   return (
     <CatalogFormPanel icon="image" title="Imagens" aside={minimum}>
@@ -216,14 +235,15 @@ function CardImagesPanel({ control }: { control: Control<CardFormValues, unknown
         label="Imagem do verso"
         folder="cards"
         minSize={CARD_IMAGE_MIN_SIZE}
+        fallback={defaultBack}
         compact
       />
     </CatalogFormPanel>
   );
 }
 
-export function CardForm({ formId, card, apiError, onSubmit, onInvalidChange }: CardFormProps) {
-  const form = useCardForm({ item: card, onSubmit, apiError, onInvalidChange });
+export function CardForm({ formId, card, ...options }: CardFormProps) {
+  const form = useCardForm({ item: card, ...options });
 
   return (
     <form id={formId} className={styles.form} noValidate onSubmit={form.submit}>

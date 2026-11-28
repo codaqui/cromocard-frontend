@@ -1,5 +1,12 @@
-import { catalogItemTexts, duplicateModalTextsOf, formModalTextsOf } from '../../catalog.labels';
+import {
+  catalogItemTexts,
+  draftModalTextsOf,
+  draftSavedNotice,
+  duplicateModalTextsOf,
+  formModalTextsOf,
+} from '../../catalog.labels';
 import { useSaveCard } from '../../catalog.queries';
+import type { CardSave } from '../../catalog.schemas';
 import type { Card, CatalogNotice } from '../../catalog.types';
 import { duplicateOf } from '../../hooks/useCardForm';
 import { useConfirmedSave } from '../../hooks/useConfirmedSave';
@@ -16,13 +23,28 @@ interface CardFormModalProps {
 }
 
 function modalTextsOf({ card, source }: Pick<CardFormModalProps, 'card' | 'source'>) {
-  return source ? duplicateModalTextsOf(source.name) : formModalTextsOf('card', card?.name);
+  if (source) return duplicateModalTextsOf(source.name);
+  if (card?.status === 'DRAFT') return draftModalTextsOf(card.name);
+  return formModalTextsOf('card', card?.name);
+}
+
+/** Rascunho salvo, carta publicada ou alterações gravadas, conforme o botão usado. */
+function noticeOf({ input: { name }, intent }: CardSave, card?: Card): CatalogNotice {
+  if (intent === 'DRAFT') return draftSavedNotice(name);
+  return card?.status === 'ACTIVE' ? texts.updated(name) : texts.created(name);
+}
+
+function useCardSave(card: Card | undefined, onSaved: CardFormModalProps['onSaved']) {
+  const save = useConfirmedSave(useSaveCard(card), (done: CardSave) =>
+    onSaved(noticeOf(done, card)),
+  );
+  const submit = (done: CardSave) =>
+    done.intent === 'DRAFT' ? save.saveNow(done) : save.review(done);
+  return { save, submit };
 }
 
 export function CardFormModal({ card, source, onClose, onSaved }: CardFormModalProps) {
-  const save = useConfirmedSave(useSaveCard(card?.id), ({ name }) =>
-    onSaved(card ? texts.updated(name) : texts.created(name)),
-  );
+  const { save, submit } = useCardSave(card, onSaved);
 
   return (
     <CatalogFormModal
@@ -31,13 +53,15 @@ export function CardFormModal({ card, source, onClose, onSaved }: CardFormModalP
       save={save}
       onClose={onClose}
     >
-      {(formId, reportInvalid) => (
+      {(formId, { reportInvalid, reportWarning }) => (
         <CardForm
           formId={formId}
           card={source ? duplicateOf(source) : card}
+          excludeId={card?.id}
           apiError={save.apiError}
-          onSubmit={save.review}
+          onSubmit={submit}
           onInvalidChange={reportInvalid}
+          onWarningChange={reportWarning}
         />
       )}
     </CatalogFormModal>

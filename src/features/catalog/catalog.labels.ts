@@ -39,6 +39,7 @@ export const catalogItemTexts: Record<CatalogItemKind, CatalogItemTexts> = {
     createSubtitle: 'Preencha os dados e envie as imagens da carta.',
     createLabel: 'Cadastrar Carta no Catálogo',
     createAction: 'cadastrar a carta',
+    createNote: 'Nenhuma carta parecida encontrada no catálogo.',
     editTitle: 'Editar carta',
     editSubtitle: editSubtitleOf,
     confirmSave: 'Confirma salvar os dados da carta?',
@@ -124,6 +125,43 @@ function invalidNoteOf(action: string) {
 
 export const DRAFT_LABEL = 'Salvar como Rascunho';
 
+export const DUPLICATE_WARNING_NOTE = 'Possível duplicata encontrada.';
+
+export const DRAFT_BADGE_LABEL = 'Rascunho';
+
+/** "Excluir o rascunho Zapdos?", do frame 832-5330. */
+export const draftDeletionTexts = {
+  title: (name: string) => `Excluir o rascunho ${name}?`,
+  message:
+    'O rascunho sai da lista e não poderá ser publicado. A exclusão fica registrada no log de auditoria.',
+  confirmLabel: 'Excluir rascunho',
+  cancelLabel: 'Voltar',
+  deleted: (name: string): CatalogNotice => ({
+    title: 'Rascunho excluído',
+    detail: `${name} saiu da lista de rascunhos.`,
+  }),
+};
+
+export const draftSavedNotice = (name: string): CatalogNotice => ({
+  title: 'Rascunho salvo',
+  detail: `${name} fica fora do catálogo até ser cadastrada. Encontre-a no filtro Rascunhos.`,
+});
+
+/** O rascunho em edição mantém as duas saídas: salvar de novo ou cadastrar no catálogo (CCD106). */
+export function draftModalTextsOf(name: string) {
+  const texts = catalogItemTexts.card;
+  return {
+    title: 'Editar rascunho',
+    subtitle: texts.editSubtitle(name),
+    submitLabel: texts.createLabel,
+    note: texts.createNote,
+    draftLabel: DRAFT_LABEL,
+    warningNote: DUPLICATE_WARNING_NOTE,
+    invalidNote: invalidNoteOf(texts.createAction),
+    confirmMessage: texts.confirmSave,
+  };
+}
+
 export function duplicateModalTextsOf(sourceName: string) {
   const texts = catalogItemTexts.card;
   return {
@@ -131,6 +169,7 @@ export function duplicateModalTextsOf(sourceName: string) {
     subtitle: `Dados copiados de ${sourceName}. Informe a numeração, o código e as imagens da nova carta.`,
     submitLabel: texts.createLabel,
     draftLabel: DRAFT_LABEL,
+    warningNote: DUPLICATE_WARNING_NOTE,
     invalidNote: invalidNoteOf(texts.createAction),
     confirmMessage: texts.confirmSave,
   };
@@ -143,15 +182,27 @@ export function formModalTextsOf(kind: CatalogItemKind, editingName?: string) {
   if (editingName === undefined) {
     const { createTitle: title, createSubtitle: subtitle, createLabel: submitLabel } = texts;
     const invalidNote = invalidNoteOf(texts.createAction);
-    const draftLabel = kind === 'card' ? DRAFT_LABEL : undefined;
+    const isCard = kind === 'card';
+    const draftLabel = isCard ? DRAFT_LABEL : undefined;
+    const warningNote = isCard ? DUPLICATE_WARNING_NOTE : undefined;
     const note = texts.createNote;
-    return { title, subtitle, submitLabel, note, draftLabel, invalidNote, confirmMessage };
+    return {
+      title,
+      subtitle,
+      submitLabel,
+      note,
+      draftLabel,
+      warningNote,
+      invalidNote,
+      confirmMessage,
+    };
   }
   return {
     title: texts.editTitle,
     subtitle: texts.editSubtitle(editingName),
     submitLabel: SAVE_CHANGES,
     note: AUDIT_NOTE,
+    warningNote: kind === 'card' ? DUPLICATE_WARNING_NOTE : undefined,
     invalidNote: invalidNoteOf('salvar as alterações'),
     confirmMessage,
   };

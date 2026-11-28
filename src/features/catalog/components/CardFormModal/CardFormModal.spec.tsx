@@ -24,12 +24,22 @@ vi.mock('../../catalog.api', () => ({
   catalogApi: {
     createCard: vi.fn(),
     updateCard: vi.fn(),
+    publishCard: vi.fn(),
+    findCardDuplicates: vi.fn(),
     uploadImage: vi.fn(),
     listAlbums: vi.fn(),
     listCategories: vi.fn(),
     listRarities: vi.fn(),
     listLanguages: vi.fn(),
   },
+}));
+
+const DEFAULT_BACK_URL = 'https://hml-api.cromocard.com.br/uploads/cards/verso_pokemon.png';
+
+vi.mock('@/features/admin', () => ({
+  useDefaultCategories: () => ({
+    data: [{ id: cardCategory.id, name: 'Pokémon', backImageUrl: DEFAULT_BACK_URL }],
+  }),
 }));
 
 vi.mock('../../catalog.image', async (importOriginal) => ({
@@ -88,6 +98,8 @@ describe('CardFormModal', () => {
   beforeEach(() => {
     vi.mocked(catalogApi.createCard).mockReset().mockResolvedValue(card);
     vi.mocked(catalogApi.updateCard).mockReset().mockResolvedValue(card);
+    vi.mocked(catalogApi.publishCard).mockReset().mockResolvedValue(card);
+    vi.mocked(catalogApi.findCardDuplicates).mockReset().mockResolvedValue([]);
     vi.mocked(catalogApi.uploadImage)
       .mockReset()
       .mockResolvedValue({ key: 'cards/nova.webp', url: FRONT_IMAGE_URL });
@@ -140,6 +152,7 @@ describe('CardFormModal', () => {
       }),
     );
     expect(catalogApi.uploadImage).toHaveBeenCalledWith('cards', expect.any(File));
+    expect(vi.mocked(catalogApi.createCard).mock.calls[0]?.[1]).toBe('ACTIVE');
     expect(vi.mocked(catalogApi.createCard).mock.calls[0]?.[0]).toMatchObject({
       name: 'Garrincha',
       number: '10',
@@ -171,7 +184,7 @@ describe('CardFormModal', () => {
 
     expect(await screen.findByText('Informe o nome da carta.')).toBeInTheDocument();
     expect(screen.getByText('Selecione a franquia.')).toBeInTheDocument();
-    expect(screen.getByText('Envie a imagem.')).toBeInTheDocument();
+    expect(screen.getByText('Envie a imagem da frente.')).toBeInTheDocument();
     expect(
       screen.getByText('Corrija os 5 campos destacados para cadastrar a carta.'),
     ).toBeInTheDocument();
@@ -391,14 +404,124 @@ describe('CardFormModal', () => {
     expect(catalogApi.createCard).not.toHaveBeenCalled();
   });
 
-  it('L12: ano de lançamento e rascunho aparecem desabilitados até a CCD106', () => {
-    renderModal(undefined, card);
+  it('CCD106 CA1: salva o rascunho só com o nome, sem pedir confirmação', async () => {
+    renderModal();
+    await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Zapdos');
+    await userEvent.type(screen.getByLabelText('Ano de lançamento'), '1999');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar como Rascunho' }));
 
-    expect(screen.getByLabelText('Ano de lançamento')).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Salvar como Rascunho' })).toBeDisabled();
+    await vi.waitFor(() =>
+      expect(onSaved).toHaveBeenCalledWith({
+        title: 'Rascunho salvo',
+        detail: 'Zapdos fica fora do catálogo até ser cadastrada. Encontre-a no filtro Rascunhos.',
+      }),
+    );
+    expect(vi.mocked(catalogApi.createCard).mock.calls[0]).toEqual([
+      expect.objectContaining({ name: 'Zapdos', releaseYear: 1999, rarityId: null }),
+      'DRAFT',
+    ]);
+    expect(screen.queryByRole('button', { name: 'Confirmar' })).not.toBeInTheDocument();
   });
 
-  it('L12: a edição não mostra o botão de rascunho', () => {
+  it('CCD106 R2: o rascunho sem nome mostra o erro e não é salvo', async () => {
+    renderModal();
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar como Rascunho' }));
+
+    expect(await screen.findByText('Informe o nome da carta.')).toBeInTheDocument();
+    expect(screen.queryByText('Selecione a raridade.')).not.toBeInTheDocument();
+    expect(catalogApi.createCard).not.toHaveBeenCalled();
+  });
+
+  it('CCD106 CA2, CA3: abre o rascunho com os dados salvos e publica depois de completar', async () => {
+    const draft: Card = { ...card, status: 'DRAFT', rarityId: null, rarity: null };
+    renderModal(draft);
+
+    expect(screen.getByRole('dialog', { name: 'Editar rascunho' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome da carta *')).toHaveValue(card.name);
+    expect(screen.getByLabelText('Ano de lançamento')).toHaveValue('1958');
+    await chooseOption('Raridade *', rarity.name);
+    await saveAndConfirm();
+
+    await vi.waitFor(() => expect(catalogApi.publishCard).toHaveBeenCalledWith(card.id));
+    expect(catalogApi.updateCard).toHaveBeenCalledWith(
+      card.id,
+      expect.objectContaining({ rarityId: rarity.id }),
+    );
+    expect(onSaved).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Carta cadastrada no catálogo' }),
+    );
+  });
+
+  it('CCD106 R2: salvar o rascunho de novo não publica', async () => {
+    renderModal({ ...card, status: 'DRAFT' });
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar como Rascunho' }));
+
+    await vi.waitFor(() => expect(catalogApi.updateCard).toHaveBeenCalled());
+    expect(catalogApi.publishCard).not.toHaveBeenCalled();
+  });
+
+  it('CCD106 CA4: publicar o rascunho sem raridade marca o campo e não salva', async () => {
+    renderModal({ ...card, status: 'DRAFT', rarityId: null, rarity: null });
+    await userEvent.click(screen.getByRole('button', { name: CREATE }));
+
+    expect(await screen.findByText('Selecione a raridade.')).toBeInTheDocument();
+    expect(catalogApi.updateCard).not.toHaveBeenCalled();
+    expect(catalogApi.publishCard).not.toHaveBeenCalled();
+  });
+
+  it('CCD106 CA5: sem verso enviado, mostra o verso padrão da franquia', async () => {
+    renderModal();
+    await chooseOption('Franquia *', cardCategory.name);
+
+    expect(screen.getByText('verso_pokemon.png')).toBeInTheDocument();
+    expect(screen.getByText('Padrão')).toBeInTheDocument();
+    expect(
+      screen.getByText('Verso padrão da franquia Pokémon, usado quando nenhum verso é enviado.'),
+    ).toBeInTheDocument();
+  });
+
+  it('CCD106 CA6: avisa da possível duplicata no álbum, com o link, e deixa cadastrar', async () => {
+    vi.mocked(catalogApi.findCardDuplicates).mockResolvedValue([
+      { id: card.id, name: 'Garrincha', number: '4', code: 'CRD-POK-0004', status: 'ACTIVE' },
+    ]);
+    renderModal();
+    await fillNewCard();
+
+    expect(
+      await screen.findByText(
+        'Já existe uma carta com este nome neste álbum: Garrincha #004 (CRD-POK-0004). Você pode cadastrar mesmo assim.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver carta existente' })).toHaveAttribute(
+      'href',
+      `/cartas/${card.id}`,
+    );
+    expect(screen.getByText('Possível duplicata encontrada.')).toBeInTheDocument();
+    await saveAndConfirm();
+    await vi.waitFor(() => expect(catalogApi.createCard).toHaveBeenCalled());
+  });
+
+  it('CCD106 CA6: o rascunho parecido sem álbum aparece sem link', async () => {
+    vi.mocked(catalogApi.findCardDuplicates).mockResolvedValue([
+      { id: card.id, name: 'Zapdos', number: null, code: null, status: 'DRAFT' },
+    ]);
+    renderModal();
+    await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Zapdos');
+
+    expect(
+      await screen.findByText(
+        'Já existe uma carta com este nome sem álbum: Zapdos, salva como rascunho. Você pode cadastrar mesmo assim.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ver carta existente' })).not.toBeInTheDocument();
+    expect(catalogApi.findCardDuplicates).toHaveBeenLastCalledWith({
+      name: 'Zapdos',
+      albumId: undefined,
+      excludeId: undefined,
+    });
+  });
+
+  it('CCD106: a edição de carta publicada não mostra o botão de rascunho', () => {
     renderModal(card);
 
     expect(screen.queryByRole('button', { name: 'Salvar como Rascunho' })).not.toBeInTheDocument();
