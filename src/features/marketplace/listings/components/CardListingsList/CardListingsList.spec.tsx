@@ -37,7 +37,7 @@ function renderList(count = 3) {
     routes: [
       {
         path: '/',
-        element: <CardListingsList cardId={CARD_ID} count={count} canCreateListing={false} />,
+        element: <CardListingsList cardId={CARD_ID} count={count} listingCard={null} />,
       },
     ],
   });

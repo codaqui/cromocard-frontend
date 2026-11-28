@@ -6,7 +6,7 @@ import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Toast } from '@/components/Toast/Toast';
 import { LoginRequiredDialog } from '@/features/auth';
-import { CardListingsList } from '@/features/marketplace';
+import { type CardOption, CardListingsList } from '@/features/marketplace';
 import { ApiError, HTTP_NOT_FOUND } from '@/lib/api-error';
 import { paths } from '@/routes/paths';
 
@@ -86,6 +86,15 @@ function CardDetails({ card, actions }: { card: CardProfile; actions: CardProfil
   );
 }
 
+const listingCardOf = ({ id, name, images, identification }: CardProfile): CardOption => ({
+  id,
+  name,
+  number: identification.number,
+  frontImageUrl: images.front,
+  album: identification.album,
+  category: identification.category,
+});
+
 function CardProfileContent({ card }: { card: CardProfile }) {
   const actions = useCardProfileActions();
 
@@ -102,7 +111,7 @@ function CardProfileContent({ card }: { card: CardProfile }) {
       <CardListingsList
         cardId={card.id}
         count={card.market.activeListingsCount}
-        canCreateListing={actions.canCreateListing}
+        listingCard={actions.canCreateListing ? listingCardOf(card) : null}
       />
       <CardProfileOverlays actions={actions} />
     </article>

@@ -31,8 +31,4 @@ describe('router', () => {
     expect(requiresLogin('/anuncios/a1')).toBe(false);
   });
 
-  it('L14: Anunciar esta carta leva à criação de anúncio, que pede login', () => {
-    expect(leafPath('/anuncios/novo')).toBe('/anuncios/novo');
-    expect(requiresLogin('/anuncios/novo')).toBe(true);
-  });
 });
