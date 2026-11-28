@@ -1,14 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { checkoutApi } from './checkout.api';
-import type { Checkout, CreateOrderBody, NewAddress, OrderResult } from './checkout.types';
+import type { CreateOrderBody, NewAddress, OrderResult } from './checkout.types';
 
 export const POLL_INTERVAL_MS = 2000;
 
 export const checkoutKeys = {
   all: ['checkout'] as const,
   detail: (listingId: string) => [...checkoutKeys.all, listingId] as const,
-  quotes: (listingId: string, addressId: string) =>
+  quotes: (listingId: string, addressId: string | null) =>
     [...checkoutKeys.all, listingId, 'quotes', addressId] as const,
   order: (orderId: string) => ['orders', orderId] as const,
 };
@@ -23,9 +23,8 @@ export function useCheckout(listingId: string) {
 
 export function useShippingQuotes(listingId: string, addressId: string | null) {
   return useQuery({
-    queryKey: checkoutKeys.quotes(listingId, addressId ?? ''),
-    queryFn: () => checkoutApi.quote(listingId, addressId ?? ''),
-    enabled: addressId !== null,
+    queryKey: checkoutKeys.quotes(listingId, addressId),
+    queryFn: addressId ? () => checkoutApi.quote(listingId, addressId) : skipToken,
     retry: false,
   });
 }
@@ -34,10 +33,7 @@ export function useCreateAddress(listingId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (address: NewAddress) => checkoutApi.createAddress(address),
-    onSuccess: (created) =>
-      queryClient.setQueryData<Checkout>(checkoutKeys.detail(listingId), (checkout) =>
-        checkout ? { ...checkout, addresses: [...checkout.addresses, created] } : checkout,
-      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: checkoutKeys.detail(listingId) }),
   });
 }
 
