@@ -175,35 +175,34 @@ export function duplicateModalTextsOf(sourceName: string) {
   };
 }
 
+const warningNoteOf = (kind: CatalogItemKind) =>
+  kind === 'card' ? DUPLICATE_WARNING_NOTE : undefined;
+
+function createModalTextsOf(kind: CatalogItemKind) {
+  const texts = catalogItemTexts[kind];
+  return {
+    title: texts.createTitle,
+    subtitle: texts.createSubtitle,
+    submitLabel: texts.createLabel,
+    note: texts.createNote,
+    draftLabel: kind === 'card' ? DRAFT_LABEL : undefined,
+    warningNote: warningNoteOf(kind),
+    invalidNote: invalidNoteOf(texts.createAction),
+    confirmMessage: texts.confirmSave,
+  };
+}
+
 /** Textos do modal de cadastro ou, com o nome do item, de edição. */
 export function formModalTextsOf(kind: CatalogItemKind, editingName?: string) {
+  if (editingName === undefined) return createModalTextsOf(kind);
   const texts = catalogItemTexts[kind];
-  const confirmMessage = texts.confirmSave;
-  if (editingName === undefined) {
-    const { createTitle: title, createSubtitle: subtitle, createLabel: submitLabel } = texts;
-    const invalidNote = invalidNoteOf(texts.createAction);
-    const isCard = kind === 'card';
-    const draftLabel = isCard ? DRAFT_LABEL : undefined;
-    const warningNote = isCard ? DUPLICATE_WARNING_NOTE : undefined;
-    const note = texts.createNote;
-    return {
-      title,
-      subtitle,
-      submitLabel,
-      note,
-      draftLabel,
-      warningNote,
-      invalidNote,
-      confirmMessage,
-    };
-  }
   return {
     title: texts.editTitle,
     subtitle: texts.editSubtitle(editingName),
     submitLabel: SAVE_CHANGES,
     note: AUDIT_NOTE,
-    warningNote: kind === 'card' ? DUPLICATE_WARNING_NOTE : undefined,
+    warningNote: warningNoteOf(kind),
     invalidNote: invalidNoteOf('salvar as alterações'),
-    confirmMessage,
+    confirmMessage: texts.confirmSave,
   };
 }
