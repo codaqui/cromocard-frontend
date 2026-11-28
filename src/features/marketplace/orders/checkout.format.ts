@@ -1,6 +1,8 @@
 import type { SellerLocation } from '../listings/listing-detail.types';
 import type { Address, ShippingOption } from './checkout.types';
 
+export { initialsOf } from '../listings/listings.format';
+
 const CODE_DIGITS = 5;
 const CENTS = 100;
 

@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Navigate } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/lib/api-error';
@@ -17,11 +18,23 @@ vi.mock('@/lib/http', () => ({ api }));
 const customer: AuthenticatedUser = { id: 'u1', role: 'CUSTOMER' };
 const owner: AuthenticatedUser = { id: 'seller-tiago', role: 'SELLER' };
 
-function renderPage(user: AuthenticatedUser | null = null) {
+function renderPage(
+  user: AuthenticatedUser | null = null,
+  initialPath = `/anuncios/${LISTING_ID}`,
+) {
   return renderWithProviders({
     user,
-    initialPath: `/anuncios/${LISTING_ID}`,
+    initialPath,
     routes: [
+      {
+        path: '/volta-do-checkout',
+        element: (
+          <Navigate
+            to={`/anuncios/${LISTING_ID}`}
+            state={{ listingNotice: 'Esta carta não está mais disponível.' }}
+          />
+        ),
+      },
       { path: '/anuncios/:id', element: <ListingDetailPage /> },
       { path: '/anuncios/:id/checkout', element: <p>Tela do checkout</p> },
       { path: '/anuncios/:id/favoritar', element: <p>Favoritar em construção</p> },
@@ -142,5 +155,40 @@ describe('ListingDetailPage', () => {
     renderPage(customer);
 
     expect(await screen.findByText('Não foi possível carregar o anúncio.')).toBeVisible();
+  });
+
+  it('CA9: na volta do checkout com a carta esgotada, avisa que ela não está mais disponível', async () => {
+    renderPage(customer, '/volta-do-checkout');
+
+    expect(await screen.findByText('Esta carta não está mais disponível.')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: /fechar/i }));
+
+    expect(screen.queryByText('Esta carta não está mais disponível.')).not.toBeInTheDocument();
+  });
+
+  it('CA6: o visitante pode fechar o "Entre para continuar" e continuar no anúncio', async () => {
+    renderPage();
+    await userEvent.click(within(await panel()).getByRole('button', { name: 'Comprar' }));
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.queryByRole('dialog', { name: 'Entre para continuar' })).not.toBeInTheDocument();
+  });
+
+  it('R25: vendedor sem cidade mostra só o nome', async () => {
+    withListing({ ...messiListing, seller: { ...messiListing.seller, location: null } });
+    renderPage(customer);
+
+    const seller = await screen.findByRole('region', { name: 'Vendedor' });
+    expect(within(seller).queryByText('São Paulo - SP')).not.toBeInTheDocument();
+    expect(within(seller).getByText('tiago_trocas')).toBeVisible();
+  });
+
+  it('R25: vendedor sem nome de usuário aparece como "—"', async () => {
+    withListing({ ...messiListing, seller: { ...messiListing.seller, username: null } });
+    renderPage(customer);
+
+    const seller = await screen.findByRole('region', { name: 'Vendedor' });
+    expect(within(seller).getByText('—')).toBeVisible();
   });
 });

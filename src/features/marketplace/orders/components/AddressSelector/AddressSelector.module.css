@@ -1,0 +1,23 @@
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.add {
+  align-self: flex-start;
+  min-height: var(--size-control);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-highlight);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add:hover,
+.add:focus-visible {
+  text-decoration: underline;
+}

@@ -1,9 +1,11 @@
-import { Link, useParams } from 'react-router';
+import { useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
 
 import { Badge } from '@/components/Badge/Badge';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
+import { Toast } from '@/components/Toast/Toast';
 import { LoginRequiredDialog } from '@/features/auth';
 import { CardGallery, CardIdentification } from '@/features/catalog';
 import { ApiError, HTTP_NOT_FOUND } from '@/lib/api-error';
@@ -13,7 +15,13 @@ import { CardListingsList } from '../../components/CardListingsList/CardListings
 import { ListingPurchasePanel } from '../../components/ListingPurchasePanel/ListingPurchasePanel';
 import { ListingSellerCard } from '../../components/ListingSellerCard/ListingSellerCard';
 import { type ListingActions, useListingActions } from '../../hooks/useListingActions';
-import { badgesOf, breadcrumbOf, galleryOf, subtitleOf } from '../../listing-detail.format';
+import {
+  badgesOf,
+  breadcrumbOf,
+  galleryOf,
+  noticeOf,
+  subtitleOf,
+} from '../../listing-detail.format';
 import { useListingDetail } from '../../listing-detail.queries';
 import type { ListingDetail } from '../../listing-detail.types';
 import styles from './ListingDetailPage.module.css';
@@ -58,6 +66,12 @@ function ListingDetails({ listing, actions }: { listing: ListingDetail; actions:
   );
 }
 
+function CheckoutNotice() {
+  const location = useLocation();
+  const [notice, setNotice] = useState(() => noticeOf(location.state));
+  return <Toast message={notice} tone="warning" onDismiss={() => setNotice(null)} />;
+}
+
 function ListingDetailContent({ listing }: { listing: ListingDetail }) {
   const actions = useListingActions(listing);
   return (
@@ -76,6 +90,7 @@ function ListingDetailContent({ listing }: { listing: ListingDetail }) {
         excludeListingId={listing.id}
       />
       <LoginRequiredDialog open={actions.loginOpen} onClose={actions.closeLogin} />
+      <CheckoutNotice />
     </article>
   );
 }

@@ -1,6 +1,13 @@
 import { locationOf } from '../orders/checkout.format';
 import type { ListingDetail } from './listing-detail.types';
 
+export const LISTING_NOTICE_STATE = 'listingNotice';
+
+export function noticeOf(state: unknown): string | null {
+  const notice = (state as Record<string, unknown> | null)?.[LISTING_NOTICE_STATE];
+  return typeof notice === 'string' ? notice : null;
+}
+
 export interface ListingBadge {
   kind: 'rarity' | 'album' | 'category';
   label: string;

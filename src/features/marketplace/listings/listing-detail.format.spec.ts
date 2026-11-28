@@ -4,6 +4,7 @@ import {
   badgesOf,
   breadcrumbOf,
   galleryOf,
+  noticeOf,
   sellerLocationOf,
   subtitleOf,
 } from './listing-detail.format';
@@ -43,5 +44,12 @@ describe('listing-detail.format', () => {
       null,
     ]);
     expect([galleryOf(messiListing), galleryOf(bare)]).toEqual([['https://cdn/messi.png'], []]);
+  });
+
+  it('R17: lê o aviso da volta do checkout só quando ele é texto', () => {
+    expect(noticeOf({ listingNotice: 'Esta carta não está mais disponível.' })).toBe(
+      'Esta carta não está mais disponível.',
+    );
+    expect([noticeOf(null), noticeOf({ listingNotice: 1 })]).toEqual([null, null]);
   });
 });
