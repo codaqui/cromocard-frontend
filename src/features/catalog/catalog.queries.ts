@@ -3,9 +3,11 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { downloadFile } from '@/lib/download-file';
 
 import { catalogApi } from './catalog.api';
-import type { AlbumInput, CardInput, CategoryInput } from './catalog.schemas';
+import type { AlbumInput, CardSave, CategoryInput } from './catalog.schemas';
 import type {
   BulkDeleteCardsInput,
+  Card,
+  CardDuplicatesParams,
   CatalogItemRef,
   ListAlbumsParams,
   ListCardsParams,
@@ -26,6 +28,7 @@ export const catalogKeys = {
   rarities: () => [...catalogKeys.all, 'rarities'] as const,
   languages: () => [...catalogKeys.all, 'languages'] as const,
   uploads: () => [...catalogKeys.all, 'upload'] as const,
+  duplicates: (params: CardDuplicatesParams) => [...catalogKeys.all, 'duplicates', params] as const,
 };
 
 function useCatalogMutation<TVariables, TData>(
@@ -85,10 +88,26 @@ export function useSaveAlbum(id?: string) {
   );
 }
 
-export function useSaveCard(id?: string) {
-  return useCatalogMutation((input: CardInput) =>
-    id ? catalogApi.updateCard(id, input) : catalogApi.createCard(input),
+async function saveExistingCard(card: Card, { input, intent }: CardSave): Promise<Card> {
+  const updated = await catalogApi.updateCard(card.id, input);
+  const publishesDraft = card.status === 'DRAFT' && intent === 'ACTIVE';
+  return publishesDraft ? catalogApi.publishCard(card.id) : updated;
+}
+
+export function useSaveCard(card?: Card) {
+  return useCatalogMutation((save: CardSave) =>
+    card ? saveExistingCard(card, save) : catalogApi.createCard(save.input, save.intent),
   );
+}
+
+const DUPLICATE_MIN_NAME_LENGTH = 2;
+
+export function useCardDuplicates(params: CardDuplicatesParams) {
+  return useQuery({
+    queryKey: catalogKeys.duplicates(params),
+    queryFn: () => catalogApi.findCardDuplicates(params),
+    enabled: params.name.length >= DUPLICATE_MIN_NAME_LENGTH,
+  });
 }
 
 export function useSaveCategory(id?: string) {

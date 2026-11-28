@@ -6,11 +6,14 @@ import type {
   BulkDeleteCardsInput,
   BulkDeleteCardsResult,
   Card,
+  CardDuplicate,
+  CardDuplicatesParams,
   CatalogSummary,
   CatalogReference,
   Category,
   CardImportResult,
   CatalogItemKind,
+  CardStatus,
   ListAlbumsParams,
   ListCardsParams,
   ListCategoriesParams,
@@ -43,7 +46,11 @@ export const catalogApi = {
   updateAlbum: (id: string, input: AlbumInput) => api.patch<Album>(`${ALBUMS_PATH}/${id}`, input),
 
   listCards: (params: ListCardsParams) => api.getPage<Card>(CARDS_PATH, params),
-  createCard: (input: CardInput) => api.post<Card>(CARDS_PATH, input),
+  createCard: (input: CardInput, status: CardStatus) =>
+    api.post<Card>(CARDS_PATH, { ...input, status }),
+  publishCard: (id: string) => api.post<Card>(`${CARDS_PATH}/${id}/publish`),
+  findCardDuplicates: (params: CardDuplicatesParams) =>
+    api.get<CardDuplicate[]>(`${CARDS_PATH}/duplicates`, params),
   updateCard: (id: string, input: CardInput) => api.patch<Card>(`${CARDS_PATH}/${id}`, input),
   bulkDeleteCards: (input: BulkDeleteCardsInput) =>
     api.post<BulkDeleteCardsResult>(`${CARDS_PATH}/bulk-delete`, input),

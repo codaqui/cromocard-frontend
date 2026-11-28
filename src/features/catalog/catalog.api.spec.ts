@@ -34,6 +34,7 @@ const cardInput: CardInput = {
   code: 'CRD-POK-0004',
   variants: 'Shadowless, Holofoil',
   description: null,
+  releaseYear: 1999,
   frontImageUrl: 'https://hml-api.cromocard.com.br/uploads/cards/pele.webp',
   backImageUrl: null,
   albumId: null,
@@ -84,11 +85,37 @@ describe('catalogApi: cartas', () => {
   });
 
   it('R4: cadastra e edita a carta', () => {
-    void catalogApi.createCard(cardInput);
+    void catalogApi.createCard(cardInput, 'ACTIVE');
     void catalogApi.updateCard('card-1', cardInput);
 
-    expect(callsOf('post')[0]).toEqual(['/admin/catalog/cards', cardInput]);
+    expect(callsOf('post')[0]).toEqual([
+      '/admin/catalog/cards',
+      { ...cardInput, status: 'ACTIVE' },
+    ]);
     expect(callsOf('patch')[0]).toEqual(['/admin/catalog/cards/card-1', cardInput]);
+  });
+
+  it('CCD106 CA1: salva o rascunho com o status DRAFT', () => {
+    void catalogApi.createCard({ ...cardInput, rarityId: null }, 'DRAFT');
+
+    expect(callsOf('post')[0]).toEqual([
+      '/admin/catalog/cards',
+      { ...cardInput, rarityId: null, status: 'DRAFT' },
+    ]);
+  });
+
+  it('CCD106 CA3: publica o rascunho pela ação publish', () => {
+    void catalogApi.publishCard('card-1');
+
+    expect(callsOf('post')[0]).toEqual(['/admin/catalog/cards/card-1/publish']);
+  });
+
+  it('CCD106 CA6: busca as duplicatas pelo nome, pelo álbum e sem a própria carta', () => {
+    const params = { name: 'Charizard', albumId: 'album-1', excludeId: 'card-1' };
+
+    void catalogApi.findCardDuplicates(params);
+
+    expect(callsOf('get')[0]).toEqual(['/admin/catalog/cards/duplicates', params]);
   });
 
   it('R13: envia o CSV no campo file, sem pasta', () => {

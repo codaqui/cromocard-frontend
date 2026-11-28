@@ -8,6 +8,10 @@ export const ALBUM_STATUSES = ['ACTIVE', 'INACTIVE'] as const;
 
 export type AlbumStatus = (typeof ALBUM_STATUSES)[number];
 
+export const CARD_STATUSES = ['ACTIVE', 'DRAFT'] as const;
+
+export type CardStatus = (typeof CARD_STATUSES)[number];
+
 export interface CatalogReference {
   id: string;
   name: string;
@@ -46,6 +50,8 @@ export interface Card {
   code: string | null;
   variants: string | null;
   description: string | null;
+  releaseYear: number | null;
+  status: CardStatus;
   frontImageUrl: string | null;
   backImageUrl: string | null;
   albumId: string | null;
@@ -87,6 +93,21 @@ export interface ListCardsParams extends SearchParams {
   categoryId?: string;
   rarityId?: string;
   year?: string;
+  status?: CardStatus;
+}
+
+export interface CardDuplicate {
+  id: string;
+  name: string;
+  number: string | null;
+  code: string | null;
+  status: CardStatus;
+}
+
+export interface CardDuplicatesParams {
+  name: string;
+  albumId?: string;
+  excludeId?: string;
 }
 
 export interface CatalogSummary {
@@ -131,6 +152,8 @@ export interface CatalogItemRef {
   kind: CatalogItemKind;
   id: string;
   name: string;
+  /** Rascunho de carta: o modal de exclusão muda os textos (frame 832-5330). */
+  isDraft?: boolean;
 }
 
 export type UploadFolder = 'cards' | 'albums';
