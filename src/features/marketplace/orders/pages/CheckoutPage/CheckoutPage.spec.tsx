@@ -41,6 +41,30 @@ function renderPage() {
   });
 }
 
+async function openAddressModal() {
+  await userEvent.click(await screen.findByRole('button', { name: '+ Cadastrar novo endereço' }));
+  return screen.getByRole('dialog', { name: 'Novo endereço' });
+}
+
+async function fillAddress(dialog: HTMLElement, fields: Record<string, string>) {
+  for (const [label, value] of Object.entries(fields)) {
+    await userEvent.type(within(dialog).getByLabelText(label), value);
+  }
+}
+
+const fullAddress = {
+  'Nome do endereço': 'Studio Campinas',
+  CEP: '13010000',
+  Rua: 'Rua das Flores',
+  Número: '45',
+  'Complemento (opcional)': 'Sala 2',
+  Bairro: 'Centro',
+  Cidade: 'Campinas',
+  UF: 'SP',
+};
+
+const addressPosts = () => api.post.mock.calls.filter(([url]) => url === '/me/addresses');
+
 const summary = () => screen.getByRole('complementary', { name: 'Resumo' });
 const payButton = () => screen.getByRole('button', { name: 'Ir para o pagamento' });
 
@@ -243,5 +267,31 @@ describe('CheckoutPage', () => {
     expect(api.post).toHaveBeenCalledWith('/listings/' + LISTING_ID + '/shipping-quotes', {
       addressId: 'novo',
     });
+  });
+
+  it('CA25: campo obrigatório vazio ou CEP inválido mostra o erro e nada é gravado', async () => {
+    renderPage();
+    const dialog = await openAddressModal();
+    await fillAddress(dialog, { CEP: '1301' });
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar endereço' }));
+
+    expect(await within(dialog).findByText('CEP inválido.')).toBeVisible();
+    expect(within(dialog).getAllByText('Campo obrigatório.').length).toBeGreaterThan(0);
+    expect(addressPosts()).toHaveLength(0);
+  });
+
+  it('CA25: envia o complemento e, se a API falhar, avisa no modal sem fechar', async () => {
+    renderPage();
+    const dialog = await openAddressModal();
+    api.post.mockRejectedValue(new ApiError({ status: 500, code: 'INTERNAL', message: 'x' }));
+    await fillAddress(dialog, fullAddress);
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar endereço' }));
+
+    expect(
+      await within(dialog).findByText('Não foi possível salvar o endereço. Tente novamente.'),
+    ).toBeVisible();
+    expect(addressPosts()[0]?.[1]).toMatchObject({ complement: 'Sala 2', zipCode: '13010000' });
   });
 });

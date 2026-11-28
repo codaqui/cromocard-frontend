@@ -20,12 +20,12 @@ interface ShippingOptionsProps {
   onSelect: (serviceId: string) => void;
 }
 
-function QuoteNotice({ error, zipCode }: { error: unknown; zipCode: string | null }) {
+function QuoteNotice({ error, zipCode }: { error: unknown; zipCode: string }) {
   const { code } = toApiError(error);
   if (code === 'NO_SHIPPING_AVAILABLE') {
     return (
       <div className={styles.notice} role="alert">
-        <p className={styles.noticeTitle}>{texts.noShipping(zipCode ?? '')}</p>
+        <p className={styles.noticeTitle}>{texts.noShipping(zipCode)}</p>
         <p className={styles.noticeText}>{texts.noShippingHint}</p>
       </div>
     );
