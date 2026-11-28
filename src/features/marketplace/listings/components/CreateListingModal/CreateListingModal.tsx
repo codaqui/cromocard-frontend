@@ -38,7 +38,13 @@ function CardAndPhotos({ form }: { form: CreateListingForm }) {
       <Controller
         control={form.control}
         name="photoUrls"
-        render={({ field }) => <ListingPhotosField value={field.value} onChange={field.onChange} />}
+        render={({ field }) => (
+          <ListingPhotosField
+            value={field.value}
+            currentPhotos={form.currentPhotos}
+            onChange={field.onChange}
+          />
+        )}
       />
     </>
   );

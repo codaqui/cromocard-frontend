@@ -16,6 +16,7 @@ import styles from './ListingPhotosField.module.css';
 
 interface ListingPhotosFieldProps {
   value: string[];
+  currentPhotos: () => string[];
   onChange: (photoUrls: string[]) => void;
 }
 
@@ -28,8 +29,6 @@ interface PhotoSlotProps {
 }
 
 const allowDrop = (event: DragEvent) => event.preventDefault();
-
-const slotLabelOf = photoSlotLabelOf;
 
 function usePhotoUpload({ index, onUpload, onReject }: PhotoSlotProps) {
   const upload = useUploadListingPhoto();
@@ -46,10 +45,14 @@ function usePhotoUpload({ index, onUpload, onReject }: PhotoSlotProps) {
 
   return {
     isPending: upload.isPending,
-    select: (event: ChangeEvent<HTMLInputElement>) => send(event.target.files?.[0]),
+    select: (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      send(file);
+    },
     drop: (event: DragEvent) => {
       event.preventDefault();
-      send(event.dataTransfer.files[0]);
+      if (!upload.isPending) send(event.dataTransfer.files[0]);
     },
   };
 }
@@ -76,7 +79,7 @@ function SlotStatus({
 }
 
 function SlotPicker({ slot, upload }: { slot: PhotoSlotProps; upload: PhotoUpload }) {
-  const label = slotLabelOf(slot.index);
+  const label = photoSlotLabelOf(slot.index);
 
   return (
     <label className={styles.picker}>
@@ -109,7 +112,7 @@ function PhotoSlot(slot: PhotoSlotProps) {
         <button
           type="button"
           className={styles.remove}
-          aria-label={`Remover ${slotLabelOf(slot.index)}`}
+          aria-label={`Remover ${photoSlotLabelOf(slot.index)}`}
           onClick={() => slot.onRemove(slot.index)}
         >
           <Icon name="delete" size={16} />
@@ -121,6 +124,7 @@ function PhotoSlot(slot: PhotoSlotProps) {
 
 function PhotoSlots({
   value,
+  currentPhotos,
   onChange,
   onReject,
 }: ListingPhotosFieldProps & Pick<PhotoSlotProps, 'onReject'>) {
@@ -133,8 +137,8 @@ function PhotoSlots({
           key={index}
           index={index}
           url={value[index]}
-          onUpload={(position, url) => onChange(withPhotoAt(value, position, url))}
-          onRemove={(position) => onChange(withoutPhotoAt(value, position))}
+          onUpload={(position, url) => onChange(withPhotoAt(currentPhotos(), position, url))}
+          onRemove={(position) => onChange(withoutPhotoAt(currentPhotos(), position))}
           onReject={onReject}
         />
       ))}

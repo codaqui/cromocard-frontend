@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/lib/api-error';
@@ -18,11 +18,15 @@ const png = (name: string, bytes = 1024) =>
 
 function Field({ initial }: { initial: string[] }) {
   const [photos, setPhotos] = useState(initial);
+  const latest = useRef(initial);
   const change = (value: string[]) => {
+    latest.current = value;
     onChange(value);
     setPhotos(value);
   };
-  return <ListingPhotosField value={photos} onChange={change} />;
+  return (
+    <ListingPhotosField value={photos} currentPhotos={() => latest.current} onChange={change} />
+  );
 }
 
 function renderField(initial: string[] = []) {
@@ -49,6 +53,34 @@ describe('ListingPhotosField', () => {
 
     await vi.waitFor(() => expect(onChange).toHaveBeenCalledWith([urlOf('frente.png')]));
     expect(screen.getByText('Foto 1 Carregada')).toBeInTheDocument();
+  });
+
+  it('R8: a frente e o verso enviados ao mesmo tempo ficam os dois no formulário', async () => {
+    const pending: ((name: string) => void)[] = [];
+    vi.mocked(listingsApi.uploadPhoto).mockImplementation(
+      (file) =>
+        new Promise((resolve) => {
+          pending.push(() => resolve({ key: file.name, url: urlOf(file.name) }));
+        }),
+    );
+    renderField();
+
+    await userEvent.upload(screen.getByLabelText('Enviar Foto Frontal'), png('frente.png'));
+    await userEvent.upload(screen.getByLabelText('Enviar Foto do Verso'), png('verso.png'));
+    pending.forEach((resolveUpload) => resolveUpload(''));
+
+    await vi.waitFor(() =>
+      expect(onChange).toHaveBeenLastCalledWith([urlOf('frente.png'), urlOf('verso.png')]),
+    );
+  });
+
+  it('envia de novo o mesmo arquivo depois de removê-lo', async () => {
+    renderField();
+    const input = screen.getByLabelText('Enviar Foto Frontal');
+
+    await userEvent.upload(input, png('frente.png'));
+
+    await vi.waitFor(() => expect(input).toHaveValue(''));
   });
 
   it('R3: com os 2 espaços preenchidos, abre mais espaços até 4', () => {
