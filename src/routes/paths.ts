@@ -2,6 +2,7 @@ import type { UserRole } from '@/types/authenticated-user';
 
 export const paths = {
   home: '/',
+  dashboard: '/inicio',
   login: '/login',
   googleLogin: '/login/google',
   register: '/cadastro',
@@ -56,8 +57,8 @@ export const paths = {
 } as const;
 
 export const homePathByRole: Record<UserRole, string> = {
-  CUSTOMER: paths.profile,
-  SELLER: paths.profile,
+  CUSTOMER: paths.dashboard,
+  SELLER: paths.dashboard,
   ADMIN: paths.backoffice.dashboard,
 };
 

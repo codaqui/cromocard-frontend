@@ -57,6 +57,10 @@ export function priceLabelOf({ status }: Pick<CollectionCardItem, 'status'>): st
 export const collectionLabels = {
   greeting: (firstName: string) => `Olá, ${firstName}`,
   memberSince: (since: string) => `Colecionador desde ${since}`,
+  eyebrow: 'Minha coleção',
+  averageProgress: (percent: string) => `${percent} de completude média`,
+  emptyTitle: 'Sua coleção ainda está vazia',
+  emptyMessage: 'Adicione o primeiro álbum para acompanhar suas cartas por aqui.',
   activeAlbums: (count: number) => (count === 1 ? '1 álbum ativo' : `${count} álbuns ativos`),
   variation: (variation: string) => `${variation} em 30 dias`,
   featuredAlbum: (title: string) => `Álbum em destaque: ${title}`,
