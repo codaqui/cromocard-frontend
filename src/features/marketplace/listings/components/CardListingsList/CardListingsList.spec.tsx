@@ -3,13 +3,18 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/lib/api-error';
+import { api } from '@/lib/http';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
+import { charizard } from '../../test/listingsFixtures';
 import { listingsApi } from '../../listings.api';
 import type { ListingSummary } from '../../listings.types';
 import { CardListingsList } from './CardListingsList';
 
-vi.mock('../../listings.api', () => ({ listingsApi: { listByCard: vi.fn() } }));
+vi.mock('../../listings.api', () => ({
+  listingsApi: { listByCard: vi.fn(), getEligibility: vi.fn() },
+}));
+vi.mock('@/lib/http', () => ({ api: { post: vi.fn(() => new Promise(() => {})) } }));
 
 const CARD_ID = 'card-1';
 
@@ -151,5 +156,28 @@ describe('CardListingsList', () => {
     const row = (await screen.findByText('?')).closest('li') as HTMLElement;
 
     expect(within(row).getByText('—')).toBeVisible();
+  });
+
+  it('R9: pelo perfil da carta, sem conta pronta, abre o aviso e leva à Stripe', async () => {
+    vi.mocked(listingsApi.listByCard).mockResolvedValue(pageOf([], 1, 0));
+    vi.mocked(listingsApi.getEligibility).mockResolvedValue({
+      canCreate: false,
+      stripeAccountReady: false,
+      hasPrimaryAddress: true,
+    });
+    renderWithProviders({
+      initialPath: '/',
+      routes: [
+        {
+          path: '/',
+          element: <CardListingsList cardId={CARD_ID} count={0} listingCard={charizard} />,
+        },
+      ],
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Anunciar esta carta' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Conectar conta Stripe' }));
+
+    expect(vi.mocked(api).post.mock.calls[0]?.[0]).toContain('onboarding-link');
   });
 });

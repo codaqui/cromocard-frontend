@@ -30,5 +30,4 @@ describe('router', () => {
     expect(leafPath('/anuncios/a1')).toBe('/anuncios/:id');
     expect(requiresLogin('/anuncios/a1')).toBe(false);
   });
-
 });

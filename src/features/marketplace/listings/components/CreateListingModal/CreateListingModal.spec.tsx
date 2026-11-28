@@ -70,6 +70,24 @@ describe('CreateListingModal', () => {
     );
   });
 
+  it('CA5: publica com a foto enviada, na ordem', async () => {
+    const url = 'http://localhost:3000/uploads/listings/seller-1/frente.png';
+    vi.mocked(listingsApi.uploadPhoto).mockResolvedValue({ key: 'frente.png', url });
+    renderModal();
+    await userEvent.upload(
+      screen.getByLabelText('Enviar Foto Frontal'),
+      new File(['x'], 'frente.png', { type: 'image/png' }),
+    );
+    await screen.findByText('Foto 1 Carregada');
+    await fillListing('10,00');
+    await publish();
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ photoUrls: [url] }),
+      expect.anything(),
+    );
+  });
+
   it('CA4: preço zerado mostra a mensagem e não publica', async () => {
     renderModal();
     await fillListing('0');
