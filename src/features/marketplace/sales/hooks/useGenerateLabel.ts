@@ -27,10 +27,7 @@ export function useGenerateLabel(saleId: string) {
   const [agencyId, setAgencyId] = useState('');
   const [label, setLabel] = useState<GeneratedLabel | null>(null);
 
-  const generate = () => {
-    if (purchase.isPending) return;
-    purchase.mutate(agencyId || undefined, { onSuccess: setLabel });
-  };
+  const generate = () => purchase.mutate(agencyId || undefined, { onSuccess: setLabel });
 
   return {
     agencyId,

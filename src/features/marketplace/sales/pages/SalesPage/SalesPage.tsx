@@ -54,6 +54,11 @@ function NoSales() {
         reasonId={reasonId}
         onConnectAccount={() => onboarding.mutate()}
       />
+      {!canPublish && (
+        <p id={reasonId} className={styles.reason}>
+          {NOT_READY_REASON}
+        </p>
+      )}
     </EmptyState>
   );
 }

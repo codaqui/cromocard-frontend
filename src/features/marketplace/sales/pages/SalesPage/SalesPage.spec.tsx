@@ -41,6 +41,19 @@ const fourSales = [
   saleWith({ id: 's4', code: 87990, status: 'COMPLETED', createdAt: '2026-10-28T15:00:00Z' }),
 ];
 
+const emptyPage = () =>
+  salesPageWith([], {
+    counts: { PAID: 0, SHIPPED: 0, DELIVERED: 0, CANCELED: 0 },
+    summary: {
+      awaitingShipment: 0,
+      inTransit: 0,
+      inTransitCarriers: [],
+      deliveredThisMonth: 0,
+      deliveredThisWeek: 0,
+      retainedAmount: '0.00',
+    },
+  });
+
 function renderPage() {
   return renderWithProviders({
     user: { id: 'elisa', role: 'SELLER' },
@@ -155,6 +168,28 @@ describe('SalesPage (CCD109)', () => {
     expect(await screen.findByRole('dialog', { name: 'Detalhes do pedido' })).toBeVisible();
   });
 
+  it('a venda cancelada fica sem ação, e a enviada sem link de rastreio abre os detalhes', async () => {
+    const sales = [
+      saleWith({ id: 'c1', code: 87001, status: 'CANCELED' }),
+      saleWith({
+        id: 'e1',
+        code: 87002,
+        status: 'SHIPPED',
+        trackingCode: 'AA1',
+        trackingUrl: null,
+      }),
+    ];
+    api.getWithMeta.mockResolvedValue(asResponse(salesPageWith(sales)));
+    renderPage();
+
+    await screen.findByRole('table', { name: 'Vendas' });
+    expect(within(rows()[0] as HTMLElement).queryByRole('button')).toBeNull();
+    expect(within(rows()[0] as HTMLElement).queryByRole('link')).toBeNull();
+    expect(
+      within(rows()[1] as HTMLElement).getByRole('button', { name: 'Ver detalhes' }),
+    ).toBeVisible();
+  });
+
   it('CA15: trocar de aba e de período pede a lista de novo, da primeira página', async () => {
     api.getWithMeta.mockResolvedValue(asResponse(salesPageWith(fourSales)));
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -203,18 +238,7 @@ describe('SalesPage (CCD109)', () => {
   });
 
   it('CA9: o vendedor sem vendas vê o estado vazio com "Criar anúncio"', async () => {
-    const empty = salesPageWith([], {
-      counts: { PAID: 0, SHIPPED: 0, DELIVERED: 0, CANCELED: 0 },
-      summary: {
-        awaitingShipment: 0,
-        inTransit: 0,
-        inTransitCarriers: [],
-        deliveredThisMonth: 0,
-        deliveredThisWeek: 0,
-        retainedAmount: '0.00',
-      },
-    });
-    api.getWithMeta.mockResolvedValue(asResponse(empty));
+    api.getWithMeta.mockResolvedValue(asResponse(emptyPage()));
     renderPage();
 
     expect(
@@ -224,6 +248,44 @@ describe('SalesPage (CCD109)', () => {
     ).toBeVisible();
     expect(screen.getByRole('button', { name: 'Criar anúncio' })).toBeVisible();
     expect(screen.queryByRole('region', { name: 'Valor retido' })).toBeNull();
+  });
+
+  it('CA9: sem conta de recebimento pronta, o "Criar anúncio" do estado vazio fica desabilitado com o motivo', async () => {
+    api.get.mockResolvedValue({ status: 'NOT_CONNECTED', pendingReason: null });
+    api.getWithMeta.mockResolvedValue(asResponse(emptyPage()));
+    renderPage();
+
+    const create = await screen.findByRole('button', { name: 'Criar anúncio' });
+    expect(create).toBeDisabled();
+    expect(create).toHaveAccessibleDescription(
+      'Conecte sua conta de recebimento para publicar anúncios',
+    );
+  });
+
+  it('CA9: se a conta deixou de estar pronta, o "Criar anúncio" leva para conectar a conta Stripe', async () => {
+    api.get.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === '/me/listings/eligibility'
+          ? { stripeAccountReady: false, hasPrimaryAddress: true }
+          : { status: 'READY', pendingReason: null },
+      ),
+    );
+    api.post.mockResolvedValue({ url: 'https://connect.stripe.com/setup/e/acct_1/abc' });
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    api.getWithMeta.mockResolvedValue(asResponse(emptyPage()));
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderPage();
+
+    const create = await screen.findByRole('button', { name: 'Criar anúncio' });
+    await vi.waitFor(() => expect(create).toBeEnabled());
+    await user.click(create);
+    await user.click(await screen.findByRole('button', { name: 'Conectar conta Stripe' }));
+
+    await vi.waitFor(() =>
+      expect(assign).toHaveBeenCalledWith('https://connect.stripe.com/setup/e/acct_1/abc'),
+    );
+    vi.unstubAllGlobals();
   });
 
   it('CA9: mostra o carregamento e, com a falha, o erro com "Tentar de novo"', async () => {
