@@ -8,6 +8,7 @@ import type {
   Card,
   CardDuplicate,
   CardDuplicatesParams,
+  DefaultCategoryBack,
   CatalogSummary,
   CatalogReference,
   Category,
@@ -26,6 +27,7 @@ const ALBUMS_PATH = `${BASE_PATH}/albums`;
 const CARDS_PATH = `${BASE_PATH}/cards`;
 const CATEGORIES_PATH = `${BASE_PATH}/categories`;
 const UPLOADS_PATH = '/uploads';
+const DEFAULT_CATEGORIES_PATH = '/admin/settings/default-categories';
 
 const itemPathByKind: Record<CatalogItemKind, string> = {
   card: CARDS_PATH,
@@ -66,6 +68,7 @@ export const catalogApi = {
 
   listRarities: () => api.get<CatalogReference[]>(`${BASE_PATH}/rarities`),
   listLanguages: () => api.get<CatalogReference[]>(`${BASE_PATH}/languages`),
+  listDefaultCategories: () => api.get<DefaultCategoryBack[]>(DEFAULT_CATEGORIES_PATH),
 
   deleteItem: (kind: CatalogItemKind, id: string) => api.delete(`${itemPathByKind[kind]}/${id}`),
   uploadImage: (folder: UploadFolder, file: File) =>

@@ -104,6 +104,12 @@ describe('catalogApi: cartas', () => {
     ]);
   });
 
+  it('CCD106 L13: busca o verso padrão nas categorias padrão', () => {
+    void catalogApi.listDefaultCategories();
+
+    expect(callsOf('get')[0]).toEqual(['/admin/settings/default-categories']);
+  });
+
   it('CCD106 L12: publica o rascunho enviando os campos do formulário', () => {
     void catalogApi.publishCard('card-1', cardInput);
 

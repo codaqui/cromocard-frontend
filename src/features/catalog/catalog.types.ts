@@ -96,6 +96,12 @@ export interface ListCardsParams extends SearchParams {
   status?: CardStatus;
 }
 
+export interface DefaultCategoryBack {
+  id: string;
+  name: string;
+  backImageUrl: string | null;
+}
+
 export interface CardDuplicate {
   id: string;
   name: string;

@@ -28,6 +28,7 @@ export const catalogKeys = {
   summary: () => [...catalogKeys.lists(), 'summary'] as const,
   rarities: () => [...catalogKeys.all, 'rarities'] as const,
   languages: () => [...catalogKeys.all, 'languages'] as const,
+  defaultCategories: () => [...catalogKeys.all, 'default-categories'] as const,
   uploads: () => [...catalogKeys.all, 'upload'] as const,
   duplicates: (params: CardDuplicatesParams) => [...catalogKeys.all, 'duplicates', params] as const,
 };
@@ -77,6 +78,13 @@ export function useBulkDeleteCards() {
 
 export function useRarities() {
   return useQuery({ queryKey: catalogKeys.rarities(), queryFn: catalogApi.listRarities });
+}
+
+export function useDefaultCategoryBacks() {
+  return useQuery({
+    queryKey: catalogKeys.defaultCategories(),
+    queryFn: catalogApi.listDefaultCategories,
+  });
 }
 
 export function useLanguages() {

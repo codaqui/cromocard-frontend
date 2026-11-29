@@ -1,7 +1,5 @@
-import { type DefaultCategory, useDefaultCategories } from '@/features/admin';
-
-import { useCategoriesList } from '../catalog.queries';
-import type { Category } from '../catalog.types';
+import { useCategoriesList, useDefaultCategoryBacks } from '../catalog.queries';
+import type { Category, DefaultCategoryBack } from '../catalog.types';
 import type { ImageFallback } from '../components/ImageUploadField/ImageUploadField';
 
 const OPTIONS_PAGE = { page: 1, pageSize: 100 };
@@ -9,7 +7,7 @@ const OPTIONS_PAGE = { page: 1, pageSize: 100 };
 interface DefaultBackSource {
   categoryId: string;
   categories: Pick<Category, 'id' | 'parentCategoryId'>[];
-  defaults: Pick<DefaultCategory, 'id' | 'name' | 'backImageUrl'>[];
+  defaults: DefaultCategoryBack[];
 }
 
 function selfAndAncestorsOf({ categoryId, categories }: DefaultBackSource): string[] {
@@ -36,6 +34,6 @@ export function defaultBackOf(source: DefaultBackSource): ImageFallback | undefi
 
 export function useDefaultBack(categoryId: string): ImageFallback | undefined {
   const categories = useCategoriesList(OPTIONS_PAGE).data?.data ?? [];
-  const defaults = useDefaultCategories().data ?? [];
+  const defaults = useDefaultCategoryBacks().data ?? [];
   return defaultBackOf({ categoryId, categories, defaults });
 }

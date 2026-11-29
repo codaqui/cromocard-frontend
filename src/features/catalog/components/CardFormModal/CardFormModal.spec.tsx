@@ -26,6 +26,7 @@ vi.mock('../../catalog.api', () => ({
     updateCard: vi.fn(),
     publishCard: vi.fn(),
     findCardDuplicates: vi.fn(),
+    listDefaultCategories: vi.fn(),
     uploadImage: vi.fn(),
     listAlbums: vi.fn(),
     listCategories: vi.fn(),
@@ -35,12 +36,6 @@ vi.mock('../../catalog.api', () => ({
 }));
 
 const DEFAULT_BACK_URL = 'https://hml-api.cromocard.com.br/uploads/cards/verso_pokemon.png';
-
-vi.mock('@/features/admin', () => ({
-  useDefaultCategories: () => ({
-    data: [{ id: cardCategory.id, name: 'Pokémon', backImageUrl: DEFAULT_BACK_URL }],
-  }),
-}));
 
 vi.mock('../../catalog.image', async (importOriginal) => ({
   ...(await importOriginal<typeof CatalogImage>()),
@@ -100,6 +95,9 @@ describe('CardFormModal', () => {
     vi.mocked(catalogApi.updateCard).mockReset().mockResolvedValue(card);
     vi.mocked(catalogApi.publishCard).mockReset().mockResolvedValue(card);
     vi.mocked(catalogApi.findCardDuplicates).mockReset().mockResolvedValue([]);
+    vi.mocked(catalogApi.listDefaultCategories).mockResolvedValue([
+      { id: cardCategory.id, name: 'Pokémon', backImageUrl: DEFAULT_BACK_URL },
+    ]);
     vi.mocked(catalogApi.uploadImage)
       .mockReset()
       .mockResolvedValue({ key: 'cards/nova.webp', url: FRONT_IMAGE_URL });
