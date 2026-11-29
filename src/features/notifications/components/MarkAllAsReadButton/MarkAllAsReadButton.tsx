@@ -2,7 +2,7 @@ import { Icon } from '@/components/Icon/Icon';
 import { Toast } from '@/components/Toast/Toast';
 
 import { useMarkAllWithUndo } from '../../hooks/useCentralActions';
-import { notificationsTexts as t } from '../../notifications.labels';
+import { notificationsTexts } from '../../notifications.labels';
 
 interface MarkAllAsReadButtonProps {
   className?: string;
@@ -15,7 +15,7 @@ export function MarkAllAsReadButton({ className, unread }: MarkAllAsReadButtonPr
     <>
       <button type="button" className={className} disabled={!unread} onClick={markAllAsRead}>
         <Icon name="doneAll" size={20} />
-        {t.markAllAsRead}
+        {notificationsTexts.markAllAsRead}
       </button>
       <Toast
         message={feedback?.message ?? null}

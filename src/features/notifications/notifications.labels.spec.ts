@@ -7,6 +7,7 @@ describe('typeLabelOf', () => {
     { type: 'GLOBAL', label: 'Aviso da plataforma', action: 'Ver' },
     { type: 'NEW_MESSAGE', label: 'Nova mensagem', action: 'Responder' },
     { type: 'CATALOG_REQUEST', label: 'Solicitação ao catálogo', action: 'Ver no Catálogo' },
+    { type: 'SELLER_PENDING', label: 'Cadastro de vendedor', action: 'Ver cadastro' },
     { type: 'SELLER_REVIEW', label: 'Cadastro de vendedor', action: 'Ver cadastro' },
     { type: 'USER_WARNED', label: 'Advertência', action: 'Ver' },
   ])('$type vira "$label"', ({ type, label, action }) => {
@@ -22,5 +23,19 @@ describe('notificationsTexts.markedAsRead', () => {
   it('CA4: diz quantas foram marcadas, no singular e no plural', () => {
     expect(notificationsTexts.markedAsRead(1)).toBe('1 notificação marcada como lida');
     expect(notificationsTexts.markedAsRead(5)).toBe('5 notificações marcadas como lidas');
+  });
+});
+
+describe('contagens no singular e no plural', () => {
+  it('uma notificação fica no singular', () => {
+    expect(notificationsTexts.unread(1)).toBe('1 Não Lida');
+    expect(notificationsTexts.bellNew(1)).toBe('1 nova');
+    expect(notificationsTexts.bellLabel(1)).toBe('Notificações, 1 não lida');
+  });
+
+  it('zero ou mais de uma fica no plural', () => {
+    expect(notificationsTexts.unread(0)).toBe('0 Não Lidas');
+    expect(notificationsTexts.bellNew(3)).toBe('3 novas');
+    expect(notificationsTexts.bellLabel(3)).toBe('Notificações, 3 não lidas');
   });
 });

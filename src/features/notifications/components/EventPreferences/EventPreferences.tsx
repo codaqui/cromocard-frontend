@@ -2,7 +2,7 @@ import { Icon } from '@/components/Icon/Icon';
 import { Switch } from '@/components/Switch/Switch';
 
 import type { Channel } from '../../hooks/usePreferencesDraft';
-import { eventGroups, settingsTexts as t } from '../../notifications.labels';
+import { eventGroups, settingsTexts } from '../../notifications.labels';
 import type { NotificationEvent, NotificationPreferences } from '../../notifications.types';
 import styles from './EventPreferences.module.css';
 
@@ -48,8 +48,8 @@ function EventRow({ item, ...props }: EventPreferencesProps & { item: EventItem 
         <p className={styles.hint}>{item.hint}</p>
       </div>
       <div className={styles.switches}>
-        <SwitchCell item={item} channel="inApp" column={t.inAppColumn} {...props} />
-        <SwitchCell item={item} channel="email" column={t.emailColumn} {...props} />
+        <SwitchCell item={item} channel="inApp" column={settingsTexts.inAppColumn} {...props} />
+        <SwitchCell item={item} channel="email" column={settingsTexts.emailColumn} {...props} />
       </div>
     </li>
   );
@@ -83,13 +83,13 @@ export function EventPreferences(props: EventPreferencesProps) {
       <div className={styles.header}>
         <div>
           <h2 id="events-title" className={styles.title}>
-            {t.eventsTitle}
+            {settingsTexts.eventsTitle}
           </h2>
-          <p className={styles.hint}>{t.eventsHint}</p>
+          <p className={styles.hint}>{settingsTexts.eventsHint}</p>
         </div>
         <div className={styles.columns} aria-hidden="true">
-          <span>{t.inAppColumn}</span>
-          <span>{t.emailColumn}</span>
+          <span>{settingsTexts.inAppColumn}</span>
+          <span>{settingsTexts.emailColumn}</span>
         </div>
       </div>
       {eventGroups.map((group) => (

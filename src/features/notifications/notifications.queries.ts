@@ -55,6 +55,8 @@ export function useNotificationPreferences() {
   return useQuery({
     queryKey: notificationsKeys.preferences(),
     queryFn: notificationsApi.getPreferences,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
   });
 }
 

@@ -1,9 +1,10 @@
 import { Link } from 'react-router';
 
+import { Button } from '@/components/Button/Button';
 import { Icon } from '@/components/Icon/Icon';
 import { paths } from '@/routes/paths';
 
-import { settingsTexts as t } from '../../notifications.labels';
+import { settingsTexts } from '../../notifications.labels';
 import styles from './SettingsHeader.module.css';
 
 interface SettingsHeaderProps {
@@ -13,7 +14,7 @@ interface SettingsHeaderProps {
 }
 
 function Breadcrumb() {
-  const [home, account, current] = t.breadcrumb;
+  const [home, account, current] = settingsTexts.breadcrumb;
   return (
     <nav aria-label="Trilha" className={styles.breadcrumb}>
       <Link to={paths.home}>
@@ -28,6 +29,20 @@ function Breadcrumb() {
   );
 }
 
+function RestoreButton({ isRestoring, onRestore }: Omit<SettingsHeaderProps, 'activeChannels'>) {
+  return (
+    <Button
+      variant="secondary"
+      className={styles.restore}
+      disabled={isRestoring}
+      onClick={onRestore}
+    >
+      <Icon name="restartAlt" size={16} />
+      {settingsTexts.restore}
+    </Button>
+  );
+}
+
 export function SettingsHeader({ activeChannels, isRestoring, onRestore }: SettingsHeaderProps) {
   return (
     <header className={styles.wrapper}>
@@ -35,19 +50,16 @@ export function SettingsHeader({ activeChannels, isRestoring, onRestore }: Setti
       <div className={styles.hero}>
         <div className={styles.intro}>
           <p className={styles.chips}>
-            <span className={styles.chip}>{t.eyebrow}</span>
+            <span className={styles.chip}>{settingsTexts.eyebrow}</span>
             <span className={styles.activeChip}>
               <span className={styles.dot} aria-hidden="true" />
-              {t.activeChannels(activeChannels)}
+              {settingsTexts.activeChannels(activeChannels)}
             </span>
           </p>
-          <h1 className={styles.title}>{t.title}</h1>
-          <p className={styles.description}>{t.description}</p>
+          <h1 className={styles.title}>{settingsTexts.title}</h1>
+          <p className={styles.description}>{settingsTexts.description}</p>
         </div>
-        <button type="button" className={styles.restore} disabled={isRestoring} onClick={onRestore}>
-          <Icon name="restartAlt" size={16} />
-          {t.restore}
-        </button>
+        <RestoreButton isRestoring={isRestoring} onRestore={onRestore} />
       </div>
     </header>
   );

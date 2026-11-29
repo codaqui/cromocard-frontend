@@ -3,7 +3,7 @@ import { useCallback, useId, useState } from 'react';
 import { Icon } from '@/components/Icon/Icon';
 import { useDismiss } from '@/hooks/useDismiss';
 
-import { notificationsTexts as t } from '../../notifications.labels';
+import { notificationsTexts } from '../../notifications.labels';
 import { useNotifications } from '../../notifications.queries';
 import { BELL_LIMIT, BellPanel } from './BellPanel';
 import styles from './NotificationBell.module.css';
@@ -21,7 +21,7 @@ function BellButton({ className, unread, isOpen, panelId, onToggle }: BellButton
     <button
       type="button"
       className={className}
-      aria-label={t.bellLabel(unread)}
+      aria-label={notificationsTexts.bellLabel(unread)}
       aria-haspopup="dialog"
       aria-expanded={isOpen}
       aria-controls={isOpen ? panelId : undefined}

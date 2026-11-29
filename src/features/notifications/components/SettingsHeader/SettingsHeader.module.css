@@ -92,21 +92,12 @@
   font-size: var(--font-size-md);
 }
 
-.restore {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+.hero .restore {
+  min-height: auto;
   padding: var(--space-2) var(--space-4);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-high);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  cursor: pointer;
+  border-color: transparent;
 }
 
-.restore:disabled {
+.hero .restore:disabled {
   opacity: var(--opacity-disabled-cta);
 }

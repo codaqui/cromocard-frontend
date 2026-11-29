@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import type { ToastAction } from '@/components/Toast/Toast';
 
-import { notificationsTexts as t } from '../notifications.labels';
+import { notificationsTexts } from '../notifications.labels';
 import {
   useClearNotifications,
   useMarkAllAsRead,
@@ -25,7 +25,7 @@ export function useFeedback() {
     succeed: (message: string, action?: ToastAction) =>
       setFeedback({ message, tone: 'success', action }),
     inform: (message: string) => setFeedback({ message, tone: 'warning' }),
-    fail: () => setFeedback({ message: t.actionError, tone: 'danger' }),
+    fail: () => setFeedback({ message: notificationsTexts.actionError, tone: 'danger' }),
   };
 }
 
@@ -39,7 +39,10 @@ export function useMarkAllWithUndo() {
   };
   const offerUndo = ({ ids }: { ids: string[] }) => {
     if (ids.length > 0)
-      succeed(t.markedAsRead(ids.length), { label: t.undo, onClick: () => undo(ids) });
+      succeed(notificationsTexts.markedAsRead(ids.length), {
+        label: notificationsTexts.undo,
+        onClick: () => undo(ids),
+      });
   };
   return {
     feedback,
@@ -59,9 +62,13 @@ export function useClearCentral(total?: number) {
     confirming,
     isPending,
     cancel: close,
-    request: () => (total === 0 ? inform(t.alreadyEmpty) : setConfirming(true)),
+    request: () => (total === 0 ? inform(notificationsTexts.alreadyEmpty) : setConfirming(true)),
     confirm: () =>
-      clearAll(undefined, { onSuccess: () => succeed(t.cleared), onError: fail, onSettled: close }),
+      clearAll(undefined, {
+        onSuccess: () => succeed(notificationsTexts.cleared),
+        onError: fail,
+        onSettled: close,
+      }),
   };
 }
 
@@ -72,6 +79,6 @@ export function useRemoveWithFeedback() {
     feedback,
     dismiss,
     remove: ({ id }: Notification) =>
-      remove(id, { onSuccess: () => succeed(t.removed), onError: fail }),
+      remove(id, { onSuccess: () => succeed(notificationsTexts.removed), onError: fail }),
   };
 }

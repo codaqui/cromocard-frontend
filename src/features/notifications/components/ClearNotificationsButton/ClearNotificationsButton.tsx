@@ -3,7 +3,7 @@ import { Icon } from '@/components/Icon/Icon';
 import { Toast } from '@/components/Toast/Toast';
 
 import { useClearCentral } from '../../hooks/useCentralActions';
-import { notificationsTexts as t } from '../../notifications.labels';
+import { notificationsTexts } from '../../notifications.labels';
 
 interface ClearNotificationsButtonProps {
   className?: string;
@@ -17,10 +17,10 @@ function ClearFeedback({ clear }: { clear: ClearCentral }) {
     <>
       <ConfirmDialog
         open={clear.confirming}
-        title={t.clearTitle}
-        message={t.clearMessage}
-        confirmLabel={t.clearNotifications}
-        cancelLabel={t.cancel}
+        title={notificationsTexts.clearTitle}
+        message={notificationsTexts.clearMessage}
+        confirmLabel={notificationsTexts.clearNotifications}
+        cancelLabel={notificationsTexts.cancel}
         tone="danger"
         isConfirming={clear.isPending}
         onConfirm={clear.confirm}
@@ -47,7 +47,7 @@ export function ClearNotificationsButton({ className, total }: ClearNotification
         onClick={clear.request}
       >
         <Icon name="delete" size={20} />
-        {t.clearNotifications}
+        {notificationsTexts.clearNotifications}
       </button>
       <ClearFeedback clear={clear} />
     </>

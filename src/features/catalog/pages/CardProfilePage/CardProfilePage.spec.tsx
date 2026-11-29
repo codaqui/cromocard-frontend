@@ -49,10 +49,11 @@ const listings = [
 const customer: AuthenticatedUser = { id: 'u1', role: 'CUSTOMER' };
 const seller: AuthenticatedUser = { id: 'u2', role: 'SELLER' };
 
-function renderPage(user: AuthenticatedUser | null = null) {
+function renderPage(user: AuthenticatedUser | null = null, initialState?: unknown) {
   return renderWithProviders({
     user,
     initialPath: `/cartas/${CARD_ID}`,
+    initialState,
     routes: [
       { path: '/cartas/:id', element: <CardProfilePage /> },
       { path: '/login', element: <p>Tela de login</p> },
@@ -206,6 +207,21 @@ describe('CardProfilePage', () => {
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'Carta não encontrada' })).toBeVisible();
+  });
+
+  it('CCD053 CA5: carta excluída aberta por uma notificação avisa que o conteúdo não está mais disponível', async () => {
+    vi.mocked(api).get.mockRejectedValue(
+      new ApiError({ status: 404, code: 'CARD_NOT_FOUND', message: 'Carta não encontrada' }),
+    );
+    renderPage(customer, { fromNotification: true });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Este conteúdo não está mais disponível.' }),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Voltar para as notificações' })).toHaveAttribute(
+      'href',
+      '/notificacoes',
+    );
   });
 
   it('mostra o erro quando a API falha', async () => {

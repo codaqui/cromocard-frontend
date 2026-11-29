@@ -1,9 +1,10 @@
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { Icon } from '@/components/Icon/Icon';
 import type { IconName } from '@/components/Icon/icon-paths';
 import { useDismiss } from '@/hooks/useDismiss';
+import { useMenuKeyboard } from '@/hooks/useMenuKeyboard';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
 
@@ -51,13 +52,13 @@ function SettingsLink({ close }: { close: () => void }) {
   );
 }
 
-function MenuList({ id, isRead, onMarkAsRead, onRemove, close }: MenuListProps) {
+function MenuItems({ isRead, onMarkAsRead, onRemove, close }: Omit<MenuListProps, 'id'>) {
   const closeThen = (action: () => void) => () => {
     close();
     action();
   };
   return (
-    <div id={id} role="menu" className={styles.menu}>
+    <>
       {!isRead && (
         <MenuButton
           icon="check"
@@ -73,6 +74,16 @@ function MenuList({ id, isRead, onMarkAsRead, onRemove, close }: MenuListProps) 
         danger
         onClick={closeThen(onRemove)}
       />
+    </>
+  );
+}
+
+function MenuList({ id, ...items }: MenuListProps) {
+  const menuRef = useRef<HTMLDivElement>(null);
+  const onKeyDown = useMenuKeyboard(menuRef);
+  return (
+    <div ref={menuRef} id={id} role="menu" className={styles.menu} onKeyDown={onKeyDown}>
+      <MenuItems {...items} />
     </div>
   );
 }

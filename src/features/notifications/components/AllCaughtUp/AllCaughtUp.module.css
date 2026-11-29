@@ -13,8 +13,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3.5rem;
-  height: 3.5rem;
+  width: var(--size-avatar-lg);
+  height: var(--size-avatar-lg);
   border-radius: var(--radius-pill);
   background: var(--color-success-soft);
   color: var(--color-success);

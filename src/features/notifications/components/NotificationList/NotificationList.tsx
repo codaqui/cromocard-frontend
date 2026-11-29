@@ -1,12 +1,15 @@
 import { Button } from '@/components/Button/Button';
 
 import { groupByDay, type NotificationGroup } from '../../notifications.format';
-import { notificationsTexts as t } from '../../notifications.labels';
+import { notificationsTexts } from '../../notifications.labels';
 import type { Notification } from '../../notifications.types';
 import { NotificationItem } from '../NotificationItem/NotificationItem';
 import styles from './NotificationList.module.css';
 
-const GROUP_TITLES: Record<NotificationGroup, string> = { TODAY: t.today, EARLIER: t.earlier };
+const GROUP_TITLES: Record<NotificationGroup, string> = {
+  TODAY: notificationsTexts.today,
+  EARLIER: notificationsTexts.earlier,
+};
 
 interface NotificationListProps {
   items: Notification[];
@@ -37,7 +40,7 @@ interface LoadMoreProps {
 export function LoadMore({ isLoading, onClick }: LoadMoreProps) {
   return (
     <Button variant="secondary" className={styles.loadMore} disabled={isLoading} onClick={onClick}>
-      {t.loadMore}
+      {notificationsTexts.loadMore}
     </Button>
   );
 }

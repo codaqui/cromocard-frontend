@@ -40,16 +40,16 @@ export interface GroupedItems<T> {
   items: T[];
 }
 
-const shownIn = (group: NotificationGroup, item: DatedItem) => group === 'EARLIER' || !item.isRead;
+/** HOJE mostra só as não lidas de hoje; as lidas, inclusive as de hoje, ficam em ANTERIORES (CCD053 R19, CCD054 R12). */
+const groupFor = (item: DatedItem, now: Date): NotificationGroup =>
+  !item.isRead && groupOf(item.createdAt, now) === 'TODAY' ? 'TODAY' : 'EARLIER';
 
 export function groupByDay<T extends DatedItem>(
   items: readonly T[],
   now = new Date(),
 ): GroupedItems<T>[] {
-  const belongs = (group: NotificationGroup) => (item: T) =>
-    groupOf(item.createdAt, now) === group && shownIn(group, item);
   return (['TODAY', 'EARLIER'] as const)
-    .map((group) => ({ group, items: items.filter(belongs(group)) }))
+    .map((group) => ({ group, items: items.filter((item) => groupFor(item, now) === group) }))
     .filter(({ items: grouped }) => grouped.length > 0);
 }
 

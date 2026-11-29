@@ -48,14 +48,20 @@ describe('groupByDay', () => {
     expect(groupByDay(items.slice(1), NOW).map(({ group }) => group)).toEqual(['EARLIER']);
   });
 
-  it('CA12: HOJE mostra só as não lidas, e ANTERIORES mostra também as lidas', () => {
+  it('CA12: HOJE mostra só as não lidas, e a lida de hoje vai para ANTERIORES com as outras lidas', () => {
     const readToday = { createdAt: at(28, 9), isRead: true };
     const readYesterday = { createdAt: at(27, 9), isRead: true };
 
     expect(groupByDay([unreadToday, readToday, readYesterday], NOW)).toEqual([
       { group: 'TODAY', items: [unreadToday] },
-      { group: 'EARLIER', items: [readYesterday] },
+      { group: 'EARLIER', items: [readToday, readYesterday] },
     ]);
+  });
+
+  it('CA22 (CCD053): com tudo lido, as notificações de hoje ficam em ANTERIORES', () => {
+    const readToday = { createdAt: at(28, 9), isRead: true };
+
+    expect(groupByDay([readToday], NOW)).toEqual([{ group: 'EARLIER', items: [readToday] }]);
   });
 });
 

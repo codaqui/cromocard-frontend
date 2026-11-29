@@ -12,7 +12,7 @@ import { NotificationTabs } from '../../components/NotificationTabs/Notification
 import { useFavoritesSummary } from '../../favorites/favorites.queries';
 import { useRemoveWithFeedback } from '../../hooks/useCentralActions';
 import { useOpenNotification } from '../../hooks/useOpenNotification';
-import { notificationsTexts as t } from '../../notifications.labels';
+import { notificationsTexts } from '../../notifications.labels';
 import { useNotifications } from '../../notifications.queries';
 import type { NotificationFilter } from '../../notifications.types';
 import styles from './NotificationsPage.module.css';
@@ -30,26 +30,41 @@ function RemovedToast({ removal }: { removal: ReturnType<typeof useRemoveWithFee
   );
 }
 
+function CaughtUpNotice() {
+  return (
+    <AllCaughtUp
+      title={notificationsTexts.allCaughtUp}
+      message={notificationsTexts.allCaughtUpHint}
+    />
+  );
+}
+
+function MoreNotifications({ query }: { query: NotificationsQuery }) {
+  if (!query.hasNextPage) return null;
+  return (
+    <LoadMore isLoading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
+  );
+}
+
 function NotificationsContent({ query }: { query: NotificationsQuery }) {
   const { open, markAsRead } = useOpenNotification();
   const removal = useRemoveWithFeedback();
-  if (query.isPending) return <LoadingState message={t.loading} />;
-  if (query.isError) return <ErrorState title={t.loadError} message="" />;
+  if (query.isPending) return <LoadingState message={notificationsTexts.loading} />;
+  if (query.isError) return <ErrorState title={notificationsTexts.loadError} message="" />;
   const items = query.data.pages.flatMap((page) => page.data);
   const allRead = query.data.pages[0]?.meta.counts.UNREAD === 0;
-  if (items.length === 0) return <AllCaughtUp title={t.empty} message={t.emptyHint} />;
+  if (items.length === 0)
+    return <AllCaughtUp title={notificationsTexts.empty} message={notificationsTexts.emptyHint} />;
   return (
     <>
-      {allRead && <AllCaughtUp title={t.allCaughtUp} message={t.allCaughtUpHint} />}
+      {allRead && <CaughtUpNotice />}
       <NotificationList
         items={items}
         onOpen={open}
         onMarkAsRead={markAsRead}
         onRemove={removal.remove}
       />
-      {query.hasNextPage && (
-        <LoadMore isLoading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
-      )}
+      <MoreNotifications query={query} />
       <RemovedToast removal={removal} />
     </>
   );

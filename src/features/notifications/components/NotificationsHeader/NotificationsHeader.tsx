@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { Icon } from '@/components/Icon/Icon';
 import { paths } from '@/routes/paths';
 
-import { notificationsTexts as t } from '../../notifications.labels';
+import { notificationsTexts } from '../../notifications.labels';
 import { ClearNotificationsButton } from '../ClearNotificationsButton/ClearNotificationsButton';
 import { MarkAllAsReadButton } from '../MarkAllAsReadButton/MarkAllAsReadButton';
 import styles from './NotificationsHeader.module.css';
@@ -25,12 +25,12 @@ function HeaderChips({ unread, saved }: HeaderCounts) {
       {unread !== undefined && (
         <li className={styles.unreadChip}>
           <span className={styles.dot} aria-hidden="true" />
-          {t.unread(unread)}
+          {notificationsTexts.unread(unread)}
         </li>
       )}
       <li className={styles.chip}>
         <Icon name="bookmark" size={14} />
-        {t.saved(saved)}
+        {notificationsTexts.saved(saved)}
       </li>
     </ul>
   );
@@ -43,7 +43,7 @@ function HeaderActions({ unread, total, clearable }: Omit<NotificationsHeaderPro
       {clearable && <ClearNotificationsButton className={styles.action} total={total} />}
       <Link to={paths.settings} className={styles.action}>
         <Icon name="tune" size={20} />
-        {t.configureAlerts}
+        {notificationsTexts.configureAlerts}
       </Link>
     </div>
   );
@@ -55,10 +55,10 @@ export function NotificationsHeader({ saved, ...actions }: NotificationsHeaderPr
       <div className={styles.intro}>
         <p className={styles.eyebrow}>
           <Icon name="terminal" size={16} />
-          {t.eyebrow}
+          {notificationsTexts.eyebrow}
         </p>
-        <h1 className={styles.title}>{t.title}</h1>
-        <p className={styles.description}>{t.description}</p>
+        <h1 className={styles.title}>{notificationsTexts.title}</h1>
+        <p className={styles.description}>{notificationsTexts.description}</p>
         <HeaderChips unread={actions.unread} saved={saved} />
       </div>
       <HeaderActions {...actions} />

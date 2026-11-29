@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { Icon } from '@/components/Icon/Icon';
 import { paths } from '@/routes/paths';
 
-import { notificationsTexts as t } from '../../notifications.labels';
+import { notificationsTexts } from '../../notifications.labels';
 import styles from './AllCaughtUp.module.css';
 
 interface AllCaughtUpProps {
@@ -21,7 +21,7 @@ export function AllCaughtUp({ title, message }: AllCaughtUpProps) {
       <p className={styles.message}>{message}</p>
       <Link to={paths.settings} className={styles.link}>
         <Icon name="settings" size={14} />
-        {t.configureAlertsShort}
+        {notificationsTexts.configureAlertsShort}
       </Link>
     </section>
   );
