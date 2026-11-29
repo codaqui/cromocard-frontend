@@ -1,5 +1,6 @@
-import type { BadgeTone } from '@/components/Badge/Badge';
 import type { SelectOption } from '@/components/Select/Select';
+
+import type { ListingTagTone } from './components/ListingTag/ListingTag';
 
 import type {
   CardOption,
@@ -68,11 +69,11 @@ export const sellerListingSortOptions: SelectOption[] = [
 
 interface ListingStatusLabel {
   label: string;
-  tone: BadgeTone;
+  tone: ListingTagTone;
 }
 
 export function sellerListingStatusOf({ status, soldOut }: SellerListing): ListingStatusLabel {
   if (status === 'PAUSED') return { label: 'Pausado', tone: 'warning' };
   if (soldOut) return { label: 'Esgotado', tone: 'danger' };
-  return { label: 'Ativo', tone: 'success' };
+  return { label: 'Ativo', tone: 'positive' };
 }

@@ -1,9 +1,9 @@
-import { Badge } from '@/components/Badge/Badge';
 import { DataTable, type DataTableColumn } from '@/components/DataTable/DataTable';
 
 import { formatListingPrice } from '../../listings.format';
 import { sellerListingStatusOf } from '../../listings.labels';
 import type { SellerListing } from '../../listings.types';
+import { ListingTag } from '../ListingTag/ListingTag';
 import styles from './SellerListingsTable.module.css';
 
 function CardCell({ card }: SellerListing) {
@@ -24,11 +24,7 @@ function CardCell({ card }: SellerListing) {
 
 function StatusCell(listing: SellerListing) {
   const { label, tone } = sellerListingStatusOf(listing);
-  return (
-    <Badge shape="tag" tone={tone}>
-      {label}
-    </Badge>
-  );
+  return <ListingTag tone={tone}>{label}</ListingTag>;
 }
 
 const columns: DataTableColumn<SellerListing>[] = [
@@ -36,7 +32,7 @@ const columns: DataTableColumn<SellerListing>[] = [
   {
     key: 'condition',
     header: 'Condição',
-    render: ({ condition }) => condition && <Badge shape="tag">{condition.name}</Badge>,
+    render: ({ condition }) => condition && <ListingTag>{condition.name}</ListingTag>,
   },
   {
     key: 'price',

@@ -33,7 +33,7 @@ describe('rótulos de Meus Anúncios', () => {
   });
 
   it('R8: mostra Ativo, Esgotado quando ativo sem estoque, e Pausado', () => {
-    expect(sellerListingStatusOf(listing({}))).toEqual({ label: 'Ativo', tone: 'success' });
+    expect(sellerListingStatusOf(listing({}))).toEqual({ label: 'Ativo', tone: 'positive' });
     expect(sellerListingStatusOf(listing({ soldOut: true, availableQuantity: 0 }))).toEqual({
       label: 'Esgotado',
       tone: 'danger',

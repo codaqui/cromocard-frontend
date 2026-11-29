@@ -112,6 +112,7 @@ function ListingsPanel({ filters, listings, meta }: ListingsPanelProps) {
         activeId={filters.tab}
         onChange={filters.changeTab}
         actions={<ListingsToolbar {...filters} />}
+        variant="pills"
       >
         <SellerListingsTable listings={listings} emptyMessage={activeTab?.emptyMessage ?? ''} />
         <ListingsFooter filters={filters} listings={listings} meta={meta} />

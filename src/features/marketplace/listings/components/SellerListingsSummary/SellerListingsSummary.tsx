@@ -1,13 +1,12 @@
-import { Badge, type BadgeTone } from '@/components/Badge/Badge';
-
 import type { SellerListingCounts } from '../../listings.types';
+import { ListingTag, type ListingTagTone } from '../ListingTag/ListingTag';
 import styles from './SellerListingsSummary.module.css';
 
 interface SummaryCardProps {
   label: string;
   value: number;
   note: string;
-  tone: BadgeTone;
+  tone: ListingTagTone;
 }
 
 function SummaryCard({ label, value, note, tone }: SummaryCardProps) {
@@ -15,9 +14,7 @@ function SummaryCard({ label, value, note, tone }: SummaryCardProps) {
     <li className={styles.card}>
       <span className={styles.label}>{label}</span>
       <span className={styles.value}>{value}</span>
-      <Badge shape="tag" tone={tone}>
-        {note}
-      </Badge>
+      <ListingTag tone={tone}>{note}</ListingTag>
     </li>
   );
 }
@@ -29,7 +26,7 @@ export function SellerListingsSummary({ counts }: { counts: SellerListingCounts 
         label="Anúncios ativos"
         value={counts.active}
         note={`+${counts.activeThisWeek} esta semana`}
-        tone="success"
+        tone="positive"
       />
       <SummaryCard
         label="Pausados"
