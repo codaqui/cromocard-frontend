@@ -3,10 +3,10 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { usersRoutes } from '@/features/users';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
 import { notificationsApi } from '../../notifications.api';
+import { notificationsRoutes } from '../../notifications.routes';
 import { NOTIFICATION_EVENTS, type NotificationPreferences } from '../../notifications.types';
 
 vi.mock('../../notifications.api', () => ({
@@ -31,7 +31,7 @@ const groupInvitesEmail = () =>
   screen.findByRole('switch', { name: 'Convite para entrar em novo grupo: E-mail' });
 
 function renderPage() {
-  renderWithProviders({ routes: usersRoutes, initialPath: '/configuracoes' });
+  renderWithProviders({ routes: notificationsRoutes, initialPath: '/configuracoes' });
 }
 
 describe('NotificationSettingsPage', () => {

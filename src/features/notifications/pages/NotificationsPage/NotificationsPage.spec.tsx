@@ -52,7 +52,10 @@ function Destination() {
 
 function renderPage() {
   renderWithProviders({
-    routes: [...notificationsRoutes, { path: '*', element: <Destination /> }],
+    routes: [
+      ...notificationsRoutes.filter(({ path }) => path === '/notificacoes'),
+      { path: '*', element: <Destination /> },
+    ],
     initialPath: '/notificacoes',
   });
 }
