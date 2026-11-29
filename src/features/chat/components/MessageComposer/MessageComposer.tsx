@@ -4,6 +4,7 @@ import { FormError } from '@/components/FormError/FormError';
 import { Icon } from '@/components/Icon/Icon';
 
 import { chatTexts } from '../../chat.labels';
+import { MESSAGE_MAX_LENGTH, messageContentSchema } from '../../chat.schemas';
 import type { ChatMessage } from '../../chat.types';
 import { SendMessageError } from '../../hooks/useSendMessage';
 import { ReplyPreview } from '../ReplyPreview/ReplyPreview';
@@ -51,9 +52,9 @@ function useComposer(props: MessageComposerProps) {
   const { sending, deliver } = useDelivery(props);
   const send = async () => {
     if (sending) return;
-    const content = text.trim();
-    if (!content) return setNotice(chatTexts.blankMessage);
-    const failure = await deliver(content);
+    const parsed = messageContentSchema.safeParse(text);
+    if (!parsed.success) return setNotice(chatTexts.blankMessage);
+    const failure = await deliver(parsed.data);
     setNotice(failure);
     if (!failure) setText('');
   };
@@ -72,7 +73,7 @@ function ComposerFooter() {
         {chatTexts.marketplaceNotice}
       </span>
       <span className={styles.hint}>
-        Pressione <kbd className={styles.kbd}>Enter</kbd> para enviar
+        {chatTexts.sendHintBefore} <kbd className={styles.kbd}>Enter</kbd> {chatTexts.sendHintAfter}
       </span>
     </p>
   );
@@ -91,7 +92,7 @@ function MessageField({ recipient, value, onChange, onEnter, onEscape }: Message
     <textarea
       className={styles.input}
       rows={1}
-      maxLength={2000}
+      maxLength={MESSAGE_MAX_LENGTH}
       aria-label="Mensagem"
       placeholder={`Digite sua mensagem para ${recipient}...`}
       value={value}

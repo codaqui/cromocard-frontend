@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from 'react';
 
+import { VisuallyHidden } from '@/components/VisuallyHidden/VisuallyHidden';
 import { cn } from '@/utils/cn';
 
 import { timeOf } from '../../chat.format';
@@ -26,7 +27,7 @@ type BubbleContentProps = Pick<MessageBubbleProps, 'message' | 'unread' | 'mine'
 function BubbleContent({ message, unread, mine }: BubbleContentProps) {
   return (
     <>
-      {unread && <span className={styles.srOnly}>Não lida</span>}
+      {unread && <VisuallyHidden>Não lida</VisuallyHidden>}
       {message.replyTo && <MessageQuote quote={message.replyTo} mine={mine} />}
       <p className={styles.text}>{message.content}</p>
       <time className={styles.time} dateTime={message.createdAt}>

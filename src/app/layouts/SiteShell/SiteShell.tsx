@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 
 import { Header } from '@/components/Header/Header';
@@ -5,6 +6,12 @@ import { Icon } from '@/components/Icon/Icon';
 import { NavItem } from '@/components/NavItem/NavItem';
 import { SearchBar, type SearchQuery } from '@/components/SearchBar/SearchBar';
 import { UserMenu } from '@/components/UserMenu/UserMenu';
+import {
+  CreateListingTrigger,
+  NOT_READY_REASON,
+  useCanPublishListing,
+  useStripeOnboarding,
+} from '@/features/marketplace';
 import { roleLabels, useMe } from '@/features/users';
 import { useAuth } from '@/hooks/useAuth';
 import { useSignOut } from '@/hooks/useSignOut';
@@ -13,7 +20,7 @@ import type { UserRole } from '@/types/authenticated-user';
 import { cn } from '@/utils/cn';
 
 import styles from './SiteShell.module.css';
-import { mainMenuFor, searchScopes, siteLinks, siteSecondaryMenu } from './siteMenu';
+import { mainMenuFor, menuGroupsFor, searchScopes, siteLinks, siteSecondaryMenu } from './siteMenu';
 
 function useAccountName(role: UserRole) {
   const { data } = useMe();
@@ -45,6 +52,24 @@ function ProfileItem() {
   );
 }
 
+function MenuGroups({ role }: { role?: UserRole }) {
+  const labelId = useId();
+
+  return menuGroupsFor(role).map((group) => (
+    <div key={group.label} className={styles.group} role="group" aria-labelledby={labelId}>
+      <hr className={styles.divider} />
+      <p id={labelId} className={styles.menuGroup}>
+        {group.label}
+      </p>
+      {group.items.map((item) => (
+        <NavItem key={item.to} to={item.to} icon={item.icon} end={item.end}>
+          {item.label}
+        </NavItem>
+      ))}
+    </div>
+  ));
+}
+
 function SiteMenu() {
   const { user } = useAuth();
 
@@ -55,6 +80,7 @@ function SiteMenu() {
           {item.label}
         </NavItem>
       ))}
+      <MenuGroups role={user?.role} />
       <ProfileItem />
       <hr className={styles.divider} />
       {siteSecondaryMenu.map((item) => (
@@ -95,12 +121,45 @@ function useAccountActions(role: UserRole) {
   ];
 }
 
+const goTo = (url: string) => window.location.assign(url);
+
+function NotReadyReason({ id }: { id: string }) {
+  return (
+    <span id={id} className={styles.srOnly}>
+      {NOT_READY_REASON}
+    </span>
+  );
+}
+
+function CreateListingButton() {
+  const canPublish = useCanPublishListing();
+  const reasonId = useId();
+  const onboarding = useStripeOnboarding(goTo);
+
+  return (
+    <>
+      <CreateListingTrigger
+        label="Criar Anúncio"
+        icon="add"
+        variant="secondary"
+        className={styles.createListing}
+        canPublish={canPublish}
+        notReadyReason={NOT_READY_REASON}
+        reasonId={reasonId}
+        onConnectAccount={() => onboarding.mutate()}
+      />
+      {!canPublish && <NotReadyReason id={reasonId} />}
+    </>
+  );
+}
+
 function AccountArea({ role }: { role: UserRole }) {
   const actions = useAccountActions(role);
   const { name, initial } = useAccountName(role);
 
   return (
     <>
+      {role === 'SELLER' && <CreateListingButton />}
       <Link to={paths.notifications} className={styles.iconButton} aria-label="Notificações">
         <Icon name="notifications" size={20} />
       </Link>
