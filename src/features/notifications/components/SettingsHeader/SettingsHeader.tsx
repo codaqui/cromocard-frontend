@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { Button } from '@/components/Button/Button';
 import { Icon } from '@/components/Icon/Icon';
 import { paths } from '@/routes/paths';
 
@@ -28,6 +29,20 @@ function Breadcrumb() {
   );
 }
 
+function RestoreButton({ isRestoring, onRestore }: Omit<SettingsHeaderProps, 'activeChannels'>) {
+  return (
+    <Button
+      variant="secondary"
+      className={styles.restore}
+      disabled={isRestoring}
+      onClick={onRestore}
+    >
+      <Icon name="restartAlt" size={16} />
+      {settingsTexts.restore}
+    </Button>
+  );
+}
+
 export function SettingsHeader({ activeChannels, isRestoring, onRestore }: SettingsHeaderProps) {
   return (
     <header className={styles.wrapper}>
@@ -44,10 +59,7 @@ export function SettingsHeader({ activeChannels, isRestoring, onRestore }: Setti
           <h1 className={styles.title}>{settingsTexts.title}</h1>
           <p className={styles.description}>{settingsTexts.description}</p>
         </div>
-        <button type="button" className={styles.restore} disabled={isRestoring} onClick={onRestore}>
-          <Icon name="restartAlt" size={16} />
-          {settingsTexts.restore}
-        </button>
+        <RestoreButton isRestoring={isRestoring} onRestore={onRestore} />
       </div>
     </header>
   );

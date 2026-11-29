@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { Button } from '@/components/Button/Button';
 import { Icon } from '@/components/Icon/Icon';
 import { cn } from '@/utils/cn';
 
@@ -50,13 +51,17 @@ function ToastButtons({ notification, onOpen, onMarkAsRead }: Omit<ToastProps, '
   return (
     <div className={styles.actions}>
       {notification.referenceLink && (
-        <button type="button" className={styles.primary} onClick={() => onOpen(notification)}>
+        <Button className={styles.compact} onClick={() => onOpen(notification)}>
           {typeLabelOf(notification.type).action}
-        </button>
+        </Button>
       )}
-      <button type="button" className={styles.secondary} onClick={() => onMarkAsRead(notification)}>
+      <Button
+        variant="secondary"
+        className={styles.compact}
+        onClick={() => onMarkAsRead(notification)}
+      >
         {notificationsTexts.markAsRead}
-      </button>
+      </Button>
     </div>
   );
 }
