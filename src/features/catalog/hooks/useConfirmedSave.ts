@@ -1,5 +1,5 @@
 import type { UseMutationResult } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { ApiError } from '@/lib/api-error';
 
@@ -15,14 +15,19 @@ export interface ConfirmedSaveControls<TInput> {
 
 type SaveMutation<TInput> = UseMutationResult<unknown, Error, TInput>;
 
-function saveWithoutReview<TInput>(
+function useSaveWithoutReview<TInput>(
   mutation: SaveMutation<TInput>,
   onSaved: (input: TInput) => void,
 ) {
+  const savingRef = useRef(false);
   return (input: TInput) => {
-    if (mutation.isPending) return;
+    if (savingRef.current) return;
+    savingRef.current = true;
     mutation.reset();
-    mutation.mutate(input, { onSuccess: () => onSaved(input) });
+    mutation.mutate(input, {
+      onSuccess: () => onSaved(input),
+      onSettled: () => (savingRef.current = false),
+    });
   };
 }
 
@@ -31,6 +36,7 @@ export function useConfirmedSave<TInput>(
   onSaved: (input: TInput) => void,
 ): ConfirmedSaveControls<TInput> {
   const [pending, setPending] = useState<{ input: TInput } | null>(null);
+  const saveNow = useSaveWithoutReview(mutation, onSaved);
 
   const review = (input: TInput) => {
     mutation.reset();
@@ -48,7 +54,7 @@ export function useConfirmedSave<TInput>(
     isSaving: mutation.isPending,
     apiError: mutation.error instanceof ApiError ? mutation.error : null,
     review,
-    saveNow: saveWithoutReview(mutation, onSaved),
+    saveNow,
     back: () => setPending(null),
     confirm,
   };

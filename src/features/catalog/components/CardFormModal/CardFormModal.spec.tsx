@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -428,8 +428,9 @@ describe('CardFormModal', () => {
     await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Zapdos');
     const draftButton = screen.getByRole('button', { name: 'Salvar como Rascunho' });
 
-    await userEvent.click(draftButton);
-    await userEvent.click(draftButton);
+    fireEvent.click(draftButton);
+    fireEvent.click(draftButton);
+    await vi.waitFor(() => expect(catalogApi.createCard).toHaveBeenCalled());
     finish(card);
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
