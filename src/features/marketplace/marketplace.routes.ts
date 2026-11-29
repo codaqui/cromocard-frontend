@@ -13,11 +13,6 @@ export const marketplaceRoutes: RouteObject[] = [
   }),
 ];
 
-export const marketplaceCustomerRoutes: RouteObject[] = [
-  underConstructionRoute({ path: paths.newListing, title: 'Criar anúncio', story: 'CCD084' }),
-];
-
-/** Rotas do Painel do vendedor; cada subpasta do marketplace soma as suas aqui. */
 export const sellerRoutes: RouteObject[] = [
   ...sellerAccountRoutes,
   underConstructionRoute({ path: paths.seller.store, title: 'Loja pública', story: 'CCD080' }),

@@ -8,6 +8,7 @@ import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Toast } from '@/components/Toast/Toast';
 import { paths } from '@/routes/paths';
 
+import { CreateListingTrigger } from '@/features/marketplace';
 import { StripeAccountNotice } from '../../components/StripeAccountNotice/StripeAccountNotice';
 import { NOT_READY_REASON, noticeFor, ONBOARDING_ERROR } from '../../seller-account.labels';
 import { useStripeAccount, useStripeOnboarding } from '../../seller-account.queries';
@@ -17,18 +18,32 @@ import styles from './SellerOverviewPage.module.css';
 
 const goTo = (url: string) => window.location.assign(url);
 
-/** Estado de navegação que a renovação do link (`StripeRefreshPage`) manda quando a Stripe falha. */
 export interface SellerOverviewState {
   onboardingError?: boolean;
 }
 
 interface OverviewHeaderProps {
   isReady: boolean;
-  /** Id do texto que explica por que o anúncio está bloqueado (a ajuda do aviso). */
   reasonId?: string;
 }
 
-function HeaderActions({ isReady, reasonId }: OverviewHeaderProps) {
+function CreateListingAction({ isReady, reasonId = '' }: OverviewHeaderProps) {
+  const onboarding = useStripeOnboarding(goTo);
+
+  return (
+    <CreateListingTrigger
+      label="Criar Novo Anúncio"
+      icon="addBox"
+      className={styles.createListing}
+      canPublish={isReady}
+      notReadyReason={NOT_READY_REASON}
+      reasonId={reasonId}
+      onConnectAccount={() => onboarding.mutate()}
+    />
+  );
+}
+
+function HeaderActions(props: OverviewHeaderProps) {
   const navigate = useNavigate();
 
   return (
@@ -37,15 +52,7 @@ function HeaderActions({ isReady, reasonId }: OverviewHeaderProps) {
         <Icon name="storefront" size={18} />
         Ver Loja Pública
       </Button>
-      <Button
-        className={styles.createListing}
-        disabled={!isReady}
-        title={isReady ? undefined : NOT_READY_REASON}
-        aria-describedby={isReady ? undefined : reasonId}
-      >
-        <Icon name="addBox" size={18} />
-        Criar Novo Anúncio
-      </Button>
+      <CreateListingAction {...props} />
     </div>
   );
 }
@@ -73,7 +80,8 @@ function useInitialOnboardingError() {
 
 function AccountOverview({ account }: { account: StripeAccount }) {
   const helpId = useId();
-  const [error, setError] = useState(useInitialOnboardingError);
+  const initialError = useInitialOnboardingError();
+  const [error, setError] = useState(initialError);
   const onboarding = useStripeOnboarding(goTo);
   const notice = noticeFor(account);
 
