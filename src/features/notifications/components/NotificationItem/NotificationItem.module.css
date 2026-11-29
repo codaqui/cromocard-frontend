@@ -12,8 +12,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
-  height: 3rem;
+  width: var(--size-dialog-icon);
+  height: var(--size-dialog-icon);
   border: 2px solid var(--color-surface-high);
   border-radius: var(--radius-sm);
   background: var(--color-surface-glow);
