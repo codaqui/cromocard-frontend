@@ -2,7 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
+  line-height: var(--line-height-tight);
+  padding: var(--space-3) calc(var(--space-3) + var(--space-0-5));
   border-radius: var(--radius-sm);
   background: var(--color-surface-raised);
 }
@@ -10,11 +11,14 @@
 .cardBlock {
   flex-direction: row;
   align-items: center;
-  gap: var(--space-3);
+  gap: calc(var(--space-3) + var(--space-0-5));
+  padding: calc(var(--space-3) + var(--space-0-5));
+  border-radius: var(--space-2-5);
 }
 
 .packageBlock {
-  padding: var(--space-4);
+  padding: calc(var(--space-3) + var(--space-0-5)) var(--space-4);
+  border-radius: var(--radius-md);
   background: var(--color-surface-sunken);
 }
 
@@ -28,8 +32,8 @@
 
 .thumb {
   flex-shrink: 0;
-  width: 3.125rem;
-  height: 4.125rem;
+  width: 3rem;
+  height: 4rem;
   border-radius: var(--radius-xs);
   background: var(--color-surface-high);
   object-fit: cover;
@@ -38,15 +42,15 @@
 .cardTitle {
   margin: 0;
   color: var(--color-text);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   font-weight: 700;
 }
 
 .caps {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--font-size-hint);
-  font-weight: 600;
+  font-size: var(--font-size-chip);
+  font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
 }
@@ -54,26 +58,31 @@
 .strong {
   margin: 0;
   color: var(--color-text);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-option);
   font-weight: 700;
+}
+
+.name {
+  font-weight: 600;
 }
 
 .muted {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--font-size-option);
+  font-size: var(--font-size-label);
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-0-5) var(--space-1-5);
+  padding: calc(var(--space-0-5) * 1.5) var(--space-2);
   border-radius: var(--radius-xs);
   background: var(--color-notice-teal-badge, var(--color-info-soft));
   color: var(--color-notice-teal-text, var(--color-info));
-  font-size: var(--font-size-hint);
-  font-weight: 600;
+  font-size: var(--font-size-chip);
+  font-weight: 700;
+  letter-spacing: 0.03em;
 }
 
 .released {
@@ -85,13 +94,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  line-height: var(--line-height-tight);
 }
 
 .shippingTitle {
   margin: 0;
   color: var(--color-text);
-  font-size: var(--font-size-option);
-  font-weight: 500;
+  font-size: var(--font-size-label);
+  font-weight: 600;
 }
 
 .notice {
@@ -101,5 +111,5 @@
   background: var(--color-notice-teal-background, var(--color-info-soft));
   color: var(--color-notice-teal-text, var(--color-info));
   font-size: var(--font-size-label);
-  line-height: 1.35;
+  line-height: var(--line-height-tight);
 }

@@ -41,7 +41,7 @@ function DeliveryBlock({ address }: { address: SaleDetail['shippingAddress'] }) 
   return (
     <section className={styles.block} aria-label={texts.deliveryAddress}>
       <h3 className={styles.caps}>{texts.deliveryAddress}</h3>
-      <p className={styles.strong}>{address.recipientName}</p>
+      <p className={cn(styles.strong, styles.name)}>{address.recipientName}</p>
       <p className={styles.muted}>{street}</p>
       <p className={styles.muted}>{city}</p>
     </section>

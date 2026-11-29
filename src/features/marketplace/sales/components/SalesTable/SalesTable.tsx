@@ -51,7 +51,7 @@ function BuyerCell({ buyer }: { buyer: SaleListItem['buyer'] }) {
         {buyerInitialsOf(buyer.displayName)}
       </span>
       <span className={styles.stack}>
-        <span className={styles.strong}>{buyer.displayName}</span>
+        <span className={styles.name}>{buyer.displayName}</span>
         <span className={styles.muted}>{`${buyer.city} - ${buyer.state}`}</span>
       </span>
     </span>

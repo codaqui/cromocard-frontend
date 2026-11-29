@@ -80,8 +80,8 @@ function PrintButton({ saleId }: { saleId: string }) {
           {texts.printFailure}
         </p>
       )}
-      <Button onClick={open} disabled={print.isPending}>
-        <Icon name="check" size={16} />
+      <Button className={styles.footerButton} onClick={open} disabled={print.isPending}>
+        <Icon name="check" size={14} />
         {texts.print}
       </Button>
     </>
@@ -91,11 +91,12 @@ function PrintButton({ saleId }: { saleId: string }) {
 function ConfirmButton({ sale, generator }: { sale: SaleDetail; generator: Generator }) {
   return (
     <Button
+      className={styles.footerButton}
       onClick={generator.generate}
       disabled={!canGenerate(sale, generator)}
       aria-busy={generator.isGenerating}
     >
-      <Icon name="check" size={16} />
+      <Icon name="check" size={14} />
       {generator.isGenerating ? texts.generating : texts.confirm}
     </Button>
   );
@@ -105,7 +106,7 @@ function GenerateFooter({ sale, generator, onClose }: FooterProps & { sale: Sale
   if (generator.label) return <DoneFooter saleId={sale.id} onClose={onClose} />;
   return (
     <>
-      <Button variant="secondary" onClick={onClose}>
+      <Button variant="secondary" className={styles.footerButton} onClick={onClose}>
         {texts.cancel}
       </Button>
       <ConfirmButton sale={sale} generator={generator} />
@@ -116,7 +117,7 @@ function GenerateFooter({ sale, generator, onClose }: FooterProps & { sale: Sale
 function DoneFooter({ saleId, onClose }: { saleId: string; onClose: () => void }) {
   return (
     <>
-      <Button variant="secondary" onClick={onClose}>
+      <Button variant="secondary" className={styles.footerButton} onClick={onClose}>
         {texts.close}
       </Button>
       <PrintButton saleId={saleId} />

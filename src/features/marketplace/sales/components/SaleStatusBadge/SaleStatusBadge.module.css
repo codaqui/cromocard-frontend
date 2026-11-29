@@ -1,11 +1,12 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: var(--space-0-5) var(--space-2);
+  padding: calc(var(--space-0-5) * 1.5) var(--space-2);
   border-radius: var(--radius-xs);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  line-height: var(--line-height-badge);
+  font-size: var(--font-size-chip);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
   white-space: nowrap;
 }
 

@@ -1,7 +1,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-5);
   width: 100%;
   min-width: 0;
 }
@@ -9,29 +9,31 @@
 .header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  max-width: 34rem;
+  gap: var(--space-1);
+  max-width: 33.75rem;
+  padding-bottom: var(--space-6);
 }
 
 .eyebrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-1);
   margin: 0;
 }
 
 .role {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1-5);
   padding: var(--space-0-5) var(--space-2-5);
   border-radius: var(--radius-pill);
   background: var(--color-surface-high);
   color: var(--color-eyebrow);
-  font-size: var(--font-size-hint);
+  font-size: var(--font-size-chip);
   font-weight: 700;
-  letter-spacing: var(--letter-spacing-caps);
+  line-height: 1.4;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -45,7 +47,9 @@
 
 .pending {
   color: var(--color-text-muted);
-  font-size: var(--font-size-hint);
+  font-size: var(--font-size-chip);
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .pending::before {
@@ -58,15 +62,15 @@
   color: var(--color-text);
   font-size: var(--font-size-display);
   font-weight: 700;
-  line-height: var(--line-height-title);
-  letter-spacing: var(--letter-spacing-tight);
+  line-height: 1.2222;
+  letter-spacing: -0.025em;
 }
 
 .intro {
-  margin: 0;
+  margin: var(--space-1-5) 0 0;
   color: var(--color-text-muted);
-  font-size: var(--font-size-md);
-  line-height: 1.55;
+  font-size: var(--font-size-section-description);
+  line-height: 1.625;
 }
 
 .panel {

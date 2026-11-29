@@ -2,7 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-4);
+  line-height: var(--line-height-tight);
+  padding: calc(var(--space-3) + var(--space-0-5)) var(--space-4);
   border: 1px solid var(--color-tracking-border, var(--color-success));
   border-radius: var(--radius-md);
   background: var(--color-tracking-background, var(--color-success-soft));
@@ -11,9 +12,8 @@
 .caps {
   margin: 0;
   color: var(--color-positive);
-  font-size: var(--font-size-hint);
-  font-weight: 600;
-  letter-spacing: var(--letter-spacing-caps);
+  font-size: var(--font-size-chip);
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -21,12 +21,12 @@
   margin: 0;
   color: var(--color-text);
   font-size: var(--font-size-md);
-  font-weight: 700;
+  font-weight: 800;
   overflow-wrap: anywhere;
 }
 
 .instruction {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--font-size-option);
+  font-size: var(--font-size-label);
 }

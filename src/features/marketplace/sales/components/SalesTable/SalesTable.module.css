@@ -9,37 +9,67 @@
 }
 
 .head th {
-  padding: var(--space-4);
+  height: 2.75rem;
+  padding: 0 var(--space-2) 0 0;
   background: var(--color-surface-sunken);
   color: var(--color-text-muted);
-  font-size: var(--font-size-hint);
-  font-weight: 600;
+  font-size: var(--font-size-chip);
+  font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
   text-align: left;
   text-transform: uppercase;
 }
 
 .head th:first-child {
+  width: 12.5%;
+  padding-left: var(--space-4);
   border-radius: var(--radius-sm) 0 0 var(--radius-sm);
 }
 
+.head th:nth-child(2) {
+  width: 24%;
+}
+
+.head th:nth-child(3) {
+  width: 18%;
+}
+
+.head th:nth-child(4) {
+  width: 11.5%;
+}
+
+.head th:nth-child(5) {
+  width: 15%;
+}
+
 .head th:last-child {
+  padding-right: var(--space-4);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   text-align: right;
 }
 
 .row td {
-  padding: var(--space-3) var(--space-4);
+  padding: calc(var(--space-3) + var(--space-0-5)) var(--space-2)
+    calc(var(--space-3) + var(--space-0-5)) 0;
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-option);
+  line-height: var(--line-height-tight);
   vertical-align: middle;
+}
+
+.row td:first-child {
+  padding-left: var(--space-4);
+}
+
+.row td:last-child {
+  padding-right: var(--space-4);
 }
 
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-0-5);
+  gap: calc(var(--space-0-5) * 1.5);
   min-width: 0;
 }
 
@@ -54,13 +84,17 @@
 
 .muted {
   color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-hint);
+}
+
+.name {
+  font-weight: 600;
 }
 
 .detail {
   color: var(--color-text-muted);
-  font-size: var(--font-size-hint);
-  font-weight: 600;
+  font-size: var(--font-size-chip);
+  font-weight: 700;
 }
 
 .card,
@@ -70,10 +104,22 @@
   gap: var(--space-3);
 }
 
+.buyer {
+  gap: var(--space-2-5);
+}
+
+.buyer .stack {
+  gap: var(--space-0-5);
+}
+
+.statusCell .stack {
+  gap: var(--space-1);
+}
+
 .thumb {
   flex-shrink: 0;
   width: 2.5rem;
-  height: 3.4375rem;
+  height: 3.375rem;
   border-radius: var(--radius-xs);
   background: var(--color-surface-high);
   object-fit: cover;
@@ -87,7 +133,7 @@
   width: 2rem;
   height: 2rem;
   border-radius: var(--radius-pill);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-label);
   font-weight: 700;
 }
 
@@ -112,12 +158,8 @@
 }
 
 .amount {
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
-}
-
-.row td.amount {
-  font-size: var(--font-size-md);
 }
 
 .actionCell {
@@ -126,14 +168,15 @@
 
 .action {
   display: inline-flex;
-  padding: var(--space-1) var(--space-2-5);
+  padding: calc(var(--space-1) + 1px) var(--space-2-5);
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--space-1-5);
   background: var(--color-surface-high);
   color: var(--color-text);
   font: inherit;
-  font-size: var(--font-size-hint);
-  font-weight: 600;
+  font-size: var(--font-size-chip);
+  font-weight: 700;
+  line-height: 1.3;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -186,7 +229,9 @@
     border-bottom: 0;
   }
 
-  .row td {
+  .row td,
+  .row td:first-child,
+  .row td:last-child {
     display: block;
     padding: 0;
     border-bottom: 0;
