@@ -61,7 +61,6 @@ export const notificationsTexts = {
   configureAlertsShort: 'Configurar alertas',
   loading: 'Carregando notificações…',
   loadError: 'Não foi possível carregar as notificações. Tente de novo.',
-  unavailable: 'Este conteúdo não está mais disponível.',
   bellLabel: (count: number) => (count > 0 ? `Notificações, ${count} não lidas` : 'Notificações'),
   bellTitle: 'Notificações',
   bellNew: (count: number) => `${count} novas`,
