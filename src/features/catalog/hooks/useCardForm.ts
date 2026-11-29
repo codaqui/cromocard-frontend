@@ -21,6 +21,7 @@ import {
   cardFormSchema,
 } from '../catalog.schemas';
 import type { Card } from '../catalog.types';
+import { intentOfSubmitter } from '../catalog.intent';
 import type { CatalogFormOptions } from './catalogFormOptions';
 import type { ReportWarning } from '../components/CatalogFormModal/CatalogFormModal';
 import { useCardDuplicateWarning } from './useCardDuplicateWarning';
@@ -106,16 +107,14 @@ function useAlbumField(
   return { albumField, albumId };
 }
 
-export const DRAFT_INTENT_ATTRIBUTE = 'data-intent';
-
 const resolverByIntent: Record<CardSaveIntent, Resolver<CardFormValues, unknown, CardInput>> = {
   ACTIVE: zodResolver(cardFormSchema),
   DRAFT: zodResolver(cardDraftSchema),
 };
 
 function intentOf(event: FormEvent): CardSaveIntent {
-  const { submitter } = event.nativeEvent as SubmitEvent;
-  return submitter?.getAttribute(DRAFT_INTENT_ATTRIBUTE) === 'DRAFT' ? 'DRAFT' : 'ACTIVE';
+  const native = event.nativeEvent;
+  return native instanceof SubmitEvent ? intentOfSubmitter(native.submitter) : 'ACTIVE';
 }
 
 /** "Salvar como Rascunho" só exige o nome; "Cadastrar" valida tudo (CCD106, R2 e R5). */
@@ -128,7 +127,11 @@ function useIntentForm(card: Card | undefined, onSubmit: (save: CardSave) => voi
   const submit = (event: FormEvent) => {
     intentRef.current = intentOf(event);
     const save = (input: CardInput) => onSubmit({ input, intent: intentRef.current });
-    void form.handleSubmit(save)(event);
+    void form
+      .handleSubmit(save)(event)
+      .finally(() => {
+        intentRef.current = 'ACTIVE';
+      });
   };
   return { form, submit };
 }

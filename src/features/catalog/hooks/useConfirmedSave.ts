@@ -20,6 +20,7 @@ function saveWithoutReview<TInput>(
   onSaved: (input: TInput) => void,
 ) {
   return (input: TInput) => {
+    if (mutation.isPending) return;
     mutation.reset();
     mutation.mutate(input, { onSuccess: () => onSaved(input) });
   };

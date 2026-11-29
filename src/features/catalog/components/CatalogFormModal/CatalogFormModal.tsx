@@ -5,6 +5,7 @@ import { Button } from '@/components/Button/Button';
 import { Icon } from '@/components/Icon/Icon';
 import { Modal } from '@/components/Modal/Modal';
 
+import { draftIntentProps } from '../../catalog.intent';
 import { catalogKeys } from '../../catalog.queries';
 import type { ConfirmedSaveControls } from '../../hooks/useConfirmedSave';
 import styles from './CatalogFormModal.module.css';
@@ -72,8 +73,8 @@ function useCatalogFormIds(isReviewing: boolean): CatalogFormIds {
   return ids;
 }
 
-function EditStepActions({ ids, submitLabel, draftLabel, onClose }: CatalogFormActionsProps) {
-  const isUploading = useIsMutating({ mutationKey: catalogKeys.uploads() }) > 0;
+function EditStepActions({ ids, save, submitLabel, draftLabel, onClose }: CatalogFormActionsProps) {
+  const isBusy = useIsMutating({ mutationKey: catalogKeys.uploads() }) > 0 || save.isSaving;
 
   return (
     <>
@@ -85,13 +86,13 @@ function EditStepActions({ ids, submitLabel, draftLabel, onClose }: CatalogFormA
           variant="secondary"
           type="submit"
           form={ids.formId}
-          disabled={isUploading}
-          data-intent="DRAFT"
+          disabled={isBusy}
+          {...draftIntentProps}
         >
           {draftLabel}
         </Button>
       )}
-      <Button id={ids.saveId} type="submit" form={ids.formId} disabled={isUploading}>
+      <Button id={ids.saveId} type="submit" form={ids.formId} disabled={isBusy}>
         <Icon name="checkCircle" size={18} />
         {submitLabel}
       </Button>
