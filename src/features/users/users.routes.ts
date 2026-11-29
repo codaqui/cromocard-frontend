@@ -10,7 +10,6 @@ export const usersRoutes: RouteObject[] = [
       Component: (await import('./pages/ProfilePage/ProfilePage')).ProfilePage,
     }),
   },
-  underConstructionRoute({ path: paths.settings, title: 'Configurações', story: 'CCD051' }),
 ];
 
 export const usersPublicRoutes: RouteObject[] = [
