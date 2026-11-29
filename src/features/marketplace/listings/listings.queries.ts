@@ -1,9 +1,17 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { listingsApi } from './listings.api';
+import type { SellerListingsParams } from './listings.types';
 
 export const MIN_CARD_SEARCH_LENGTH = 2;
 export const CARD_LISTINGS_PAGE_SIZE = 20;
+export const SELLER_LISTINGS_PAGE_SIZE = 20;
 
 export const listingsKeys = {
   all: ['listings'] as const,
@@ -11,6 +19,8 @@ export const listingsKeys = {
   eligibility: () => [...listingsKeys.all, 'eligibility'] as const,
   cardSearch: (q: string) => [...listingsKeys.all, 'card-search', q] as const,
   conditions: () => [...listingsKeys.all, 'conditions'] as const,
+  mine: () => [...listingsKeys.all, 'mine'] as const,
+  minePage: (params: SellerListingsParams) => [...listingsKeys.mine(), params] as const,
 };
 
 export const eligibilityQuery = () => ({
@@ -42,7 +52,19 @@ export function useUploadListingPhoto() {
 }
 
 export function useCreateListing() {
-  return useMutation({ mutationFn: listingsApi.create });
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: listingsApi.create,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingsKeys.mine() }),
+  });
+}
+
+export function useSellerListings(params: SellerListingsParams) {
+  return useQuery({
+    queryKey: listingsKeys.minePage(params),
+    queryFn: () => listingsApi.listMine(params),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useCardListings(cardId: string) {

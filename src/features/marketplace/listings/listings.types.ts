@@ -1,3 +1,5 @@
+import type { PaginationMeta } from '@/types/api';
+
 export interface CardOption {
   id: string;
   name: string;
@@ -51,6 +53,45 @@ export interface ListingSummary {
 }
 
 export interface CardListingsParams {
+  page: number;
+  pageSize: number;
+}
+
+export type SellerListingTab = 'ACTIVE' | 'PAUSED' | 'SOLD_OUT';
+export type SellerListingsTabId = SellerListingTab | 'ALL';
+export type SellerListingSort = '-createdAt' | 'price' | '-price';
+
+export interface SellerListing {
+  id: string;
+  status: 'ACTIVE' | 'PAUSED';
+  soldOut: boolean;
+  price: string;
+  availableQuantity: number;
+  createdAt: string;
+  card: {
+    id: string;
+    name: string;
+    frontImageUrl: string | null;
+    album: { title: string } | null;
+  };
+  condition: { id: string; name: string } | null;
+}
+
+export interface SellerListingCounts {
+  active: number;
+  paused: number;
+  soldOut: number;
+  activeThisWeek: number;
+}
+
+export interface SellerListingsMeta extends PaginationMeta {
+  counts: SellerListingCounts;
+}
+
+export interface SellerListingsParams {
+  status?: SellerListingTab;
+  q?: string;
+  sort: SellerListingSort;
   page: number;
   pageSize: number;
 }
