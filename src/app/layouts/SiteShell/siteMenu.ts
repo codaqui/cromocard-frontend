@@ -39,7 +39,10 @@ export const siteMenuGroups: SiteMenuGroup[] = [
   {
     label: 'Vendedor',
     visibleFor: 'SELLER',
-    items: [{ to: paths.seller.overview, label: 'Visão geral', icon: 'gridView', end: true }],
+    items: [
+      { to: paths.seller.overview, label: 'Visão geral', icon: 'gridView', end: true },
+      { to: paths.seller.listings, label: 'Meus anúncios', icon: 'bookOutline' },
+    ],
   },
 ];
 
