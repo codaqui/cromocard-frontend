@@ -11,7 +11,7 @@ import type { ListingDetail } from '../../listing-detail.types';
 import { LISTING_ID, messiListing, otherListings } from '../../test/listingDetailFixtures';
 import { ListingDetailPage } from './ListingDetailPage';
 
-const api = vi.hoisted(() => ({ get: vi.fn(), getPage: vi.fn() }));
+const api = vi.hoisted(() => ({ get: vi.fn(), getPage: vi.fn(), put: vi.fn() }));
 
 vi.mock('@/lib/http', () => ({ api }));
 
@@ -37,7 +37,6 @@ function renderPage(
       },
       { path: '/anuncios/:id', element: <ListingDetailPage /> },
       { path: '/anuncios/:id/checkout', element: <p>Tela do checkout</p> },
-      { path: '/anuncios/:id/favoritar', element: <p>Favoritar em construção</p> },
       { path: '/anuncios/:id/contato', element: <p>Contato em construção</p> },
       { path: '/anuncios/:id/denunciar', element: <p>Denúncia em construção</p> },
     ],
@@ -45,7 +44,9 @@ function renderPage(
 }
 
 function withListing(listing: ListingDetail) {
-  api.get.mockResolvedValue(listing);
+  api.get.mockImplementation((url: string) =>
+    Promise.resolve(url.startsWith('/favorites') ? { favorited: false } : listing),
+  );
   api.getPage.mockResolvedValue({
     data: otherListings,
     meta: { page: 1, pageSize: 20, total: otherListings.length, totalPages: 1 },
@@ -130,7 +131,6 @@ describe('ListingDetailPage', () => {
   });
 
   it.each([
-    ['Favoritar', 'Favoritar em construção'],
     ['Entrar em contato', 'Contato em construção'],
     ['Denunciar anúncio', 'Denúncia em construção'],
   ])('CA29: "%s" leva à tela em construção da story dele', async (name, page) => {
@@ -139,6 +139,16 @@ describe('ListingDetailPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: new RegExp(name) }));
 
     expect(await screen.findByText(page)).toBeVisible();
+  });
+
+  it('CA11 (CCD056): "Favoritar" no anúncio favorita a carta do anúncio', async () => {
+    api.put.mockResolvedValue({ favorited: true });
+    renderPage(customer);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Favoritar' }));
+
+    expect(api.put).toHaveBeenCalledWith(`/favorites/cards/${messiListing.card.id}`, {});
+    expect(await screen.findByRole('button', { name: '♥ Favoritada' })).toBeVisible();
   });
 
   it('CA8: anúncio excluído ou de vendedor inativo mostra "Anúncio não encontrado"', async () => {

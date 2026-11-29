@@ -7,6 +7,7 @@ import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Toast } from '@/components/Toast/Toast';
 import { LoginRequiredDialog } from '@/features/auth';
 import { type CardOption, CardListingsList } from '@/features/marketplace';
+import { FavoriteButton } from '@/features/notifications';
 import { ApiError, HTTP_NOT_FOUND } from '@/lib/api-error';
 import { paths } from '@/routes/paths';
 
@@ -17,6 +18,7 @@ import { CardGallery } from '../../components/CardGallery/CardGallery';
 import { CardIdentification } from '../../components/CardIdentification/CardIdentification';
 import { CardMarketStats } from '../../components/CardMarketStats/CardMarketStats';
 import { useCardProfileActions } from '../../hooks/useCardProfileActions';
+import { useScrollToListingsOnHash } from '../../hooks/useScrollToListingsOnHash';
 import styles from './CardProfilePage.module.css';
 
 function CardNotFound() {
@@ -79,7 +81,7 @@ function CardDetails({ card, actions }: { card: CardProfile; actions: CardProfil
         isGuest={actions.isGuest}
         onSeeListings={actions.onSeeListings}
         onAddToCollection={actions.onAddToCollection}
-        onFavorite={actions.onFavorite}
+        favoriteAction={<FavoriteButton cardId={card.id} />}
       />
       <CardIdentification identification={card.identification} />
     </div>
@@ -97,6 +99,7 @@ const listingCardOf = ({ id, name, images, identification }: CardProfile): CardO
 
 function CardProfileContent({ card }: { card: CardProfile }) {
   const actions = useCardProfileActions();
+  useScrollToListingsOnHash();
 
   return (
     <article className={styles.page}>

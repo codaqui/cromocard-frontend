@@ -1,4 +1,5 @@
 import { Button } from '@/components/Button/Button';
+import { FavoriteButton } from '@/features/notifications';
 import { cn } from '@/utils/cn';
 import { EMPTY_VALUE } from '@/utils/emptyValue';
 import { formatReais } from '@/utils/formatReais';
@@ -57,9 +58,7 @@ export function ListingPurchasePanel({ listing, actions }: ListingPurchasePanelP
       </dl>
       <div className={styles.actions}>
         <BuyButton available={available} actions={actions} />
-        <Button variant="secondary" onClick={actions.onFavorite}>
-          Favoritar
-        </Button>
+        <FavoriteButton cardId={listing.card.id} />
       </div>
       <p className={cn(styles.note, !available && styles.warning)}>
         {available ? AVAILABLE_NOTE : UNAVAILABLE_NOTE}

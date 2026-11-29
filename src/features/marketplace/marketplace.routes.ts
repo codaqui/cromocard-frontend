@@ -19,11 +19,6 @@ export const marketplaceRoutes: RouteObject[] = [
 export const marketplaceCustomerRoutes: RouteObject[] = [
   ...ordersRoutes,
   underConstructionRoute({
-    path: paths.listingFavorite,
-    title: 'Favoritar anúncio',
-    story: 'CCD056',
-  }),
-  underConstructionRoute({
     path: paths.listingContact,
     title: 'Entrar em contato',
     story: 'CCD073',

@@ -24,6 +24,5 @@ export function useCardProfileActions() {
     dismissNotice: () => setNotice(null),
     onSeeListings: scrollToListings,
     onAddToCollection: requireLogin,
-    onFavorite: requireLogin,
   };
 }
