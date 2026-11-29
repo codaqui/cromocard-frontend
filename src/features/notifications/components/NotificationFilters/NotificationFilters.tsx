@@ -1,7 +1,7 @@
 import { Icon } from '@/components/Icon/Icon';
 import { cn } from '@/utils/cn';
 
-import { centralFilters, notificationsTexts as t } from '../../notifications.labels';
+import { centralFilters, notificationsTexts } from '../../notifications.labels';
 import type { NotificationCounts, NotificationFilter } from '../../notifications.types';
 import styles from './NotificationFilters.module.css';
 
@@ -52,7 +52,7 @@ export function NotificationFilters({ active, counts, onChange }: NotificationFi
       </div>
       <span className={styles.sort}>
         <Icon name="sort" size={16} />
-        {t.newestFirst}
+        {notificationsTexts.newestFirst}
       </span>
     </div>
   );

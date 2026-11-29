@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router';
 
 import { Badge } from '@/components/Badge/Badge';
+import { ContentUnavailable } from '@/components/ContentUnavailable/ContentUnavailable';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
@@ -8,6 +9,7 @@ import { Toast } from '@/components/Toast/Toast';
 import { LoginRequiredDialog } from '@/features/auth';
 import { type CardOption, CardListingsList } from '@/features/marketplace';
 import { FavoriteButton } from '@/features/notifications';
+import { useCameFromNotification } from '@/hooks/useCameFromNotification';
 import { ApiError, HTTP_NOT_FOUND } from '@/lib/api-error';
 import { paths } from '@/routes/paths';
 
@@ -124,9 +126,11 @@ function CardProfileContent({ card }: { card: CardProfile }) {
 export function CardProfilePage() {
   const { id = '' } = useParams();
   const { data, isPending, error } = useCardProfile(id);
+  const fromNotification = useCameFromNotification();
 
   if (isPending) return <LoadingState message="Carregando carta…" />;
-  if (error instanceof ApiError && error.status === HTTP_NOT_FOUND) return <CardNotFound />;
+  if (error instanceof ApiError && error.status === HTTP_NOT_FOUND)
+    return fromNotification ? <ContentUnavailable /> : <CardNotFound />;
   if (!data) return <ErrorState message="Não foi possível carregar a carta." />;
   return <CardProfileContent card={data} />;
 }

@@ -1,11 +1,9 @@
 import { useNavigate } from 'react-router';
 
+import { fromNotificationState } from '@/routes/navigation-state';
+
 import { useMarkAsRead } from '../notifications.queries';
 import type { Notification } from '../notifications.types';
-
-export interface NotificationNavigationState {
-  fromNotification: true;
-}
 
 export function useOpenNotification() {
   const navigate = useNavigate();
@@ -18,8 +16,7 @@ export function useOpenNotification() {
   const open = (notification: Notification) => {
     markIfUnread(notification);
     if (!notification.referenceLink) return;
-    const state: NotificationNavigationState = { fromNotification: true };
-    void navigate(notification.referenceLink, { state });
+    void navigate(notification.referenceLink, { state: fromNotificationState });
   };
 
   return { open, markAsRead: markIfUnread };

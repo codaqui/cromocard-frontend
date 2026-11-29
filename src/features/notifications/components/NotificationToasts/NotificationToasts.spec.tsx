@@ -7,11 +7,12 @@ import { connectSocket } from '@/lib/socket';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
 import { notificationsApi } from '../../notifications.api';
-import { aNotification } from '../../notifications.fixtures';
+import { aNotification, countsOf, pageOf } from '../../notifications.fixtures';
+import { useNotifications } from '../../notifications.queries';
 import type { Notification } from '../../notifications.types';
 import { MAX_TOASTS, NotificationToasts } from './NotificationToasts';
 
-type Listener = (notification: Notification) => void;
+type Listener = (notification?: Notification) => void;
 
 const listeners = new Map<string, Listener>();
 const fakeSocket = {
@@ -34,6 +35,11 @@ function Where() {
   return <p>{`Página ${pathname}`}</p>;
 }
 
+function BellList() {
+  const { isSuccess } = useNotifications('ALL', 4);
+  return isSuccess ? <p>Lista carregada</p> : null;
+}
+
 function renderToasts() {
   renderWithProviders({
     routes: [
@@ -42,6 +48,7 @@ function renderToasts() {
         element: (
           <>
             <Where />
+            <BellList />
             <NotificationToasts />
           </>
         ),
@@ -65,6 +72,19 @@ describe('NotificationToasts', () => {
   beforeEach(() => {
     listeners.clear();
     vi.mocked(notificationsApi.markAsRead).mockResolvedValue({ ...message, isRead: true });
+    vi.mocked(notificationsApi.list).mockResolvedValue(pageOf([], countsOf()));
+  });
+
+  it('ao reconectar, busca de novo as listas para pegar o que chegou com o socket fora', async () => {
+    renderToasts();
+    expect(await screen.findByText('Lista carregada')).toBeInTheDocument();
+    expect(notificationsApi.list).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      listeners.get('connect')?.();
+    });
+
+    await vi.waitFor(() => expect(notificationsApi.list).toHaveBeenCalledTimes(2));
   });
 
   it('CA6: conecta ao socket e mostra o aviso quando chega notification:new, sem recarregar', () => {

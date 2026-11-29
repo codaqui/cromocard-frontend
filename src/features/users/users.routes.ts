@@ -10,12 +10,6 @@ export const usersRoutes: RouteObject[] = [
       Component: (await import('./pages/ProfilePage/ProfilePage')).ProfilePage,
     }),
   },
-  {
-    path: paths.settings,
-    lazy: async () => ({
-      Component: (await import('@/features/notifications')).NotificationSettingsPage,
-    }),
-  },
 ];
 
 export const usersPublicRoutes: RouteObject[] = [

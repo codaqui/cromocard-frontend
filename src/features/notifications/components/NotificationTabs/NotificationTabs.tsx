@@ -4,7 +4,7 @@ import { Icon } from '@/components/Icon/Icon';
 import type { IconName } from '@/components/Icon/icon-paths';
 import { paths } from '@/routes/paths';
 
-import { notificationsTexts as t } from '../../notifications.labels';
+import { notificationsTexts } from '../../notifications.labels';
 import styles from './NotificationTabs.module.css';
 
 type NotificationsTab = 'central' | 'favorites';
@@ -44,14 +44,14 @@ export function NotificationTabs({ active = 'central', unread, saved }: Notifica
       <TabLink
         to={paths.notifications}
         icon="notificationsActive"
-        label={t.centralTab}
+        label={notificationsTexts.centralTab}
         count={unread}
         isActive={active === 'central'}
       />
       <TabLink
         to={paths.favorites}
         icon="starOutline"
-        label={t.favoritesTab}
+        label={notificationsTexts.favoritesTab}
         count={saved}
         isActive={active === 'favorites'}
       />

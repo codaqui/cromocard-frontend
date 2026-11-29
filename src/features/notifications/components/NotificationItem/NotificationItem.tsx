@@ -1,5 +1,6 @@
 import { useId } from 'react';
 
+import { Button } from '@/components/Button/Button';
 import { Icon } from '@/components/Icon/Icon';
 import { cn } from '@/utils/cn';
 
@@ -47,10 +48,10 @@ function NotificationBody({
       </h3>
       <p className={styles.message}>{displayMessage(notification)}</p>
       {notification.referenceLink && (
-        <button type="button" className={styles.action} onClick={() => onOpen(notification)}>
+        <Button className={styles.action} onClick={() => onOpen(notification)}>
           <Icon name="openInNew" size={16} />
           {action}
-        </button>
+        </Button>
       )}
     </div>
   );

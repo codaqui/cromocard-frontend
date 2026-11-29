@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { Button } from '@/components/Button/Button';
 import { Icon } from '@/components/Icon/Icon';
 import { cn } from '@/utils/cn';
 
@@ -7,7 +8,7 @@ import { useNotificationsSocket } from '../../hooks/useNotificationsSocket';
 import { useOpenNotification } from '../../hooks/useOpenNotification';
 import { compactTime, displayMessage } from '../../notifications.format';
 import { categoryIcons } from '../../notifications.icons';
-import { notificationsTexts as t, typeLabelOf } from '../../notifications.labels';
+import { notificationsTexts, typeLabelOf } from '../../notifications.labels';
 import type { Notification } from '../../notifications.types';
 import styles from './NotificationToasts.module.css';
 
@@ -35,7 +36,7 @@ function ToastHeader({
       <button
         type="button"
         className={styles.close}
-        aria-label={t.close}
+        aria-label={notificationsTexts.close}
         onClick={() => onClose(notification)}
       >
         <Icon name="close" size={16} />
@@ -50,13 +51,17 @@ function ToastButtons({ notification, onOpen, onMarkAsRead }: Omit<ToastProps, '
   return (
     <div className={styles.actions}>
       {notification.referenceLink && (
-        <button type="button" className={styles.primary} onClick={() => onOpen(notification)}>
+        <Button className={styles.compact} onClick={() => onOpen(notification)}>
           {typeLabelOf(notification.type).action}
-        </button>
+        </Button>
       )}
-      <button type="button" className={styles.secondary} onClick={() => onMarkAsRead(notification)}>
-        {t.markAsRead}
-      </button>
+      <Button
+        variant="secondary"
+        className={styles.compact}
+        onClick={() => onMarkAsRead(notification)}
+      >
+        {notificationsTexts.markAsRead}
+      </Button>
     </div>
   );
 }
@@ -99,7 +104,7 @@ function useToastStack() {
 export function NotificationToasts() {
   const { toasts, actions } = useToastStack();
   return (
-    <section className={styles.stack} aria-label={t.bellTitle} aria-live="polite">
+    <section className={styles.stack} aria-label={notificationsTexts.bellTitle} aria-live="polite">
       {toasts.map((notification) => (
         <NotificationToast key={notification.id} notification={notification} {...actions} />
       ))}

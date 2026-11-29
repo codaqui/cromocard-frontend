@@ -67,6 +67,31 @@ describe('NotificationBell', () => {
     expect(within(panel).getByRole('button', { name: 'Marcar todas como lidas' })).toBeDisabled();
   });
 
+  it('o popup mostra no máximo as 4 últimas, mesmo com avisos novos somados à lista', async () => {
+    const six = Array.from({ length: 6 }, (_, index) =>
+      aNotification({ id: `n-${String(index)}`, title: `Aviso ${String(index)}` }),
+    );
+    list.mockResolvedValue(pageOf(six, counts));
+    renderBell();
+
+    await openBell();
+
+    const panel = screen.getByRole('dialog', { name: 'Notificações' });
+    expect(within(panel).getAllByRole('listitem')).toHaveLength(4);
+  });
+
+  it('abre com o foco no popup e o Esc devolve o foco ao sino', async () => {
+    renderBell();
+
+    await openBell();
+
+    expect(screen.getByRole('dialog', { name: 'Notificações' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Notificações, 3 não lidas' })).toHaveFocus();
+  });
+
   it('sem não lidas, o sino não mostra número', async () => {
     list.mockResolvedValue(pageOf([read], countsOf({ ALL: 1, PLATFORM: 1 })));
     renderBell();

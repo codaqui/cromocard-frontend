@@ -10,7 +10,7 @@ import { ChannelCards } from '../../components/ChannelCards/ChannelCards';
 import { EventPreferences } from '../../components/EventPreferences/EventPreferences';
 import { SettingsHeader } from '../../components/SettingsHeader/SettingsHeader';
 import { usePreferencesDraft } from '../../hooks/usePreferencesDraft';
-import { settingsTexts as t } from '../../notifications.labels';
+import { settingsTexts } from '../../notifications.labels';
 import {
   useNotificationPreferences,
   useRestoreNotificationPreferences,
@@ -29,17 +29,17 @@ type Notify = (feedback: Feedback) => void;
 function useSettingsActions(notify: Notify) {
   const save = useSaveNotificationPreferences();
   const restore = useRestoreNotificationPreferences();
-  const fail = () => notify({ message: t.saveError, tone: 'danger' });
+  const fail = () => notify({ message: settingsTexts.saveError, tone: 'danger' });
   return {
     isBusy: save.isPending || restore.isPending,
     save: (draft: NotificationPreferences) =>
       save.mutate(draft, {
-        onSuccess: () => notify({ message: t.saved, tone: 'success' }),
+        onSuccess: () => notify({ message: settingsTexts.saved, tone: 'success' }),
         onError: fail,
       }),
     restore: () =>
       restore.mutate(undefined, {
-        onSuccess: () => notify({ message: t.restored, tone: 'success' }),
+        onSuccess: () => notify({ message: settingsTexts.restored, tone: 'success' }),
         onError: fail,
       }),
   };
@@ -59,12 +59,12 @@ function SettingsForm({ initial, notify }: { initial: NotificationPreferences; n
       <ChannelCards channels={draft.channels} email={me?.email} onChange={setChannel} />
       <EventPreferences preferences={draft} onChange={setEvent} />
       <footer className={styles.footer}>
-        <p className={styles.footerHint}>{t.footerHint}</p>
+        <p className={styles.footerHint}>{settingsTexts.footerHint}</p>
         <Button variant="secondary" onClick={reset}>
-          {t.cancel}
+          {settingsTexts.cancel}
         </Button>
         <Button disabled={actions.isBusy} onClick={() => actions.save(draft)}>
-          {t.save}
+          {settingsTexts.save}
         </Button>
       </footer>
     </>
@@ -76,8 +76,8 @@ export function NotificationSettingsPage() {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   return (
     <div className={styles.page}>
-      {query.isPending && <LoadingState message={t.loading} />}
-      {query.isError && <ErrorState title={t.loadError} message="" />}
+      {query.isPending && <LoadingState message={settingsTexts.loading} />}
+      {query.isError && <ErrorState title={settingsTexts.loadError} message="" />}
       {query.data && (
         <SettingsForm key={query.dataUpdatedAt} initial={query.data} notify={setFeedback} />
       )}

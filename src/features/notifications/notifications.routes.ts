@@ -12,6 +12,14 @@ export const notificationsRoutes: RouteObject[] = [
     },
   },
   {
+    path: paths.settings,
+    lazy: async () => {
+      const { NotificationSettingsPage } =
+        await import('./pages/NotificationSettingsPage/NotificationSettingsPage');
+      return { Component: NotificationSettingsPage };
+    },
+  },
+  {
     path: paths.favorites,
     lazy: async () => {
       const { FavoritesPage } = await import('./pages/FavoritesPage/FavoritesPage');

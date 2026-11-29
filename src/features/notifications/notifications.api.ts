@@ -7,14 +7,15 @@ import type {
   NotificationsMeta,
 } from './notifications.types';
 
+const NOTIFICATIONS_URL = '/me/notifications';
 const PREFERENCES_URL = '/me/notification-preferences';
 
 export const notificationsApi = {
   list: (params: ListNotificationsParams) =>
-    api.getWithMeta<Notification[], NotificationsMeta>('/notifications', params),
-  markAsRead: (id: string) => api.patch<Notification>(`/notifications/${id}/read`, {}),
+    api.getWithMeta<Notification[], NotificationsMeta>(NOTIFICATIONS_URL, params),
+  markAsRead: (id: string) => api.patch<Notification>(`${NOTIFICATIONS_URL}/${id}/read`, {}),
   getPreferences: () => api.get<NotificationPreferences>(PREFERENCES_URL),
   savePreferences: (preferences: NotificationPreferences) =>
-    api.put<NotificationPreferences>(PREFERENCES_URL, preferences),
+    api.patch<NotificationPreferences>(PREFERENCES_URL, preferences),
   restorePreferences: () => api.delete(PREFERENCES_URL),
 };
