@@ -40,7 +40,10 @@ export const siteMenuGroups: SiteMenuGroup[] = [
   {
     label: 'Vendedor',
     visibleFor: 'SELLER',
-    items: [{ to: paths.seller.overview, label: 'Visão geral', icon: 'gridView', end: true }],
+    items: [
+      { to: paths.seller.overview, label: 'Visão geral', icon: 'gridView', end: true },
+      { to: paths.seller.sales, label: 'Pedidos e envios', icon: 'receiptLong' },
+    ],
   },
 ];
 

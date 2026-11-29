@@ -1,6 +1,6 @@
 import type { SaleDetail } from './sales.types';
 
-export { formatMoney, initialsOf, orderCodeOf } from '../orders/checkout.format';
+export { formatMoney, orderCodeOf } from '../orders/checkout.format';
 
 const TIME_ZONE = 'America/Sao_Paulo';
 const HOUR_IN_MS = 60 * 60 * 1000;
@@ -35,6 +35,14 @@ export function saleDateOf(iso: string, now: Date): string {
     return `Ontem, ${timeFormatter.format(date)}`;
   }
   return day;
+}
+
+export function buyerInitialsOf(displayName: string): string {
+  return displayName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((name) => name.charAt(0).toUpperCase())
+    .join('');
 }
 
 export function cardTitleOf({ name, number }: { name: string; number: string | null }): string {

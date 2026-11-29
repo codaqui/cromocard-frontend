@@ -4,23 +4,25 @@ import { paths } from '@/routes/paths';
 
 import { marketplaceCustomerRoutes, marketplaceRoutes, sellerRoutes } from './marketplace.routes';
 
-describe('sellerRoutes', () => {
-  it('junta as rotas da conta de recebimento e a loja pública em construção (CCD080)', () => {
-    expect(sellerRoutes.map(({ path }) => path)).toEqual([
-      paths.seller.overview,
-      paths.seller.stripeReturn,
-      paths.seller.stripeRefresh,
-      paths.seller.store,
-    ]);
-  });
-});
-
 type LazyRoute = { lazy?: unknown };
 
 const componentOf = async ({ lazy }: LazyRoute) => {
   const load = lazy as () => Promise<{ Component?: { name: string } }>;
   return (await load()).Component?.name;
 };
+
+describe('sellerRoutes', () => {
+  it('junta as rotas da conta de recebimento, Pedidos e envios (CCD109) e a loja pública em construção (CCD080)', async () => {
+    expect(sellerRoutes.map(({ path }) => path)).toEqual([
+      paths.seller.overview,
+      paths.seller.stripeReturn,
+      paths.seller.stripeRefresh,
+      paths.seller.sales,
+      paths.seller.store,
+    ]);
+    expect(await componentOf(sellerRoutes[3] ?? {})).toBe('SalesPage');
+  });
+});
 
 describe('marketplaceRoutes', () => {
   it('R25: o detalhe do anúncio é público e abre a página real', async () => {

@@ -4,6 +4,7 @@ import { underConstructionRoute } from '@/components/UnderConstructionPage/under
 import { paths } from '@/routes/paths';
 
 import { ordersRoutes } from './orders/orders.routes';
+import { salesRoutes } from './sales/sales.routes';
 import { sellerAccountRoutes } from './seller-account';
 
 export const marketplaceRoutes: RouteObject[] = [
@@ -42,5 +43,6 @@ export const marketplaceCustomerRoutes: RouteObject[] = [
 
 export const sellerRoutes: RouteObject[] = [
   ...sellerAccountRoutes,
+  ...salesRoutes,
   underConstructionRoute({ path: paths.seller.store, title: 'Loja pública', story: 'CCD080' }),
 ];

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { labelTexts, salesTexts } from './sales.labels';
 import {
+  buyerInitialsOf,
   cardTitleOf,
   deliveryLinesOf,
   dimensionsOf,
@@ -36,6 +37,8 @@ describe('sales.format (CCD109)', () => {
       'Charizard VMAX Shiny #SV107',
     );
     expect(cardTitleOf({ name: 'Pikachu', number: null })).toBe('Pikachu');
+    expect(buyerInitialsOf('Ana Beatriz L.')).toBe('AB');
+    expect(buyerInitialsOf('Juliana M.')).toBe('JM');
   });
 
   it('CA2: descreve o pacote, o remetente e o endereço de entrega como no frame', () => {
