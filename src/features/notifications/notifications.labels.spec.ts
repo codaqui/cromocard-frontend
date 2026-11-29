@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { typeLabelOf } from './notifications.labels';
+import { notificationsTexts, typeLabelOf } from './notifications.labels';
 
 describe('typeLabelOf', () => {
   it.each([
@@ -15,5 +15,12 @@ describe('typeLabelOf', () => {
 
   it('tipo novo que o site ainda não conhece aparece como "Aviso"', () => {
     expect(typeLabelOf('ORDER_SHIPPED')).toEqual({ label: 'Aviso', action: 'Ver' });
+  });
+});
+
+describe('notificationsTexts.markedAsRead', () => {
+  it('CA4: diz quantas foram marcadas, no singular e no plural', () => {
+    expect(notificationsTexts.markedAsRead(1)).toBe('1 notificação marcada como lida');
+    expect(notificationsTexts.markedAsRead(5)).toBe('5 notificações marcadas como lidas');
   });
 });

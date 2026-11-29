@@ -299,6 +299,17 @@ describe('NotificationsPage', () => {
       expect(screen.getByText('3 Não Lidas')).toBeInTheDocument();
     });
 
+    it('se nenhuma mudou (já lidas em outra aba), não mostra aviso nem "Desfazer"', async () => {
+      markAllAsRead.mockResolvedValue({ ids: [] });
+      renderPage();
+
+      await userEvent.click(await markAllButton());
+
+      await waitFor(() => expect(markAllAsRead).toHaveBeenCalledOnce());
+      expect(screen.queryByRole('button', { name: 'Desfazer' })).not.toBeInTheDocument();
+      expect(screen.queryByText(/marcadas? como lidas?/)).not.toBeInTheDocument();
+    });
+
     it('sem não lidas, o botão fica desabilitado', async () => {
       list.mockResolvedValue(pageOf([older], countsOf({ ALL: 1, PLATFORM: 1 })));
       renderPage();
