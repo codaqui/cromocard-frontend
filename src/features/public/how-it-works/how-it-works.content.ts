@@ -72,7 +72,7 @@ export const howItWorksGuides: [HowItWorksGuide, HowItWorksGuide] = [
       },
       {
         title: 'Anuncie e envie',
-        text: 'Escolha a carta no catálogo, defina condição e preço. Vendeu? Gere a etiqueta e poste em até 2 dias úteis.',
+        text: 'Escolha a carta no catálogo, defina condição e preço. Vendeu? Gere a etiqueta e poste em até 2 dias.',
       },
       {
         title: 'Receba',

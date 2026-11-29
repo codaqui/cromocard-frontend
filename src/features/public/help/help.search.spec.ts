@@ -32,7 +32,7 @@ describe('help.search', () => {
       'Quais formas de pagamento posso usar?',
       'Quando o vendedor recebe o dinheiro?',
       'Posso pedir o dinheiro de volta?',
-      'O boleto demora para ser confirmado?',
+      'Quanto tempo tenho para pagar?',
     ]);
   });
 

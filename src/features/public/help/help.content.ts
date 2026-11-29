@@ -50,7 +50,7 @@ export const helpTopics: HelpTopic[] = [
         id: 'payment-methods',
         question: 'Quais formas de pagamento posso usar?',
         answer:
-          'Cartão de crédito, Pix e boleto. O pagamento é processado pela Stripe, e a CromoCard não guarda os dados do seu cartão.',
+          'Cartão de crédito. O pagamento é feito na página segura da Stripe, e a CromoCard não guarda os dados do seu cartão.',
       },
       {
         id: 'seller-payout',
@@ -65,10 +65,10 @@ export const helpTopics: HelpTopic[] = [
           'Se a carta não chegar ou chegar diferente do anúncio, fale com o suporte antes de confirmar o recebimento. A equipe analisa o caso e pode devolver o valor.',
       },
       {
-        id: 'boleto',
-        question: 'O boleto demora para ser confirmado?',
+        id: 'payment-deadline',
+        question: 'Quanto tempo tenho para pagar?',
         answer:
-          'Sim: o boleto pode levar até 3 dias úteis para compensar. O pedido fica aguardando pagamento até a confirmação, e o vendedor só envia depois dela.',
+          'A carta fica reservada para você por 30 minutos enquanto paga na página da Stripe. Se o pagamento não for concluído nesse tempo, o pedido é cancelado e a carta volta a ficar disponível.',
       },
     ],
   },
