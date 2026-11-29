@@ -1,0 +1,157 @@
+.frame {
+  padding: var(--space-4);
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.head th {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-chip);
+  font-weight: 600;
+  letter-spacing: var(--letter-spacing-caps);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.head th:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.head th:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.row td {
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  vertical-align: middle;
+}
+
+.code {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.thumb {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.875rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-high);
+  object-fit: cover;
+}
+
+.cardName {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.row td.muted {
+  color: var(--color-text-muted);
+}
+
+.total {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.row td.total {
+  font-size: var(--font-size-md);
+}
+
+.action {
+  text-align: right;
+}
+
+.view {
+  display: inline-flex;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-high);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.view:hover {
+  background: var(--color-neutral-soft);
+}
+
+.view:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 64rem) {
+  .head {
+    display: none;
+  }
+
+  .table,
+  .table tbody,
+  .row,
+  .row td {
+    display: block;
+  }
+
+  .frame {
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .row td {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .cardCell {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .row td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+
+  .action {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}

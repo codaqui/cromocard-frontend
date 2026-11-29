@@ -10,6 +10,12 @@ export const ordersRoutes: RouteObject[] = [
     }),
   },
   {
+    path: paths.myOrders,
+    lazy: async () => ({
+      Component: (await import('./pages/MyOrdersPage/MyOrdersPage')).MyOrdersPage,
+    }),
+  },
+  {
     path: paths.paymentResult,
     lazy: async () => ({
       Component: (await import('./pages/PaymentResultPage/PaymentResultPage')).PaymentResultPage,

@@ -27,6 +27,7 @@ export const paths = {
   listingFavorite: '/anuncios/:id/favoritar',
   listingContact: '/anuncios/:id/contato',
   listingReport: '/anuncios/:id/denunciar',
+  myOrders: '/pedidos',
   paymentResult: '/pedidos/:id/pagamento',
   orderDetail: '/pedidos/:id',
   seller: {
