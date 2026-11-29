@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
 import type { SalesPage as SalesPageData } from '../../sales.types';
-import { NOW, saleWith, salesPageWith } from '../../test/salesFixtures';
+import { NOW, saleDetailWith, saleWith, salesPageWith } from '../../test/salesFixtures';
 import { SalesPage } from './SalesPage';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), getWithMeta: vi.fn(), post: vi.fn() }));
@@ -130,6 +130,29 @@ describe('SalesPage (CCD109)', () => {
     expect(completed.getByText('Entregue')).toBeVisible();
     expect(completed.getByText('Pagamento liberado')).toBeVisible();
     expect(completed.getByRole('button', { name: 'Ver detalhes' })).toBeVisible();
+  });
+
+  it('CA2, CA16: "Gerar etiqueta" abre o modal do pedido e "Ver detalhes" abre o modal só de leitura', async () => {
+    api.getWithMeta.mockResolvedValue(asResponse(salesPageWith(fourSales)));
+    api.get.mockImplementation((url: string) =>
+      Promise.resolve(
+        url.startsWith('/sales/') ? saleDetailWith() : { status: 'READY', pendingReason: null },
+      ),
+    );
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderPage();
+
+    await user.click(
+      within((await screen.findAllByRole('row'))[1] as HTMLElement).getByRole('button', {
+        name: 'Gerar etiqueta',
+      }),
+    );
+    expect(await screen.findByRole('dialog', { name: 'Gerar etiqueta' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await user.click(
+      within(rows()[3] as HTMLElement).getByRole('button', { name: 'Ver detalhes' }),
+    );
+    expect(await screen.findByRole('dialog', { name: 'Detalhes do pedido' })).toBeVisible();
   });
 
   it('CA15: trocar de aba e de período pede a lista de novo, da primeira página', async () => {

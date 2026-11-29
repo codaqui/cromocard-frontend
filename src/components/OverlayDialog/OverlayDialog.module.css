@@ -278,6 +278,10 @@
   border-top: none;
 }
 
+.labelDialog {
+  width: min(var(--size-dialog-label), 100%);
+}
+
 .mediumDialog {
   width: min(var(--size-dialog-medium), 100%);
 }

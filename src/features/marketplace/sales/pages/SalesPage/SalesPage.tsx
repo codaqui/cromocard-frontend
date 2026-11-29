@@ -12,6 +12,7 @@ import {
   useCanPublishListing,
   useStripeOnboarding,
 } from '@/features/marketplace';
+import { GenerateLabelModal } from '../../components/GenerateLabelModal/GenerateLabelModal';
 import { SalesSummaryCards } from '../../components/SalesSummaryCards/SalesSummaryCards';
 import { SalesTable } from '../../components/SalesTable/SalesTable';
 import { SalesTabs } from '../../components/SalesTabs/SalesTabs';
@@ -131,6 +132,13 @@ export function SalesPage() {
     <div className={styles.page}>
       <SalesHeader pending={state.query.data?.meta.summary.awaitingShipment} />
       <SalesBody state={state} />
+      {state.selected && (
+        <GenerateLabelModal
+          sale={state.selected.sale}
+          mode={state.selected.mode}
+          onClose={state.closeLabel}
+        />
+      )}
     </div>
   );
 }
