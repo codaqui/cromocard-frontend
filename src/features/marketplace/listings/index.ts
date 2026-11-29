@@ -3,3 +3,4 @@ export { CreateListingTrigger } from './components/CreateListingTrigger/CreateLi
 export { useCreateListingFlow } from './hooks/useCreateListingFlow';
 export type { CardOption, CreatedListing } from './listings.types';
 export { sellerListingsRoutes } from './listings.routes';
+export { ActiveListingsIndicator } from './components/ActiveListingsIndicator/ActiveListingsIndicator';
