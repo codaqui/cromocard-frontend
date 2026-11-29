@@ -5,7 +5,7 @@ import type { IconName } from '@/components/Icon/icon-paths';
 import { Switch } from '@/components/Switch/Switch';
 
 import type { Channel } from '../../hooks/usePreferencesDraft';
-import { settingsTexts as t } from '../../notifications.labels';
+import { settingsTexts } from '../../notifications.labels';
 import type { ChannelChoice } from '../../notifications.types';
 import styles from './ChannelCards.module.css';
 
@@ -55,19 +55,19 @@ function FooterAccent({ icon, text }: { icon: IconName; text: string }) {
 function InAppCard({ channels, onChange }: Omit<ChannelCardsProps, 'email'>) {
   const footer = (
     <>
-      <FooterAccent icon="bolt" text={t.inAppFooter} />
-      <span>{t.inAppBadge(channels.inApp)}</span>
+      <FooterAccent icon="bolt" text={settingsTexts.inAppFooter} />
+      <span>{settingsTexts.inAppBadge(channels.inApp)}</span>
     </>
   );
   return (
     <ChannelCard
       icon="notificationsActive"
-      title={t.inAppTitle}
+      title={settingsTexts.inAppTitle}
       checked={channels.inApp}
       onChange={(on) => onChange('inApp', on)}
       footer={footer}
     >
-      <p>{t.inAppHint}</p>
+      <p>{settingsTexts.inAppHint}</p>
     </ChannelCard>
   );
 }
@@ -75,20 +75,20 @@ function InAppCard({ channels, onChange }: Omit<ChannelCardsProps, 'email'>) {
 function EmailCard({ channels, email, onChange }: ChannelCardsProps) {
   const footer = (
     <>
-      <FooterAccent icon="schedule" text={t.emailFooter} />
-      <span className={styles.muted}>{t.changeEmail}</span>
+      <FooterAccent icon="schedule" text={settingsTexts.emailFooter} />
+      <span className={styles.muted}>{settingsTexts.changeEmail}</span>
     </>
   );
   return (
     <ChannelCard
       icon="markEmailRead"
-      title={t.emailTitle}
+      title={settingsTexts.emailTitle}
       checked={channels.email}
       onChange={(on) => onChange('email', on)}
       footer={footer}
     >
       {email && <p>{email}</p>}
-      <p>{t.emailHint}</p>
+      <p>{settingsTexts.emailHint}</p>
     </ChannelCard>
   );
 }
@@ -98,7 +98,7 @@ export function ChannelCards(props: ChannelCardsProps) {
     <section className={styles.section} aria-labelledby="channels-title">
       <h2 id="channels-title" className={styles.heading}>
         <Icon name="hub" size={20} />
-        {t.channelsTitle}
+        {settingsTexts.channelsTitle}
       </h2>
       <div className={styles.grid}>
         <InAppCard channels={props.channels} onChange={props.onChange} />

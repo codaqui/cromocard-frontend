@@ -8,7 +8,7 @@ import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
 
 import { useOpenNotification } from '../../hooks/useOpenNotification';
-import { bellFilters, notificationsTexts as t } from '../../notifications.labels';
+import { bellFilters, notificationsTexts } from '../../notifications.labels';
 import { useNotifications } from '../../notifications.queries';
 import type {
   Notification,
@@ -60,11 +60,14 @@ function BellList({
   onOpen: (notification: Notification) => void;
 }) {
   const query = useNotifications(filter, BELL_LIMIT);
-  if (query.isPending) return <LoadingState message={t.loading} />;
+  if (query.isPending) return <LoadingState message={notificationsTexts.loading} />;
   if (query.isError)
-    return <ErrorState title={t.loadError} message="" className={styles.compactState} />;
+    return (
+      <ErrorState title={notificationsTexts.loadError} message="" className={styles.compactState} />
+    );
   const items = (query.data.pages[0]?.data ?? []).slice(0, BELL_LIMIT);
-  if (items.length === 0) return <EmptyState title={t.empty} className={styles.compactState} />;
+  if (items.length === 0)
+    return <EmptyState title={notificationsTexts.empty} className={styles.compactState} />;
   return (
     <ul className={styles.list}>
       {items.map((notification) => (
@@ -77,12 +80,12 @@ function BellList({
 function PanelHeader({ counts }: { counts?: NotificationCounts }) {
   return (
     <div className={styles.panelHeader}>
-      <h2 className={styles.panelTitle}>{t.bellTitle}</h2>
+      <h2 className={styles.panelTitle}>{notificationsTexts.bellTitle}</h2>
       {counts && counts.UNREAD > 0 && (
-        <span className={styles.newBadge}>{t.bellNew(counts.UNREAD)}</span>
+        <span className={styles.newBadge}>{notificationsTexts.bellNew(counts.UNREAD)}</span>
       )}
       <button type="button" className={styles.markAll} disabled>
-        {t.markAllAsRead}
+        {notificationsTexts.markAllAsRead}
       </button>
     </div>
   );
@@ -92,10 +95,10 @@ function PanelFooter({ close }: { close: () => void }) {
   return (
     <div className={styles.panelFooter}>
       <Link to={paths.notifications} className={styles.seeAll} onClick={close}>
-        {t.seeAll}
+        {notificationsTexts.seeAll}
       </Link>
       <Link to={paths.settings} className={styles.configure} onClick={close}>
-        {t.configureAlertsShort}
+        {notificationsTexts.configureAlertsShort}
       </Link>
     </div>
   );
@@ -109,7 +112,7 @@ export function BellPanel({ id, counts, close }: BellPanelProps) {
     open(notification);
   };
   return (
-    <div id={id} role="dialog" aria-label={t.bellTitle} className={styles.panel}>
+    <div id={id} role="dialog" aria-label={notificationsTexts.bellTitle} className={styles.panel}>
       <PanelHeader counts={counts} />
       <BellFilters active={filter} counts={counts} onChange={setFilter} />
       <BellList filter={filter} onOpen={openAndClose} />
