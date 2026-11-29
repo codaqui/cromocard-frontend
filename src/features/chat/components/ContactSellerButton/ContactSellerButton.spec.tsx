@@ -74,7 +74,7 @@ describe('ContactSellerButton', () => {
   });
 
   it('CA4: avisa que o cliente bloqueou o vendedor', async () => {
-    rejectWith('CONTACT_BLOCKED', 403);
+    rejectWith('CONTACT_BLOCKED', 422);
     renderButton();
 
     await userEvent.click(contactButton());
