@@ -10,13 +10,21 @@
 
 .text {
   margin: 0;
-  color: var(--color-warning-text, var(--color-warning));
+  color: var(--color-warning-text);
   font-size: var(--font-size-sm);
-  line-height: 1.45;
+  line-height: var(--line-height-warning);
 }
 
 .link {
   align-self: flex-start;
   color: var(--color-primary);
   font-size: var(--font-size-sm);
+}
+
+@media (max-width: 64rem) {
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-control);
+  }
 }
