@@ -55,6 +55,8 @@ export const notificationsTexts = {
   cancel: 'Cancelar',
   cleared: 'Central de notificações limpa.',
   alreadyEmpty: 'Sua central já está vazia.',
+  removeNotification: 'Excluir notificação',
+  removed: 'Notificação excluída.',
   centralTab: 'Central de Notificações',
   favoritesTab: 'Meus Favoritos',
   newestFirst: 'Mais recentes primeiro',

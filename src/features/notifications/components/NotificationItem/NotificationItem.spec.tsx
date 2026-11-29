@@ -10,12 +10,18 @@ import { NotificationItem } from './NotificationItem';
 function renderItem(notification: Notification) {
   const onOpen = vi.fn();
   const onMarkAsRead = vi.fn();
+  const onRemove = vi.fn();
   render(
     <MemoryRouter>
-      <NotificationItem notification={notification} onOpen={onOpen} onMarkAsRead={onMarkAsRead} />
+      <NotificationItem
+        notification={notification}
+        onOpen={onOpen}
+        onMarkAsRead={onMarkAsRead}
+        onRemove={onRemove}
+      />
     </MemoryRouter>,
   );
-  return { onOpen, onMarkAsRead };
+  return { onOpen, onMarkAsRead, onRemove };
 }
 
 describe('NotificationItem', () => {
@@ -85,6 +91,17 @@ describe('NotificationItem', () => {
     expect(screen.queryByRole('img', { name: 'Não lida' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Marcar como lida' })).toBeDisabled();
     expect(screen.queryByRole('menuitem', { name: 'Marcar como lida' })).not.toBeInTheDocument();
+  });
+
+  it('CCD054 CA11: "Excluir notificação" no menu ⋮ exclui a notificação e fecha o menu', async () => {
+    const notification = aNotification({ isRead: true });
+    const { onRemove } = renderItem(notification);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mais ações' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Excluir notificação' }));
+
+    expect(onRemove).toHaveBeenCalledWith(notification);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
   it('o menu fecha com Esc', async () => {

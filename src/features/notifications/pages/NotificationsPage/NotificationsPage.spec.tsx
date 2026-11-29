@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useLocation } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,6 +30,7 @@ const markAsRead = vi.mocked(notificationsApi.markAsRead);
 const markAllAsRead = vi.mocked(notificationsApi.markAllAsRead);
 const markAsUnread = vi.mocked(notificationsApi.markAsUnread);
 const clearAll = vi.mocked(notificationsApi.clearAll);
+const remove = vi.mocked(notificationsApi.remove);
 
 const YESTERDAY = 24 * 60 + 30;
 
@@ -386,6 +387,43 @@ describe('NotificationsPage', () => {
       );
 
       expect(clearAll.mock.calls[0]).toEqual([]);
+    });
+  });
+
+  describe('Excluir notificação (CCD054)', () => {
+    const removeFromMenu = async (title: string) => {
+      const article = await item(title);
+      await userEvent.click(within(article).getByRole('button', { name: 'Mais ações' }));
+      await userEvent.click(within(article).getByRole('menuitem', { name: 'Excluir notificação' }));
+    };
+
+    it('CA11: exclui pelo menu ⋮, a notificação sai da central e aparece "Notificação excluída."', async () => {
+      remove.mockResolvedValue(undefined);
+      renderPage();
+      await item('@fabio.tcg');
+      list.mockResolvedValue(
+        pageOf([catalog, platform, older], countsOf({ ALL: 3, UNREAD: 2, PLATFORM: 3 })),
+      );
+
+      await removeFromMenu('@fabio.tcg');
+
+      expect(remove.mock.calls[0]?.[0]).toBe('n-msg');
+      expect(await screen.findByText('Notificação excluída.')).toBeInTheDocument();
+      await waitFor(() =>
+        expect(screen.queryByRole('article', { name: '@fabio.tcg' })).not.toBeInTheDocument(),
+      );
+    });
+
+    it('CA6: se a API falha, a notificação continua e aparece o aviso de erro', async () => {
+      remove.mockRejectedValue(new Error('falhou'));
+      renderPage();
+
+      await removeFromMenu('@fabio.tcg');
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Não foi possível concluir a ação. Tente de novo.',
+      );
+      expect(screen.getByRole('article', { name: '@fabio.tcg' })).toBeInTheDocument();
     });
   });
 });

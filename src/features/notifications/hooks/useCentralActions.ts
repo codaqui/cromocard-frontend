@@ -3,7 +3,13 @@ import { useState } from 'react';
 import type { ToastAction } from '@/components/Toast/Toast';
 
 import { notificationsTexts as t } from '../notifications.labels';
-import { useClearNotifications, useMarkAllAsRead, useMarkAsUnread } from '../notifications.queries';
+import {
+  useClearNotifications,
+  useMarkAllAsRead,
+  useMarkAsUnread,
+  useRemoveNotification,
+} from '../notifications.queries';
+import type { Notification } from '../notifications.types';
 
 export interface CentralFeedback {
   message: string;
@@ -56,5 +62,16 @@ export function useClearCentral(total?: number) {
     request: () => (total === 0 ? inform(t.alreadyEmpty) : setConfirming(true)),
     confirm: () =>
       clearAll(undefined, { onSuccess: () => succeed(t.cleared), onError: fail, onSettled: close }),
+  };
+}
+
+export function useRemoveWithFeedback() {
+  const { feedback, dismiss, succeed, fail } = useFeedback();
+  const { mutate: remove } = useRemoveNotification();
+  return {
+    feedback,
+    dismiss,
+    remove: ({ id }: Notification) =>
+      remove(id, { onSuccess: () => succeed(t.removed), onError: fail }),
   };
 }

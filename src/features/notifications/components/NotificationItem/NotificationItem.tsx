@@ -14,6 +14,7 @@ interface NotificationItemProps {
   notification: Notification;
   onOpen: (notification: Notification) => void;
   onMarkAsRead: (notification: Notification) => void;
+  onRemove: (notification: Notification) => void;
 }
 
 function NotificationMeta({ notification }: { notification: Notification }) {
@@ -35,7 +36,7 @@ function NotificationBody({
   notification,
   onOpen,
   titleId,
-}: Omit<NotificationItemProps, 'onMarkAsRead'> & { titleId: string }) {
+}: Pick<NotificationItemProps, 'notification' | 'onOpen'> & { titleId: string }) {
   const { action } = typeLabelOf(notification.type);
   return (
     <div className={styles.body}>
@@ -59,9 +60,10 @@ function NotificationBody({
 interface NotificationControlsProps {
   isRead: boolean;
   onMarkAsRead: () => void;
+  onRemove: () => void;
 }
 
-function NotificationControls({ isRead, onMarkAsRead }: NotificationControlsProps) {
+function NotificationControls({ isRead, onMarkAsRead, onRemove }: NotificationControlsProps) {
   return (
     <div className={styles.controls}>
       <button
@@ -73,13 +75,12 @@ function NotificationControls({ isRead, onMarkAsRead }: NotificationControlsProp
       >
         <Icon name="checkCircleOutline" size={20} />
       </button>
-      <NotificationMenu isRead={isRead} onMarkAsRead={onMarkAsRead} />
+      <NotificationMenu isRead={isRead} onMarkAsRead={onMarkAsRead} onRemove={onRemove} />
     </div>
   );
 }
 
-export function NotificationItem({ notification, onOpen, onMarkAsRead }: NotificationItemProps) {
-  const markAsRead = () => onMarkAsRead(notification);
+export function NotificationItem({ notification, onOpen, ...handlers }: NotificationItemProps) {
   const titleId = useId();
   return (
     <article
@@ -90,7 +91,11 @@ export function NotificationItem({ notification, onOpen, onMarkAsRead }: Notific
         <Icon name={categoryIcons[notification.category]} size={24} />
       </span>
       <NotificationBody notification={notification} onOpen={onOpen} titleId={titleId} />
-      <NotificationControls isRead={notification.isRead} onMarkAsRead={markAsRead} />
+      <NotificationControls
+        isRead={notification.isRead}
+        onMarkAsRead={() => handlers.onMarkAsRead(notification)}
+        onRemove={() => handlers.onRemove(notification)}
+      />
     </article>
   );
 }
