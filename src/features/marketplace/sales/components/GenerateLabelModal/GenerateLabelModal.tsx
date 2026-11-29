@@ -168,7 +168,7 @@ export function GenerateLabelModal({ sale, mode, onClose }: GenerateLabelModalPr
       open
       title={titleOf(mode, generator.label !== null)}
       subtitle={subtitleOf(sale, mode)}
-      icon="upload"
+      icon="arrowUpward"
       size="label"
       variant="dense"
       onClose={onClose}

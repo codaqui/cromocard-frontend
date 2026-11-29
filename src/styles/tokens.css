@@ -181,6 +181,12 @@
   --color-notice-info-background: #0c2432;
   --color-notice-info-border: #2f8fad;
   --color-notice-info-badge: #18485b;
+  /* Gerar etiqueta (675-7788, 1112-9466): aviso, selo e quadro do rastreio em azul-petróleo. */
+  --color-notice-teal-background: #0d2f3e;
+  --color-notice-teal-badge: #0f3c4c;
+  --color-notice-teal-text: #a5e7ff;
+  --color-tracking-background: #143032;
+  --color-tracking-border: #2e8758;
   --font-size-notice-title: 1.0625rem;
   --line-height-notice: 1.25;
   --size-notice-text: 34rem;

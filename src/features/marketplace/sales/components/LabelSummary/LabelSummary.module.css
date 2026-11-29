@@ -70,8 +70,8 @@
   gap: var(--space-1);
   padding: var(--space-0-5) var(--space-1-5);
   border-radius: var(--radius-xs);
-  background: var(--color-info-soft);
-  color: var(--color-info);
+  background: var(--color-notice-teal-badge, var(--color-info-soft));
+  color: var(--color-notice-teal-text, var(--color-info));
   font-size: var(--font-size-hint);
   font-weight: 600;
 }
@@ -98,8 +98,8 @@
   margin: 0;
   padding: var(--space-3);
   border-radius: var(--radius-sm);
-  background: var(--color-info-tint);
-  color: var(--color-info);
+  background: var(--color-notice-teal-background, var(--color-info-soft));
+  color: var(--color-notice-teal-text, var(--color-info));
   font-size: var(--font-size-label);
   line-height: 1.35;
 }
