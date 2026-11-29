@@ -6,7 +6,14 @@ import { notificationsApi } from './notifications.api';
 import { NOTIFICATION_EVENTS } from './notifications.types';
 
 vi.mock('@/lib/http', () => ({
-  api: { get: vi.fn(), getWithMeta: vi.fn(), patch: vi.fn(), put: vi.fn(), delete: vi.fn() },
+  api: {
+    get: vi.fn(),
+    getWithMeta: vi.fn(),
+    patch: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
+  },
 }));
 
 const callsOf = (method: keyof typeof api) => vi.mocked(api)[method].mock.calls;
@@ -23,6 +30,23 @@ describe('notificationsApi', () => {
   it('markAsRead marca a notificação pelo id', () => {
     void notificationsApi.markAsRead('n-1');
     expect(callsOf('patch')[0]).toEqual(['/notifications/n-1/read', {}]);
+  });
+
+  it('CA4, CA10: marca todas como lidas e desfaz com os ids recebidos', () => {
+    void notificationsApi.markAllAsRead();
+    void notificationsApi.markAsUnread(['n-1', 'n-2']);
+
+    expect(callsOf('post')).toEqual([
+      ['/notifications/read-all'],
+      ['/notifications/mark-unread', { ids: ['n-1', 'n-2'] }],
+    ]);
+  });
+
+  it('CA1, CA11: limpa a central inteira e exclui uma notificação pelo id', () => {
+    void notificationsApi.clearAll();
+    void notificationsApi.remove('n-1');
+
+    expect(callsOf('delete')).toEqual([['/notifications'], ['/notifications/n-1']]);
   });
 
   it('lê, salva e restaura as preferências de aviso', () => {

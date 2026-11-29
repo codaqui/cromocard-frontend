@@ -32,6 +32,25 @@ export function useMarkAsRead() {
   });
 }
 
+function useRefreshingMutation<TVariables, TResult>(
+  mutationFn: (variables: TVariables) => Promise<TResult>,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn, onSuccess: () => refreshLists(queryClient) });
+}
+
+export const useMarkAllAsRead = () =>
+  useRefreshingMutation((_: void) => notificationsApi.markAllAsRead());
+
+export const useMarkAsUnread = () =>
+  useRefreshingMutation((ids: readonly string[]) => notificationsApi.markAsUnread(ids));
+
+export const useClearNotifications = () =>
+  useRefreshingMutation((_: void) => notificationsApi.clearAll());
+
+export const useRemoveNotification = () =>
+  useRefreshingMutation((id: string) => notificationsApi.remove(id));
+
 export function useNotificationPreferences() {
   return useQuery({
     queryKey: notificationsKeys.preferences(),
