@@ -529,7 +529,7 @@ describe('CardFormModal', () => {
     await vi.waitFor(() => expect(catalogApi.createCard).toHaveBeenCalled());
   });
 
-  it('CCD106 CA6: o rascunho parecido sem álbum aparece sem link', async () => {
+  it('CCD106 CA12: o rascunho parecido leva à Gestão no filtro Rascunhos', async () => {
     vi.mocked(catalogApi.findCardDuplicates).mockResolvedValue([
       { id: card.id, name: 'Zapdos', number: null, code: null, status: 'DRAFT' },
     ]);
@@ -541,7 +541,10 @@ describe('CardFormModal', () => {
         'Já existe uma carta com este nome sem álbum: Zapdos, salva como rascunho. Você pode cadastrar mesmo assim.',
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Ver carta existente' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver carta existente' })).toHaveAttribute(
+      'href',
+      '/backoffice/catalog?status=DRAFT&q=Zapdos',
+    );
     expect(catalogApi.findCardDuplicates).toHaveBeenLastCalledWith({
       name: 'Zapdos',
       albumId: undefined,

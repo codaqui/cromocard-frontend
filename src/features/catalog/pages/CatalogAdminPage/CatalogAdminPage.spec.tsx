@@ -2,8 +2,8 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { paths } from '@/routes/paths';
 import { financeApi } from '@/features/admin';
+import { catalogDraftsPathFor, paths } from '@/routes/paths';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
 import { catalogApi } from '../../catalog.api';
@@ -61,10 +61,10 @@ function listCalls() {
   return vi.mocked(catalogApi.listCards).mock.calls.filter(([params]) => params.pageSize !== 1);
 }
 
-function renderPage() {
+function renderPage(initialPath: string = paths.backoffice.catalog) {
   renderWithProviders({
     routes: [{ path: paths.backoffice.catalog, element: <CatalogAdminPage /> }],
-    initialPath: paths.backoffice.catalog,
+    initialPath,
   });
 }
 
@@ -159,6 +159,21 @@ describe('CatalogAdminPage', () => {
         .getAllByRole('option')
         .map(({ textContent }) => textContent),
     ).toEqual(['Todos os anos', '2026', '1999']);
+  });
+
+  it('CCD106 CA12: abre pelo link da duplicata já no filtro Rascunhos e com a busca', async () => {
+    renderPage(catalogDraftsPathFor('Zapdos'));
+
+    await vi.waitFor(() =>
+      expect(listCalls().at(-1)).toEqual([{ ...LIST_PAGE, q: 'Zapdos', status: 'DRAFT' }]),
+    );
+    expect(screen.getByText('Status: Rascunhos')).toBeInTheDocument();
+  });
+
+  it('CCD106 R4: status desconhecido na URL volta para as publicadas', async () => {
+    renderPage(`${paths.backoffice.catalog}?status=QUALQUER`);
+
+    await vi.waitFor(() => expect(listCalls().at(-1)).toEqual([published(LIST_PAGE)]));
   });
 
   it('CCD106 CA2: o filtro Rascunhos lista só os rascunhos, com o selo e sem duplicar', async () => {

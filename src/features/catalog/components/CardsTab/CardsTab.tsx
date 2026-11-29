@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router';
+
 import type { DataTableColumn } from '@/components/DataTable/DataTable';
 import type { SelectOption } from '@/components/Select/Select';
 import {
@@ -10,10 +12,15 @@ import {
 
 import { filtersStateOf, listSummary, selectChips } from '../../catalog.filter-chips';
 import { DRAFT_BADGE_LABEL } from '../../catalog.labels';
-import { formatEdition } from '../../catalog.format';
+import { formatEdition, isDraftCard } from '../../catalog.format';
 import { useCardsList } from '../../catalog.queries';
 import { variantLabelsOf } from '../../catalog.schemas';
-import type { Card, CardStatus, CatalogTabProps } from '../../catalog.types';
+import {
+  CARD_STATUSES,
+  type Card,
+  type CardStatus,
+  type CatalogTabProps,
+} from '../../catalog.types';
 import {
   useAlbumOptions,
   useAlbumYearOptions,
@@ -41,7 +48,7 @@ import {
 } from '../CatalogFilterSelect/CatalogFilterSelect';
 import { CatalogFilters } from '../CatalogFilters/CatalogFilters';
 import { CatalogListResult, type CatalogTable } from '../CatalogListResult/CatalogListResult';
-import { CatalogRowActions } from '../CatalogRowActions/CatalogRowActions';
+import { catalogActionsColumn } from '../CatalogRowActions/catalogActionsColumn';
 import { CardFormModal } from '../CardFormModal/CardFormModal';
 import styles from './CardsTab.module.css';
 
@@ -62,7 +69,7 @@ const cardColumns: DataTableColumn<Card>[] = [
       <TitleCell
         title={card.name}
         detail={codeLabelOf(card.code)}
-        badge={card.status === 'DRAFT' ? DRAFT_BADGE_LABEL : undefined}
+        badge={isDraftCard(card) ? DRAFT_BADGE_LABEL : undefined}
         tags={variantLabelsOf(card.variants)}
       />
     ),
@@ -100,7 +107,6 @@ type CardFilterName = keyof typeof initialFilters;
 
 type CardFilterSelect = CatalogFilterSelectConfig<CardFilterName>;
 
-/** "Publicadas" é o padrão; "Rascunhos" mostra só as cartas DRAFT (CCD106, R4 e L6). */
 const statusSelect: CardFilterSelect = {
   name: 'status',
   label: 'Status',
@@ -112,34 +118,31 @@ const statusSelect: CardFilterSelect = {
 
 const PUBLISHED: CardStatus = 'ACTIVE';
 
-function cardsParamsOf({ params }: CatalogListFilters<typeof initialFilters>) {
-  return { ...params, status: (params.status as CardStatus | undefined) ?? PUBLISHED };
+function cardStatusOf(value?: string): CardStatus {
+  return CARD_STATUSES.find((status) => status === value) ?? PUBLISHED;
 }
 
-/** O rascunho só tem editar e excluir; a carta publicada também duplica (frame 832-4379). */
-function cardActionsColumn(dialogs: CatalogItemDialogs<Card>): DataTableColumn<Card> {
-  return {
-    key: 'actions',
-    header: 'Ações',
-    render: (card) => {
-      const isDraft = card.status === 'DRAFT';
-      return (
-        <CatalogRowActions
-          name={card.name}
-          onEdit={() => dialogs.openEdit(card)}
-          onDuplicate={isDraft ? undefined : () => dialogs.openDuplicate(card)}
-          onDelete={() =>
-            dialogs.openDelete({ kind: 'card', id: card.id, name: card.name, isDraft })
-          }
-        />
-      );
-    },
-  };
+function cardsParamsOf({ params }: CatalogListFilters<typeof initialFilters>) {
+  return { ...params, status: cardStatusOf(params.status) };
 }
+
+function useInitialListState() {
+  const [searchParams] = useSearchParams();
+  const status = cardStatusOf(searchParams.get('status') ?? undefined);
+  const filters = { ...initialFilters, status: status === PUBLISHED ? '' : status };
+  return { filters, search: searchParams.get('q') ?? undefined };
+}
+
+const cardActionsOptions = (dialogs: CatalogItemDialogs<Card>) => ({
+  nameOf: (card: Card) => card.name,
+  dialogs,
+  canDuplicate: (card: Card) => !isDraftCard(card),
+  isDraft: isDraftCard,
+});
 
 /** O rascunho está fora do catálogo: sem população nem preço, como o "–" do frame 832-4379. */
 function publishedStatsOf(card: Card, stats: StatsById<CardFinanceStats>) {
-  return card.status === 'DRAFT' ? undefined : stats[card.id];
+  return isDraftCard(card) ? undefined : stats[card.id];
 }
 
 function financeColumns(stats: StatsById<CardFinanceStats> = {}): CatalogTable<Card>['columns'] {
@@ -165,7 +168,7 @@ interface CardsTableSource {
 }
 
 function cardsTableOf({ dialogs, selection, rows, stats }: CardsTableSource): CatalogTable<Card> {
-  const actions = cardActionsColumn(dialogs);
+  const actions = catalogActionsColumn<Card>('card', cardActionsOptions(dialogs));
   return {
     caption: 'Cartas do catálogo',
     emptyTitle: 'Nenhuma carta encontrada',
@@ -278,7 +281,8 @@ function selectionBarOf(bulk: BulkDeletion, selection: CardSelection) {
 }
 
 export function CardsTab({ pageSize, notify }: CatalogTabProps) {
-  const list = useCatalogListFilters(initialFilters, pageSize);
+  const initial = useInitialListState();
+  const list = useCatalogListFilters(initial.filters, pageSize, initial.search);
   const cardsQuery = useCardsList(cardsParamsOf(list));
   const dialogs = useCatalogItemDialogs<Card>(notify);
   const selection = useCardSelection();

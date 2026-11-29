@@ -20,12 +20,18 @@ function usePaging(pageSize: number) {
   return { page, changePage };
 }
 
+interface InitialListState<TFilters> {
+  filters: TFilters;
+  search?: string;
+}
+
 function useFilterValues<TFilters extends Record<string, string>>(
-  initialFilters: TFilters,
+  initial: InitialListState<TFilters>,
   onChange: () => void,
 ) {
-  const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState(initialFilters);
+  const [search, setSearch] = useState(initial.search ?? '');
+  const [filters, setFilters] = useState(initial.filters);
+  const initialFilters = initial.filters;
 
   return {
     search,
@@ -49,9 +55,11 @@ function useFilterValues<TFilters extends Record<string, string>>(
 export function useCatalogListFilters<TFilters extends Record<string, string>>(
   initialFilters: TFilters,
   pageSize: number,
+  initialSearch?: string,
 ) {
   const { page, changePage } = usePaging(pageSize);
-  const values = useFilterValues(initialFilters, () => changePage(1));
+  const initial = { filters: initialFilters, search: initialSearch };
+  const values = useFilterValues(initial, () => changePage(1));
   const debouncedSearch = useDebounce(values.search.trim(), SEARCH_DELAY_IN_MS);
   const params = { page, pageSize, q: debouncedSearch || undefined };
 

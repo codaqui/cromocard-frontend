@@ -70,6 +70,11 @@ export function userDetailPathFor(id: string): string {
   return `${paths.backoffice.users}/${id}`;
 }
 
+export function catalogDraftsPathFor(name: string): string {
+  const query = new URLSearchParams({ status: 'DRAFT', q: name });
+  return `${paths.backoffice.catalog}?${query.toString()}`;
+}
+
 export function cardProfilePathFor(id: string): string {
   return paths.cardProfile.replace(':id', id);
 }
