@@ -118,6 +118,11 @@
   cursor: pointer;
 }
 
+/* Com ação (frame 675-11716), a borda é a neutra da superfície; o tom fica no ícone. */
+.card.withAction {
+  border-color: var(--color-border);
+}
+
 .action {
   margin-left: var(--space-6);
   padding: 0;

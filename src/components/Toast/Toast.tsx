@@ -41,6 +41,22 @@ interface ToastMessageProps {
   onDismiss: () => void;
 }
 
+interface ToastLook {
+  tone: ToastTone;
+  asCard: boolean;
+  withAction: boolean;
+  tinted: boolean;
+}
+
+const toastClass = ({ tone, asCard, withAction, tinted }: ToastLook) =>
+  cn(
+    styles.toast,
+    styles[tone],
+    asCard && styles.card,
+    withAction && styles.withAction,
+    tinted && styles.tinted,
+  );
+
 function ToastEnd({ action, onDismiss }: Pick<ToastMessageProps, 'action' | 'onDismiss'>) {
   if (action)
     return (
@@ -66,7 +82,7 @@ function ToastMessage({
 }: ToastMessageProps) {
   const asCard = Boolean(detail) || action !== undefined;
   return (
-    <div className={cn(styles.toast, styles[tone], asCard && styles.card, tinted && styles.tinted)}>
+    <div className={toastClass({ tone, asCard, withAction: action !== undefined, tinted })}>
       {asCard && (
         <span className={styles.icon} aria-hidden="true">
           <Icon name={toneIcon[tone]} size={20} />
