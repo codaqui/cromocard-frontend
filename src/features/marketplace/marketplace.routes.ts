@@ -3,21 +3,39 @@ import type { RouteObject } from 'react-router';
 import { underConstructionRoute } from '@/components/UnderConstructionPage/underConstructionRoute';
 import { paths } from '@/routes/paths';
 
+import { ordersRoutes } from './orders/orders.routes';
 import { sellerAccountRoutes } from './seller-account';
 
 export const marketplaceRoutes: RouteObject[] = [
-  underConstructionRoute({
+  {
     path: paths.listingDetail,
-    title: 'Detalhe do anúncio',
-    story: 'CCD079',
-  }),
+    lazy: async () => ({
+      Component: (await import('./listings/pages/ListingDetailPage/ListingDetailPage'))
+        .ListingDetailPage,
+    }),
+  },
 ];
 
 export const marketplaceCustomerRoutes: RouteObject[] = [
-  underConstructionRoute({ path: paths.newListing, title: 'Criar anúncio', story: 'CCD084' }),
+  ...ordersRoutes,
+  underConstructionRoute({
+    path: paths.listingFavorite,
+    title: 'Favoritar anúncio',
+    story: 'CCD056',
+  }),
+  underConstructionRoute({
+    path: paths.listingContact,
+    title: 'Entrar em contato',
+    story: 'CCD073',
+  }),
+  underConstructionRoute({
+    path: paths.listingReport,
+    title: 'Denunciar anúncio',
+    story: 'CCD082',
+  }),
+  underConstructionRoute({ path: paths.orderDetail, title: 'Detalhe do pedido', story: 'CCD077' }),
 ];
 
-/** Rotas do Painel do vendedor; cada subpasta do marketplace soma as suas aqui. */
 export const sellerRoutes: RouteObject[] = [
   ...sellerAccountRoutes,
   underConstructionRoute({ path: paths.seller.store, title: 'Loja pública', story: 'CCD080' }),

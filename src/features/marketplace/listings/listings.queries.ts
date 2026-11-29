@@ -1,19 +1,60 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 
 import { listingsApi } from './listings.api';
 
+export const MIN_CARD_SEARCH_LENGTH = 2;
 export const CARD_LISTINGS_PAGE_SIZE = 20;
 
 export const listingsKeys = {
   all: ['listings'] as const,
-  byCard: (cardId: string) => [...listingsKeys.all, 'card', cardId] as const,
+  byCard: (cardId: string, excludeListingId = '') =>
+    [...listingsKeys.all, 'card', cardId, excludeListingId] as const,
+  eligibility: () => [...listingsKeys.all, 'eligibility'] as const,
+  cardSearch: (q: string) => [...listingsKeys.all, 'card-search', q] as const,
+  conditions: () => [...listingsKeys.all, 'conditions'] as const,
 };
 
-export function useCardListings(cardId: string) {
+export const eligibilityQuery = () => ({
+  queryKey: listingsKeys.eligibility(),
+  queryFn: listingsApi.getEligibility,
+  staleTime: 0,
+});
+
+export function useCardSearch(q: string) {
+  const term = q.trim();
+  return useQuery({
+    queryKey: listingsKeys.cardSearch(term),
+    queryFn: () => listingsApi.searchCards(term),
+    enabled: term.length >= MIN_CARD_SEARCH_LENGTH,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useCardConditions() {
+  return useQuery({
+    queryKey: listingsKeys.conditions(),
+    queryFn: listingsApi.listConditions,
+    staleTime: Infinity,
+  });
+}
+
+export function useUploadListingPhoto() {
+  return useMutation({ mutationFn: listingsApi.uploadPhoto });
+}
+
+export function useCreateListing() {
+  return useMutation({ mutationFn: listingsApi.create });
+}
+
+export function useCardListings(cardId: string, excludeListingId?: string) {
   return useInfiniteQuery({
-    queryKey: listingsKeys.byCard(cardId),
+    queryKey: listingsKeys.byCard(cardId, excludeListingId),
     queryFn: ({ pageParam }) =>
-      listingsApi.listByCard(cardId, { page: pageParam, pageSize: CARD_LISTINGS_PAGE_SIZE }),
+      listingsApi.listByCard(cardId, {
+        page: pageParam,
+        pageSize: CARD_LISTINGS_PAGE_SIZE,
+        excludeListingId,
+      }),
     initialPageParam: 1,
     getNextPageParam: ({ meta }) => (meta.page < meta.totalPages ? meta.page + 1 : undefined),
   });

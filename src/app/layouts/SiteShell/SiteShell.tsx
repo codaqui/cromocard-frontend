@@ -1,13 +1,17 @@
 import { useId } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 
-import { Button } from '@/components/Button/Button';
 import { Header } from '@/components/Header/Header';
 import { Icon } from '@/components/Icon/Icon';
 import { NavItem } from '@/components/NavItem/NavItem';
 import { SearchBar, type SearchQuery } from '@/components/SearchBar/SearchBar';
 import { UserMenu } from '@/components/UserMenu/UserMenu';
-import { NOT_READY_REASON, useCanPublishListing } from '@/features/marketplace';
+import {
+  CreateListingTrigger,
+  NOT_READY_REASON,
+  useCanPublishListing,
+  useStripeOnboarding,
+} from '@/features/marketplace';
 import { NotificationBell, NotificationToasts } from '@/features/notifications';
 import { roleLabels, useMe } from '@/features/users';
 import { useAuth } from '@/hooks/useAuth';
@@ -118,28 +122,34 @@ function useAccountActions(role: UserRole) {
   ];
 }
 
-/** "+ Criar Anúncio" do topo (frame 1112-9866): desabilitado até a conta de recebimento ficar pronta. A ação é da CCD084. */
+const goTo = (url: string) => window.location.assign(url);
+
+function NotReadyReason({ id }: { id: string }) {
+  return (
+    <span id={id} className={styles.srOnly}>
+      {NOT_READY_REASON}
+    </span>
+  );
+}
+
 function CreateListingButton() {
   const canPublish = useCanPublishListing();
   const reasonId = useId();
+  const onboarding = useStripeOnboarding(goTo);
 
   return (
     <>
-      <Button
+      <CreateListingTrigger
+        label="Criar Anúncio"
+        icon="add"
         variant="secondary"
         className={styles.createListing}
-        disabled={!canPublish}
-        title={canPublish ? undefined : NOT_READY_REASON}
-        aria-describedby={canPublish ? undefined : reasonId}
-      >
-        <Icon name="add" size={18} />
-        Criar Anúncio
-      </Button>
-      {!canPublish && (
-        <span id={reasonId} className={styles.srOnly}>
-          {NOT_READY_REASON}
-        </span>
-      )}
+        canPublish={canPublish}
+        notReadyReason={NOT_READY_REASON}
+        reasonId={reasonId}
+        onConnectAccount={() => onboarding.mutate()}
+      />
+      {!canPublish && <NotReadyReason id={reasonId} />}
     </>
   );
 }

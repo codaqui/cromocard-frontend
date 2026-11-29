@@ -36,7 +36,7 @@ const listingOf = (id: string, price: string, username: string): ListingSummary 
   id,
   price,
   condition: { name: 'Bom' },
-  seller: { id: `seller-${id}`, username },
+  seller: { id: `seller-${id}`, username, location: null },
 });
 
 const listings = [
@@ -176,16 +176,16 @@ describe('CardProfilePage', () => {
 
     expect(await screen.findByText('Ainda não há anúncios ativos para esta carta.')).toBeVisible();
     expect(screen.getAllByText('—')).toHaveLength(2);
-    expect(screen.queryByRole('link', { name: 'Anunciar esta carta' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Anunciar esta carta' })).not.toBeInTheDocument();
   });
 
-  it('CA7: o vendedor logado vê Anunciar esta carta quando não há anúncios', async () => {
+  it('CA2 e L16: o vendedor anuncia a carta pelo perfil, que abre o fluxo do anúncio', async () => {
     withCard({ ...messi, market: { ...messi.market, activeListingsCount: 0 } }, []);
-    const router = renderPage(seller);
+    renderPage(seller);
 
-    await userEvent.click(await screen.findByRole('link', { name: 'Anunciar esta carta' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Anunciar esta carta' }));
 
-    expect(router.state.location.pathname).toBe('/anuncios/novo');
+    expect(vi.mocked(api).get.mock.calls).toContainEqual(['/me/listings/eligibility']);
   });
 
   it('CA8: carta não encontrada mostra a mensagem própria', async () => {
