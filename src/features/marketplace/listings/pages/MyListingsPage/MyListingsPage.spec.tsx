@@ -2,13 +2,16 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { api } from '@/lib/http';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
 import { listingsApi } from '../../listings.api';
 import type { SellerListing, SellerListingsParams } from '../../listings.types';
 import { MyListingsPage } from './MyListingsPage';
 
-vi.mock('../../listings.api', () => ({ listingsApi: { listMine: vi.fn() } }));
+vi.mock('../../listings.api', () => ({
+  listingsApi: { listMine: vi.fn(), getEligibility: vi.fn() },
+}));
 vi.mock('@/lib/http', () => ({ api: { post: vi.fn(() => new Promise(() => {})) } }));
 
 const counts = { active: 2, paused: 1, soldOut: 1, activeThisWeek: 1 };
@@ -68,6 +71,28 @@ describe('MyListingsPage', () => {
       'true',
     );
     expect(lastParams()).toMatchObject({ status: 'ACTIVE' });
+  });
+
+  it('CA8: voltar para Todos tira a aba da URL e pede todos os anúncios', async () => {
+    renderPage('/vendedor/anuncios?aba=ativos');
+
+    await userEvent.click(await screen.findByRole('tab', { name: 'Todos (4)' }));
+
+    await waitFor(() => expect(lastParams()).not.toHaveProperty('status'));
+  });
+
+  it('CCD084: sem conta Stripe pronta, o Criar Novo Anúncio oferece conectar a conta', async () => {
+    vi.mocked(listingsApi.getEligibility).mockResolvedValue({
+      canCreate: false,
+      stripeAccountReady: false,
+      hasPrimaryAddress: true,
+    });
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: /Criar Novo Anúncio/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Conectar conta Stripe' }));
+
+    expect(vi.mocked(api).post.mock.calls[0]?.[0]).toContain('onboarding-link');
   });
 
   it('CA3: na aba Ativos vazia, mostra a mensagem do caso de uso', async () => {

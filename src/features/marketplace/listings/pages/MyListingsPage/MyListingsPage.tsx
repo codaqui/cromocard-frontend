@@ -14,7 +14,11 @@ import {
   type SellerListingsFilters,
   useSellerListingsFilters,
 } from '../../hooks/useSellerListingsFilters';
-import { SELLER_LISTINGS_TABS, sellerListingSortOptions } from '../../listings.labels';
+import {
+  SELLER_LISTINGS_TAB_BY_ID,
+  SELLER_LISTINGS_TABS,
+  sellerListingSortOptions,
+} from '../../listings.labels';
 import { useSellerListings } from '../../listings.queries';
 import type {
   SellerListingCounts,
@@ -102,8 +106,6 @@ function ListingsFooter({ filters, listings, meta }: ListingsPanelProps) {
 }
 
 function ListingsPanel({ filters, listings, meta }: ListingsPanelProps) {
-  const activeTab = SELLER_LISTINGS_TABS.find(({ id }) => id === filters.tab);
-
   return (
     <section className={styles.panel}>
       <Tabs
@@ -114,7 +116,10 @@ function ListingsPanel({ filters, listings, meta }: ListingsPanelProps) {
         actions={<ListingsToolbar {...filters} />}
         variant="pills"
       >
-        <SellerListingsTable listings={listings} emptyMessage={activeTab?.emptyMessage ?? ''} />
+        <SellerListingsTable
+          listings={listings}
+          emptyMessage={SELLER_LISTINGS_TAB_BY_ID[filters.tab].emptyMessage}
+        />
         <ListingsFooter filters={filters} listings={listings} meta={meta} />
       </Tabs>
     </section>

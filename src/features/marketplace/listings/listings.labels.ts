@@ -61,6 +61,10 @@ export const SELLER_LISTINGS_TABS: SellerListingsTab[] = [
   },
 ];
 
+export const SELLER_LISTINGS_TAB_BY_ID = Object.fromEntries(
+  SELLER_LISTINGS_TABS.map((tab) => [tab.id, tab]),
+) as Record<SellerListingsTabId, SellerListingsTab>;
+
 export const sellerListingSortOptions: SelectOption[] = [
   { value: '-createdAt', label: 'Mais recentes' },
   { value: 'price', label: 'Menor preço' },
