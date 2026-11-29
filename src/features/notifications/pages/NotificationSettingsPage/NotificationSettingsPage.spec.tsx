@@ -1,4 +1,5 @@
-import { screen, within } from '@testing-library/react';
+import { focusManager } from '@tanstack/react-query';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -69,6 +70,20 @@ describe('NotificationSettingsPage', () => {
     });
     expect(await screen.findByText('Preferências salvas.')).toBeInTheDocument();
     expect(await groupInvitesEmail()).not.toBeChecked();
+  });
+
+  it('voltar à aba não busca de novo nem descarta o que ainda não foi salvo', async () => {
+    renderPage();
+    await userEvent.click(await groupInvitesEmail());
+
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+
+    expect(await groupInvitesEmail()).not.toBeChecked();
+    expect(api.getPreferences).toHaveBeenCalledTimes(1);
+    focusManager.setFocused(undefined);
   });
 
   it('CA8: ao reabrir, a escolha gravada continua desligada', async () => {
