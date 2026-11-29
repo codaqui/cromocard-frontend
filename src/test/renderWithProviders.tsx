@@ -20,8 +20,10 @@ interface RenderWithProvidersOptions {
   strict?: boolean;
 }
 
-const initialEntryOf = (path: string, state: unknown) =>
-  state === undefined ? path : { ...parsePath(path), state };
+const memoryRouterFor = (routes: RouteObject[], path: string, state: unknown) =>
+  createMemoryRouter(routes, {
+    initialEntries: [state === undefined ? path : { ...parsePath(path), state }],
+  });
 
 export function renderWithProviders({
   routes,
@@ -33,9 +35,7 @@ export function renderWithProviders({
   signOut = vi.fn(),
   strict = false,
 }: RenderWithProvidersOptions) {
-  const router = createMemoryRouter(routes, {
-    initialEntries: [initialEntryOf(initialPath, initialState)],
-  });
+  const router = memoryRouterFor(routes, initialPath, initialState);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
   const Mode = strict ? StrictMode : Fragment;
