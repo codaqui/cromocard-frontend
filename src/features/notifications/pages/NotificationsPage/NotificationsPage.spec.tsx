@@ -12,6 +12,11 @@ import { notificationsRoutes } from '../../notifications.routes';
 vi.mock('../../notifications.api', () => ({
   notificationsApi: { list: vi.fn(), markAsRead: vi.fn() },
 }));
+vi.mock('../../favorites/favorites.api', () => ({
+  favoritesApi: {
+    summary: vi.fn(() => Promise.resolve({ cards: 14, albums: 8, groups: 6, total: 28 })),
+  },
+}));
 
 const list = vi.mocked(notificationsApi.list);
 const markAsRead = vi.mocked(notificationsApi.markAsRead);
@@ -84,6 +89,14 @@ describe('NotificationsPage', () => {
     expect(screen.getAllByRole('img', { name: 'Não lida' })).toHaveLength(3);
     expect(screen.getByText('3 Não Lidas')).toBeInTheDocument();
     expect(list).toHaveBeenCalledWith({ filter: 'ALL', limit: 50, cursor: undefined });
+  });
+
+  it('CA12 (CCD056): o topo e a aba Meus Favoritos mostram o total de itens salvos', async () => {
+    list.mockResolvedValue(pageOf([message], fourCounts));
+    renderPage();
+
+    expect(await screen.findByText('28 Itens Salvos')).toBeVisible();
+    expect(screen.getByRole('link', { name: /Meus Favoritos/ })).toHaveTextContent('28');
   });
 
   it('CA2: a ação marca como lida, leva ao destino avisando que veio da notificação e recarrega as contagens', async () => {

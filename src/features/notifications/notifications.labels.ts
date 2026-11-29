@@ -42,7 +42,7 @@ export const notificationsTexts = {
   description:
     'Acompanhe alertas em tempo real e acesse rapidamente seus álbuns, cartas raras e comunidades salvas.',
   unread: (count: number) => `${count} Não Lidas`,
-  saved: 'Itens Salvos',
+  saved: (count?: number) => (count === undefined ? 'Itens Salvos' : `${count} Itens Salvos`),
   markAllAsRead: 'Marcar todas como lidas',
   configureAlerts: 'Configurar Alertas',
   centralTab: 'Central de Notificações',

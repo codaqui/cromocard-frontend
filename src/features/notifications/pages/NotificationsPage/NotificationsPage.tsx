@@ -8,6 +8,7 @@ import { NotificationFilters } from '../../components/NotificationFilters/Notifi
 import { LoadMore, NotificationList } from '../../components/NotificationList/NotificationList';
 import { NotificationsHeader } from '../../components/NotificationsHeader/NotificationsHeader';
 import { NotificationTabs } from '../../components/NotificationTabs/NotificationTabs';
+import { useFavoritesSummary } from '../../favorites/favorites.queries';
 import { useOpenNotification } from '../../hooks/useOpenNotification';
 import { notificationsTexts as t } from '../../notifications.labels';
 import { useNotifications } from '../../notifications.queries';
@@ -38,10 +39,11 @@ export function NotificationsPage() {
   const [filter, setFilter] = useState<NotificationFilter>('ALL');
   const query = useNotifications(filter);
   const counts = query.data?.pages[0]?.meta.counts;
+  const saved = useFavoritesSummary().data?.total;
   return (
     <div className={styles.page}>
-      <NotificationsHeader unread={counts?.UNREAD} />
-      <NotificationTabs unread={counts?.UNREAD} />
+      <NotificationsHeader unread={counts?.UNREAD} saved={saved} />
+      <NotificationTabs unread={counts?.UNREAD} saved={saved} />
       <NotificationFilters active={filter} counts={counts} onChange={setFilter} />
       <NotificationsContent query={query} />
     </div>

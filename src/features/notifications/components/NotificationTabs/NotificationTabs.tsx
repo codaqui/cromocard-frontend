@@ -1,24 +1,60 @@
 import { Link } from 'react-router';
 
 import { Icon } from '@/components/Icon/Icon';
+import type { IconName } from '@/components/Icon/icon-paths';
 import { paths } from '@/routes/paths';
 
 import { notificationsTexts as t } from '../../notifications.labels';
 import styles from './NotificationTabs.module.css';
 
-export function NotificationTabs({ unread }: { unread?: number }) {
+type NotificationsTab = 'central' | 'favorites';
+
+interface NotificationTabsProps {
+  active?: NotificationsTab;
+  unread?: number;
+  saved?: number;
+}
+
+interface TabLinkProps {
+  to: string;
+  icon: IconName;
+  label: string;
+  count?: number;
+  isActive: boolean;
+}
+
+function TabLink({ to, icon, label, count, isActive }: TabLinkProps) {
+  return (
+    <Link
+      to={to}
+      className={isActive ? styles.active : styles.tab}
+      aria-current={isActive ? 'page' : undefined}
+    >
+      <Icon name={icon} size={20} />
+      {label}
+      {count !== undefined && ' '}
+      {count !== undefined && <span className={styles.count}>{count}</span>}
+    </Link>
+  );
+}
+
+export function NotificationTabs({ active = 'central', unread, saved }: NotificationTabsProps) {
   return (
     <nav className={styles.tabs} aria-label="Notificações e favoritos">
-      <Link to={paths.notifications} className={styles.active} aria-current="page">
-        <Icon name="notificationsActive" size={20} />
-        {t.centralTab}
-        {unread !== undefined && ' '}
-        {unread !== undefined && <span className={styles.count}>{unread}</span>}
-      </Link>
-      <Link to={paths.favorites} className={styles.tab}>
-        <Icon name="starOutline" size={20} />
-        {t.favoritesTab}
-      </Link>
+      <TabLink
+        to={paths.notifications}
+        icon="notificationsActive"
+        label={t.centralTab}
+        count={unread}
+        isActive={active === 'central'}
+      />
+      <TabLink
+        to={paths.favorites}
+        icon="starOutline"
+        label={t.favoritesTab}
+        count={saved}
+        isActive={active === 'favorites'}
+      />
     </nav>
   );
 }

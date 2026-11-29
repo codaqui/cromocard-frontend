@@ -11,5 +11,21 @@ export const notificationsRoutes: RouteObject[] = [
       return { Component: NotificationsPage };
     },
   },
-  underConstructionRoute({ path: paths.favorites, title: 'Meus Favoritos', story: 'CCD055' }),
+  {
+    path: paths.favorites,
+    lazy: async () => {
+      const { FavoritesPage } = await import('./pages/FavoritesPage/FavoritesPage');
+      return { Component: FavoritesPage };
+    },
+  },
+  underConstructionRoute({
+    path: paths.favoriteAlbums,
+    title: 'Álbuns favoritos',
+    story: 'CCD055',
+  }),
+  underConstructionRoute({
+    path: paths.favoriteGroups,
+    title: 'Grupos favoritos',
+    story: 'CCD057',
+  }),
 ];
