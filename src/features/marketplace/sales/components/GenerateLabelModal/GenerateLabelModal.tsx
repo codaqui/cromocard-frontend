@@ -25,8 +25,10 @@ type Generator = ReturnType<typeof useGenerateLabel>;
 
 function subtitleOf(sale: SaleListItem, mode: LabelMode): string {
   const code = orderCodeOf(sale.code);
-  if (mode === 'generate')
-    return texts.headline(code, sale.shipBy ? hoursLeftOf(sale.shipBy, new Date()) : 0);
+  if (mode === 'generate') {
+    const hours = sale.shipBy ? hoursLeftOf(sale.shipBy, new Date()) : 0;
+    return hours > 0 ? texts.headline(code, hours) : texts.overdueHeadline(code);
+  }
   const status = saleStatusLabels[sale.status];
   return texts.detailsHeadline(
     code,

@@ -271,11 +271,11 @@ describe('GenerateLabelModal (CCD109)', () => {
     expect(await screen.findByText('Não foi possível carregar o pedido.')).toBeVisible();
   });
 
-  it('"Cancelar" fecha o modal', async () => {
+  it('o pedido sem prazo restante mostra o prazo vencido, e "Cancelar" fecha o modal', async () => {
     serve(saleDetailWith());
     renderModal('generate', saleWith({ shipBy: null }));
 
-    expect(await screen.findByText('Pedido #PED-88241 • prazo para envio: 0h')).toBeVisible();
+    expect(await screen.findByText('Pedido #PED-88241 • prazo de envio vencido')).toBeVisible();
     await user().click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(onClose).toHaveBeenCalled();
   });

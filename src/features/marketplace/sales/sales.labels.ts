@@ -82,6 +82,7 @@ export const labelTexts = {
   generatedTitle: 'Etiqueta gerada',
   detailsTitle: 'Detalhes do pedido',
   headline: (code: string, hours: number) => `Pedido ${code} • prazo para envio: ${hours}h`,
+  overdueHeadline: (code: string) => `Pedido ${code} • prazo de envio vencido`,
   detailsHeadline: (code: string, status: string) => `Pedido ${code} • ${status}`,
   buyer: (name: string, amount: string) => `Comprador: ${name} • ${amount}`,
   retained: 'Pagamento retido',
