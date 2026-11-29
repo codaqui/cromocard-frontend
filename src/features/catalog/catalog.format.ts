@@ -1,13 +1,22 @@
 import { ApiError } from '@/lib/api-error';
 
 import { EMPTY_VALUE } from '@/utils/emptyValue';
-import type { BulkDeleteCardsResult, CatalogNotice, SkippedCard } from './catalog.types';
+import type {
+  BulkDeleteCardsResult,
+  CardStatus,
+  CatalogNotice,
+  SkippedCard,
+} from './catalog.types';
 
 const countFormatter = new Intl.NumberFormat('pt-BR');
 const ALBUM_NUMBER_DIGITS = 3;
 
 export function formatCount(value?: number): string {
   return value === undefined ? EMPTY_VALUE : countFormatter.format(value);
+}
+
+export function isDraftCard({ status }: { status: CardStatus }): boolean {
+  return status === 'DRAFT';
 }
 
 export function formatAlbumNumber(number: string): string {

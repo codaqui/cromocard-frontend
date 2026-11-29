@@ -3,6 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { downloadFile } from '@/lib/download-file';
 
 import { catalogApi } from './catalog.api';
+import { isDraftCard } from './catalog.format';
 import type { AlbumInput, CardSave, CategoryInput } from './catalog.schemas';
 import type {
   BulkDeleteCardsInput,
@@ -89,7 +90,7 @@ export function useSaveAlbum(id?: string) {
 }
 
 function saveExistingCard(card: Card, { input, intent }: CardSave): Promise<Card> {
-  const publishesDraft = card.status === 'DRAFT' && intent === 'ACTIVE';
+  const publishesDraft = isDraftCard(card) && intent === 'ACTIVE';
   return publishesDraft
     ? catalogApi.publishCard(card.id, input)
     : catalogApi.updateCard(card.id, input);

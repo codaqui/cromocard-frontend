@@ -5,6 +5,7 @@ import {
   duplicateModalTextsOf,
   formModalTextsOf,
 } from '../../catalog.labels';
+import { isDraftCard } from '../../catalog.format';
 import { useSaveCard } from '../../catalog.queries';
 import type { CardSave } from '../../catalog.schemas';
 import type { Card, CatalogNotice } from '../../catalog.types';
@@ -24,14 +25,14 @@ interface CardFormModalProps {
 
 function modalTextsOf({ card, source }: Pick<CardFormModalProps, 'card' | 'source'>) {
   if (source) return duplicateModalTextsOf(source.name);
-  if (card?.status === 'DRAFT') return draftModalTextsOf(card.name);
+  if (card && isDraftCard(card)) return draftModalTextsOf(card.name);
   return formModalTextsOf('card', card?.name);
 }
 
 /** Rascunho salvo, carta publicada ou alterações gravadas, conforme o botão usado. */
 function noticeOf({ input: { name }, intent }: CardSave, card?: Card): CatalogNotice {
   if (intent === 'DRAFT') return draftSavedNotice(name);
-  return card?.status === 'ACTIVE' ? texts.updated(name) : texts.created(name);
+  return card && !isDraftCard(card) ? texts.updated(name) : texts.created(name);
 }
 
 function useCardSave(card: Card | undefined, onSaved: CardFormModalProps['onSaved']) {
