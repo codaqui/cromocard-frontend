@@ -49,10 +49,11 @@ const listings = [
 const customer: AuthenticatedUser = { id: 'u1', role: 'CUSTOMER' };
 const seller: AuthenticatedUser = { id: 'u2', role: 'SELLER' };
 
-function renderPage(user: AuthenticatedUser | null = null) {
+function renderPage(user: AuthenticatedUser | null = null, initialState?: unknown) {
   return renderWithProviders({
     user,
     initialPath: `/cartas/${CARD_ID}`,
+    initialState,
     routes: [
       { path: '/cartas/:id', element: <CardProfilePage /> },
       { path: '/login', element: <p>Tela de login</p> },
@@ -176,16 +177,16 @@ describe('CardProfilePage', () => {
 
     expect(await screen.findByText('Ainda não há anúncios ativos para esta carta.')).toBeVisible();
     expect(screen.getAllByText('—')).toHaveLength(2);
-    expect(screen.queryByRole('link', { name: 'Anunciar esta carta' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Anunciar esta carta' })).not.toBeInTheDocument();
   });
 
-  it('CA7: o vendedor logado vê Anunciar esta carta quando não há anúncios', async () => {
+  it('CA2 e L16: o vendedor anuncia a carta pelo perfil, que abre o fluxo do anúncio', async () => {
     withCard({ ...messi, market: { ...messi.market, activeListingsCount: 0 } }, []);
-    const router = renderPage(seller);
+    renderPage(seller);
 
-    await userEvent.click(await screen.findByRole('link', { name: 'Anunciar esta carta' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Anunciar esta carta' }));
 
-    expect(router.state.location.pathname).toBe('/anuncios/novo');
+    expect(vi.mocked(api).get.mock.calls).toContainEqual(['/me/listings/eligibility']);
   });
 
   it('CA8: carta não encontrada mostra a mensagem própria', async () => {
@@ -195,6 +196,21 @@ describe('CardProfilePage', () => {
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'Carta não encontrada' })).toBeVisible();
+  });
+
+  it('CCD053 CA5: carta excluída aberta por uma notificação avisa que o conteúdo não está mais disponível', async () => {
+    vi.mocked(api).get.mockRejectedValue(
+      new ApiError({ status: 404, code: 'CARD_NOT_FOUND', message: 'Carta não encontrada' }),
+    );
+    renderPage(customer, { fromNotification: true });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Este conteúdo não está mais disponível.' }),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Voltar para as notificações' })).toHaveAttribute(
+      'href',
+      '/notificacoes',
+    );
   });
 
   it('mostra o erro quando a API falha', async () => {

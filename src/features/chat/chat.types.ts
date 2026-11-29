@@ -8,13 +8,20 @@ export interface Contact {
   verified: boolean;
 }
 
+export type ContactBlock = 'BY_ME' | 'BY_CONTACT' | null;
+
 export interface ConversationSummary {
   id: string;
   contact: Contact;
+  block: ContactBlock;
   lastMessage: { content: string; fromMe: boolean; createdAt: string } | null;
   unreadCount: number;
   createdAt: string;
 }
+
+export type QuotedMessage =
+  | { id: string; authorUsername: string | null; content: string; unavailable: false }
+  | { id: string; authorUsername: string | null; unavailable: true };
 
 export interface ChatMessage {
   id: string;
@@ -23,6 +30,7 @@ export interface ChatMessage {
   content: string;
   isRead: boolean;
   createdAt: string;
+  replyTo: QuotedMessage | null;
 }
 
 export type ConversationFilter = 'all' | 'unread';

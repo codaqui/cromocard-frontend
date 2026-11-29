@@ -12,6 +12,9 @@ vi.mock('../../chat.api', () => ({
   chatApi: { messages: vi.fn(), markAsRead: vi.fn().mockResolvedValue(undefined), list: vi.fn() },
 }));
 const sendMessage = vi.hoisted(() => vi.fn());
+vi.mock('../../moderation/contact-moderation.api', () => ({
+  contactModerationApi: { block: vi.fn().mockResolvedValue({}), unblock: vi.fn(), report: vi.fn() },
+}));
 vi.mock('../../hooks/useSendMessage', () => ({ useSendMessage: () => sendMessage }));
 
 const today = (hour: number) => new Date(new Date().setHours(hour, 0, 0, 0)).toISOString();
@@ -114,6 +117,47 @@ describe('ConversationView', () => {
     expect(chatApi.messages).toHaveBeenLastCalledWith('c-elisa', 'm9');
   });
 
+  it('CCD045 CA1: clicar na mensagem, escolher Responder e enviar leva a citação', async () => {
+    vi.mocked(chatApi.messages).mockResolvedValue(
+      page([message({ id: 'm5', content: 'Mandei as fotos do verso agora.' })]),
+    );
+    sendMessage.mockResolvedValue(message({ id: 'm6' }));
+    renderView();
+
+    fireEvent.click(await screen.findByRole('button', { name: /Mandei as fotos/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Responder/ }));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.getByText('Respondendo a @elisa.raras:')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Mensagem' }), {
+      target: { value: 'Recebi!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+
+    await vi.waitFor(() => expect(sendMessage).toHaveBeenCalledWith('c-elisa', 'Recebi!', 'm5'));
+    await vi.waitFor(() =>
+      expect(screen.queryByText('Respondendo a @elisa.raras:')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('CCD045 CA11: o × cancela a resposta, e o envio seguinte vai sem citação', async () => {
+    vi.mocked(chatApi.messages).mockResolvedValue(page([message({ id: 'm5', content: 'Oi' })]));
+    sendMessage.mockResolvedValue(message({ id: 'm6' }));
+    renderView();
+
+    fireEvent.keyDown(await screen.findByRole('button', { name: /^Oi/ }), { key: 'Enter' });
+    fireEvent.click(screen.getByRole('menuitem', { name: /Responder/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar resposta' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Mensagem' }), {
+      target: { value: 'Tudo bem?' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+
+    expect(screen.queryByText(/Respondendo a/)).not.toBeInTheDocument();
+    await vi.waitFor(() =>
+      expect(sendMessage).toHaveBeenCalledWith('c-elisa', 'Tudo bem?', undefined),
+    );
+  });
+
   it('CA5: avisa quando não dá para carregar as mensagens', async () => {
     vi.mocked(chatApi.messages).mockRejectedValue(new Error('fora do ar'));
     renderView();
@@ -133,7 +177,7 @@ describe('ConversationView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Voltar para as conversas' }));
 
-    await vi.waitFor(() => expect(sendMessage).toHaveBeenCalledWith('c-elisa', 'Oi'));
+    await vi.waitFor(() => expect(sendMessage).toHaveBeenCalledWith('c-elisa', 'Oi', undefined));
     expect(onBack).toHaveBeenCalled();
   });
 });
@@ -155,5 +199,43 @@ describe('ConversationView sem @', () => {
       'Digite sua mensagem para Bruno...',
     );
     expect(screen.queryByText('Verificado')).not.toBeInTheDocument();
+  });
+});
+
+describe('ConversationView com bloqueio e moderação (CCD047)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(chatApi.messages).mockResolvedValue(page([message()]));
+  });
+
+  it('R8: quem bloqueou vê o aviso com Desbloquear no lugar do campo', async () => {
+    renderView(undefined, conversation({ block: 'BY_ME' }));
+
+    expect(await screen.findByText(/Você bloqueou @elisa\.raras/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Desbloquear' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Mensagem' })).not.toBeInTheDocument();
+  });
+
+  it('CA16: quem foi bloqueado vê que não pode mais trocar mensagens', async () => {
+    renderView(undefined, conversation({ block: 'BY_CONTACT' }));
+
+    expect(
+      await screen.findByText('@elisa.raras bloqueou você. Vocês não podem mais trocar mensagens.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Mensagem' })).not.toBeInTheDocument();
+  });
+
+  it('R2 e R10: o escudo abre o modal, e ao bloquear ele fecha e o aviso confirma', async () => {
+    renderView();
+    fireEvent.click(await screen.findByRole('button', { name: 'Bloquear ou denunciar' }));
+    expect(
+      screen.getByRole('dialog', { name: 'Bloquear ou denunciar @elisa.raras' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: /Somente bloquear/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Bloquear$/ }));
+
+    expect(await screen.findByText('Contato bloqueado')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

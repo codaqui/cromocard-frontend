@@ -14,6 +14,7 @@ export function conversation(changes: Partial<ConversationSummary> = {}): Conver
       avatarUrl: null,
       verified: true,
     },
+    block: null,
     lastMessage: {
       content: 'Combinado, compro pelo anúncio.',
       fromMe: true,
@@ -46,6 +47,7 @@ export function message(changes: Partial<ChatMessage> = {}): ChatMessage {
     content: 'Olá Ana!',
     isRead: true,
     createdAt: minutesAgo(30),
+    replyTo: null,
     ...changes,
   };
 }

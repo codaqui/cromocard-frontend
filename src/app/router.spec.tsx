@@ -3,6 +3,7 @@ import { matchRoutes } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { RequireAuth } from '@/routes/guards/RequireAuth';
+import { RequireRole } from '@/routes/guards/RequireRole';
 
 import { router } from './router';
 
@@ -20,7 +21,19 @@ function requiresLogin(pathname: string) {
   );
 }
 
+function rolesAllowedAt(pathname: string) {
+  const guard = match(pathname).find(
+    ({ route }) => isValidElement(route.element) && route.element.type === RequireRole,
+  );
+  return (guard?.route.element as { props: { role: unknown } } | undefined)?.props.role;
+}
+
 describe('router', () => {
+  it('CCD053 L1: a central e as Configurações aceitam só cliente e vendedor; o ADMIN vai ao BackOffice', () => {
+    expect(rolesAllowedAt('/notificacoes')).toEqual(['CUSTOMER', 'SELLER']);
+    expect(rolesAllowedAt('/configuracoes')).toEqual(['CUSTOMER', 'SELLER']);
+  });
+
   it('R1: o perfil da carta é público', () => {
     expect(leafPath('/cartas/c1')).toBe('/cartas/:id');
     expect(requiresLogin('/cartas/c1')).toBe(false);
@@ -29,10 +42,5 @@ describe('router', () => {
   it('R9: Ver anúncio leva à página pública do anúncio', () => {
     expect(leafPath('/anuncios/a1')).toBe('/anuncios/:id');
     expect(requiresLogin('/anuncios/a1')).toBe(false);
-  });
-
-  it('L14: Anunciar esta carta leva à criação de anúncio, que pede login', () => {
-    expect(leafPath('/anuncios/novo')).toBe('/anuncios/novo');
-    expect(requiresLogin('/anuncios/novo')).toBe(true);
   });
 });

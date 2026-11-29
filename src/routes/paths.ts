@@ -19,12 +19,12 @@ export const paths = {
   howItWorks: '/como-funciona',
   settings: '/configuracoes',
   notifications: '/notificacoes',
+  favorites: '/favoritos',
   suggestions: '/sugestoes',
   messages: '/mensagens',
   publicProfile: '/usuarios/:id',
   cardProfile: '/cartas/:id',
   listingDetail: '/anuncios/:id',
-  newListing: '/anuncios/novo',
   seller: {
     overview: '/vendedor',
     stripeReturn: '/vendedor/stripe/retorno',
