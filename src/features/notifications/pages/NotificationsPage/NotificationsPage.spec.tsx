@@ -29,6 +29,7 @@ const list = vi.mocked(notificationsApi.list);
 const markAsRead = vi.mocked(notificationsApi.markAsRead);
 const markAllAsRead = vi.mocked(notificationsApi.markAllAsRead);
 const markAsUnread = vi.mocked(notificationsApi.markAsUnread);
+const clearAll = vi.mocked(notificationsApi.clearAll);
 
 const YESTERDAY = 24 * 60 + 30;
 
@@ -248,7 +249,10 @@ describe('NotificationsPage', () => {
 
   describe('Marcar todas como lidas (CCD054)', () => {
     const allRead = [message, catalog, platform].map((item) => ({ ...item, isRead: true }));
-    const markAllButton = () => screen.findByRole('button', { name: 'Marcar todas como lidas' });
+    const markAllButton = async () => {
+      await screen.findByText(/\d+ Não Lidas/);
+      return screen.getByRole('button', { name: 'Marcar todas como lidas' });
+    };
 
     beforeEach(() => {
       markAllAsRead.mockResolvedValue({ ids: ['n-msg', 'n-cat', 'n-global'] });
@@ -300,6 +304,88 @@ describe('NotificationsPage', () => {
       await screen.findByText('0 Não Lidas');
 
       expect(await markAllButton()).toBeDisabled();
+    });
+  });
+
+  describe('Limpar notificações (CCD054)', () => {
+    const clearButton = async () => {
+      await screen.findByText(/\d+ Não Lidas/);
+      return screen.getByRole('button', { name: 'Limpar notificações' });
+    };
+
+    beforeEach(() => {
+      clearAll.mockResolvedValue(undefined);
+    });
+
+    it('CA1: pede confirmação e, confirmada, a central fica vazia e avisa que foi limpa', async () => {
+      renderPage();
+      await screen.findByText('3 Não Lidas');
+      list.mockResolvedValue(pageOf([], countsOf()));
+
+      await userEvent.click(await clearButton());
+      const dialog = await screen.findByRole('alertdialog', { name: 'Limpar a central?' });
+      expect(dialog).toHaveTextContent(
+        'Todas as notificações saem da central. Esta ação não pode ser desfeita.',
+      );
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Limpar notificações' }));
+
+      expect(await screen.findByText('Central de notificações limpa.')).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: 'Nenhuma notificação encontrada' }),
+      ).toBeInTheDocument();
+      expect(clearAll).toHaveBeenCalledOnce();
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    });
+
+    it('CA2: cancelar fecha a confirmação sem chamar a API e mantém as notificações', async () => {
+      renderPage();
+
+      await userEvent.click(await clearButton());
+      await userEvent.click(await screen.findByRole('button', { name: 'Cancelar' }));
+
+      expect(clearAll).not.toHaveBeenCalled();
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+      expect(within(await groupNamed('HOJE')).getAllByRole('article')).toHaveLength(3);
+    });
+
+    it('CA3: com a central vazia, avisa que já está vazia sem pedir confirmação nem chamar a API', async () => {
+      list.mockResolvedValue(pageOf([], countsOf()));
+      renderPage();
+      await screen.findByRole('heading', { name: 'Nenhuma notificação encontrada' });
+
+      await userEvent.click(await clearButton());
+
+      expect(await screen.findByText('Sua central já está vazia.')).toBeInTheDocument();
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+      expect(clearAll).not.toHaveBeenCalled();
+    });
+
+    it('CA6: se a API falha, as notificações continuam e aparece o aviso de erro', async () => {
+      clearAll.mockRejectedValue(new Error('falhou'));
+      renderPage();
+
+      await userEvent.click(await clearButton());
+      const dialog = await screen.findByRole('alertdialog');
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Limpar notificações' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Não foi possível concluir a ação. Tente de novo.',
+      );
+      expect(within(await groupNamed('HOJE')).getAllByRole('article')).toHaveLength(3);
+    });
+
+    it('CA13: com um filtro aplicado, limpar continua valendo para a central inteira', async () => {
+      renderPage();
+      await userEvent.click(await screen.findByRole('button', { name: /Novas Mensagens/ }));
+
+      await userEvent.click(await clearButton());
+      await userEvent.click(
+        within(await screen.findByRole('alertdialog')).getByRole('button', {
+          name: 'Limpar notificações',
+        }),
+      );
+
+      expect(clearAll.mock.calls[0]).toEqual([]);
     });
   });
 });

@@ -3,11 +3,11 @@ import { useState } from 'react';
 import type { ToastAction } from '@/components/Toast/Toast';
 
 import { notificationsTexts as t } from '../notifications.labels';
-import { useMarkAllAsRead, useMarkAsUnread } from '../notifications.queries';
+import { useClearNotifications, useMarkAllAsRead, useMarkAsUnread } from '../notifications.queries';
 
 export interface CentralFeedback {
   message: string;
-  tone: 'success' | 'danger';
+  tone: 'success' | 'danger' | 'warning';
   action?: ToastAction;
 }
 
@@ -18,6 +18,7 @@ export function useFeedback() {
     dismiss: () => setFeedback(null),
     succeed: (message: string, action?: ToastAction) =>
       setFeedback({ message, tone: 'success', action }),
+    inform: (message: string) => setFeedback({ message, tone: 'warning' }),
     fail: () => setFeedback({ message: t.actionError, tone: 'danger' }),
   };
 }
@@ -38,5 +39,22 @@ export function useMarkAllWithUndo() {
     feedback,
     dismiss,
     markAllAsRead: () => markAll(undefined, { onSuccess: offerUndo, onError: fail }),
+  };
+}
+
+export function useClearCentral(total?: number) {
+  const { feedback, dismiss, succeed, inform, fail } = useFeedback();
+  const [confirming, setConfirming] = useState(false);
+  const { mutate: clearAll, isPending } = useClearNotifications();
+  const close = () => setConfirming(false);
+  return {
+    feedback,
+    dismiss,
+    confirming,
+    isPending,
+    cancel: close,
+    request: () => (total === 0 ? inform(t.alreadyEmpty) : setConfirming(true)),
+    confirm: () =>
+      clearAll(undefined, { onSuccess: () => succeed(t.cleared), onError: fail, onSettled: close }),
   };
 }

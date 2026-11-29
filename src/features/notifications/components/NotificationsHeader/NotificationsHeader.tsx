@@ -4,12 +4,19 @@ import { Icon } from '@/components/Icon/Icon';
 import { paths } from '@/routes/paths';
 
 import { notificationsTexts as t } from '../../notifications.labels';
+import { ClearNotificationsButton } from '../ClearNotificationsButton/ClearNotificationsButton';
 import { MarkAllAsReadButton } from '../MarkAllAsReadButton/MarkAllAsReadButton';
 import styles from './NotificationsHeader.module.css';
 
 interface HeaderCounts {
   unread?: number;
   saved?: number;
+}
+
+interface NotificationsHeaderProps extends HeaderCounts {
+  /** Total da central: com ele, o topo ganha "Limpar notificações" (só na central, CCD054). */
+  total?: number;
+  clearable?: boolean;
 }
 
 function HeaderChips({ unread, saved }: HeaderCounts) {
@@ -29,10 +36,11 @@ function HeaderChips({ unread, saved }: HeaderCounts) {
   );
 }
 
-function HeaderActions({ unread }: Pick<HeaderCounts, 'unread'>) {
+function HeaderActions({ unread, total, clearable }: Omit<NotificationsHeaderProps, 'saved'>) {
   return (
     <div className={styles.actions}>
       <MarkAllAsReadButton className={styles.action} unread={unread} />
+      {clearable && <ClearNotificationsButton className={styles.action} total={total} />}
       <Link to={paths.settings} className={styles.action}>
         <Icon name="tune" size={20} />
         {t.configureAlerts}
@@ -41,7 +49,7 @@ function HeaderActions({ unread }: Pick<HeaderCounts, 'unread'>) {
   );
 }
 
-export function NotificationsHeader({ unread, saved }: HeaderCounts) {
+export function NotificationsHeader({ saved, ...actions }: NotificationsHeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.intro}>
@@ -51,9 +59,9 @@ export function NotificationsHeader({ unread, saved }: HeaderCounts) {
         </p>
         <h1 className={styles.title}>{t.title}</h1>
         <p className={styles.description}>{t.description}</p>
-        <HeaderChips unread={unread} saved={saved} />
+        <HeaderChips unread={actions.unread} saved={saved} />
       </div>
-      <HeaderActions unread={unread} />
+      <HeaderActions {...actions} />
     </header>
   );
 }

@@ -42,7 +42,7 @@ export function NotificationsPage() {
   const saved = useFavoritesSummary().data?.total;
   return (
     <div className={styles.page}>
-      <NotificationsHeader unread={counts?.UNREAD} saved={saved} />
+      <NotificationsHeader unread={counts?.UNREAD} saved={saved} total={counts?.ALL} clearable />
       <NotificationTabs unread={counts?.UNREAD} saved={saved} />
       <NotificationFilters active={filter} counts={counts} onChange={setFilter} />
       <NotificationsContent query={query} />
