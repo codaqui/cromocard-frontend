@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 
+import { EmptyState } from '@/components/EmptyState/EmptyState';
+import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
@@ -59,9 +61,10 @@ function BellList({
 }) {
   const query = useNotifications(filter, BELL_LIMIT);
   if (query.isPending) return <LoadingState message={t.loading} />;
-  if (query.isError) return <p className={styles.empty}>{t.loadError}</p>;
-  const items = query.data.pages[0]?.data ?? [];
-  if (items.length === 0) return <p className={styles.empty}>{t.empty}</p>;
+  if (query.isError)
+    return <ErrorState title={t.loadError} message="" className={styles.compactState} />;
+  const items = (query.data.pages[0]?.data ?? []).slice(0, BELL_LIMIT);
+  if (items.length === 0) return <EmptyState title={t.empty} className={styles.compactState} />;
   return (
     <ul className={styles.list}>
       {items.map((notification) => (

@@ -178,11 +178,14 @@
   background: var(--color-primary);
 }
 
-.empty {
-  padding: var(--space-4) 0;
-  color: var(--color-label);
+.compactState {
+  padding: var(--space-4);
   font-size: var(--font-size-sm);
-  text-align: center;
+}
+
+.compactState h2 {
+  margin: 0;
+  font-size: var(--font-size-sm);
 }
 
 .panelFooter {

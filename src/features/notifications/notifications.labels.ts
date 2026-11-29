@@ -36,12 +36,14 @@ export const bellFilters: { value: NotificationFilter; label: string }[] = [
   { value: 'GROUPS', label: 'Grupos' },
 ];
 
+const pluralOf = (count: number, one: string, many: string) => (count === 1 ? one : many);
+
 export const notificationsTexts = {
   eyebrow: 'NOTIFICAÇÕES E FAVORITOS',
   title: 'Notificações & Favoritos',
   description:
     'Acompanhe alertas em tempo real e acesse rapidamente seus álbuns, cartas raras e comunidades salvas.',
-  unread: (count: number) => `${count} Não Lidas`,
+  unread: (count: number) => `${count} ${pluralOf(count, 'Não Lida', 'Não Lidas')}`,
   saved: 'Itens Salvos',
   markAllAsRead: 'Marcar todas como lidas',
   configureAlerts: 'Configurar Alertas',
@@ -61,9 +63,12 @@ export const notificationsTexts = {
   configureAlertsShort: 'Configurar alertas',
   loading: 'Carregando notificações…',
   loadError: 'Não foi possível carregar as notificações. Tente de novo.',
-  bellLabel: (count: number) => (count > 0 ? `Notificações, ${count} não lidas` : 'Notificações'),
+  bellLabel: (count: number) =>
+    count > 0
+      ? `Notificações, ${count} ${pluralOf(count, 'não lida', 'não lidas')}`
+      : 'Notificações',
   bellTitle: 'Notificações',
-  bellNew: (count: number) => `${count} novas`,
+  bellNew: (count: number) => `${count} ${pluralOf(count, 'nova', 'novas')}`,
   seeAll: 'Ver todas as notificações',
   close: 'Fechar',
 };
