@@ -239,7 +239,8 @@
 }
 
 [data-theme='site'] {
-  --size-sidebar: 10rem;
+  /* 11rem: cabe o item mais longo do menu ("Pedidos e envios") com o respiro de 12 px à direita. */
+  --size-sidebar: 11rem;
   --size-chat-list: 21rem;
   --size-chat-avatar: 3rem;
   --size-chat-avatar-small: 1.75rem;
