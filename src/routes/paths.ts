@@ -36,6 +36,7 @@ export const paths = {
     stripeReturn: '/vendedor/stripe/retorno',
     stripeRefresh: '/vendedor/stripe/renovar',
     store: '/vendedor/loja',
+    sales: '/vendedor/pedidos',
   },
   backoffice: {
     root: '/backoffice',
