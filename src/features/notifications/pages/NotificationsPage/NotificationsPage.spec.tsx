@@ -89,7 +89,7 @@ describe('NotificationsPage', () => {
     expect(list).toHaveBeenCalledWith({ filter: 'ALL', limit: 50, cursor: undefined });
   });
 
-  it('CA2: a ação marca como lida, leva ao destino avisando que veio da notificação e recarrega as contagens', async () => {
+  it('CA2: a ação marca como lida e leva ao destino avisando que veio da notificação', async () => {
     renderPage();
 
     await userEvent.click(
@@ -104,7 +104,15 @@ describe('NotificationsPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('CA3: sem destino, marca como lida e continua na central', async () => {
+  it('CA3 e R6: sem destino, marca como lida, continua na central e o contador de não lidas diminui 1', async () => {
+    list
+      .mockResolvedValueOnce(pageOf([message, catalog, platform, older], fourCounts))
+      .mockResolvedValue(
+        pageOf(
+          [{ ...message, isRead: true }, catalog, platform, older],
+          countsOf({ ALL: 4, UNREAD: 2, MESSAGES: 1, PLATFORM: 3 }),
+        ),
+      );
     renderPage();
 
     await userEvent.click(
@@ -113,7 +121,8 @@ describe('NotificationsPage', () => {
 
     expect(markAsRead).toHaveBeenCalledWith('n-msg');
     expect(screen.getByRole('heading', { name: 'Notificações & Favoritos' })).toBeInTheDocument();
-    await vi.waitFor(() => expect(list).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText('2 Não Lidas')).toBeInTheDocument();
+    expect(list).toHaveBeenCalledTimes(2);
   });
 
   it('abrir uma notificação já lida não chama a API de novo', async () => {
@@ -198,11 +207,11 @@ describe('NotificationsPage', () => {
 
   it('CA10: mostra o carregamento e, se a busca falha, o aviso de erro em vez da central vazia', async () => {
     let fail: (error: Error) => void = () => undefined;
-    list.mockReturnValue(
-      new Promise((_resolve, reject) => {
-        fail = reject;
-      }),
-    );
+    const pending = new Promise<never>((_resolve, reject) => {
+      fail = reject;
+    });
+    pending.catch(() => undefined);
+    list.mockReturnValue(pending);
     renderPage();
 
     expect(await screen.findByRole('status')).toHaveTextContent('Carregando notificações…');
