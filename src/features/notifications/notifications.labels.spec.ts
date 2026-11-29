@@ -39,3 +39,11 @@ describe('contagens no singular e no plural', () => {
     expect(notificationsTexts.bellLabel(3)).toBe('Notificações, 3 não lidas');
   });
 });
+
+describe('notificationsTexts.saved', () => {
+  it('CA12 (CCD056): mostra o total de itens salvos, no singular e no plural', () => {
+    expect(notificationsTexts.saved(1)).toBe('1 Item Salvo');
+    expect(notificationsTexts.saved(28)).toBe('28 Itens Salvos');
+    expect(notificationsTexts.saved()).toBe('Itens Salvos');
+  });
+});
