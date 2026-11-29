@@ -158,7 +158,6 @@ export interface CatalogItemRef {
   kind: CatalogItemKind;
   id: string;
   name: string;
-  /** Rascunho de carta: o modal de exclusão muda os textos (frame 832-5330). */
   isDraft?: boolean;
 }
 

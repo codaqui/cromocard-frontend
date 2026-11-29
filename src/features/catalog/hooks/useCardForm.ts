@@ -117,7 +117,6 @@ function intentOf(event: FormEvent): CardSaveIntent {
   return native instanceof SubmitEvent ? intentOfSubmitter(native.submitter) : 'ACTIVE';
 }
 
-/** "Salvar como Rascunho" só exige o nome; "Cadastrar" valida tudo (CCD106, R2 e R5). */
 function useIntentForm(card: Card | undefined, onSubmit: (save: CardSave) => void) {
   const intentRef = useRef<CardSaveIntent>('ACTIVE');
   const form = useForm<CardFormValues, unknown, CardInput>({
@@ -137,7 +136,7 @@ function useIntentForm(card: Card | undefined, onSubmit: (save: CardSave) => voi
 }
 
 export interface CardFormOptions extends CatalogFormOptions<Card, CardSave> {
-  excludeId?: string;
+  editingCardId?: string;
   onWarningChange?: ReportWarning;
 }
 
@@ -146,7 +145,7 @@ export function useCardForm({
   onSubmit,
   apiError,
   onInvalidChange,
-  excludeId,
+  editingCardId,
   onWarningChange,
 }: CardFormOptions) {
   const { form, submit } = useIntentForm(card, onSubmit);
@@ -156,7 +155,7 @@ export function useCardForm({
   const isNumberTaken = useNumberTakenError(apiError, setError, getValues);
   useReportInvalid(formState.errors, onInvalidChange);
   const album = useAlbumField({ register, setValue, control }, card);
-  const duplicate = useCardDuplicateWarning({ control, excludeId, onWarningChange });
+  const duplicate = useCardDuplicateWarning({ control, editingCardId, onWarningChange });
 
   return {
     register,

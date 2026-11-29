@@ -37,8 +37,7 @@ interface CardFormProps {
   apiError: ApiError | null;
   onSubmit: (save: CardSave) => void;
   onInvalidChange?: ReportInvalid;
-  /** Carta em edição, que não conta como duplicata dela mesma. */
-  excludeId?: string;
+  editingCardId?: string;
   onWarningChange?: ReportWarning;
 }
 
@@ -235,7 +234,7 @@ function CardImagesPanel({ control }: { control: Control<CardFormValues, unknown
         label="Imagem do verso"
         folder="cards"
         minSize={CARD_IMAGE_MIN_SIZE}
-        fallback={defaultBack}
+        defaultImage={defaultBack}
         compact
       />
     </CatalogFormPanel>

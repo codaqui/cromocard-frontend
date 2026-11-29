@@ -36,11 +36,10 @@ export interface ImageUploadFieldProps {
   minSize?: ImageSize;
   /** Linha compacta, como a imagem do verso no Figma. */
   compact?: boolean;
-  /** Imagem usada quando nenhuma é enviada, como o verso padrão da franquia (CCD106, R9). */
-  fallback?: ImageFallback;
+  defaultImage?: DefaultImage;
 }
 
-export interface ImageFallback {
+export interface DefaultImage {
   url: string;
   description: string;
 }
@@ -264,22 +263,21 @@ function CompactPicker({ field, selection }: ImageContentProps) {
   );
 }
 
-/** Linha do verso sem envio, mostrando o verso padrão da franquia (frame 278-3246). */
-function CompactFallback({ field, selection }: ImageContentProps) {
-  const fallback = field.fallback;
-  if (!fallback) return null;
+function CompactDefaultImage({ field, selection }: ImageContentProps) {
+  const defaultImage = field.defaultImage;
+  if (!defaultImage) return null;
 
   return (
     <div className={styles.row} onDragOver={allowDrop} onDrop={selection.dropFile}>
-      <img className={styles.thumb} src={fallback.url} alt={`Padrão: ${field.label}`} />
+      <img className={styles.thumb} src={defaultImage.url} alt={`Padrão: ${field.label}`} />
       <span className={styles.caption}>
         <span className={styles.nameRow}>
-          <strong className={styles.name}>{fileNameOfUrl(fallback.url)}</strong>
+          <strong className={styles.name}>{fileNameOfUrl(defaultImage.url)}</strong>
           <Badge tone="info" shape="tag">
             Padrão
           </Badge>
         </span>
-        <span className={styles.meta}>{fallback.description}</span>
+        <span className={styles.meta}>{defaultImage.description}</span>
       </span>
       <label className={styles.upload}>
         <CatalogIcon name="cloudUpload" size={18} />
@@ -290,7 +288,7 @@ function CompactFallback({ field, selection }: ImageContentProps) {
 }
 
 const imageContents = {
-  compactFallback: CompactFallback,
+  compactDefaultImage: CompactDefaultImage,
   preview: ImagePreview,
   picker: ImagePicker,
   compactPreview: CompactPreview,
@@ -300,7 +298,7 @@ const imageContents = {
 function contentKindOf(field: ImageUploadFieldProps, selection: ImageSelection) {
   const hasImage = Boolean(field.value || selection.selected?.previewUrl);
   if (field.compact && hasImage) return 'compactPreview';
-  if (field.compact) return field.fallback ? 'compactFallback' : 'compactPicker';
+  if (field.compact) return field.defaultImage ? 'compactDefaultImage' : 'compactPicker';
   return hasImage ? 'preview' : 'picker';
 }
 

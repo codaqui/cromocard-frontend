@@ -140,7 +140,6 @@ const cardActionsOptions = (dialogs: CatalogItemDialogs<Card>) => ({
   isDraft: isDraftCard,
 });
 
-/** O rascunho está fora do catálogo: sem população nem preço, como o "–" do frame 832-4379. */
 function publishedStatsOf(card: Card, stats: StatsById<CardFinanceStats>) {
   return isDraftCard(card) ? undefined : stats[card.id];
 }

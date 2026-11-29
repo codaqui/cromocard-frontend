@@ -19,7 +19,6 @@ export interface CatalogFormModalTexts {
   submitLabel: string;
   note?: string;
   draftLabel?: string;
-  /** Nota do rodapé quando o formulário avisa algo sem bloquear, como a possível duplicata. */
   warningNote?: string;
   invalidNote: (count: number) => string;
   confirmMessage: string;
@@ -149,7 +148,6 @@ function CatalogFormFooter({
   );
 }
 
-/** "Corrija os N campos destacados…" ou o aviso no lugar da nota (frames 832-7170 e 832-7887). */
 function useFooterNotes(texts: CatalogFormModalTexts) {
   const [invalidCount, setInvalidCount] = useState(0);
   const [hasWarning, setHasWarning] = useState(false);

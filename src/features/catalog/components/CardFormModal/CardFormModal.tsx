@@ -29,7 +29,6 @@ function modalTextsOf({ card, source }: Pick<CardFormModalProps, 'card' | 'sourc
   return formModalTextsOf('card', card?.name);
 }
 
-/** Rascunho salvo, carta publicada ou alterações gravadas, conforme o botão usado. */
 function noticeOf({ input: { name }, intent }: CardSave, card?: Card): CatalogNotice {
   if (intent === 'DRAFT') return draftSavedNotice(name);
   return card && !isDraftCard(card) ? texts.updated(name) : texts.created(name);
@@ -58,7 +57,7 @@ export function CardFormModal({ card, source, onClose, onSaved }: CardFormModalP
         <CardForm
           formId={formId}
           card={source ? duplicateOf(source) : card}
-          excludeId={card?.id}
+          editingCardId={card?.id}
           apiError={save.apiError}
           onSubmit={submit}
           onInvalidChange={reportInvalid}

@@ -129,7 +129,6 @@ export const DUPLICATE_WARNING_NOTE = 'Possível duplicata encontrada.';
 
 export const DRAFT_BADGE_LABEL = 'Rascunho';
 
-/** "Excluir o rascunho Zapdos?", do frame 832-5330. */
 export const draftDeletionTexts = {
   title: (name: string) => `Excluir o rascunho ${name}?`,
   message:
@@ -147,7 +146,6 @@ export const draftSavedNotice = (name: string): CatalogNotice => ({
   detail: `${name} fica fora do catálogo até ser cadastrada. Encontre-a no filtro Rascunhos.`,
 });
 
-/** O rascunho em edição mantém as duas saídas: salvar de novo ou cadastrar no catálogo (CCD106). */
 export function draftModalTextsOf(name: string) {
   const texts = catalogItemTexts.card;
   return {

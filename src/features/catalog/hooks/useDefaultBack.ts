@@ -1,6 +1,6 @@
 import { useCategoriesList, useDefaultCategoryBacks } from '../catalog.queries';
 import type { Category, DefaultCategoryBack } from '../catalog.types';
-import type { ImageFallback } from '../components/ImageUploadField/ImageUploadField';
+import type { DefaultImage } from '../components/ImageUploadField/ImageUploadField';
 
 const OPTIONS_PAGE = { page: 1, pageSize: 100 };
 
@@ -20,8 +20,7 @@ function selfAndAncestorsOf({ categoryId, categories }: DefaultBackSource): stri
   return chain;
 }
 
-/** Verso da franquia ou, numa subcategoria, da categoria raiz dela (CCD106, L8). */
-export function defaultBackOf(source: DefaultBackSource): ImageFallback | undefined {
+export function defaultBackOf(source: DefaultBackSource): DefaultImage | undefined {
   const withBack = selfAndAncestorsOf(source)
     .map((id) => source.defaults.find((category) => category.id === id))
     .find((category) => category?.backImageUrl);
@@ -32,7 +31,7 @@ export function defaultBackOf(source: DefaultBackSource): ImageFallback | undefi
   };
 }
 
-export function useDefaultBack(categoryId: string): ImageFallback | undefined {
+export function useDefaultBack(categoryId: string): DefaultImage | undefined {
   const categories = useCategoriesList(OPTIONS_PAGE).data?.data ?? [];
   const defaults = useDefaultCategoryBacks().data ?? [];
   return defaultBackOf({ categoryId, categories, defaults });
