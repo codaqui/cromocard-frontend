@@ -30,7 +30,12 @@ export function deliveryTextOf({ deliveryDays }: ShippingOption): string {
   return `Entrega em até ${deliveryDays} ${unit}`;
 }
 
-export function addressLineOf(address: Address): string {
+export type AddressLine = Pick<
+  Address,
+  'street' | 'number' | 'complement' | 'neighborhood' | 'city' | 'state' | 'zipCode'
+>;
+
+export function addressLineOf(address: AddressLine): string {
   const street = [`${address.street}, ${address.number}`, address.complement, address.neighborhood]
     .filter(Boolean)
     .join(' - ');
