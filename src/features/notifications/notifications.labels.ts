@@ -45,6 +45,10 @@ export const notificationsTexts = {
   saved: (count?: number) => (count === undefined ? 'Itens Salvos' : `${count} Itens Salvos`),
   markAllAsRead: 'Marcar todas como lidas',
   configureAlerts: 'Configurar Alertas',
+  markedAsRead: (count: number) =>
+    count === 1 ? '1 notificação marcada como lida' : `${count} notificações marcadas como lidas`,
+  undo: 'Desfazer',
+  actionError: 'Não foi possível concluir a ação. Tente de novo.',
   centralTab: 'Central de Notificações',
   favoritesTab: 'Meus Favoritos',
   newestFirst: 'Mais recentes primeiro',

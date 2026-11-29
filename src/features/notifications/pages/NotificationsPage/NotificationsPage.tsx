@@ -27,7 +27,7 @@ function NotificationsContent({ query }: { query: NotificationsQuery }) {
   return (
     <>
       {allRead && <AllCaughtUp title={t.allCaughtUp} message={t.allCaughtUpHint} />}
-      <NotificationList items={items} allRead={allRead} onOpen={open} onMarkAsRead={markAsRead} />
+      <NotificationList items={items} onOpen={open} onMarkAsRead={markAsRead} />
       {query.hasNextPage && (
         <LoadMore isLoading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
       )}

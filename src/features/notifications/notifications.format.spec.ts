@@ -40,20 +40,22 @@ describe('groupOf', () => {
 });
 
 describe('groupByDay', () => {
-  const items = [{ createdAt: at(28, 14) }, { createdAt: at(27, 10) }];
+  const unreadToday = { createdAt: at(28, 14), isRead: false };
+  const items = [unreadToday, { createdAt: at(27, 10), isRead: false }];
 
   it('separa HOJE de ANTERIORES e omite o grupo vazio', () => {
-    expect(groupByDay(items, { allRead: false, now: NOW }).map(({ group }) => group)).toEqual([
-      'TODAY',
-      'EARLIER',
-    ]);
-    expect(
-      groupByDay(items.slice(1), { allRead: false, now: NOW }).map(({ group }) => group),
-    ).toEqual(['EARLIER']);
+    expect(groupByDay(items, NOW).map(({ group }) => group)).toEqual(['TODAY', 'EARLIER']);
+    expect(groupByDay(items.slice(1), NOW).map(({ group }) => group)).toEqual(['EARLIER']);
   });
 
-  it('com todas lidas, tudo fica em ANTERIORES', () => {
-    expect(groupByDay(items, { allRead: true, now: NOW })).toEqual([{ group: 'EARLIER', items }]);
+  it('CA12: HOJE mostra só as não lidas, e ANTERIORES mostra também as lidas', () => {
+    const readToday = { createdAt: at(28, 9), isRead: true };
+    const readYesterday = { createdAt: at(27, 9), isRead: true };
+
+    expect(groupByDay([unreadToday, readToday, readYesterday], NOW)).toEqual([
+      { group: 'TODAY', items: [unreadToday] },
+      { group: 'EARLIER', items: [readYesterday] },
+    ]);
   });
 });
 

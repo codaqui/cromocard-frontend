@@ -4,6 +4,7 @@ import { Icon } from '@/components/Icon/Icon';
 import { paths } from '@/routes/paths';
 
 import { notificationsTexts as t } from '../../notifications.labels';
+import { MarkAllAsReadButton } from '../MarkAllAsReadButton/MarkAllAsReadButton';
 import styles from './NotificationsHeader.module.css';
 
 interface HeaderCounts {
@@ -28,13 +29,10 @@ function HeaderChips({ unread, saved }: HeaderCounts) {
   );
 }
 
-function HeaderActions() {
+function HeaderActions({ unread }: Pick<HeaderCounts, 'unread'>) {
   return (
     <div className={styles.actions}>
-      <button type="button" className={styles.action} disabled>
-        <Icon name="doneAll" size={20} />
-        {t.markAllAsRead}
-      </button>
+      <MarkAllAsReadButton className={styles.action} unread={unread} />
       <Link to={paths.settings} className={styles.action}>
         <Icon name="tune" size={20} />
         {t.configureAlerts}
@@ -55,7 +53,7 @@ export function NotificationsHeader({ unread, saved }: HeaderCounts) {
         <p className={styles.description}>{t.description}</p>
         <HeaderChips unread={unread} saved={saved} />
       </div>
-      <HeaderActions />
+      <HeaderActions unread={unread} />
     </header>
   );
 }

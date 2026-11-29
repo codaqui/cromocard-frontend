@@ -101,4 +101,22 @@ describe('Toast', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Salvo');
     expect(container.querySelector('svg')).not.toBeInTheDocument();
   });
+
+  it('com uma ação, mostra o botão dela no lugar de fechar, com o ícone do tom', async () => {
+    const onClick = vi.fn();
+    const { container } = render(
+      <Toast
+        message="5 notificações marcadas como lidas"
+        action={{ label: 'Desfazer', onClick }}
+        placement="top"
+        onDismiss={vi.fn()}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: 'Fechar aviso' })).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).toBeInTheDocument();
+  });
 });

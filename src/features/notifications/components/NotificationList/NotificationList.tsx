@@ -10,13 +10,12 @@ const GROUP_TITLES: Record<NotificationGroup, string> = { TODAY: t.today, EARLIE
 
 interface NotificationListProps {
   items: Notification[];
-  allRead: boolean;
   onOpen: (notification: Notification) => void;
   onMarkAsRead: (notification: Notification) => void;
 }
 
-export function NotificationList({ items, allRead, onOpen, onMarkAsRead }: NotificationListProps) {
-  return groupByDay(items, { allRead }).map(({ group, items: grouped }) => (
+export function NotificationList({ items, onOpen, onMarkAsRead }: NotificationListProps) {
+  return groupByDay(items).map(({ group, items: grouped }) => (
     <section key={group} className={styles.group} aria-label={GROUP_TITLES[group]}>
       <h2 className={styles.title}>
         {GROUP_TITLES[group]}

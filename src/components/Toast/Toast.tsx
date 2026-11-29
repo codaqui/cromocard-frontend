@@ -9,6 +9,11 @@ type ToastTone = 'success' | 'danger' | 'warning';
 
 type ToastPlacement = 'top' | 'bottom';
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 interface ToastProps {
   message: string | null;
   /** Segunda linha do aviso, como no Figma: "Charizard foi publicada e já aparece nas buscas." */
@@ -17,6 +22,8 @@ interface ToastProps {
   /** `top`: no alto, à direita, abaixo da barra, como no frame 832-1149. */
   placement?: ToastPlacement;
   tinted?: boolean;
+  /** Ação do aviso, como o "Desfazer" do frame 675-11716: entra no lugar do botão de fechar. */
+  action?: ToastAction;
   durationMs?: number;
   onDismiss: () => void;
 }
@@ -30,7 +37,22 @@ interface ToastMessageProps {
   detail?: string;
   tone?: ToastTone;
   tinted?: boolean;
+  action?: ToastAction;
   onDismiss: () => void;
+}
+
+function ToastEnd({ action, onDismiss }: Pick<ToastMessageProps, 'action' | 'onDismiss'>) {
+  if (action)
+    return (
+      <button type="button" className={styles.action} onClick={action.onClick}>
+        {action.label}
+      </button>
+    );
+  return (
+    <button type="button" className={styles.close} aria-label="Fechar aviso" onClick={onDismiss}>
+      ×
+    </button>
+  );
 }
 
 /** Com a segunda linha, o aviso vira o cartão do Figma: ícone, borda na cor do tom e título claro. */
@@ -39,11 +61,13 @@ function ToastMessage({
   detail,
   tone = 'success',
   tinted = false,
+  action,
   onDismiss,
 }: ToastMessageProps) {
+  const asCard = Boolean(detail) || action !== undefined;
   return (
-    <div className={cn(styles.toast, styles[tone], detail && styles.card, tinted && styles.tinted)}>
-      {detail && (
+    <div className={cn(styles.toast, styles[tone], asCard && styles.card, tinted && styles.tinted)}>
+      {asCard && (
         <span className={styles.icon} aria-hidden="true">
           <Icon name={toneIcon[tone]} size={20} />
         </span>
@@ -52,9 +76,7 @@ function ToastMessage({
         <span className={detail && styles.title}>{message}</span>
         {detail && <span className={styles.detail}>{detail}</span>}
       </span>
-      <button type="button" className={styles.close} aria-label="Fechar aviso" onClick={onDismiss}>
-        ×
-      </button>
+      <ToastEnd action={action} onDismiss={onDismiss} />
     </div>
   );
 }

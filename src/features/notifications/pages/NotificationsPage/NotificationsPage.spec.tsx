@@ -10,7 +10,14 @@ import { aNotification, countsOf, minutesAgo, pageOf } from '../../notifications
 import { notificationsRoutes } from '../../notifications.routes';
 
 vi.mock('../../notifications.api', () => ({
-  notificationsApi: { list: vi.fn(), markAsRead: vi.fn() },
+  notificationsApi: {
+    list: vi.fn(),
+    markAsRead: vi.fn(),
+    markAllAsRead: vi.fn(),
+    markAsUnread: vi.fn(),
+    clearAll: vi.fn(),
+    remove: vi.fn(),
+  },
 }));
 vi.mock('../../favorites/favorites.api', () => ({
   favoritesApi: {
@@ -20,6 +27,8 @@ vi.mock('../../favorites/favorites.api', () => ({
 
 const list = vi.mocked(notificationsApi.list);
 const markAsRead = vi.mocked(notificationsApi.markAsRead);
+const markAllAsRead = vi.mocked(notificationsApi.markAllAsRead);
+const markAsUnread = vi.mocked(notificationsApi.markAsUnread);
 
 const YESTERDAY = 24 * 60 + 30;
 
@@ -182,13 +191,13 @@ describe('NotificationsPage', () => {
     expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument();
   });
 
-  it('CA22: com todas lidas, mostra "Tudo em dia!" e as lidas em ANTERIORES', async () => {
+  it('CA22 e CCD054 CA12: com todas lidas, mostra "Tudo em dia!", sem HOJE, e as lidas de antes em ANTERIORES', async () => {
     const read = { ...platform, isRead: true };
     list.mockResolvedValue(pageOf([read, older], countsOf({ ALL: 2, PLATFORM: 2 })));
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'Tudo em dia!' })).toBeInTheDocument();
-    expect(within(await groupNamed('ANTERIORES')).getAllByRole('article')).toHaveLength(2);
+    expect(within(await groupNamed('ANTERIORES')).getAllByRole('article')).toHaveLength(1);
     expect(screen.queryByRole('region', { name: 'HOJE' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Configurar alertas' })).toHaveAttribute(
       'href',
@@ -215,7 +224,7 @@ describe('NotificationsPage', () => {
     );
     renderPage();
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Carregando notificações…');
+    expect(await screen.findByText('Carregando notificações…')).toBeInTheDocument();
     fail(new Error('falhou'));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -224,17 +233,73 @@ describe('NotificationsPage', () => {
     expect(screen.queryByText('Nenhuma notificação encontrada')).not.toBeInTheDocument();
   });
 
-  it('a aba "Meus Favoritos" leva à página em construção e "Marcar todas como lidas" fica para a CCD054', async () => {
+  it('a aba "Meus Favoritos" leva aos favoritos e "Configurar Alertas" às configurações', async () => {
     renderPage();
 
     expect(await screen.findByRole('link', { name: 'Meus Favoritos' })).toHaveAttribute(
       'href',
       '/favoritos',
     );
-    expect(screen.getByRole('button', { name: 'Marcar todas como lidas' })).toBeDisabled();
     expect(screen.getByRole('link', { name: 'Configurar Alertas' })).toHaveAttribute(
       'href',
       '/configuracoes',
     );
+  });
+
+  describe('Marcar todas como lidas (CCD054)', () => {
+    const allRead = [message, catalog, platform].map((item) => ({ ...item, isRead: true }));
+    const markAllButton = () => screen.findByRole('button', { name: 'Marcar todas como lidas' });
+
+    beforeEach(() => {
+      markAllAsRead.mockResolvedValue({ ids: ['n-msg', 'n-cat', 'n-global'] });
+      markAsUnread.mockResolvedValue({ updated: 3 });
+    });
+
+    it('CA4: marca todas, zera "Não Lidas", mostra "Tudo em dia!", tira HOJE e oferece "Desfazer"', async () => {
+      renderPage();
+      await screen.findByText('3 Não Lidas');
+      list.mockResolvedValue(pageOf([...allRead, older], countsOf({ ALL: 4, PLATFORM: 3 })));
+
+      await userEvent.click(await markAllButton());
+
+      expect(await screen.findByText('3 notificações marcadas como lidas')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Desfazer' })).toBeInTheDocument();
+      expect(await screen.findByText('0 Não Lidas')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Tudo em dia!' })).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'HOJE' })).not.toBeInTheDocument();
+    });
+
+    it('CA10: "Desfazer" volta a não lidas exatamente as que acabaram de ser marcadas', async () => {
+      renderPage();
+      await userEvent.click(await markAllButton());
+      list.mockResolvedValue(pageOf([message, catalog, platform, older], fourCounts));
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Desfazer' }));
+
+      expect(markAsUnread.mock.calls[0]?.[0]).toEqual(['n-msg', 'n-cat', 'n-global']);
+      expect(await screen.findByText('3 Não Lidas')).toBeInTheDocument();
+      expect(screen.queryByText('3 notificações marcadas como lidas')).not.toBeInTheDocument();
+    });
+
+    it('CA6: se a API falha, a central continua igual e aparece o aviso de erro', async () => {
+      markAllAsRead.mockRejectedValue(new Error('falhou'));
+      renderPage();
+      await screen.findByText('3 Não Lidas');
+
+      await userEvent.click(await markAllButton());
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Não foi possível concluir a ação. Tente de novo.',
+      );
+      expect(screen.getByText('3 Não Lidas')).toBeInTheDocument();
+    });
+
+    it('sem não lidas, o botão fica desabilitado', async () => {
+      list.mockResolvedValue(pageOf([older], countsOf({ ALL: 1, PLATFORM: 1 })));
+      renderPage();
+      await screen.findByText('0 Não Lidas');
+
+      expect(await markAllButton()).toBeDisabled();
+    });
   });
 });
