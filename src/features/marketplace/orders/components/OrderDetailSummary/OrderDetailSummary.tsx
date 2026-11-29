@@ -35,7 +35,10 @@ export function OrderDetailSummary({ order }: { order: OrderDetail }) {
         imageUrl={order.card.frontImageUrl}
         condition={order.card.condition}
       />
-      <SummarySeller username={order.seller.username} location={sellerLocationOf(order.seller)} />
+      <SummarySeller
+        username={order.seller.username ?? order.seller.name}
+        location={sellerLocationOf(order.seller)}
+      />
       <SummaryTotals
         items={order.itemsAmount}
         shipping={order.shippingAmount}

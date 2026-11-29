@@ -31,9 +31,11 @@ const statusGuidance: Record<Exclude<OrderStatus, 'CANCELED'>, string> = {
   COMPLETED: 'O valor foi liberado ao vendedor.',
 };
 
+const reasonOf = (reason: string | null) => (reason ?? '—').replace(/\.+$/, '');
+
 export function statusSubtitleOf(status: OrderStatus, cancelReason: string | null): string {
   const label = orderStatusLabels[status];
-  if (status === 'CANCELED') return `Status: ${label}. Motivo: ${cancelReason ?? '—'}.`;
+  if (status === 'CANCELED') return `Status: ${label}. Motivo: ${reasonOf(cancelReason)}.`;
   return `Status: ${label}. ${statusGuidance[status]}`;
 }
 
@@ -68,7 +70,7 @@ export const orderDetailTexts = {
   trackingCode: (code: string) => `código ${code}`,
   trackDelivery: (carrierPhrase: string) => `Acompanhar entrega ${carrierPhrase} →`,
   canceled: 'Pedido cancelado',
-  reason: (reason: string) => `Motivo: ${reason}.`,
+  reason: (reason: string | null) => `Motivo: ${reasonOf(reason)}.`,
   refunded: (amount: string, date: string) =>
     `O valor de ${amount} foi reembolsado no seu cartão em ${date}.`,
   address: 'Endereço de entrega',

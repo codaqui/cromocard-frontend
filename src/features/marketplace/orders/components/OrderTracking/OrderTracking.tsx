@@ -19,7 +19,7 @@ function CanceledInfo({ order }: { order: OrderDetail }) {
   return (
     <div className={styles.canceled}>
       <p className={styles.canceledTitle}>{texts.canceled}</p>
-      <p className={styles.muted}>{texts.reason(order.cancelReason ?? '—')}</p>
+      <p className={styles.muted}>{texts.reason(order.cancelReason)}</p>
       {order.refunded && order.refundedAt && (
         <p className={styles.muted}>
           {texts.refunded(formatMoney(order.totalAmount), formatOrderDate(order.refundedAt))}

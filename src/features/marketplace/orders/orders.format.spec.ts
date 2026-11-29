@@ -64,6 +64,9 @@ describe('orders.labels', () => {
       'Status: Cancelado. Motivo: pagamento não concluído.',
     );
     expect(statusSubtitleOf('CANCELED', null)).toBe('Status: Cancelado. Motivo: —.');
+    expect(statusSubtitleOf('CANCELED', 'Vendedor não enviou a carta no prazo.')).toBe(
+      'Status: Cancelado. Motivo: Vendedor não enviou a carta no prazo.',
+    );
   });
 
   it('CA2: as abas mostram a quantidade entre parênteses', () => {

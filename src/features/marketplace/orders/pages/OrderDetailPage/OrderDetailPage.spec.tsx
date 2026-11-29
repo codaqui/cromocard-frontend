@@ -187,6 +187,38 @@ describe('OrderDetailPage', () => {
     ).toBeVisible();
   });
 
+  it('CA7: o motivo que já termina em ponto não ganha outro ponto', async () => {
+    renderDetail(
+      orderWith({
+        status: 'CANCELED',
+        cancelReason: 'Vendedor não enviou a carta no prazo.',
+        canConfirmReceipt: false,
+      }),
+    );
+
+    expect(
+      await screen.findByText('Status: Cancelado. Motivo: Vendedor não enviou a carta no prazo.'),
+    ).toBeVisible();
+    expect(
+      within(tracking()).getByText('Motivo: Vendedor não enviou a carta no prazo.'),
+    ).toBeVisible();
+  });
+
+  it('CA16: o vendedor sem nome de usuário aparece pelo nome no Resumo, como na lista', async () => {
+    renderDetail(
+      orderWith({
+        seller: { username: null, name: 'Igor Colecionáveis', city: 'Porto Alegre', state: 'RS' },
+      }),
+    );
+
+    expect(
+      await within(await screen.findByRole('complementary', { name: 'Resumo' })).findByText(
+        'Igor Colecionáveis',
+      ),
+    ).toBeVisible();
+    expect(within(summary()).getByText('IG')).toBeVisible();
+  });
+
   it('CA8: o pedido de outra pessoa (404) mostra "Pedido não encontrado." com a volta à lista', async () => {
     renderDetail(
       new ApiError({ status: 404, code: 'ORDER_NOT_FOUND', message: 'Pedido não encontrado' }),
