@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import { VisuallyHidden } from '@/components/VisuallyHidden/VisuallyHidden';
 import { orderPathFor, paths } from '@/routes/paths';
+import { cn } from '@/utils/cn';
 
 import { myOrdersTexts as texts } from '../../orders.labels';
 import { formatMoney, formatOrderDate, orderCodeOf, sellerHandleOf } from '../../orders.format';
@@ -33,23 +34,21 @@ function ViewOrderCell({ orderId }: { orderId: string }) {
 }
 
 function OrderRow({ order }: { order: OrderListItem }) {
-  const [, , seller, date, total, status] = texts.columns;
+  const [, , seller, date] = texts.columns;
   return (
     <tr className={styles.row}>
       <td className={styles.code}>{orderCodeOf(order.code)}</td>
       <td className={styles.cardCell}>
         <CardCell card={order.card} />
       </td>
-      <td className={styles.muted} data-label={seller}>
+      <td className={cn(styles.muted, styles.seller)} data-label={seller}>
         {sellerHandleOf(order.seller)}
       </td>
-      <td className={styles.muted} data-label={date}>
+      <td className={cn(styles.muted, styles.date)} data-label={date}>
         {formatOrderDate(order.createdAt)}
       </td>
-      <td className={styles.total} data-label={total}>
-        {formatMoney(order.totalAmount)}
-      </td>
-      <td data-label={status}>
+      <td className={styles.total}>{formatMoney(order.totalAmount)}</td>
+      <td className={styles.statusCell}>
         <OrderStatusBadge status={order.status} />
       </td>
       <ViewOrderCell orderId={order.id} />
@@ -57,28 +56,36 @@ function OrderRow({ order }: { order: OrderListItem }) {
   );
 }
 
+function OrdersHead() {
+  return (
+    <thead>
+      <tr className={styles.head}>
+        {texts.columns.map((column) => (
+          <th key={column} scope="col">
+            {column}
+          </th>
+        ))}
+        <th scope="col">
+          <VisuallyHidden>{texts.viewOrder}</VisuallyHidden>
+        </th>
+      </tr>
+    </thead>
+  );
+}
+
 export function OrdersTable({ orders }: { orders: OrderListItem[] }) {
   return (
-    <div className={styles.frame}>
-      <table className={styles.table} aria-label={texts.tableLabel}>
-        <thead>
-          <tr className={styles.head}>
-            {texts.columns.map((column) => (
-              <th key={column} scope="col">
-                {column}
-              </th>
+    <div className={styles.container}>
+      <div className={styles.frame}>
+        <table className={styles.table} aria-label={texts.tableLabel}>
+          <OrdersHead />
+          <tbody>
+            {orders.map((order) => (
+              <OrderRow key={order.id} order={order} />
             ))}
-            <th scope="col">
-              <VisuallyHidden>{texts.viewOrder}</VisuallyHidden>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {orders.map((order) => (
-            <OrderRow key={order.id} order={order} />
-          ))}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

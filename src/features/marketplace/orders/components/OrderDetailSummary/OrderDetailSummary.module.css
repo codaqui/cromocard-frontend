@@ -22,7 +22,8 @@
 }
 
 .support {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   color: var(--color-link);
   text-decoration: underline;
 }

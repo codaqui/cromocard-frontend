@@ -16,7 +16,7 @@ function ConfirmReceipt({ orderId }: { orderId: string }) {
         {texts.confirmReceipt}
       </ButtonLink>
       <p className={styles.note}>
-        {texts.supportNotice}{' '}
+        {texts.supportNotice}
         <Link className={styles.support} to={paths.help}>
           {texts.talkToSupport}
         </Link>
