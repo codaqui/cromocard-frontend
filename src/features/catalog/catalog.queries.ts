@@ -38,7 +38,7 @@ function useCatalogMutation<TVariables, TData>(
 
   return useMutation({
     mutationFn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: catalogKeys.lists() }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: catalogKeys.lists() }),
   });
 }
 
@@ -88,10 +88,11 @@ export function useSaveAlbum(id?: string) {
   );
 }
 
-async function saveExistingCard(card: Card, { input, intent }: CardSave): Promise<Card> {
-  const updated = await catalogApi.updateCard(card.id, input);
+function saveExistingCard(card: Card, { input, intent }: CardSave): Promise<Card> {
   const publishesDraft = card.status === 'DRAFT' && intent === 'ACTIVE';
-  return publishesDraft ? catalogApi.publishCard(card.id) : updated;
+  return publishesDraft
+    ? catalogApi.publishCard(card.id, input)
+    : catalogApi.updateCard(card.id, input);
 }
 
 export function useSaveCard(card?: Card) {

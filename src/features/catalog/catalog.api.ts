@@ -48,7 +48,8 @@ export const catalogApi = {
   listCards: (params: ListCardsParams) => api.getPage<Card>(CARDS_PATH, params),
   createCard: (input: CardInput, status: CardStatus) =>
     api.post<Card>(CARDS_PATH, { ...input, status }),
-  publishCard: (id: string) => api.post<Card>(`${CARDS_PATH}/${id}/publish`),
+  publishCard: (id: string, input: CardInput) =>
+    api.post<Card>(`${CARDS_PATH}/${id}/publish`, input),
   findCardDuplicates: (params: CardDuplicatesParams) =>
     api.get<CardDuplicate[]>(`${CARDS_PATH}/duplicates`, params),
   updateCard: (id: string, input: CardInput) => api.patch<Card>(`${CARDS_PATH}/${id}`, input),

@@ -423,6 +423,32 @@ describe('CardFormModal', () => {
     expect(screen.queryByRole('button', { name: 'Confirmar' })).not.toBeInTheDocument();
   });
 
+  it('CCD106 CA1: clicar duas vezes em Salvar como Rascunho salva uma vez só', async () => {
+    let finish: (value: Card) => void = () => undefined;
+    vi.mocked(catalogApi.createCard).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    renderModal();
+    await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Zapdos');
+    const draftButton = screen.getByRole('button', { name: 'Salvar como Rascunho' });
+
+    await userEvent.click(draftButton);
+    await userEvent.click(draftButton);
+    finish(card);
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(catalogApi.createCard).toHaveBeenCalledTimes(1);
+  });
+
+  it('CCD106 R5: depois de salvar o rascunho, Cadastrar volta a exigir todos os campos', async () => {
+    renderModal();
+    await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Zapdos');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar como Rascunho' }));
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
+
+    await userEvent.click(screen.getByRole('button', { name: CREATE }));
+
+    expect(await screen.findByText('Selecione a raridade.')).toBeInTheDocument();
+  });
+
   it('CCD106 R2: o rascunho sem nome mostra o erro e não é salvo', async () => {
     renderModal();
     await userEvent.click(screen.getByRole('button', { name: 'Salvar como Rascunho' }));
@@ -442,11 +468,13 @@ describe('CardFormModal', () => {
     await chooseOption('Raridade *', rarity.name);
     await saveAndConfirm();
 
-    await vi.waitFor(() => expect(catalogApi.publishCard).toHaveBeenCalledWith(card.id));
-    expect(catalogApi.updateCard).toHaveBeenCalledWith(
-      card.id,
-      expect.objectContaining({ rarityId: rarity.id }),
+    await vi.waitFor(() =>
+      expect(catalogApi.publishCard).toHaveBeenCalledWith(
+        card.id,
+        expect.objectContaining({ rarityId: rarity.id }),
+      ),
     );
+    expect(catalogApi.updateCard).not.toHaveBeenCalled();
     expect(onSaved).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Carta cadastrada no catálogo' }),
     );

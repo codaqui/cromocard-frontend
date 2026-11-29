@@ -104,10 +104,10 @@ describe('catalogApi: cartas', () => {
     ]);
   });
 
-  it('CCD106 CA3: publica o rascunho pela ação publish', () => {
-    void catalogApi.publishCard('card-1');
+  it('CCD106 L12: publica o rascunho enviando os campos do formulário', () => {
+    void catalogApi.publishCard('card-1', cardInput);
 
-    expect(callsOf('post')[0]).toEqual(['/admin/catalog/cards/card-1/publish']);
+    expect(callsOf('post')[0]).toEqual(['/admin/catalog/cards/card-1/publish', cardInput]);
   });
 
   it('CCD106 CA6: busca as duplicatas pelo nome, pelo álbum e sem a própria carta', () => {
