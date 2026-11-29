@@ -1,8 +1,9 @@
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { Icon } from '@/components/Icon/Icon';
 import { useDismiss } from '@/hooks/useDismiss';
+import { useMenuKeyboard } from '@/hooks/useMenuKeyboard';
 import { paths } from '@/routes/paths';
 
 import { notificationsTexts } from '../../notifications.labels';
@@ -19,12 +20,14 @@ interface MenuListProps extends NotificationMenuProps {
 }
 
 function MenuList({ id, isRead, onMarkAsRead, close }: MenuListProps) {
+  const menuRef = useRef<HTMLDivElement>(null);
+  const onKeyDown = useMenuKeyboard(menuRef);
   const markAsRead = () => {
     close();
     onMarkAsRead();
   };
   return (
-    <div id={id} role="menu" className={styles.menu}>
+    <div ref={menuRef} id={id} role="menu" className={styles.menu} onKeyDown={onKeyDown}>
       {!isRead && (
         <button type="button" role="menuitem" className={styles.item} onClick={markAsRead}>
           <Icon name="check" size={16} />

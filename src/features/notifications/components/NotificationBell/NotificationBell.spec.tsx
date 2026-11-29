@@ -80,6 +80,18 @@ describe('NotificationBell', () => {
     expect(within(panel).getAllByRole('listitem')).toHaveLength(4);
   });
 
+  it('abre com o foco no popup e o Esc devolve o foco ao sino', async () => {
+    renderBell();
+
+    await openBell();
+
+    expect(screen.getByRole('dialog', { name: 'Notificações' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Notificações, 3 não lidas' })).toHaveFocus();
+  });
+
   it('sem não lidas, o sino não mostra número', async () => {
     list.mockResolvedValue(pageOf([read], countsOf({ ALL: 1, PLATFORM: 1 })));
     renderBell();

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { EmptyState } from '@/components/EmptyState/EmptyState';
@@ -107,12 +107,21 @@ function PanelFooter({ close }: { close: () => void }) {
 export function BellPanel({ id, counts, close }: BellPanelProps) {
   const [filter, setFilter] = useState<NotificationFilter>('ALL');
   const { open } = useOpenNotification();
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => panelRef.current?.focus(), []);
   const openAndClose = (notification: Notification) => {
     close();
     open(notification);
   };
   return (
-    <div id={id} role="dialog" aria-label={notificationsTexts.bellTitle} className={styles.panel}>
+    <div
+      ref={panelRef}
+      id={id}
+      role="dialog"
+      aria-label={notificationsTexts.bellTitle}
+      tabIndex={-1}
+      className={styles.panel}
+    >
       <PanelHeader counts={counts} />
       <BellFilters active={filter} counts={counts} onChange={setFilter} />
       <BellList filter={filter} onOpen={openAndClose} />
