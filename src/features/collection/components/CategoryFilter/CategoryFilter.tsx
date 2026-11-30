@@ -1,8 +1,6 @@
-import { cn } from '@/utils/cn';
-
 import { collectionLabels } from '../../collection.labels';
 import type { NamedRef } from '../../collection.types';
-import styles from './CategoryFilter.module.css';
+import { PillGroup } from '../PillGroup/PillGroup';
 
 interface CategoryFilterProps {
   categories: NamedRef[];
@@ -10,22 +8,17 @@ interface CategoryFilterProps {
   onSelect: (categoryId?: string) => void;
 }
 
-const ALL: NamedRef = { id: '', name: collectionLabels.allCategories };
+const ALL = { id: '', label: collectionLabels.allCategories };
 
 export function CategoryFilter({ categories, selectedId = '', onSelect }: CategoryFilterProps) {
+  const options = [ALL, ...categories.map(({ id, name }) => ({ id, label: name }))];
+
   return (
-    <div className={styles.filter} role="group" aria-label="Filtrar por categoria">
-      {[ALL, ...categories].map(({ id, name }) => (
-        <button
-          key={id || 'all'}
-          type="button"
-          aria-pressed={id === selectedId}
-          className={cn(styles.option, id === selectedId && styles.selected)}
-          onClick={() => onSelect(id || undefined)}
-        >
-          {name}
-        </button>
-      ))}
-    </div>
+    <PillGroup
+      label="Filtrar por categoria"
+      options={options}
+      selectedId={selectedId}
+      onSelect={(id) => onSelect(id || undefined)}
+    />
   );
 }

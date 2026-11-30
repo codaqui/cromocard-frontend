@@ -66,11 +66,11 @@ describe('CollectionCardsGrid', () => {
     renderGrid();
 
     expect(await screen.findByRole('article', { name: 'Carta c1' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Todas (10)' })).toHaveAttribute(
-      'aria-selected',
+    expect(screen.getByRole('button', { name: 'Todas (10)' })).toHaveAttribute(
+      'aria-pressed',
       'true',
     );
-    expect(screen.getByRole('tab', { name: 'Faltantes (3)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Faltantes (3)' })).toBeInTheDocument();
     expect(lastParams()).toEqual({ pageSize: 8, page: 1 });
   });
 
@@ -80,7 +80,7 @@ describe('CollectionCardsGrid', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Próximo' }));
     await waitFor(() => expect(lastParams()?.page).toBe(2));
-    await userEvent.click(screen.getByRole('tab', { name: 'Repetidas (1)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Repetidas (1)' }));
     await userEvent.click(screen.getByRole('button', { name: 'Futebol' }));
     await userEvent.type(
       screen.getByRole('searchbox', { name: 'Buscar carta na coleção' }),

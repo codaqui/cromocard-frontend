@@ -3,20 +3,25 @@ import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Pagination } from '@/components/Pagination/Pagination';
 import { Select } from '@/components/Select/Select';
-import { Tabs } from '@/components/Tabs/Tabs';
 import { TextField } from '@/components/TextField/TextField';
 import { useAuth } from '@/hooks/useAuth';
 
-import { collectionCardsTabs, collectionLabels, tabLabelOf } from '../../collection.labels';
+import {
+  collectionCardsTabs,
+  collectionLabels,
+  statusFilterLabel,
+  tabLabelOf,
+} from '../../collection.labels';
 import { useCollectionCards } from '../../collection.queries';
 import type { CardStatusCounts, CollectionCardItem } from '../../collection.types';
 import { useCollectionCardsFilters } from '../../hooks/useCollectionCardsFilters';
 import { CategoryFilter } from '../CategoryFilter/CategoryFilter';
 import { CollectionCardTile } from '../CollectionCardTile/CollectionCardTile';
+import { PillGroup } from '../PillGroup/PillGroup';
 import styles from './CollectionCardsGrid.module.css';
 
 const EMPTY_COUNTS: CardStatusCounts = { all: 0, owned: 0, missing: 0, duplicateCards: 0 };
-const SORT_OPTIONS = [{ value: 'value_desc', label: 'Maior valor' }];
+const SORT_OPTIONS = [{ value: 'value_desc', label: collectionLabels.sortByValue }];
 
 interface CardsListProps {
   cards: CollectionCardItem[];
@@ -36,7 +41,7 @@ function CardsList({ cards, canAnnounce }: CardsListProps) {
 
 function GridToolbar({ search, onSearch }: { search: string; onSearch: (term: string) => void }) {
   return (
-    <div className={styles.toolbar}>
+    <div className={styles.controls}>
       <TextField
         label={collectionLabels.searchPlaceholder}
         hideLabel
@@ -86,14 +91,17 @@ export function CollectionCardsGrid() {
   const tabs = collectionCardsTabs.map((id) => ({ id, label: tabLabelOf(id, counts) }));
 
   return (
-    <Tabs
-      label="Cartas da coleção"
-      items={tabs}
-      activeId={filters.tab}
-      onChange={filters.selectTab}
-      actions={<GridToolbar search={filters.search} onSearch={filters.changeSearch} />}
-    >
+    <section className={styles.section} aria-label="Cartas da coleção">
+      <div className={styles.toolbar}>
+        <PillGroup
+          label={statusFilterLabel}
+          options={tabs}
+          selectedId={filters.tab}
+          onSelect={filters.selectTab}
+        />
+        <GridToolbar search={filters.search} onSearch={filters.changeSearch} />
+      </div>
       <CardsPanel filters={filters} query={query} />
-    </Tabs>
+    </section>
   );
 }

@@ -1,12 +1,45 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.controls > * {
+  width: 15rem;
+  max-width: 100%;
+}
+
+.controls > :last-child {
+  width: 11.875rem;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
   gap: var(--space-4);
-  margin-top: var(--space-4);
+}
+
+@media (max-width: 48rem) {
+  .controls {
+    flex: 1 1 100%;
+  }
+
+  .controls > *,
+  .controls > :last-child {
+    width: 100%;
+  }
 }
