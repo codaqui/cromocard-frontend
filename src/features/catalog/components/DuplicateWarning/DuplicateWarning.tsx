@@ -6,6 +6,8 @@ import { formatAlbumNumber, isDraftCard } from '../../catalog.format';
 import type { CardDuplicate } from '../../catalog.types';
 import styles from './DuplicateWarning.module.css';
 
+const NEW_TAB_LINK_LABEL = 'Ver carta existente (abre em nova aba)';
+
 interface DuplicateWarningProps {
   duplicate: CardDuplicate;
   inAlbum: boolean;
@@ -37,6 +39,7 @@ export function DuplicateWarning({ duplicate, inAlbum }: DuplicateWarningProps) 
         to={existingCardPathOf(duplicate)}
         target="_blank"
         rel="noreferrer"
+        aria-label={NEW_TAB_LINK_LABEL}
       >
         Ver carta existente
       </Link>

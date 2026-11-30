@@ -46,6 +46,7 @@ vi.mock('../../catalog.image', async (importOriginal) => ({
 
 const FRONT_IMAGE_URL = 'https://hml-api.cromocard.com.br/uploads/cards/nova.webp';
 const CREATE = 'Cadastrar Carta no Catálogo';
+const EXISTING_CARD_LINK = 'Ver carta existente (abre em nova aba)';
 const onSaved = vi.fn();
 
 const onClose = vi.fn();
@@ -581,10 +582,10 @@ describe('CardFormModal', () => {
         'Já existe uma carta com este nome neste álbum: Garrincha #004 (CRD-POK-0004). Você pode cadastrar mesmo assim.',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver carta existente' })).toHaveAttribute(
-      'href',
-      `/cartas/${card.id}`,
-    );
+    const existingCard = screen.getByRole('link', { name: EXISTING_CARD_LINK });
+    expect(existingCard).toHaveAttribute('href', `/cartas/${card.id}`);
+    expect(existingCard).toHaveAttribute('target', '_blank');
+    expect(existingCard).toHaveTextContent('Ver carta existente');
     expect(screen.getByText('Possível duplicata encontrada.')).toBeInTheDocument();
     await saveAndConfirm();
     await vi.waitFor(() => expect(catalogApi.createCard).toHaveBeenCalled());
@@ -602,7 +603,7 @@ describe('CardFormModal', () => {
         'Já existe uma carta com este nome sem álbum: Zapdos, salva como rascunho. Você pode cadastrar mesmo assim.',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver carta existente' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: EXISTING_CARD_LINK })).toHaveAttribute(
       'href',
       '/backoffice/catalog?status=DRAFT&q=Zapdos',
     );
