@@ -33,12 +33,20 @@ export function FavoritesShell({ active, tab, children }: FavoritesShellProps) {
         />
         {children}
       </section>
-      <Toast
-        message={tab.notice?.message ?? null}
-        tone={tab.notice?.tone}
-        action={tab.notice?.action}
-        onDismiss={tab.dismissNotice}
-      />
+      <FavoritesNotice tab={tab} />
     </div>
+  );
+}
+
+/** O aviso das abas fica embaixo, no centro da área de conteúdo, como o "Desfazer" do frame 675-10770. */
+function FavoritesNotice({ tab }: { tab: FavoritesTab }) {
+  return (
+    <Toast
+      message={tab.notice?.message ?? null}
+      tone={tab.notice?.tone}
+      action={tab.notice?.action}
+      placement="bottomCenter"
+      onDismiss={tab.dismissNotice}
+    />
   );
 }

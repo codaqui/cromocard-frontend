@@ -7,7 +7,7 @@ import styles from './Toast.module.css';
 
 type ToastTone = 'success' | 'danger' | 'warning';
 
-type ToastPlacement = 'top' | 'bottom';
+type ToastPlacement = 'top' | 'bottom' | 'bottomCenter';
 
 export interface ToastAction {
   label: string;
@@ -19,7 +19,10 @@ interface ToastProps {
   /** Segunda linha do aviso, como no Figma: "Charizard foi publicada e já aparece nas buscas." */
   detail?: string;
   tone?: ToastTone;
-  /** `top`: no alto, à direita, abaixo da barra, como no frame 832-1149. */
+  /**
+   * `top`: no alto, à direita, abaixo da barra, como no frame 832-1149. `bottomCenter`: embaixo, no centro da área
+   * de conteúdo (fora o menu lateral), como o "Desfazer" do frame 675-10770.
+   */
   placement?: ToastPlacement;
   tinted?: boolean;
   /** Ação do aviso, como o "Desfazer" do frame 675-11716: entra no lugar do botão de fechar. */
