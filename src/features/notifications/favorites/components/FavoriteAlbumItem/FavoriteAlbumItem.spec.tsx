@@ -54,7 +54,7 @@ describe('FavoriteAlbumItem', () => {
     expect(router.state.location.pathname).toBe('/catalogo/albuns/copa');
   });
 
-  it('"Faltantes" leva ao detalhe do álbum na coleção (CCD013)', async () => {
+  it('CA6: "Faltantes" leva ao detalhe do álbum na coleção (CCD013)', async () => {
     const { router } = renderItem(copa);
 
     await userEvent.click(screen.getByRole('link', { name: 'Faltantes' }));
@@ -62,7 +62,7 @@ describe('FavoriteAlbumItem', () => {
     expect(router.state.location.pathname).toBe('/albuns/copa');
   });
 
-  it('fora da coleção, não mostra o progresso nem "Faltantes"', () => {
+  it('CA6: fora da coleção, não mostra o progresso nem "Faltantes"', () => {
     const { item } = renderItem({
       ...aFavoriteAlbum('euro', 'Euro 2024'),
       album: { id: 'euro', title: 'Euro 2024', publisher: null, totalCards: 1, coverUrl: null },
@@ -75,7 +75,7 @@ describe('FavoriteAlbumItem', () => {
     expect(item().querySelector('img')).not.toBeInTheDocument();
   });
 
-  it('CA2: o ♥ pede a remoção e fica desabilitado enquanto remove', async () => {
+  it('CA10: o ♥ pede a remoção e fica desabilitado enquanto remove', async () => {
     const { onRemove } = renderItem(copa);
 
     await userEvent.click(
