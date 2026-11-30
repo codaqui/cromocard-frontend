@@ -44,9 +44,24 @@ export const notificationsTexts = {
   description:
     'Acompanhe alertas em tempo real e acesse rapidamente seus álbuns, cartas raras e comunidades salvas.',
   unread: (count: number) => `${count} ${pluralOf(count, 'Não Lida', 'Não Lidas')}`,
-  saved: 'Itens Salvos',
+  saved: (count?: number) =>
+    count === undefined
+      ? 'Itens Salvos'
+      : `${count} ${pluralOf(count, 'Item Salvo', 'Itens Salvos')}`,
   markAllAsRead: 'Marcar todas como lidas',
   configureAlerts: 'Configurar Alertas',
+  markedAsRead: (count: number) =>
+    count === 1 ? '1 notificação marcada como lida' : `${count} notificações marcadas como lidas`,
+  undo: 'Desfazer',
+  actionError: 'Não foi possível concluir a ação. Tente de novo.',
+  clearNotifications: 'Limpar notificações',
+  clearTitle: 'Limpar a central?',
+  clearMessage: 'Todas as notificações saem da central. Esta ação não pode ser desfeita.',
+  cancel: 'Cancelar',
+  cleared: 'Central de notificações limpa.',
+  alreadyEmpty: 'Sua central já está vazia.',
+  removeNotification: 'Excluir notificação',
+  removed: 'Notificação excluída.',
   centralTab: 'Central de Notificações',
   favoritesTab: 'Meus Favoritos',
   newestFirst: 'Mais recentes primeiro',

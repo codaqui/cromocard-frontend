@@ -1,3 +1,5 @@
+import type { SellerSummary } from '../seller.types';
+
 export interface CardOption {
   id: string;
   name: string;
@@ -47,10 +49,11 @@ export interface ListingSummary {
   id: string;
   price: string;
   condition: { name: string } | null;
-  seller: { id: string; username: string | null };
+  seller: SellerSummary;
 }
 
 export interface CardListingsParams {
   page: number;
   pageSize: number;
+  excludeListingId?: string;
 }

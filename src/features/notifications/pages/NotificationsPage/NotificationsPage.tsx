@@ -4,10 +4,13 @@ import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 
 import { AllCaughtUp } from '../../components/AllCaughtUp/AllCaughtUp';
+import { CentralFeedbackProvider } from '../../components/CentralFeedback/CentralFeedback';
 import { NotificationFilters } from '../../components/NotificationFilters/NotificationFilters';
 import { LoadMore, NotificationList } from '../../components/NotificationList/NotificationList';
 import { NotificationsHeader } from '../../components/NotificationsHeader/NotificationsHeader';
 import { NotificationTabs } from '../../components/NotificationTabs/NotificationTabs';
+import { useFavoritesSummary } from '../../favorites/favorites.queries';
+import { useRemoveWithFeedback } from '../../hooks/useCentralActions';
 import { useOpenNotification } from '../../hooks/useOpenNotification';
 import { notificationsTexts } from '../../notifications.labels';
 import { useNotifications } from '../../notifications.queries';
@@ -16,8 +19,25 @@ import styles from './NotificationsPage.module.css';
 
 type NotificationsQuery = ReturnType<typeof useNotifications>;
 
+function CaughtUpNotice() {
+  return (
+    <AllCaughtUp
+      title={notificationsTexts.allCaughtUp}
+      message={notificationsTexts.allCaughtUpHint}
+    />
+  );
+}
+
+function MoreNotifications({ query }: { query: NotificationsQuery }) {
+  if (!query.hasNextPage) return null;
+  return (
+    <LoadMore isLoading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
+  );
+}
+
 function NotificationsContent({ query }: { query: NotificationsQuery }) {
   const { open, markAsRead } = useOpenNotification();
+  const removal = useRemoveWithFeedback();
   if (query.isPending) return <LoadingState message={notificationsTexts.loading} />;
   if (query.isError) return <ErrorState title={notificationsTexts.loadError} message="" />;
   const items = query.data.pages.flatMap((page) => page.data);
@@ -26,16 +46,14 @@ function NotificationsContent({ query }: { query: NotificationsQuery }) {
     return <AllCaughtUp title={notificationsTexts.empty} message={notificationsTexts.emptyHint} />;
   return (
     <>
-      {allRead && (
-        <AllCaughtUp
-          title={notificationsTexts.allCaughtUp}
-          message={notificationsTexts.allCaughtUpHint}
-        />
-      )}
-      <NotificationList items={items} allRead={allRead} onOpen={open} onMarkAsRead={markAsRead} />
-      {query.hasNextPage && (
-        <LoadMore isLoading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
-      )}
+      {allRead && <CaughtUpNotice />}
+      <NotificationList
+        items={items}
+        onOpen={open}
+        onMarkAsRead={markAsRead}
+        onRemove={removal.remove}
+      />
+      <MoreNotifications query={query} />
     </>
   );
 }
@@ -44,12 +62,15 @@ export function NotificationsPage() {
   const [filter, setFilter] = useState<NotificationFilter>('ALL');
   const query = useNotifications(filter);
   const counts = query.data?.pages[0]?.meta.counts;
+  const saved = useFavoritesSummary().data?.total;
   return (
-    <div className={styles.page}>
-      <NotificationsHeader unread={counts?.UNREAD} />
-      <NotificationTabs unread={counts?.UNREAD} />
-      <NotificationFilters active={filter} counts={counts} onChange={setFilter} />
-      <NotificationsContent query={query} />
-    </div>
+    <CentralFeedbackProvider>
+      <div className={styles.page}>
+        <NotificationsHeader unread={counts?.UNREAD} saved={saved} total={counts?.ALL} clearable />
+        <NotificationTabs unread={counts?.UNREAD} saved={saved} />
+        <NotificationFilters active={filter} counts={counts} onChange={setFilter} />
+        <NotificationsContent query={query} />
+      </div>
+    </CentralFeedbackProvider>
   );
 }

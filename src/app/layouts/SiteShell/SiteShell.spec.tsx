@@ -82,6 +82,7 @@ describe('SiteShell', () => {
       'Álbuns',
       'Comunidades',
       'Mensagens',
+      'Meus pedidos',
       'Sugestões',
       'Perfil',
       'Configurações',
@@ -130,13 +131,14 @@ describe('SiteShell', () => {
     ['SELLER', true],
     ['ADMIN', false],
   ] as const)(
-    'CCD103 R1 e CCD046 R2: Sugestões e Mensagens para %s aparecem = %s (o admin não usa)',
+    'CCD103 R1, CCD046 R2 e CCD077 R2: Sugestões, Mensagens e Meus pedidos para %s aparecem = %s (o admin não usa)',
     (role, shown) => {
       renderShell({ id: '1', role });
 
       const menu = screen.getByRole('navigation', { name: 'Menu principal' });
       expect(within(menu).queryByRole('link', { name: 'Sugestões' }) !== null).toBe(shown);
       expect(within(menu).queryByRole('link', { name: 'Mensagens' }) !== null).toBe(shown);
+      expect(within(menu).queryByRole('link', { name: 'Meus pedidos' }) !== null).toBe(shown);
     },
   );
 
