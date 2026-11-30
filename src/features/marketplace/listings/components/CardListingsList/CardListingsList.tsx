@@ -6,7 +6,7 @@ import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
 import { useStripeOnboarding } from '@/features/marketplace';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
-import { listingDetailPathFor } from '@/routes/paths';
+import { CARD_LISTINGS_SECTION_ID, listingDetailPathFor } from '@/routes/paths';
 import { EMPTY_VALUE } from '@/utils/emptyValue';
 import { formatReais } from '@/utils/formatReais';
 
@@ -17,7 +17,7 @@ import type { CardOption, ListingSummary } from '../../listings.types';
 import { CreateListingTrigger } from '../CreateListingTrigger/CreateListingTrigger';
 import styles from './CardListingsList.module.css';
 
-export const CARD_LISTINGS_SECTION_ID = 'anuncios';
+export { CARD_LISTINGS_SECTION_ID };
 
 interface CardListingsListProps {
   cardId: string;
