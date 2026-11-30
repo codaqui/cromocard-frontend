@@ -1,4 +1,5 @@
 import { EmptyState } from '@/components/EmptyState/EmptyState';
+import { FilterPills } from '@/components/FilterPills/FilterPills';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Pagination } from '@/components/Pagination/Pagination';
@@ -17,7 +18,6 @@ import type { CardStatusCounts, CollectionCardItem } from '../../collection.type
 import { useCollectionCardsFilters } from '../../hooks/useCollectionCardsFilters';
 import { CategoryFilter } from '../CategoryFilter/CategoryFilter';
 import { CollectionCardTile } from '../CollectionCardTile/CollectionCardTile';
-import { PillGroup } from '../PillGroup/PillGroup';
 import styles from './CollectionCardsGrid.module.css';
 
 const EMPTY_COUNTS: CardStatusCounts = { all: 0, owned: 0, missing: 0, duplicateCards: 0 };
@@ -93,11 +93,12 @@ export function CollectionCardsGrid() {
   return (
     <section className={styles.section} aria-label="Cartas da coleção">
       <div className={styles.toolbar}>
-        <PillGroup
+        <FilterPills
           label={statusFilterLabel}
-          options={tabs}
-          selectedId={filters.tab}
-          onSelect={filters.selectTab}
+          items={tabs}
+          active={filters.tab}
+          onChange={filters.selectTab}
+          variant="rounded"
         />
         <GridToolbar search={filters.search} onSearch={filters.changeSearch} />
       </div>
