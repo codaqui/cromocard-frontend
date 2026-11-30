@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { bruno, conversation } from '@/test/chat/chat-fixtures';
 import { ConversationListItem } from './ConversationListItem';
@@ -22,6 +22,15 @@ function renderItem(props: Partial<Parameters<typeof ConversationListItem>[0]> =
 }
 
 describe('ConversationListItem', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-29T15:00:00'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('CA1 e CA2: mostra nome, @, prévia com "Você: " e a hora', () => {
     renderItem();
 
