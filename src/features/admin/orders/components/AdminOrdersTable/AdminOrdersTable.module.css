@@ -1,4 +1,6 @@
+/* `relative` prende o rótulo visualmente oculto "Ações" no recorte da rolagem, sem alargar a página. */
 .wrapper {
+  position: relative;
   min-width: 0;
   overflow-x: auto;
 }
@@ -74,8 +76,15 @@
 }
 
 .card .strong {
-  max-width: var(--size-card-min);
+  max-width: var(--size-orders-card-name);
   white-space: normal;
+}
+
+/* Como no frame 1157-29979, nome de carta e usuário longos quebram de linha para a tabela caber em 1280 px. */
+.stack.people {
+  max-width: var(--size-orders-people);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .image {

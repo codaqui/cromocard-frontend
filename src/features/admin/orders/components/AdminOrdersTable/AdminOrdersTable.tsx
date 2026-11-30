@@ -1,6 +1,7 @@
 import { Button } from '@/components/Button/Button';
 import { VisuallyHidden } from '@/components/VisuallyHidden/VisuallyHidden';
 import { formatOrderDate, orderCodeOf } from '@/features/marketplace';
+import { cn } from '@/utils/cn';
 import { formatReaisWithCents } from '@/utils/formatReais';
 
 import { flagsOf, personHandleOf, soldByOf, statusDetailTextOf } from '../../admin-orders.format';
@@ -39,7 +40,7 @@ function CardCell({ card }: { card: AdminOrderListItem['card'] }) {
 
 function PeopleCell({ order }: { order: AdminOrderListItem }) {
   return (
-    <td className={styles.stack}>
+    <td className={cn(styles.stack, styles.people)}>
       <span className={styles.person}>{personHandleOf(order.buyer)}</span>
       <span className={styles.muted}>{soldByOf(order.seller)}</span>
     </td>

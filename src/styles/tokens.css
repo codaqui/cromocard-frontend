@@ -220,6 +220,8 @@
   --size-orders-search: 21.25rem;
   --size-orders-period: 12.5rem;
   --size-orders-intro: 37.5rem;
+  --size-orders-card-name: 8rem;
+  --size-orders-people: 9.5rem;
 
   --font-family: 'Plus Jakarta Sans Variable', 'Inter', system-ui, sans-serif;
   --font-size-caption: 0.8125rem;
