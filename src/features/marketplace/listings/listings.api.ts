@@ -8,6 +8,9 @@ import type {
   CardOption,
   CreatedListing,
   ListingEligibility,
+  SellerListing,
+  SellerListingsMeta,
+  SellerListingsParams,
   StoredListingPhoto,
 } from './listings.types';
 
@@ -23,6 +26,8 @@ function photoForm(file: File): FormData {
 export const listingsApi = {
   listByCard: (cardId: string, params: CardListingsParams) =>
     api.getPage<ListingSummary>(`/cards/${cardId}/listings`, { ...params, sort: 'price' }),
+  listMine: (params: SellerListingsParams) =>
+    api.getPage<SellerListing, SellerListingsMeta>('/me/listings', params),
   getEligibility: () => api.get<ListingEligibility>('/me/listings/eligibility'),
   create: (input: CreateListingInput) => api.post<CreatedListing>('/me/listings', input),
   searchCards: (q: string) =>

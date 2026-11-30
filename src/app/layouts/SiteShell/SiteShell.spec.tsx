@@ -42,6 +42,7 @@ const routes = [
       { path: paths.home, element: <h1>Início</h1> },
       { path: paths.search, element: <h1>Pesquisar</h1> },
       { path: paths.profile, element: <h1>Meu perfil</h1> },
+      { path: paths.seller.listings, element: <h1>Meus Anúncios</h1> },
       { path: paths.backoffice.root, element: <h1>Painel administrativo</h1> },
     ],
   },
@@ -158,6 +159,23 @@ describe('SiteShell', () => {
       );
     },
   );
+
+  it('CCD076 CA11: o vendedor tem Meus anúncios no menu, destacado na própria página', async () => {
+    renderShell({ id: '1', role: 'SELLER' });
+
+    const menu = screen.getByRole('navigation', { name: 'Menu principal' });
+    const link = within(menu).getByRole('link', { name: 'Meus anúncios' });
+    expect(link).toHaveAttribute('href', paths.seller.listings);
+    expect(link).not.toHaveAttribute('aria-current');
+
+    await userEvent.click(link);
+
+    expect(await screen.findByRole('heading', { name: 'Meus Anúncios' })).toBeInTheDocument();
+    expect(within(menu).getByRole('link', { name: 'Meus anúncios' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
 
   it.each([
     ['NOT_CONNECTED', false],
