@@ -4,6 +4,10 @@ import { formatReaisWithCents } from '@/utils/formatReais';
 import { sellerListingStatusOf } from '../../listings.labels';
 import type { SellerListing } from '../../listings.types';
 import { ListingTag } from '../ListingTag/ListingTag';
+import {
+  type SellerListingActionHandlers,
+  SellerListingActions,
+} from '../SellerListingActions/SellerListingActions';
 import styles from './SellerListingsTable.module.css';
 
 function CardCell({ card }: SellerListing) {
@@ -27,7 +31,7 @@ function StatusCell(listing: SellerListing) {
   return <ListingTag tone={tone}>{label}</ListingTag>;
 }
 
-const columns: DataTableColumn<SellerListing>[] = [
+const baseColumns: DataTableColumn<SellerListing>[] = [
   { key: 'card', header: 'Carta', render: CardCell },
   {
     key: 'condition',
@@ -43,16 +47,27 @@ const columns: DataTableColumn<SellerListing>[] = [
   { key: 'status', header: 'Status', render: StatusCell },
 ];
 
+function columnsOf(actions?: SellerListingActionHandlers): DataTableColumn<SellerListing>[] {
+  if (!actions) return baseColumns;
+  const actionsColumn: DataTableColumn<SellerListing> = {
+    key: 'actions',
+    header: 'Ações',
+    render: (listing) => <SellerListingActions listing={listing} {...actions} />,
+  };
+  return [...baseColumns, actionsColumn];
+}
+
 interface SellerListingsTableProps {
   listings: SellerListing[];
   emptyMessage: string;
+  actions?: SellerListingActionHandlers;
 }
 
-export function SellerListingsTable({ listings, emptyMessage }: SellerListingsTableProps) {
+export function SellerListingsTable({ listings, emptyMessage, actions }: SellerListingsTableProps) {
   return (
     <DataTable
       caption="Meus anúncios"
-      columns={columns}
+      columns={columnsOf(actions)}
       rows={listings}
       getRowKey={({ id }) => id}
       emptyMessage={emptyMessage}
