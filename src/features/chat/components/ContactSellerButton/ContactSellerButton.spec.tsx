@@ -7,7 +7,9 @@ import { ApiError } from '@/lib/api-error';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import type { AuthenticatedUser } from '@/types/authenticated-user';
 
+import { useContactSellerAction } from '../../hooks/useContactSellerAction';
 import { listingContactApi } from '../../listing-contact.api';
+import { ContactSellerFailure } from '../ContactSellerFailure/ContactSellerFailure';
 import { ContactSellerButton } from './ContactSellerButton';
 
 vi.mock('../../listing-contact.api', () => ({ listingContactApi: { contact: vi.fn() } }));
@@ -23,10 +25,21 @@ function OpenedConversation() {
   return <p>{`Mensagens ${search} ${JSON.stringify(state.draft)}`}</p>;
 }
 
-function renderButton(user: AuthenticatedUser | null = GABRIEL) {
-  const element = (
-    <ContactSellerButton listing={listing} seller={seller} onLoginRequired={onLoginRequired} />
+/** Como a página do anúncio monta: o botão no quadro do vendedor e o aviso logo abaixo dele. */
+function ListingContact() {
+  const action = useContactSellerAction({ listing, seller, onLoginRequired });
+  return (
+    <>
+      <section aria-label="Vendedor">
+        <ContactSellerButton action={action} />
+      </section>
+      <ContactSellerFailure action={action} />
+    </>
   );
+}
+
+function renderButton(user: AuthenticatedUser | null = GABRIEL) {
+  const element = <ListingContact />;
   renderWithProviders({
     routes: [
       { path: '/anuncios/:id', element },

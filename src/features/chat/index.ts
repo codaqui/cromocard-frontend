@@ -5,3 +5,12 @@ export {
   ContactSellerButton,
   type ContactSellerButtonProps,
 } from './components/ContactSellerButton/ContactSellerButton';
+export {
+  ContactSellerFailure,
+  type ContactSellerFailureProps,
+} from './components/ContactSellerFailure/ContactSellerFailure';
+export {
+  useContactSellerAction,
+  type ContactSellerAction,
+  type ContactSellerTarget,
+} from './hooks/useContactSellerAction';
