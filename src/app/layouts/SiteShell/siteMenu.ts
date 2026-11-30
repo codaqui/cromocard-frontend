@@ -29,6 +29,7 @@ export const visitorSecondaryMenu: SiteMenuItem[] = [
 
 export const siteMainMenu: SiteMenuItem[] = [
   { to: paths.home, label: 'Início', icon: 'homeOutline', end: true },
+  { to: paths.marketplace, label: 'Marketplace', icon: 'trendingUp' },
   { to: paths.search, label: 'Pesquisar', icon: 'exploreOutline' },
   { to: paths.categories, label: 'Categorias', icon: 'gridView' },
   { to: paths.albums, label: 'Álbuns', icon: 'bookOutline' },
