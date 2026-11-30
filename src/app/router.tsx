@@ -47,13 +47,16 @@ export const router = createBrowserRouter([
             children: [
               ...usersRoutes,
               ...collectionRoutes,
-              ...notificationsRoutes,
               ...catalogCustomerRoutes,
               ...marketplaceCustomerRoutes,
               ...chatRoutes,
             ],
           },
         ],
+      },
+      {
+        element: <RequireRole role={['CUSTOMER', 'SELLER']} />,
+        children: [{ element: <CustomerLayout />, children: notificationsRoutes }],
       },
       {
         element: <RequireRole role="SELLER" />,
