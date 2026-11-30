@@ -57,7 +57,7 @@ describe('CollectionHomePage', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Colecionador desde out. de 2026 • 4 álbuns ativos • 71% de completude média',
+        'Colecionador desde out. de 2026 • 4 álbuns ativos • 70% de completude média',
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Total de cartas' })).toHaveTextContent('264');

@@ -27,8 +27,13 @@ describe('formatPrice', () => {
 });
 
 describe('formatPercent', () => {
-  it('arredonda para inteiro', () => {
-    expect(formatPercent(81.48)).toBe('81%');
+  it('CCD019 L3: arredonda para baixo, e 100% só com o álbum completo', () => {
+    expect([
+      formatPercent(81.48),
+      formatPercent(57.5),
+      formatPercent(99.9),
+      formatPercent(100),
+    ]).toEqual(['81%', '57%', '99%', '100%']);
   });
 });
 
