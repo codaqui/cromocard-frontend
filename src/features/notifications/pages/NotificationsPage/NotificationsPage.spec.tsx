@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useLocation } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/renderWithProviders';
 
@@ -16,6 +16,7 @@ vi.mock('../../notifications.api', () => ({
 const list = vi.mocked(notificationsApi.list);
 const markAsRead = vi.mocked(notificationsApi.markAsRead);
 
+const NOW = new Date('2026-11-29T15:00:00');
 const YESTERDAY = 24 * 60 + 30;
 
 const message = aNotification({
@@ -24,15 +25,15 @@ const message = aNotification({
   type: 'NEW_MESSAGE',
   category: 'MESSAGES',
   referenceLink: null,
-  createdAt: minutesAgo(5),
+  createdAt: minutesAgo(5, NOW),
 });
-const catalog = aNotification({ id: 'n-cat', createdAt: minutesAgo(30) });
+const catalog = aNotification({ id: 'n-cat', createdAt: minutesAgo(30, NOW) });
 const platform = aNotification({
   id: 'n-global',
   title: 'Manutenção programada no sábado',
   type: 'GLOBAL',
   referenceLink: null,
-  createdAt: minutesAgo(60),
+  createdAt: minutesAgo(60, NOW),
 });
 const older = aNotification({
   id: 'n-old',
@@ -40,7 +41,7 @@ const older = aNotification({
   type: 'GLOBAL',
   referenceLink: null,
   isRead: true,
-  createdAt: minutesAgo(YESTERDAY),
+  createdAt: minutesAgo(YESTERDAY, NOW),
 });
 
 const fourCounts = countsOf({ ALL: 4, UNREAD: 3, MESSAGES: 1, PLATFORM: 3 });
@@ -65,8 +66,14 @@ const groupNamed = (name: string) => screen.findByRole('region', { name });
 
 describe('NotificationsPage', () => {
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
     list.mockResolvedValue(pageOf([message, catalog, platform, older], fourCounts));
     markAsRead.mockResolvedValue({ ...catalog, isRead: true });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('CA1: lista da mais recente para a mais antiga, em HOJE e ANTERIORES, com as não lidas destacadas', async () => {
