@@ -92,6 +92,13 @@ function pressEnterIn(field: HTMLElement) {
   if (defaultButton && !defaultButton.disabled) fireEvent.click(defaultButton);
 }
 
+const numberTakenError = () =>
+  new ApiError({
+    status: 409,
+    code: 'CARD_NUMBER_TAKEN',
+    message: 'Já existe uma carta com este número no álbum',
+  });
+
 async function saveAndConfirm(submit = CREATE) {
   await userEvent.click(screen.getByRole('button', { name: submit }));
   expect(await screen.findByText('Confirma salvar os dados da carta?')).toBeVisible();
@@ -199,18 +206,12 @@ describe('CardFormModal', () => {
   });
 
   it('CA3: número repetido no álbum volta ao campo Numeração com o motivo do 409', async () => {
-    vi.mocked(catalogApi.createCard).mockRejectedValue(
-      new ApiError({
-        status: 409,
-        code: 'CARD_NUMBER_TAKEN',
-        message: 'Já existe uma carta com este número no álbum',
-      }),
-    );
+    vi.mocked(catalogApi.createCard).mockRejectedValue(numberTakenError());
     renderModal();
     await fillNewCard();
     await saveAndConfirm();
 
-    expect(await screen.findByText('A numeração 10 já existe neste álbum.')).toBeInTheDocument();
+    expect(await screen.findByText('A numeração 010 já existe neste álbum.')).toBeInTheDocument();
     expect(screen.getByLabelText('Numeração')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(onSaved).not.toHaveBeenCalled();
@@ -610,6 +611,29 @@ describe('CardFormModal', () => {
       albumId: undefined,
       excludeId: undefined,
     });
+  });
+
+  it('CCD106 CA10: a numeração repetida no rascunho volta ao campo com zeros, como no Figma', async () => {
+    vi.mocked(catalogApi.createCard).mockRejectedValue(numberTakenError());
+    renderModal();
+    await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Zapdos');
+    await chooseOption('Álbum', album.title);
+    await userEvent.type(screen.getByLabelText('Numeração'), '4');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar como Rascunho' }));
+
+    expect(await screen.findByText('A numeração 004 já existe neste álbum.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Numeração')).toHaveAttribute('aria-invalid', 'true');
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('CCD106 CA10: publicar o rascunho com a numeração repetida mostra o 409 no campo', async () => {
+    vi.mocked(catalogApi.publishCard).mockRejectedValue(numberTakenError());
+    renderModal({ ...card, status: 'DRAFT', number: '4' });
+    await saveAndConfirm();
+
+    expect(await screen.findByText('A numeração 004 já existe neste álbum.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Editar rascunho' })).toBeInTheDocument();
+    expect(onSaved).not.toHaveBeenCalled();
   });
 
   it('CCD106: a edição de carta publicada não mostra o botão de rascunho', () => {

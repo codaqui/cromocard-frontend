@@ -12,6 +12,7 @@ import {
 import { useApiFieldErrors } from '@/hooks/useApiFieldErrors';
 import type { ApiError } from '@/lib/api-error';
 
+import { formatAlbumNumber } from '../catalog.format';
 import {
   type CardFormValues,
   type CardInput,
@@ -70,7 +71,7 @@ export function duplicateOf(source: Card): Card {
 
 export function numberTakenMessage(apiError: ApiError, number: string): string {
   if (apiError.message === DELETED_CARD_NUMBER_MESSAGE) return apiError.message;
-  return `A numeração ${number} já existe neste álbum.`;
+  return `A numeração ${formatAlbumNumber(number.trim())} já existe neste álbum.`;
 }
 
 /** O 409 de número repetido aparece no campo Numeração, como no frame 832-7170. */
