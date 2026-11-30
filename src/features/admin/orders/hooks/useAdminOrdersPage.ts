@@ -3,16 +3,11 @@ import { useState } from 'react';
 import { useDebounce } from '@/hooks/useDebounce';
 
 import { useAdminOrders, useAdminOrdersSummary } from '../admin-orders.queries';
-import type { AdminOrderPeriod, AdminOrderTab } from '../admin-orders.types';
+import type { AdminOrderPeriod, AdminOrderTab, OrderNotice } from '../admin-orders.types';
 
 const SEARCH_DELAY_IN_MS = 400;
 const DEFAULT_TAB: AdminOrderTab = 'ALL';
 const DEFAULT_PERIOD: AdminOrderPeriod = '30';
-
-export interface OrderNotice {
-  message: string;
-  detail: string;
-}
 
 function useSearchQuery(search: string) {
   const term = search.trim();
@@ -63,7 +58,13 @@ export function useAdminOrdersPage() {
   const filters = useOrderFilters();
   const query = useAdminOrders(filters.filters);
   const summary = useAdminOrdersSummary();
-  return { ...filters, query, summary, ...useOrderSelection(), ...useOrderNotice() };
+  const selection = useOrderSelection();
+  const notice = useOrderNotice();
+  const finishAction = (next: OrderNotice) => {
+    selection.closeOrder();
+    notice.notify(next);
+  };
+  return { ...filters, query, summary, ...selection, ...notice, finishAction };
 }
 
 export type AdminOrdersPageState = ReturnType<typeof useAdminOrdersPage>;

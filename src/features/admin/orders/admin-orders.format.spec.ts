@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { ApiError } from '@/lib/api-error';
+
 import {
+  actionErrorMessageOf,
   buyerLineOf,
   cardLineOf,
   flagsOf,
@@ -82,5 +85,22 @@ describe('admin-orders.format', () => {
   it('R7: encurta o id da Stripe no meio, como no frame, e deixa o curto inteiro', () => {
     expect(shortStripeIdOf('ch_3QK2Lm9xYz8fA')).toBe('ch_3QK2…8fA');
     expect(shortStripeIdOf('ch_123')).toBe('ch_123');
+  });
+
+  it('CA26: troca a mensagem da conta não pronta pelo texto do admin e mostra as outras como vieram', () => {
+    const notReady = new ApiError({
+      status: 422,
+      code: 'STRIPE_ACCOUNT_NOT_READY',
+      message: 'O vendedor ainda não pode receber.',
+    });
+    const stripeDown = new ApiError({
+      status: 502,
+      code: 'PAYMENT_PROVIDER_ERROR',
+      message: 'A Stripe não respondeu.',
+    });
+
+    expect(actionErrorMessageOf(notReady)).toBe('A conta Stripe do vendedor não está pronta');
+    expect(actionErrorMessageOf(stripeDown)).toBe('A Stripe não respondeu.');
+    expect(actionErrorMessageOf(null)).toBeUndefined();
   });
 });

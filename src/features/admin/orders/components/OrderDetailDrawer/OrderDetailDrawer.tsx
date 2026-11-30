@@ -8,8 +8,10 @@ import { orderCodeOf } from '@/features/marketplace';
 
 import { adminOrdersTexts, orderDetailTexts as texts } from '../../admin-orders.labels';
 import { useAdminOrder } from '../../admin-orders.queries';
-import type { AdminOrderDetail } from '../../admin-orders.types';
+import type { AdminOrderDetail, OrderNotice } from '../../admin-orders.types';
+import { CancelRefundDialog } from '../CancelRefundDialog/CancelRefundDialog';
 import { OrderStatusTag } from '../OrderTag/OrderTag';
+import { ReleaseNowDialog } from '../ReleaseNowDialog/ReleaseNowDialog';
 import { type OrderAction, OrderActions } from './OrderActions';
 import styles from './OrderDetailDrawer.module.css';
 import {
@@ -21,12 +23,25 @@ import {
   TimelineBlock,
 } from './OrderDetailSections';
 
-interface DetailBodyProps {
+interface OrderActionDialogProps {
   order: AdminOrderDetail;
-  onAction: (action: OrderAction) => void;
+  action: OrderAction;
+  onClose: () => void;
+  onDone: (notice: OrderNotice) => void;
 }
 
-function DetailBody({ order, onAction }: DetailBodyProps) {
+function OrderActionDialog({ action, ...dialog }: OrderActionDialogProps) {
+  if (action === 'cancel') return <CancelRefundDialog {...dialog} />;
+  return <ReleaseNowDialog {...dialog} />;
+}
+
+interface DetailBodyProps {
+  order: AdminOrderDetail;
+  onDone: (notice: OrderNotice) => void;
+}
+
+function DetailBody({ order, onDone }: DetailBodyProps) {
+  const [action, setAction] = useState<OrderAction | null>(null);
   return (
     <div className={styles.body}>
       <CardSummary order={order} />
@@ -35,17 +50,25 @@ function DetailBody({ order, onAction }: DetailBodyProps) {
       <ShippingBlock order={order} />
       <ProblemBlock order={order} />
       <PeopleBlock order={order} />
-      <OrderActions order={order} onAction={onAction} />
+      <OrderActions order={order} onAction={setAction} />
+      {action && (
+        <OrderActionDialog
+          order={order}
+          action={action}
+          onClose={() => setAction(null)}
+          onDone={onDone}
+        />
+      )}
     </div>
   );
 }
 
 interface DetailContentProps {
   query: ReturnType<typeof useAdminOrder>;
-  onAction: (action: OrderAction) => void;
+  onDone: (notice: OrderNotice) => void;
 }
 
-function DetailContent({ query, onAction }: DetailContentProps) {
+function DetailContent({ query, onDone }: DetailContentProps) {
   if (query.isPending) return <LoadingState message={texts.loading} />;
   if (query.isError) {
     return (
@@ -57,17 +80,17 @@ function DetailContent({ query, onAction }: DetailContentProps) {
       </div>
     );
   }
-  return <DetailBody order={query.data} onAction={onAction} />;
+  return <DetailBody order={query.data} onDone={onDone} />;
 }
 
 interface OrderDetailDrawerProps {
   orderId: string;
   onClose: () => void;
+  onDone: (notice: OrderNotice) => void;
 }
 
-export function OrderDetailDrawer({ orderId, onClose }: OrderDetailDrawerProps) {
+export function OrderDetailDrawer({ orderId, onClose, onDone }: OrderDetailDrawerProps) {
   const query = useAdminOrder(orderId);
-  const [, setAction] = useState<OrderAction | null>(null);
   const order = query.data;
   return (
     <Drawer
@@ -78,7 +101,7 @@ export function OrderDetailDrawer({ orderId, onClose }: OrderDetailDrawerProps) 
       size="confirm"
       onClose={onClose}
     >
-      <DetailContent query={query} onAction={setAction} />
+      <DetailContent query={query} onDone={onDone} />
     </Drawer>
   );
 }

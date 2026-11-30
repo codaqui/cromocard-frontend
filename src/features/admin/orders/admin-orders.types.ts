@@ -102,6 +102,11 @@ export interface AdminOrdersMeta extends PaginationMeta {
 
 export type AdminOrdersPage = PaginatedResponse<AdminOrderListItem, AdminOrdersMeta>;
 
+export interface OrderNotice {
+  message: string;
+  detail: string;
+}
+
 export interface AdminOrdersFilters {
   tab: AdminOrderTab;
   period: AdminOrderPeriod;

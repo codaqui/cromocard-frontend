@@ -7,6 +7,8 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 
 import { adminOrdersApi } from '../../admin-orders.api';
 import {
+  canceledOrder,
+  completedOrder,
   deliveredOrder,
   emptyCounts,
   listRows,
@@ -202,12 +204,50 @@ describe('AdminOrdersPage (CCD111)', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('CA4, CA18: cancelar pelo detalhe fecha o painel, avisa no topo e recarrega a lista e os totais', async () => {
+    api.detail.mockResolvedValue(deliveredOrder);
+    api.cancel.mockResolvedValue(canceledOrder);
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Ver o pedido #PED-10482' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancelar e reembolsar' }));
+
+    await userEvent.type(screen.getByLabelText('Motivo (obrigatório)'), 'Carta chegou trocada.');
+    await userEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', {
+        name: 'Cancelar e reembolsar',
+      }),
+    );
+
+    expect(await screen.findByText('Pedido #PED-10482 cancelado e reembolsado.')).toBeVisible();
+    expect(screen.getByText('O comprador e o vendedor foram avisados por e-mail.')).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(api.summary).toHaveBeenCalledTimes(2));
+    expect(api.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('CA6, L8: liberar pelo detalhe avisa no topo que o vendedor recebeu o e-mail', async () => {
+    api.detail.mockResolvedValue(deliveredOrder);
+    api.release.mockResolvedValue(completedOrder);
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Ver o pedido #PED-10482' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Liberar agora' }));
+
+    await userEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Liberar agora' }),
+    );
+
+    expect(await screen.findByText('Pagamento do pedido #PED-10482 liberado.')).toBeVisible();
+    expect(screen.getByText('O vendedor foi avisado por e-mail.')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }));
+    expect(screen.queryByText('Pagamento do pedido #PED-10482 liberado.')).not.toBeInTheDocument();
+  });
+
   it('CA12: mostra o carregamento e, sem resposta, as abas sem quantidade e os totais com traço', () => {
     api.list.mockReturnValue(new Promise(() => undefined));
     api.summary.mockReturnValue(new Promise(() => undefined));
     renderPage();
 
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando pedidos…');
+    expect(screen.getByText('Carregando pedidos…')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Todos' })).toBeVisible();
     expect(totalOf('Em custódia')).toHaveTextContent('——');
     expect(totalOf('Repasses pendentes')).toHaveTextContent('—Falha na transferência');

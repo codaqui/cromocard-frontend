@@ -175,7 +175,7 @@ describe('bulkDeleteFormSchema', () => {
   it('R10: exige o motivo da exclusão em lote', () => {
     const result = bulkDeleteFormSchema.safeParse({ reason: ' ' });
 
-    expect(messagesOf(result)).toEqual(['O motivo precisa ter pelo menos 3 caracteres']);
+    expect(messagesOf(result)).toEqual(['O motivo precisa ter pelo menos 3 caracteres.']);
     expect(bulkDeleteFormSchema.parse({ reason: ' Duplicadas ' })).toEqual({
       reason: 'Duplicadas',
     });

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -23,10 +23,13 @@ vi.mock('../../admin-orders.api', () => ({
 
 const api = vi.mocked(adminOrdersApi);
 
+const onDone = vi.fn();
+
 function renderDrawer(order: AdminOrderDetail | null = deliveredOrder, onClose = vi.fn()) {
   if (order) api.detail.mockResolvedValue(order);
+  const drawer = <OrderDetailDrawer orderId="o-10482" onClose={onClose} onDone={onDone} />;
   renderWithProviders({
-    routes: [{ path: '/', element: <OrderDetailDrawer orderId="o-10482" onClose={onClose} /> }],
+    routes: [{ path: '/', element: drawer }],
     initialPath: '/',
     user: { id: 'admin-1', role: 'ADMIN' },
   });
@@ -182,5 +185,57 @@ describe('OrderDetailDrawer (CCD111)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Fechar' }));
 
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('CA4: Cancelar e reembolsar abre o diálogo do pedido, e Voltar o fecha sem cancelar', async () => {
+    renderDrawer();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancelar e reembolsar' }));
+
+    const dialog = screen.getByRole('alertdialog', {
+      name: 'Cancelar e reembolsar o pedido #PED-10482?',
+    });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Voltar' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(api.cancel).not.toHaveBeenCalled();
+  });
+
+  it('CA6: Liberar agora confirma e devolve o aviso de sucesso para a página', async () => {
+    api.release.mockResolvedValue(completedOrder);
+    renderDrawer();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Liberar agora' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Liberar o pagamento agora?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Liberar agora' }));
+
+    await waitFor(() =>
+      expect(onDone).toHaveBeenCalledWith({
+        message: 'Pagamento do pedido #PED-10482 liberado.',
+        detail: 'O vendedor foi avisado por e-mail.',
+      }),
+    );
+  });
+
+  it('CA8, CA25: o pedido que fechou no meio do caminho mostra o erro e troca as ações pelo aviso', async () => {
+    api.release.mockRejectedValue(
+      new ApiError({
+        status: 422,
+        code: 'ORDER_ALREADY_CLOSED',
+        message: 'Pedido encerrado: não há ações disponíveis.',
+      }),
+    );
+    renderDrawer();
+    await userEvent.click(await screen.findByRole('button', { name: 'Liberar agora' }));
+    api.detail.mockResolvedValue(completedOrder);
+
+    const dialog = screen.getByRole('alertdialog', { name: 'Liberar o pagamento agora?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Liberar agora' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Pedido encerrado: não há ações disponíveis.',
+    );
+    await waitFor(() => expect(screen.getAllByText(/Pedido encerrado/)).toHaveLength(2));
+    expect(screen.queryByRole('button', { name: 'Cancelar e reembolsar' })).not.toBeInTheDocument();
+    expect(onDone).not.toHaveBeenCalled();
   });
 });

@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Pagination } from '@/components/Pagination/Pagination';
+import { Toast } from '@/components/Toast/Toast';
 
 import { adminOrdersTexts as texts } from '../../admin-orders.labels';
 import { AdminOrdersTable } from '../../components/AdminOrdersTable/AdminOrdersTable';
@@ -107,6 +108,27 @@ function OrdersPanel({ state }: { state: AdminOrdersPageState }) {
   );
 }
 
+function OrderOverlays({ state }: { state: AdminOrdersPageState }) {
+  return (
+    <>
+      {state.selectedId && (
+        <OrderDetailDrawer
+          orderId={state.selectedId}
+          onClose={state.closeOrder}
+          onDone={state.finishAction}
+        />
+      )}
+      <Toast
+        message={state.notice?.message ?? null}
+        detail={state.notice?.detail}
+        tone="success"
+        placement="top"
+        onDismiss={state.dismissNotice}
+      />
+    </>
+  );
+}
+
 export function AdminOrdersPage() {
   const state = useAdminOrdersPage();
   return (
@@ -125,9 +147,7 @@ export function AdminOrdersPage() {
         onChange={state.selectTab}
       />
       <OrdersPanel state={state} />
-      {state.selectedId && (
-        <OrderDetailDrawer orderId={state.selectedId} onClose={state.closeOrder} />
-      )}
+      <OrderOverlays state={state} />
     </section>
   );
 }

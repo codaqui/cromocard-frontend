@@ -1,6 +1,11 @@
 import { sellerHandleOf } from '@/features/marketplace';
+import { toApiError } from '@/lib/api-error';
 
-import { orderDetailTexts, adminOrdersTexts as texts } from './admin-orders.labels';
+import {
+  orderDetailTexts,
+  releaseNowTexts,
+  adminOrdersTexts as texts,
+} from './admin-orders.labels';
 import type { AdminOrderDetail, AdminOrderListItem, StatusDetail } from './admin-orders.types';
 
 const TIME_ZONE = 'America/Sao_Paulo';
@@ -78,4 +83,14 @@ export const sellerLineOf = (seller: AdminOrderDetail['seller']) =>
 export function shortStripeIdOf(id: string): string {
   if (id.length <= STRIPE_ID_HEAD + STRIPE_ID_TAIL + 1) return id;
   return `${id.slice(0, STRIPE_ID_HEAD)}…${id.slice(-STRIPE_ID_TAIL)}`;
+}
+
+const STRIPE_ACCOUNT_NOT_READY = 'STRIPE_ACCOUNT_NOT_READY';
+
+export function actionErrorMessageOf(error: unknown): string | undefined {
+  if (!error) return undefined;
+  const apiError = toApiError(error);
+  return apiError.code === STRIPE_ACCOUNT_NOT_READY
+    ? releaseNowTexts.stripeNotReady
+    : apiError.message;
 }
