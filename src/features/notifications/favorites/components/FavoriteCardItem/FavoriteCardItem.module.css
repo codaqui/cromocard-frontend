@@ -81,6 +81,7 @@
 
 .buy {
   margin-top: var(--space-3);
+  min-height: auto;
   padding: var(--space-1) var(--space-2);
   font-size: var(--font-size-hint);
 }
