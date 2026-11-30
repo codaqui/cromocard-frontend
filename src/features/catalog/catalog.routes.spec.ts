@@ -3,7 +3,18 @@ import { describe, expect, it } from 'vitest';
 
 import { paths } from '@/routes/paths';
 
-import { catalogCustomerRoutes, catalogRoutes } from './catalog.routes';
+import { catalogBackofficeRoutes, catalogCustomerRoutes, catalogRoutes } from './catalog.routes';
+
+describe('catalogBackofficeRoutes', () => {
+  it('carrega o catálogo do BackOffice em /backoffice/catalog', async () => {
+    const route = catalogBackofficeRoutes.find(({ path }) => path === paths.backoffice.catalog);
+    const lazy = route?.lazy as (() => Promise<{ Component: { name: string } }>) | undefined;
+
+    const loaded = await lazy?.();
+
+    expect(loaded?.Component.name).toBe('CatalogAdminPage');
+  });
+});
 
 describe('catalogCustomerRoutes', () => {
   it('carrega a página Sugestões da comunidade em /sugestoes', async () => {
