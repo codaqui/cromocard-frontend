@@ -580,6 +580,26 @@ describe('CardFormModal', () => {
     ).toBeInTheDocument();
   });
 
+  it('CCD106 CA11: a subcategoria mostra o verso da raiz mesmo com a raiz fora da primeira página', async () => {
+    const root = { ...albumCategory, name: 'Pokémon' };
+    const subcategory = { ...cardCategory, name: 'Base Set', parentCategoryId: root.id };
+    vi.mocked(catalogApi.listDefaultCategories).mockResolvedValue([
+      { id: root.id, name: root.name, backImageUrl: DEFAULT_BACK_URL },
+    ]);
+    vi.mocked(catalogApi.listCategories).mockImplementation(({ page }) =>
+      Promise.resolve(page === 2 ? pageOf([root], 2) : pageOf([subcategory], 2)),
+    );
+    renderModal();
+    await chooseOption('Franquia *', subcategory.name);
+
+    expect(
+      await screen.findByText(
+        'Verso padrão da franquia Pokémon, usado quando nenhum verso é enviado.',
+      ),
+    ).toBeInTheDocument();
+    expect(catalogApi.listCategories).toHaveBeenCalledWith({ page: 2, pageSize: 100 });
+  });
+
   it('CCD106 CA6: avisa da possível duplicata no álbum, com o link, e deixa cadastrar', async () => {
     vi.mocked(catalogApi.findCardDuplicates).mockResolvedValue([
       { id: card.id, name: 'Garrincha', number: '4', code: 'CRD-POK-0004', status: 'ACTIVE' },

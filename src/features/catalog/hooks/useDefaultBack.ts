@@ -1,8 +1,6 @@
-import { useCategoriesList, useDefaultCategoryBacks } from '../catalog.queries';
+import { useAllCategories, useDefaultCategoryBacks } from '../catalog.queries';
 import type { Category, DefaultCategoryBack } from '../catalog.types';
 import type { DefaultImage } from '../components/ImageUploadField/ImageUploadField';
-
-const OPTIONS_PAGE = { page: 1, pageSize: 100 };
 
 interface DefaultBackSource {
   categoryId: string;
@@ -32,7 +30,7 @@ export function defaultBackOf(source: DefaultBackSource): DefaultImage | undefin
 }
 
 export function useDefaultBack(categoryId: string): DefaultImage | undefined {
-  const categories = useCategoriesList(OPTIONS_PAGE).data?.data ?? [];
+  const categories = useAllCategories().data ?? [];
   const defaults = useDefaultCategoryBacks().data ?? [];
   return defaultBackOf({ categoryId, categories, defaults });
 }

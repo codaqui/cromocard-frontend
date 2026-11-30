@@ -9,6 +9,7 @@ import type {
   BulkDeleteCardsInput,
   Card,
   CardDuplicatesParams,
+  Category,
   CatalogItemRef,
   ListAlbumsParams,
   ListCardsParams,
@@ -25,6 +26,7 @@ export const catalogKeys = {
   cards: (params: ListCardsParams) => [...catalogKeys.lists(), 'cards', params] as const,
   categories: (params: ListCategoriesParams) =>
     [...catalogKeys.lists(), 'categories', params] as const,
+  allCategories: () => [...catalogKeys.lists(), 'categories', 'all'] as const,
   summary: () => [...catalogKeys.lists(), 'summary'] as const,
   rarities: () => [...catalogKeys.all, 'rarities'] as const,
   languages: () => [...catalogKeys.all, 'languages'] as const,
@@ -66,6 +68,23 @@ export function useCategoriesList(params: ListCategoriesParams) {
     queryFn: () => catalogApi.listCategories(params),
     placeholderData: keepPreviousData,
   });
+}
+
+const CATEGORY_PAGE_SIZE = 100;
+
+const listCategoryPage = (page: number) =>
+  catalogApi.listCategories({ page, pageSize: CATEGORY_PAGE_SIZE });
+
+async function listAllCategories(): Promise<Category[]> {
+  const first = await listCategoryPage(1);
+  const remaining = Math.max(first.meta.totalPages - 1, 0);
+  const nextPages = Array.from({ length: remaining }, (_, index) => index + 2);
+  const rest = await Promise.all(nextPages.map((page) => listCategoryPage(page)));
+  return [first, ...rest].flatMap(({ data }) => data);
+}
+
+export function useAllCategories() {
+  return useQuery({ queryKey: catalogKeys.allCategories(), queryFn: listAllCategories });
 }
 
 export function useCatalogSummary() {
