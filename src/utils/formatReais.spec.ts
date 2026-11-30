@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatReais } from './formatReais';
+import { formatReais, formatReaisWithCents } from './formatReais';
 
 const NBSP = ' ';
 
@@ -19,5 +19,14 @@ describe('formatReais', () => {
 
   it('mostra o traço quando não há valor', () => {
     expect(formatReais(null)).toBe('—');
+  });
+});
+
+describe('formatReaisWithCents', () => {
+  it('mostra sempre os centavos, como no checkout do Figma', () => {
+    expect([formatReaisWithCents('1788.40'), formatReaisWithCents('1750.00')]).toEqual([
+      `R$${NBSP}1.788,40`,
+      `R$${NBSP}1.750,00`,
+    ]);
   });
 });

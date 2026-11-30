@@ -36,7 +36,7 @@ const listingOf = (id: string, price: string, username: string): ListingSummary 
   id,
   price,
   condition: { name: 'Bom' },
-  seller: { id: `seller-${id}`, username },
+  seller: { id: `seller-${id}`, username, location: null },
 });
 
 const listings = [

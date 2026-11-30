@@ -14,10 +14,10 @@ describe('CardIdentification', () => {
       <CardIdentification
         identification={{
           number: '10',
-          album: { id: 'a', title: 'Copa do Mundo 2026' },
-          category: { id: 'c', name: 'Seleções' },
-          rarity: { id: 'r', name: 'Lendária' },
-          language: { id: 'l', name: 'Português - Brasil' },
+          album: { title: 'Copa do Mundo 2026' },
+          category: { name: 'Seleções' },
+          rarity: { name: 'Lendária' },
+          language: { name: 'Português - Brasil' },
         }}
       />,
     );

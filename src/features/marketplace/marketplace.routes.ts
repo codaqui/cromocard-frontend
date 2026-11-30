@@ -3,14 +3,37 @@ import type { RouteObject } from 'react-router';
 import { underConstructionRoute } from '@/components/UnderConstructionPage/underConstructionRoute';
 import { paths } from '@/routes/paths';
 
+import { ordersRoutes } from './orders/orders.routes';
 import { sellerAccountRoutes } from './seller-account';
 
 export const marketplaceRoutes: RouteObject[] = [
-  underConstructionRoute({
+  {
     path: paths.listingDetail,
-    title: 'Detalhe do anúncio',
-    story: 'CCD079',
+    lazy: async () => ({
+      Component: (await import('./listings/pages/ListingDetailPage/ListingDetailPage'))
+        .ListingDetailPage,
+    }),
+  },
+];
+
+export const marketplaceCustomerRoutes: RouteObject[] = [
+  ...ordersRoutes,
+  underConstructionRoute({
+    path: paths.listingFavorite,
+    title: 'Favoritar anúncio',
+    story: 'CCD056',
   }),
+  underConstructionRoute({
+    path: paths.listingContact,
+    title: 'Entrar em contato',
+    story: 'CCD073',
+  }),
+  underConstructionRoute({
+    path: paths.listingReport,
+    title: 'Denunciar anúncio',
+    story: 'CCD082',
+  }),
+  underConstructionRoute({ path: paths.orderDetail, title: 'Detalhe do pedido', story: 'CCD077' }),
 ];
 
 export const sellerRoutes: RouteObject[] = [
