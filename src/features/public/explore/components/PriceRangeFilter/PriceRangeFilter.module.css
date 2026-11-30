@@ -78,6 +78,12 @@
   font: inherit;
 }
 
+@media (max-width: 48rem) {
+  .input {
+    font-size: var(--font-size-md);
+  }
+}
+
 .error {
   margin: 0;
   color: var(--color-danger);

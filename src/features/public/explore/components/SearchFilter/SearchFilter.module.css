@@ -17,6 +17,7 @@
 
 .input {
   flex: 1;
+  align-self: stretch;
   min-width: 0;
   border: none;
   background: transparent;
@@ -31,4 +32,10 @@
 
 .input:focus {
   outline: none;
+}
+
+@media (max-width: 48rem) {
+  .input {
+    font-size: var(--font-size-md);
+  }
 }

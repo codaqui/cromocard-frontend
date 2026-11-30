@@ -40,3 +40,17 @@
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
+
+@media (max-width: 64rem) {
+  .remove {
+    align-items: center;
+    justify-content: center;
+    min-width: var(--size-control);
+    min-height: var(--size-control);
+    margin: calc((var(--size-control) - var(--font-size-sm)) / -2);
+  }
+
+  .clear {
+    min-height: var(--size-control);
+  }
+}
