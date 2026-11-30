@@ -78,6 +78,22 @@ describe('AdminOrdersPage (CCD111)', () => {
     expect(within(row).getByRole('button', { name: 'Ver o pedido #PED-10482' })).toBeVisible();
   });
 
+  it('R4: a carta sem imagem aparece com o quadro vazio no lugar da foto', async () => {
+    const [first, ...rest] = listRows;
+    api.list.mockResolvedValue(
+      ordersPage([{ ...first!, card: { ...first!.card, frontImageUrl: null } }, ...rest]),
+    );
+    renderPage();
+
+    const row = await screen.findByRole('row', { name: /#PED-10482/ });
+    expect(row.querySelector('img')).toBeNull();
+    expect(within(row).getByText('Charizard VMAX Shiny')).toBeVisible();
+    expect(rowOf('#PED-10479').querySelector('img')).toHaveAttribute(
+      'src',
+      'https://img/10479.png',
+    );
+  });
+
   it('CA1, CA21: mostra os selos e a linha de apoio de cada status, no fuso de Brasília', async () => {
     renderPage();
     await screen.findByRole('row', { name: /#PED-10482/ });
