@@ -162,7 +162,7 @@ describe('CardProfilePage', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Favoritar' }));
 
-    expect(vi.mocked(api).put.mock.calls).toContainEqual([`/favorites/cards/${messi.id}`, {}]);
+    expect(vi.mocked(api).put.mock.calls).toContainEqual([`/me/favorites/cards/${messi.id}`, {}]);
     expect(await screen.findByRole('button', { name: '♥ Favoritada' })).toBeVisible();
     expect(await screen.findByText('Carta adicionada aos favoritos.')).toBeVisible();
   });

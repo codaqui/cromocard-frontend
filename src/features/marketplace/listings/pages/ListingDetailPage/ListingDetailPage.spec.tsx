@@ -45,7 +45,7 @@ function renderPage(
 
 function withListing(listing: ListingDetail) {
   api.get.mockImplementation((url: string) =>
-    Promise.resolve(url.startsWith('/favorites') ? { favorited: false } : listing),
+    Promise.resolve(url.startsWith('/me/favorites') ? { favorited: false } : listing),
   );
   api.getPage.mockResolvedValue({
     data: otherListings,
@@ -147,7 +147,7 @@ describe('ListingDetailPage', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Favoritar' }));
 
-    expect(api.put).toHaveBeenCalledWith(`/favorites/cards/${messiListing.card.id}`, {});
+    expect(api.put).toHaveBeenCalledWith(`/me/favorites/cards/${messiListing.card.id}`, {});
     expect(await screen.findByRole('button', { name: '♥ Favoritada' })).toBeVisible();
   });
 

@@ -1,5 +1,6 @@
 import { Toast } from '@/components/Toast/Toast';
 
+import { LoadMore } from '../../components/NotificationList/NotificationList';
 import { NotificationsHeader } from '../../components/NotificationsHeader/NotificationsHeader';
 import { NotificationTabs } from '../../components/NotificationTabs/NotificationTabs';
 import { useNotifications } from '../../notifications.queries';
@@ -14,16 +15,24 @@ import styles from './FavoritesPage.module.css';
 
 type CardsPage = ReturnType<typeof useFavoriteCardsPage>;
 
+function MoreFavorites({ list }: { list: CardsPage['list'] }) {
+  if (!list.hasNextPage) return null;
+  return <LoadMore isLoading={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()} />;
+}
+
 function FavoriteCardsContent({ page }: { page: CardsPage }) {
   const { list } = page;
   if (!list.data) return <FavoriteCardsState isError={list.isError} />;
   return (
-    <FavoriteCardsList
-      favorites={list.data.data}
-      isSearching={page.isSearching}
-      removingId={page.removingId}
-      onRemove={page.remove}
-    />
+    <>
+      <FavoriteCardsList
+        favorites={list.data.pages.flatMap(({ data }) => data)}
+        isSearching={page.isSearching}
+        removingId={page.removingId}
+        onRemove={page.remove}
+      />
+      <MoreFavorites list={list} />
+    </>
   );
 }
 
