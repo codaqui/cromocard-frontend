@@ -5,7 +5,6 @@ import { Button } from '@/components/Button/Button';
 import { Icon } from '@/components/Icon/Icon';
 import { Modal } from '@/components/Modal/Modal';
 
-import { draftIntentProps } from '../../catalog.intent';
 import { catalogKeys } from '../../catalog.queries';
 import type { ConfirmedSaveControls } from '../../hooks/useConfirmedSave';
 import styles from './CatalogFormModal.module.css';
@@ -29,9 +28,14 @@ export type ReportInvalid = (count: number) => void;
 
 export type ReportWarning = (hasWarning: boolean) => void;
 
+export type SubmitDraft = () => void;
+
+export type BindDraft = (submitDraft: SubmitDraft) => void;
+
 export interface FormReports {
   reportInvalid: ReportInvalid;
   reportWarning: ReportWarning;
+  bindDraft: BindDraft;
 }
 
 type ModalSize = 'default' | 'large';
@@ -57,6 +61,7 @@ interface CatalogFormActionsProps {
   submitLabel: string;
   draftLabel?: string;
   onClose: () => void;
+  onDraft: SubmitDraft;
 }
 
 function useCatalogFormIds(isReviewing: boolean): CatalogFormIds {
@@ -72,7 +77,24 @@ function useCatalogFormIds(isReviewing: boolean): CatalogFormIds {
   return ids;
 }
 
-function EditStepActions({ ids, save, submitLabel, draftLabel, onClose }: CatalogFormActionsProps) {
+interface DraftButtonProps {
+  label?: string;
+  disabled: boolean;
+  onDraft: SubmitDraft;
+}
+
+function DraftButton({ label, disabled, onDraft }: DraftButtonProps) {
+  if (!label) return null;
+
+  return (
+    <Button variant="secondary" disabled={disabled} onClick={onDraft}>
+      {label}
+    </Button>
+  );
+}
+
+function EditStepActions(props: CatalogFormActionsProps) {
+  const { ids, save, submitLabel, draftLabel, onClose, onDraft } = props;
   const isBusy = useIsMutating({ mutationKey: catalogKeys.uploads() }) > 0 || save.isSaving;
 
   return (
@@ -80,18 +102,14 @@ function EditStepActions({ ids, save, submitLabel, draftLabel, onClose }: Catalo
       <Button variant="secondary" onClick={onClose}>
         Cancelar
       </Button>
-      {draftLabel && (
-        <Button
-          variant="secondary"
-          type="submit"
-          form={ids.formId}
-          disabled={isBusy}
-          {...draftIntentProps}
-        >
-          {draftLabel}
-        </Button>
-      )}
-      <Button id={ids.saveId} type="submit" form={ids.formId} disabled={isBusy}>
+      <DraftButton label={draftLabel} disabled={isBusy} onDraft={onDraft} />
+      <Button
+        id={ids.saveId}
+        type="submit"
+        form={ids.formId}
+        className={draftLabel ? styles.primaryAction : undefined}
+        disabled={isBusy}
+      >
         <Icon name="checkCircle" size={18} />
         {submitLabel}
       </Button>
@@ -157,12 +175,23 @@ function useFooterNotes(texts: CatalogFormModalTexts) {
   return { invalidNote, warningNote, reports };
 }
 
+function useDraftBinding() {
+  const submitDraftRef = useRef<SubmitDraft>(() => undefined);
+  const bindDraft: BindDraft = (submitDraft) => {
+    submitDraftRef.current = submitDraft;
+  };
+  return { bindDraft, onDraft: () => submitDraftRef.current() };
+}
+
 function dialogPropsOf({ title, subtitle }: CatalogFormModalTexts, size: ModalSize) {
   if (size === 'default') return { title, subtitle, variant: 'compact' as const };
   return { title, subtitle, size, variant: 'framed' as const, icon: 'cube' as const };
 }
 
-interface FooterSource extends Pick<CatalogFormActionsProps, 'ids' | 'save' | 'onClose'> {
+interface FooterSource extends Pick<
+  CatalogFormActionsProps,
+  'ids' | 'save' | 'onClose' | 'onDraft'
+> {
   texts: CatalogFormModalTexts;
   invalidNote?: string;
   warningNote?: string;
@@ -181,6 +210,7 @@ export function CatalogFormModal({
 }: CatalogFormModalProps) {
   const ids = useCatalogFormIds(save.isReviewing);
   const { invalidNote, warningNote, reports } = useFooterNotes(texts);
+  const { bindDraft, onDraft } = useDraftBinding();
 
   return (
     <Modal
@@ -188,9 +218,9 @@ export function CatalogFormModal({
       {...dialogPropsOf(texts, size)}
       dismissible={!save.isSaving}
       onClose={onClose}
-      footer={footerOf({ texts, ids, save, invalidNote, warningNote, onClose })}
+      footer={footerOf({ texts, ids, save, invalidNote, warningNote, onClose, onDraft })}
     >
-      <div hidden={save.isReviewing}>{children(ids.formId, reports)}</div>
+      <div hidden={save.isReviewing}>{children(ids.formId, { ...reports, bindDraft })}</div>
       <p id={ids.messageId} className={styles.confirm} hidden={!save.isReviewing}>
         {texts.confirmMessage}
       </p>

@@ -61,7 +61,7 @@
     width: 100%;
   }
 
-  .actions > :nth-child(3) {
+  .primaryAction {
     grid-column: 1 / -1;
   }
 }

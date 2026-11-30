@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type ChangeEvent, type FormEvent, useEffect, useRef } from 'react';
+import { type BaseSyntheticEvent, type ChangeEvent, useEffect, useRef } from 'react';
 import {
   type Resolver,
   type UseFormGetValues,
@@ -21,9 +21,8 @@ import {
   cardFormSchema,
 } from '../catalog.schemas';
 import type { Card } from '../catalog.types';
-import { intentOfSubmitter } from '../catalog.intent';
 import type { CatalogFormOptions } from './catalogFormOptions';
-import type { ReportWarning } from '../components/CatalogFormModal/CatalogFormModal';
+import type { BindDraft, ReportWarning } from '../components/CatalogFormModal/CatalogFormModal';
 import { useCardDuplicateWarning } from './useCardDuplicateWarning';
 import { useAlbumCategoryOf } from './useCatalogFilterOptions';
 import { useReportInvalid } from './useReportInvalid';
@@ -112,50 +111,55 @@ const resolverByIntent: Record<CardSaveIntent, Resolver<CardFormValues, unknown,
   DRAFT: zodResolver(cardDraftSchema),
 };
 
-function intentOf(event: FormEvent): CardSaveIntent {
-  const native = event.nativeEvent;
-  return native instanceof SubmitEvent ? intentOfSubmitter(native.submitter) : 'ACTIVE';
+interface IntentFormOptions {
+  card?: Card;
+  onSubmit: (save: CardSave) => void;
+  onDraftBind?: BindDraft;
 }
 
-function useIntentForm(card: Card | undefined, onSubmit: (save: CardSave) => void) {
+function useIntentForm({ card, onSubmit, onDraftBind }: IntentFormOptions) {
   const intentRef = useRef<CardSaveIntent>('ACTIVE');
   const form = useForm<CardFormValues, unknown, CardInput>({
     resolver: (...args) => resolverByIntent[intentRef.current](...args),
     defaultValues: cardFormDefaults(card),
   });
-  const submit = (event: FormEvent) => {
-    intentRef.current = intentOf(event);
-    const save = (input: CardInput) => onSubmit({ input, intent: intentRef.current });
+  const submitAs = (intent: CardSaveIntent, event?: BaseSyntheticEvent) => {
+    intentRef.current = intent;
+    const save = (input: CardInput) => onSubmit({ input, intent });
     void form
       .handleSubmit(save)(event)
       .finally(() => {
         intentRef.current = 'ACTIVE';
       });
   };
-  return { form, submit };
+  useEffect(() => {
+    onDraftBind?.(() => submitAs('DRAFT'));
+  });
+  return { form, submit: (event: BaseSyntheticEvent) => submitAs('ACTIVE', event) };
 }
 
 export interface CardFormOptions extends CatalogFormOptions<Card, CardSave> {
   editingCardId?: string;
   onWarningChange?: ReportWarning;
+  onDraftBind?: BindDraft;
 }
 
 export function useCardForm({
   item: card,
   onSubmit,
+  onDraftBind,
   apiError,
   onInvalidChange,
-  editingCardId,
-  onWarningChange,
+  ...duplicateOptions
 }: CardFormOptions) {
-  const { form, submit } = useIntentForm(card, onSubmit);
+  const { form, submit } = useIntentForm({ card, onSubmit, onDraftBind });
   const { register, control, setError, getValues, setValue, formState } = form;
 
   const apiFormError = useApiFieldErrors(apiError, cardFields, setError);
   const isNumberTaken = useNumberTakenError(apiError, setError, getValues);
   useReportInvalid(formState.errors, onInvalidChange);
   const album = useAlbumField({ register, setValue, control }, card);
-  const duplicate = useCardDuplicateWarning({ control, editingCardId, onWarningChange });
+  const duplicate = useCardDuplicateWarning({ control, ...duplicateOptions });
 
   return {
     register,

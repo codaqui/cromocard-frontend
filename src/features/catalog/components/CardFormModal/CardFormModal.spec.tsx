@@ -83,6 +83,15 @@ async function fillNewCard({ rarityName = rarity.name }: { rarityName?: string }
   await screen.findByRole('img', { name: 'Prévia: Imagem da frente' });
 }
 
+function pressEnterIn(field: HTMLElement) {
+  const { form } = field as HTMLInputElement;
+  const defaultButton = Array.from(form?.elements ?? []).find(
+    (element): element is HTMLButtonElement =>
+      element instanceof HTMLButtonElement && element.type === 'submit',
+  );
+  if (defaultButton && !defaultButton.disabled) fireEvent.click(defaultButton);
+}
+
 async function saveAndConfirm(submit = CREATE) {
   await userEvent.click(screen.getByRole('button', { name: submit }));
   expect(await screen.findByText('Confirma salvar os dados da carta?')).toBeVisible();
@@ -435,6 +444,25 @@ describe('CardFormModal', () => {
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(catalogApi.createCard).toHaveBeenCalledTimes(1);
+  });
+
+  it('CCD106 R5: Enter num campo valida como cadastro e não salva o rascunho', async () => {
+    renderModal();
+    await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Zapdos');
+    pressEnterIn(screen.getByLabelText('Nome da carta *'));
+
+    expect(await screen.findByText('Selecione a raridade.')).toBeInTheDocument();
+    expect(catalogApi.createCard).not.toHaveBeenCalled();
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('CCD106 R5: Enter com a carta completa leva à confirmação do cadastro', async () => {
+    renderModal();
+    await fillNewCard();
+    pressEnterIn(screen.getByLabelText('Numeração'));
+
+    expect(await screen.findByText('Confirma salvar os dados da carta?')).toBeVisible();
+    expect(catalogApi.createCard).not.toHaveBeenCalled();
   });
 
   it('CCD106 R5: depois de salvar o rascunho, Cadastrar volta a exigir todos os campos', async () => {
