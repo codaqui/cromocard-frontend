@@ -31,7 +31,7 @@ describe('notificationsApi', () => {
   });
 
   it('CA4, CA10: marca todas como lidas e desfaz com os ids recebidos', () => {
-    vi.mocked(api.post).mockResolvedValue({ updated: 2 });
+    vi.mocked(api).post.mockResolvedValue({ updated: 2 });
     void notificationsApi.markAllAsRead();
     void notificationsApi.markAsUnread(['n-1', 'n-2']);
 
@@ -43,7 +43,7 @@ describe('notificationsApi', () => {
 
   it('CA10: o "Desfazer" de 501 notificações vai em dois lotes, de 500 e de 1', async () => {
     const ids = idsUpTo(501);
-    vi.mocked(api.post).mockImplementation((_url, body) =>
+    vi.mocked(api).post.mockImplementation((_url, body) =>
       Promise.resolve({ updated: (body as { ids: string[] }).ids.length }),
     );
 
@@ -59,7 +59,7 @@ describe('notificationsApi', () => {
 
   it('CA10: o "Desfazer" de 500 notificações vai numa chamada só', async () => {
     const ids = idsUpTo(500);
-    vi.mocked(api.post).mockResolvedValue({ updated: 500 });
+    vi.mocked(api).post.mockResolvedValue({ updated: 500 });
 
     const result = await notificationsApi.markAsUnread(ids);
 
