@@ -591,6 +591,29 @@ describe('CardFormModal', () => {
     await vi.waitFor(() => expect(catalogApi.createCard).toHaveBeenCalled());
   });
 
+  it('CCD106 CA6: com várias cartas parecidas, o aviso mostra só a primeira', async () => {
+    vi.mocked(catalogApi.findCardDuplicates).mockResolvedValue([
+      { id: card.id, name: 'Garrincha', number: '4', code: null, status: 'ACTIVE' },
+      {
+        id: `${card.id.slice(0, -2)}99`,
+        name: 'Garrincha',
+        number: '7',
+        code: null,
+        status: 'DRAFT',
+      },
+    ]);
+    renderModal();
+    await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Garrincha');
+
+    expect(
+      await screen.findByText(
+        'Já existe uma carta com este nome sem álbum: Garrincha #004. Você pode cadastrar mesmo assim.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/#007/)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: EXISTING_CARD_LINK })).toHaveLength(1);
+  });
+
   it('CCD106 CA12: o rascunho parecido leva à Gestão no filtro Rascunhos', async () => {
     vi.mocked(catalogApi.findCardDuplicates).mockResolvedValue([
       { id: card.id, name: 'Zapdos', number: null, code: null, status: 'DRAFT' },
