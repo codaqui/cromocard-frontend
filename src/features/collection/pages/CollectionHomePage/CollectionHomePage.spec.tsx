@@ -65,6 +65,20 @@ describe('CollectionHomePage', () => {
     expect(screen.getByRole('tablist', { name: 'Cartas da coleção' })).toBeInTheDocument();
   });
 
+  it('R15: "Compartilhar coleção" leva à CCD012 e "Editar perfil" ao perfil', async () => {
+    getSummary.mockResolvedValue(summary());
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: 'Compartilhar coleção' })).toHaveAttribute(
+      'href',
+      paths.collectionShare,
+    );
+    expect(screen.getByRole('link', { name: 'Editar perfil' })).toHaveAttribute(
+      'href',
+      paths.profile,
+    );
+  });
+
   it('CA5: sem álbum, contadores zerados e "Adicionar Primeiro Álbum"', async () => {
     getSummary.mockResolvedValue(
       summary({

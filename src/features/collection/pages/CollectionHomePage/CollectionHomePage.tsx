@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
@@ -22,12 +23,28 @@ function subtitleOf({ collector, activeAlbums, averageProgress }: CollectionSumm
   ].join(' • ');
 }
 
+function HeaderActions() {
+  return (
+    <div className={styles.actions}>
+      <ButtonLink to={paths.collectionShare} variant="secondary">
+        {collectionLabels.shareCollection}
+      </ButtonLink>
+      <ButtonLink to={paths.profile} variant="secondary">
+        {collectionLabels.editProfile}
+      </ButtonLink>
+    </div>
+  );
+}
+
 function Greeting({ summary }: { summary: CollectionSummary }) {
   return (
     <header className={styles.header}>
-      <p className={styles.eyebrow}>{collectionLabels.eyebrow}</p>
-      <h1 className={styles.title}>{collectionLabels.greeting(summary.collector.firstName)}</h1>
-      <p className={styles.subtitle}>{subtitleOf(summary)}</p>
+      <div className={styles.heading}>
+        <p className={styles.eyebrow}>{collectionLabels.eyebrow}</p>
+        <h1 className={styles.title}>{collectionLabels.greeting(summary.collector.firstName)}</h1>
+        <p className={styles.subtitle}>{subtitleOf(summary)}</p>
+      </div>
+      <HeaderActions />
     </header>
   );
 }
