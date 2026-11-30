@@ -32,6 +32,7 @@ export function relativeTime(isoDate: string, now = new Date(), short = false): 
 
 interface DatedItem {
   createdAt: string;
+  isRead: boolean;
 }
 
 export interface GroupedItems<T> {
@@ -39,14 +40,18 @@ export interface GroupedItems<T> {
   items: T[];
 }
 
+const isUnreadFromToday = (item: DatedItem, now: Date): boolean =>
+  !item.isRead && groupOf(item.createdAt, now) === 'TODAY';
+
+const groupFor = (item: DatedItem, now: Date): NotificationGroup =>
+  isUnreadFromToday(item, now) ? 'TODAY' : 'EARLIER';
+
 export function groupByDay<T extends DatedItem>(
   items: readonly T[],
-  { allRead, now = new Date() }: { allRead: boolean; now?: Date },
+  now = new Date(),
 ): GroupedItems<T>[] {
-  const groupFor = (item: T): NotificationGroup =>
-    allRead ? 'EARLIER' : groupOf(item.createdAt, now);
   return (['TODAY', 'EARLIER'] as const)
-    .map((group) => ({ group, items: items.filter((item) => groupFor(item) === group) }))
+    .map((group) => ({ group, items: items.filter((item) => groupFor(item, now) === group) }))
     .filter(({ items: grouped }) => grouped.length > 0);
 }
 

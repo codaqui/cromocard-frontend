@@ -36,7 +36,6 @@ describe('marketplaceRoutes', () => {
       paths.myOrders,
       paths.orderDetail,
       paths.paymentResult,
-      paths.listingFavorite,
       paths.listingContact,
       paths.listingReport,
       paths.orderConfirmReceipt,
