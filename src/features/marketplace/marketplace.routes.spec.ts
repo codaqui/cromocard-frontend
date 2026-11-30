@@ -28,15 +28,17 @@ describe('marketplaceRoutes', () => {
     expect(await componentOf(marketplaceRoutes[0] ?? {})).toBe('ListingDetailPage');
   });
 
-  it('R3/R30: checkout e resultado são do cliente; as ações de outras stories ficam em construção', async () => {
+  it('R3/R30 e CCD077: checkout, Meus pedidos, detalhe e resultado são do cliente; as ações de outras stories ficam em construção', async () => {
     expect(marketplaceCustomerRoutes.map(({ path }) => path)).toEqual([
       paths.checkout,
+      paths.myOrders,
+      paths.orderDetail,
       paths.paymentResult,
       paths.listingContact,
       paths.listingReport,
-      paths.orderDetail,
+      paths.orderConfirmReceipt,
     ]);
-    const pages = await Promise.all(marketplaceCustomerRoutes.slice(0, 2).map(componentOf));
-    expect(pages).toEqual(['CheckoutPage', 'PaymentResultPage']);
+    const pages = await Promise.all(marketplaceCustomerRoutes.slice(0, 4).map(componentOf));
+    expect(pages).toEqual(['CheckoutPage', 'MyOrdersPage', 'OrderDetailPage', 'PaymentResultPage']);
   });
 });

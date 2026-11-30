@@ -1,0 +1,38 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-chip);
+  font-weight: 600;
+  line-height: var(--line-height-badge);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.AWAITING_PAYMENT {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.PAID {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.SHIPPED {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.DELIVERED,
+.COMPLETED {
+  background: var(--color-positive-soft);
+  color: var(--color-positive);
+}
+
+.CANCELED {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
