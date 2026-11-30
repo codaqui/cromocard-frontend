@@ -27,7 +27,7 @@ export function CollectionSummaryCards({ summary }: CollectionSummaryCardsProps)
       <KpiCard label="Total de cartas" value={cards.total} />
       <KpiCard label="Possuo" value={cards.owned} />
       <KpiCard label="Faltantes" value={cards.missing} />
-      <KpiCard label="Repetidas" value={cards.duplicates} />
+      <KpiCard label="Repetidas" value={cards.extraCopies} />
     </div>
   );
 }

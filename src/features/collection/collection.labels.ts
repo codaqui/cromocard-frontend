@@ -41,7 +41,7 @@ const tabCounts: Record<CollectionCardsTab, keyof CardStatusCounts> = {
   all: 'all',
   OWNED: 'owned',
   MISSING: 'missing',
-  DUPLICATE: 'duplicates',
+  DUPLICATE: 'duplicateCards',
 };
 
 export const collectionCardsTabs: CollectionCardsTab[] = ['all', 'OWNED', 'MISSING', 'DUPLICATE'];
