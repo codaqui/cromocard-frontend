@@ -26,6 +26,7 @@ describe('notificationsApi', () => {
   });
 
   it('CA4, CA10: marca todas como lidas e desfaz com os ids recebidos', () => {
+    vi.mocked(api).post.mockResolvedValue({ updated: 2 });
     void notificationsApi.markAllAsRead();
     void notificationsApi.markAsUnread(['n-1', 'n-2']);
 
@@ -33,6 +34,22 @@ describe('notificationsApi', () => {
       ['/me/notifications/read-all'],
       ['/me/notifications/mark-unread', { ids: ['n-1', 'n-2'] }],
     ]);
+  });
+
+  it('CA10: com mais de 500 ids, o desfazer vai em lotes de 500 e soma as atualizadas', async () => {
+    vi.mocked(api).post.mockClear();
+    vi.mocked(api).post.mockImplementation((_url: string, body?: unknown) =>
+      Promise.resolve({ updated: (body as { ids: string[] }).ids.length }),
+    );
+    const ids = Array.from({ length: 1001 }, (_, index) => `n-${String(index)}`);
+
+    const result = await notificationsApi.markAsUnread(ids);
+
+    expect(callsOf('post').map(([, body]) => (body as { ids: string[] }).ids.length)).toEqual([
+      500, 500, 1,
+    ]);
+    expect(callsOf('post')[2]).toEqual(['/me/notifications/mark-unread', { ids: ['n-1000'] }]);
+    expect(result).toEqual({ updated: 1001 });
   });
 
   it('CA1, CA11: limpa a central inteira e exclui uma notificação pelo id', () => {
