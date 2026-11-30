@@ -2,22 +2,30 @@ import { describe, expect, it } from 'vitest';
 
 import { notificationsRoutes } from './notifications.routes';
 
+type LazyRoute = () => Promise<{ Component: { name: string } }>;
+
 describe('notificationsRoutes', () => {
-  it('tem a central de notificações, as Configurações e a página de favoritos', () => {
+  it('tem a central, as Configurações, Meus Favoritos e as abas de álbuns e grupos em construção', () => {
     expect(notificationsRoutes.map(({ path }) => path)).toEqual([
       '/notificacoes',
       '/configuracoes',
       '/favoritos',
+      '/favoritos/albuns',
+      '/favoritos/grupos',
     ]);
   });
 
-  it('carrega a central sob demanda e deixa os favoritos em construção (CCD055)', async () => {
+  it('carrega a central, as Configurações e Meus Favoritos sob demanda (CCD053, CCD051, CCD056)', async () => {
     const [central, settings, favorites] = notificationsRoutes;
-    const load = (route: typeof central) =>
-      (route?.lazy as () => Promise<{ Component: unknown }>)();
 
-    expect((await load(central)).Component).toBeTypeOf('function');
-    expect((await load(settings)).Component).toBeTypeOf('function');
-    expect(favorites?.lazy ?? favorites?.element ?? favorites?.Component).toBeDefined();
+    const pages = await Promise.all(
+      [central, settings, favorites].map((route) => (route?.lazy as LazyRoute)()),
+    );
+
+    expect(pages.map(({ Component }) => Component.name)).toEqual([
+      'NotificationsPage',
+      'NotificationSettingsPage',
+      'FavoritesPage',
+    ]);
   });
 });

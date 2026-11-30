@@ -4,9 +4,21 @@ import { Icon } from '@/components/Icon/Icon';
 import { paths } from '@/routes/paths';
 
 import { notificationsTexts } from '../../notifications.labels';
+import { ClearNotificationsButton } from '../ClearNotificationsButton/ClearNotificationsButton';
+import { MarkAllAsReadButton } from '../MarkAllAsReadButton/MarkAllAsReadButton';
 import styles from './NotificationsHeader.module.css';
 
-function HeaderChips({ unread }: { unread?: number }) {
+interface HeaderCounts {
+  unread?: number;
+  saved?: number;
+}
+
+interface NotificationsHeaderProps extends HeaderCounts {
+  total?: number;
+  clearable?: boolean;
+}
+
+function HeaderChips({ unread, saved }: HeaderCounts) {
   return (
     <ul className={styles.chips} aria-label="Resumo">
       {unread !== undefined && (
@@ -17,19 +29,17 @@ function HeaderChips({ unread }: { unread?: number }) {
       )}
       <li className={styles.chip}>
         <Icon name="bookmark" size={14} />
-        {notificationsTexts.saved}
+        {notificationsTexts.saved(saved)}
       </li>
     </ul>
   );
 }
 
-function HeaderActions() {
+function HeaderActions({ unread, total, clearable }: Omit<NotificationsHeaderProps, 'saved'>) {
   return (
     <div className={styles.actions}>
-      <button type="button" className={styles.action} disabled>
-        <Icon name="doneAll" size={20} />
-        {notificationsTexts.markAllAsRead}
-      </button>
+      <MarkAllAsReadButton className={styles.action} unread={unread} />
+      {clearable && <ClearNotificationsButton className={styles.action} total={total} />}
       <Link to={paths.settings} className={styles.action}>
         <Icon name="tune" size={20} />
         {notificationsTexts.configureAlerts}
@@ -38,7 +48,7 @@ function HeaderActions() {
   );
 }
 
-export function NotificationsHeader({ unread }: { unread?: number }) {
+export function NotificationsHeader({ saved, ...actions }: NotificationsHeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.intro}>
@@ -48,9 +58,9 @@ export function NotificationsHeader({ unread }: { unread?: number }) {
         </p>
         <h1 className={styles.title}>{notificationsTexts.title}</h1>
         <p className={styles.description}>{notificationsTexts.description}</p>
-        <HeaderChips unread={unread} />
+        <HeaderChips unread={actions.unread} saved={saved} />
       </div>
-      <HeaderActions />
+      <HeaderActions {...actions} />
     </header>
   );
 }

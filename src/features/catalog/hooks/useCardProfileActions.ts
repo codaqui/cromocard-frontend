@@ -1,13 +1,10 @@
 import { useState } from 'react';
 
-import { CARD_LISTINGS_SECTION_ID } from '@/features/marketplace';
 import { useAuth } from '@/hooks/useAuth';
 
-export const COMING_SOON_MESSAGE = 'Disponível em breve.';
+import { scrollToListings } from './scrollToListings';
 
-function scrollToListings() {
-  document.getElementById(CARD_LISTINGS_SECTION_ID)?.scrollIntoView({ behavior: 'smooth' });
-}
+export const COMING_SOON_MESSAGE = 'Disponível em breve.';
 
 export function useCardProfileActions() {
   const { user } = useAuth();
@@ -24,6 +21,5 @@ export function useCardProfileActions() {
     dismissNotice: () => setNotice(null),
     onSeeListings: scrollToListings,
     onAddToCollection: requireLogin,
-    onFavorite: requireLogin,
   };
 }

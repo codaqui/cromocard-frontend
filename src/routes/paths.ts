@@ -21,11 +21,20 @@ export const paths = {
   settings: '/configuracoes',
   notifications: '/notificacoes',
   favorites: '/favoritos',
+  favoriteAlbums: '/favoritos/albuns',
+  favoriteGroups: '/favoritos/grupos',
   suggestions: '/sugestoes',
   messages: '/mensagens',
   publicProfile: '/usuarios/:id',
   cardProfile: '/cartas/:id',
   listingDetail: '/anuncios/:id',
+  checkout: '/anuncios/:id/checkout',
+  listingContact: '/anuncios/:id/contato',
+  listingReport: '/anuncios/:id/denunciar',
+  myOrders: '/pedidos',
+  paymentResult: '/pedidos/:id/pagamento',
+  orderDetail: '/pedidos/:id',
+  orderConfirmReceipt: '/pedidos/:id/confirmar-recebimento',
   seller: {
     overview: '/vendedor',
     stripeReturn: '/vendedor/stripe/retorno',
@@ -83,10 +92,31 @@ export function cardProfilePathFor(id: string): string {
   return paths.cardProfile.replace(':id', id);
 }
 
+/** Id da seção de anúncios no perfil da carta; o perfil rola até ela quando a URL tem o hash. */
+export const CARD_LISTINGS_SECTION_ID = 'anuncios';
+
+export function cardListingsPathFor(id: string): string {
+  return `${cardProfilePathFor(id)}#${CARD_LISTINGS_SECTION_ID}`;
+}
+
 export function listingDetailPathFor(id: string): string {
   return paths.listingDetail.replace(':id', id);
 }
 
 export function publicProfilePathFor(userId: string): string {
   return paths.publicProfile.replace(':id', userId);
+}
+
+export function listingActionPathFor(
+  path: typeof paths.checkout | typeof paths.listingContact | typeof paths.listingReport,
+  id: string,
+): string {
+  return path.replace(':id', id);
+}
+
+export function orderPathFor(
+  path: typeof paths.paymentResult | typeof paths.orderDetail | typeof paths.orderConfirmReceipt,
+  id: string,
+): string {
+  return path.replace(':id', id);
 }
