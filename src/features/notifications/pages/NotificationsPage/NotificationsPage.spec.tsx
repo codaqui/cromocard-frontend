@@ -318,6 +318,28 @@ describe('NotificationsPage', () => {
       expect(screen.getByText('3 Não Lidas')).toBeInTheDocument();
     });
 
+    it('enquanto marca, o botão fica desabilitado e um segundo clique não chama de novo', async () => {
+      markAllAsRead.mockReturnValue(new Promise(() => undefined));
+      renderPage();
+      const button = await markAllButton();
+
+      await userEvent.click(button);
+      await userEvent.click(button);
+
+      expect(button).toBeDisabled();
+      expect(markAllAsRead).toHaveBeenCalledOnce();
+    });
+
+    it('CA13: com um filtro aplicado, marcar todas continua valendo para a central inteira', async () => {
+      renderPage();
+      await userEvent.click(await screen.findByRole('button', { name: /Novas Mensagens/ }));
+
+      await userEvent.click(await markAllButton());
+
+      await waitFor(() => expect(markAllAsRead).toHaveBeenCalledOnce());
+      expect(markAllAsRead.mock.calls[0]).toEqual([]);
+    });
+
     it('se nenhuma mudou (já lidas em outra aba), não mostra aviso nem "Desfazer"', async () => {
       markAllAsRead.mockResolvedValue({ ids: [] });
       renderPage();
@@ -377,6 +399,21 @@ describe('NotificationsPage', () => {
       expect(clearAll).not.toHaveBeenCalled();
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
       expect(within(await groupNamed('HOJE')).getAllByRole('article')).toHaveLength(3);
+    });
+
+    it('R6: enquanto limpa, a confirmação continua aberta e o botão do topo fica desabilitado', async () => {
+      clearAll.mockReturnValue(new Promise(() => undefined));
+      renderPage();
+      const topButton = await clearButton();
+
+      await userEvent.click(topButton);
+      const dialog = await screen.findByRole('alertdialog');
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Limpar notificações' }));
+      await userEvent.keyboard('{Escape}');
+
+      expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+      expect(topButton).toBeDisabled();
+      expect(screen.queryByText('Central de notificações limpa.')).not.toBeInTheDocument();
     });
 
     it('CA3: com a central vazia, avisa que já está vazia sem pedir confirmação nem chamar a API', async () => {
@@ -442,6 +479,31 @@ describe('NotificationsPage', () => {
       await waitFor(() =>
         expect(screen.queryByRole('article', { name: '@fabio.tcg' })).not.toBeInTheDocument(),
       );
+    });
+
+    it('depois de escolher uma opção, o foco volta para o botão do menu', async () => {
+      remove.mockReturnValue(new Promise(() => undefined));
+      renderPage();
+      const article = await item('@fabio.tcg');
+      const trigger = within(article).getByRole('button', { name: 'Mais ações' });
+
+      await userEvent.click(trigger);
+      await userEvent.click(within(article).getByRole('menuitem', { name: 'Excluir notificação' }));
+
+      expect(trigger).toHaveFocus();
+    });
+
+    it('excluir e depois marcar todas mostra um aviso só, o mais recente', async () => {
+      remove.mockResolvedValue(undefined);
+      renderPage();
+
+      await removeFromMenu('@fabio.tcg');
+      await screen.findByText('Notificação excluída.');
+      await userEvent.click(await screen.findByRole('button', { name: /Marcar todas como lidas/ }));
+
+      expect(await screen.findByText('3 notificações marcadas como lidas')).toBeInTheDocument();
+      expect(screen.queryByText('Notificação excluída.')).not.toBeInTheDocument();
+      expect(screen.getAllByRole('status').filter((region) => region.textContent)).toHaveLength(1);
     });
 
     it('CA6: se a API falha, a notificação continua e aparece o aviso de erro', async () => {

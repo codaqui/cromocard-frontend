@@ -1,5 +1,6 @@
 import { Toast } from '@/components/Toast/Toast';
 
+import { CentralFeedbackProvider } from '../../components/CentralFeedback/CentralFeedback';
 import { LoadMore } from '../../components/NotificationList/NotificationList';
 import { NotificationsHeader } from '../../components/NotificationsHeader/NotificationsHeader';
 import { NotificationTabs } from '../../components/NotificationTabs/NotificationTabs';
@@ -41,18 +42,20 @@ export function FavoritesPage() {
   const summary = useFavoritesSummary().data;
   const unread = useNotifications('ALL', 1).data?.pages[0]?.meta.counts.UNREAD;
   return (
-    <div className={styles.page}>
-      <NotificationsHeader unread={unread} saved={summary?.total} />
-      <NotificationTabs active="favorites" unread={unread} saved={summary?.total} />
-      <section className={styles.panel} aria-label="Meus Favoritos">
-        <FavoritesToolbar summary={summary} search={page.search} onSearch={page.setSearch} />
-        <FavoriteCardsContent page={page} />
-      </section>
-      <Toast
-        message={page.notice?.message ?? null}
-        tone={page.notice?.tone}
-        onDismiss={page.dismissNotice}
-      />
-    </div>
+    <CentralFeedbackProvider>
+      <div className={styles.page}>
+        <NotificationsHeader unread={unread} saved={summary?.total} />
+        <NotificationTabs active="favorites" unread={unread} saved={summary?.total} />
+        <section className={styles.panel} aria-label="Meus Favoritos">
+          <FavoritesToolbar summary={summary} search={page.search} onSearch={page.setSearch} />
+          <FavoriteCardsContent page={page} />
+        </section>
+        <Toast
+          message={page.notice?.message ?? null}
+          tone={page.notice?.tone}
+          onDismiss={page.dismissNotice}
+        />
+      </div>
+    </CentralFeedbackProvider>
   );
 }
