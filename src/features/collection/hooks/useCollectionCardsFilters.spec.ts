@@ -17,7 +17,9 @@ describe('useCollectionCardsFilters', () => {
 
     act(() => result.current.changeSearch('   '));
     act(() => result.current.selectTab('all'));
-    act(() => vi.advanceTimersByTime(400));
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
 
     expect(result.current.params).toEqual({ pageSize: 8, page: 1 });
   });
@@ -26,12 +28,18 @@ describe('useCollectionCardsFilters', () => {
     const { result } = renderHook(() => useCollectionCardsFilters());
 
     act(() => result.current.changeSearch('mes'));
-    act(() => vi.advanceTimersByTime(200));
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
     act(() => result.current.changeSearch('messi'));
-    act(() => vi.advanceTimersByTime(399));
+    act(() => {
+      vi.advanceTimersByTime(399);
+    });
     expect(result.current.params.q).toBeUndefined();
 
-    act(() => vi.advanceTimersByTime(1));
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
     expect(result.current.params.q).toBe('messi');
   });
 });
