@@ -54,7 +54,7 @@ describe('CollectionCardTile', () => {
     );
   });
 
-  it('R14: o vendedor anuncia a repetida; o cliente vê "Ver carta"', () => {
+  it('R14: o vendedor vê "Anunciar repetida" na repetida', () => {
     renderTile(card({ status: 'DUPLICATE', quantity: 2 }), true);
 
     expect(screen.getByText('Repetida (x2)')).toBeInTheDocument();

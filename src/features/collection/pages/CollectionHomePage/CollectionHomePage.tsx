@@ -1,5 +1,3 @@
-import { Link } from 'react-router';
-
 import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
@@ -52,9 +50,7 @@ function Greeting({ summary }: { summary: CollectionSummary }) {
 function EmptyCollection() {
   return (
     <EmptyState title={collectionLabels.emptyTitle} message={collectionLabels.emptyMessage}>
-      <Link to={paths.search} className={styles.addFirst}>
-        {collectionLabels.addFirstAlbum}
-      </Link>
+      <ButtonLink to={paths.search}>{collectionLabels.addFirstAlbum}</ButtonLink>
     </EmptyState>
   );
 }

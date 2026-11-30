@@ -15,6 +15,12 @@
     box-shadow 0.15s;
 }
 
+.sm {
+  min-height: 0;
+  padding: var(--space-1-5) var(--space-2);
+  font-size: var(--font-size-label);
+}
+
 .button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -47,4 +53,10 @@
 
 .danger:hover:not(:disabled) {
   background: var(--color-danger-hover);
+}
+
+@media (max-width: 64rem) {
+  .sm {
+    min-height: var(--size-control);
+  }
 }
