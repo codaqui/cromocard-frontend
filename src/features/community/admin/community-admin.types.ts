@@ -60,7 +60,11 @@ export interface GroupMessageReport {
   reporterUsername: string | null;
   message: ReportedMessage | null;
   reportedUser: ReportedUser | null;
-  evidences: string[];
+  evidences: ReportEvidence[];
+}
+
+export interface ReportEvidence {
+  id: string;
 }
 
 export interface ReportResolution {
