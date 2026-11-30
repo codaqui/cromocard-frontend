@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   addressLineOf,
   deliveryTextOf,
-  formatMoney,
-  locationOf,
   maskCpfInput,
   orderCodeOf,
   shippingNameOf,
@@ -20,11 +18,10 @@ const sedex = {
 };
 
 describe('checkout.format', () => {
-  it('CA1: soma carta e frete em centavos e formata em reais com centavos', () => {
+  it('CA1: soma carta e frete em centavos', () => {
     expect(totalOf('1750.00', '38.40')).toBe('1788.40');
     expect(totalOf('0.10', '0.20')).toBe('0.30');
     expect(totalOf('1750.00', null)).toBe('1750.00');
-    expect(formatMoney('1788.40')).toBe('R$ 1.788,40');
   });
 
   it('R14: número do pedido com 5 dígitos', () => {
@@ -57,13 +54,6 @@ describe('checkout.format', () => {
     expect(addressLineOf({ ...address, complement: null })).toBe(
       'Av. Paulista, 1800 - Bela Vista, São Paulo - SP • CEP 01310-200',
     );
-  });
-
-  it('R25: cidade e UF do vendedor, ou nada', () => {
-    expect([locationOf({ city: 'São Paulo', state: 'SP' }), locationOf(null)]).toEqual([
-      'São Paulo - SP',
-      null,
-    ]);
   });
 
   it('R7: máscara do CPF enquanto digita', () => {

@@ -8,6 +8,7 @@ export const checkoutTexts = {
   cpf: 'CPF do comprador',
   cpfHint: 'O CPF vai na declaração de conteúdo do envio. Pedimos uma vez só.',
   cpfPlaceholder: '000.000.000-00',
+  cpfTaken: 'Este CPF já está em uso em outra conta.',
   shipping: 'Frete',
   quoting: 'Calculando o frete…',
   noShipping: (zipCode: string) => `Não há frete disponível para o CEP ${zipCode}.`,
@@ -25,6 +26,9 @@ export const checkoutTexts = {
     'Você paga com cartão na página segura da Stripe. A carta fica reservada por 30 minutos. O valor fica retido pela CromoCard até a entrega.',
   chooseAddress: 'Escolha um endereço com frete disponível para continuar.',
   unavailable: 'Esta carta não está mais disponível.',
+  unavailableHint: 'O anúncio esgotou, foi pausado ou não pode ser comprado por você.',
+  loading: 'Carregando checkout…',
+  loadError: 'Não foi possível carregar o checkout. Tente novamente em instantes.',
   backToListing: 'Voltar ao anúncio',
   genericError: 'Não foi possível abrir o pagamento. Tente novamente.',
 } as const;

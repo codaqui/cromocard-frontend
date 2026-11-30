@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { Icon } from '@/components/Icon/Icon';
 import { paths } from '@/routes/paths';
 
 import { favoritesTexts as t } from '../../favorites.labels';
@@ -34,9 +35,7 @@ export function FavoritesToolbar({ summary, search, onSearch }: FavoritesToolbar
       <KindTabs summary={summary} />
       <div className={styles.tools}>
         <label className={styles.search}>
-          <span className={styles.searchIcon} aria-hidden="true">
-            ⌕
-          </span>
+          <Icon name="search" size={16} />
           <input
             type="search"
             className={styles.input}

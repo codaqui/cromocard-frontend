@@ -1,13 +1,15 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 
-import { CARD_LISTINGS_SECTION_ID } from '@/features/marketplace';
+import { CARD_LISTINGS_SECTION_ID } from '@/routes/paths';
+
+import { scrollToListings } from './scrollToListings';
 
 export function useScrollToListingsOnHash() {
   const { hash } = useLocation();
 
   useEffect(() => {
     if (hash !== `#${CARD_LISTINGS_SECTION_ID}`) return;
-    document.getElementById(CARD_LISTINGS_SECTION_ID)?.scrollIntoView({ behavior: 'smooth' });
+    scrollToListings();
   }, [hash]);
 }

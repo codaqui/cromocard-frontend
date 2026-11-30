@@ -7,15 +7,17 @@ import { useFavoriteToggle } from '../../hooks/useFavoriteToggle';
 
 export function FavoriteButton({ cardId }: { cardId: string }) {
   const favorite = useFavoriteToggle(cardId);
+  if (favorite.hidden) return null;
   return (
     <>
-      <Button
-        variant="secondary"
-        aria-pressed={favorite.favorited}
-        disabled={favorite.isPending}
-        onClick={() => favorite.toggle()}
-      >
-        {favorite.favorited ? t.favorited : t.favorite}
+      <Button variant="secondary" disabled={favorite.isPending} onClick={() => favorite.toggle()}>
+        {favorite.favorited ? (
+          <>
+            <span aria-hidden="true">♥</span> {t.favorited}
+          </>
+        ) : (
+          t.favorite
+        )}
       </Button>
       <LoginRequiredDialog open={favorite.loginOpen} onClose={favorite.closeLogin} />
       <Toast
