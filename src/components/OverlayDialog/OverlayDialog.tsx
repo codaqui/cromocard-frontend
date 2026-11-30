@@ -22,6 +22,8 @@ export interface OverlayDialogProps {
   eyebrow?: ReactNode;
   /** Linha de apoio abaixo do título, como nos formulários do catálogo no Figma. */
   subtitle?: string;
+  /** Ao lado do título, como o selo do status no detalhe do pedido do BackOffice (1157-30793). */
+  titleAddon?: ReactNode;
   /**
    * `confirm` (30rem) para o Confirmar recebimento do comprador (1112-9136);
    * `narrow` (35rem) para os modais do chat, como o de bloquear ou denunciar (1160-34298);
@@ -52,7 +54,10 @@ const keepOpen = () => undefined;
 const closeOnBackdropClick = (onClose: () => void) => (event: MouseEvent) =>
   event.target === event.currentTarget && onClose();
 
-interface DialogHeaderProps extends Pick<OverlayDialogProps, 'title' | 'icon' | 'eyebrow'> {
+interface DialogHeaderProps extends Pick<
+  OverlayDialogProps,
+  'title' | 'icon' | 'eyebrow' | 'titleAddon'
+> {
   titleId: string;
   subtitle?: string;
   dismissible: boolean;
@@ -77,18 +82,31 @@ function DialogIcon({ icon }: Pick<DialogHeaderProps, 'icon'>) {
   return icon;
 }
 
-function DialogTitles({
-  titleId,
-  title,
-  subtitle,
-  eyebrow,
-}: Pick<DialogHeaderProps, 'titleId' | 'title' | 'subtitle' | 'eyebrow'>) {
+type DialogTitlesProps = Pick<
+  DialogHeaderProps,
+  'titleId' | 'title' | 'subtitle' | 'eyebrow' | 'titleAddon'
+>;
+
+function DialogTitle({ titleId, title, titleAddon }: DialogTitlesProps) {
+  const heading = (
+    <h2 id={titleId} className={styles.title}>
+      {title}
+    </h2>
+  );
+  if (!titleAddon) return heading;
+  return (
+    <div className={styles.titleRow}>
+      {heading}
+      {titleAddon}
+    </div>
+  );
+}
+
+function DialogTitles({ subtitle, eyebrow, ...title }: DialogTitlesProps) {
   return (
     <div className={styles.titles}>
       {eyebrow}
-      <h2 id={titleId} className={styles.title}>
-        {title}
-      </h2>
+      <DialogTitle {...title} />
       {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
     </div>
   );
@@ -108,22 +126,14 @@ function CloseButton({ dismissible, onClose }: Pick<DialogHeaderProps, 'dismissi
   );
 }
 
-function DialogHeader({
-  titleId,
-  title,
-  subtitle,
-  icon,
-  eyebrow,
-  closable,
-  ...close
-}: DialogHeaderProps) {
+function DialogHeader({ icon, closable, dismissible, onClose, ...titles }: DialogHeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.heading}>
         <DialogIcon icon={icon} />
-        <DialogTitles titleId={titleId} title={title} subtitle={subtitle} eyebrow={eyebrow} />
+        <DialogTitles {...titles} />
       </div>
-      {closable && <CloseButton {...close} />}
+      {closable && <CloseButton dismissible={dismissible} onClose={onClose} />}
     </header>
   );
 }

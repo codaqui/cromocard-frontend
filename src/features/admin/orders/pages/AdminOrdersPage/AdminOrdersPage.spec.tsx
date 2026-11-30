@@ -7,6 +7,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 
 import { adminOrdersApi } from '../../admin-orders.api';
 import {
+  deliveredOrder,
   emptyCounts,
   listRows,
   ordersPage,
@@ -187,6 +188,18 @@ describe('AdminOrdersPage (CCD111)', () => {
       'aria-pressed',
       'true',
     );
+  });
+
+  it('CA3: Ver abre o detalhe do pedido no painel lateral, e Fechar volta para a lista', async () => {
+    api.detail.mockResolvedValue(deliveredOrder);
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ver o pedido #PED-10482' }));
+
+    expect(await screen.findByRole('dialog', { name: '#PED-10482' })).toBeVisible();
+    expect(api.detail).toHaveBeenCalledWith('o-10482');
+    await userEvent.click(screen.getByRole('button', { name: 'Fechar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('CA12: mostra o carregamento e, sem resposta, as abas sem quantidade e os totais com traço', () => {

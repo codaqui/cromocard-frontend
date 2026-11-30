@@ -8,6 +8,7 @@ import { Pagination } from '@/components/Pagination/Pagination';
 
 import { adminOrdersTexts as texts } from '../../admin-orders.labels';
 import { AdminOrdersTable } from '../../components/AdminOrdersTable/AdminOrdersTable';
+import { OrderDetailDrawer } from '../../components/OrderDetailDrawer/OrderDetailDrawer';
 import { OrdersFilters } from '../../components/OrdersFilters/OrdersFilters';
 import { OrdersSummaryCards } from '../../components/OrdersSummaryCards/OrdersSummaryCards';
 import { OrdersTabs } from '../../components/OrdersTabs/OrdersTabs';
@@ -124,6 +125,9 @@ export function AdminOrdersPage() {
         onChange={state.selectTab}
       />
       <OrdersPanel state={state} />
+      {state.selectedId && (
+        <OrderDetailDrawer orderId={state.selectedId} onClose={state.closeOrder} />
+      )}
     </section>
   );
 }

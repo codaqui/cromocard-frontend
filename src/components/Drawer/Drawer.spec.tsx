@@ -30,6 +30,18 @@ describe('Drawer', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it('mostra o que vem ao lado do título sem mudar o nome do diálogo', () => {
+    render(
+      <Drawer open title="#PED-10482" titleAddon={<span>Entregue</span>} onClose={vi.fn()}>
+        conteúdo
+      </Drawer>,
+    );
+
+    const heading = screen.getByRole('heading', { name: '#PED-10482' });
+    expect(heading.parentElement).toHaveTextContent('#PED-10482Entregue');
+    expect(screen.getByRole('dialog', { name: '#PED-10482' })).toBeInTheDocument();
+  });
+
   it('não mostra nada fechado', () => {
     render(
       <Drawer open={false} title="Detalhe do log" onClose={vi.fn()}>

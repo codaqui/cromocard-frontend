@@ -1,6 +1,6 @@
 import { sellerHandleOf } from '@/features/marketplace';
 
-import { adminOrdersTexts as texts } from './admin-orders.labels';
+import { orderDetailTexts, adminOrdersTexts as texts } from './admin-orders.labels';
 import type { AdminOrderDetail, AdminOrderListItem, StatusDetail } from './admin-orders.types';
 
 const TIME_ZONE = 'America/Sao_Paulo';
@@ -60,6 +60,20 @@ export const soldByOf = (seller: AdminOrderListItem['seller']) =>
 export function cardLineOf({ category, album, condition }: AdminOrderDetail['card']): string {
   return [category, album, condition].filter(Boolean).join(' • ');
 }
+
+const joined = (...parts: (string | null | false)[]) => parts.filter(Boolean).join(' • ');
+
+const handleOf = ({ username }: { username: string | null }) => username && `@${username}`;
+
+export const buyerLineOf = (buyer: AdminOrderDetail['buyer']) =>
+  joined(orderDetailTexts.buyerRole, handleOf(buyer));
+
+export const sellerLineOf = (seller: AdminOrderDetail['seller']) =>
+  joined(
+    orderDetailTexts.sellerRole,
+    handleOf(seller),
+    seller.stripeAccountReady && orderDetailTexts.stripeReady,
+  );
 
 export function shortStripeIdOf(id: string): string {
   if (id.length <= STRIPE_ID_HEAD + STRIPE_ID_TAIL + 1) return id;

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  buyerLineOf,
   cardLineOf,
   flagsOf,
   formatDayMonth,
   formatTime,
   personHandleOf,
+  sellerLineOf,
   shortStripeIdOf,
   soldByOf,
   statusDetailTextOf,
@@ -60,6 +62,16 @@ describe('admin-orders.format', () => {
     expect(soldByOf({ id: 's1', name: 'Slab Vault', username: 'slabvault_br' })).toBe(
       'vendido por @slabvault_br',
     );
+  });
+
+  it('CA3, R18: escreve o papel, o @ e, do vendedor, a conta Stripe pronta', () => {
+    expect(buyerLineOf(deliveredOrder.buyer)).toBe('Comprador • @gabriel12');
+    expect(sellerLineOf(deliveredOrder.seller)).toBe(
+      'Vendedor • @slabvault_br • conta Stripe pronta',
+    );
+    expect(
+      sellerLineOf({ ...deliveredOrder.seller, username: null, stripeAccountReady: false }),
+    ).toBe('Vendedor');
   });
 
   it('R18: junta categoria, álbum e condição, pulando o que a carta avulsa não tem', () => {
