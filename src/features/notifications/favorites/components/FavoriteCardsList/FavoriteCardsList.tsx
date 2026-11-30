@@ -1,7 +1,5 @@
 import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
-import { ErrorState } from '@/components/ErrorState/ErrorState';
-import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { paths } from '@/routes/paths';
 
 import { favoritesTexts as t } from '../../favorites.labels';
@@ -14,11 +12,6 @@ interface FavoriteCardsListProps {
   isSearching: boolean;
   removingId?: string;
   onRemove: (favorite: FavoriteCard) => void;
-}
-
-export function FavoriteCardsState({ isError }: { isError: boolean }) {
-  if (isError) return <ErrorState title={t.loadError} message="" />;
-  return <LoadingState message={t.loading} />;
 }
 
 function NoFavorites({ isSearching }: { isSearching: boolean }) {

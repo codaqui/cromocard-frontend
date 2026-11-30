@@ -9,6 +9,7 @@ vi.mock('@/lib/http', () => ({
 }));
 
 const http = vi.mocked(api);
+const emptyPage = { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } };
 
 describe('favoritesApi', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -17,34 +18,47 @@ describe('favoritesApi', () => {
     http.get.mockResolvedValue({ favorited: true });
     http.put.mockResolvedValue({ favorited: true });
 
-    expect(await favoritesApi.cardStatus('c1')).toEqual({ favorited: true });
-    expect(await favoritesApi.addCard('c1')).toEqual({ favorited: true });
-    await favoritesApi.removeCard('c1');
+    expect(await favoritesApi.status('cards', 'c1')).toEqual({ favorited: true });
+    expect(await favoritesApi.add('cards', 'c1')).toEqual({ favorited: true });
+    await favoritesApi.remove('cards', 'c1');
 
     expect(http.get.mock.calls).toEqual([['/me/favorites/cards/c1']]);
     expect(http.put.mock.calls).toEqual([['/me/favorites/cards/c1', {}]]);
     expect(http.delete.mock.calls).toEqual([['/me/favorites/cards/c1']]);
   });
 
-  it('CA13: lista a página pedida com a busca, de 20 em 20, e não manda q vazio', async () => {
-    http.getPage.mockResolvedValue({
-      data: [],
-      meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 },
-    });
+  it('consulta, favorita e remove o álbum pelas rotas de /me/favorites/albums (CCD055)', async () => {
+    http.get.mockResolvedValue({ favorited: false });
+    http.put.mockResolvedValue({ favorited: true });
+    http.delete.mockResolvedValue();
 
-    await favoritesApi.listCards('messi', 1);
-    await favoritesApi.listCards('', 2);
+    expect(await favoritesApi.status('albums', 'a1')).toEqual({ favorited: false });
+    expect(await favoritesApi.add('albums', 'a1')).toEqual({ favorited: true });
+    expect(await favoritesApi.remove('albums', 'a1')).toBeUndefined();
+
+    expect(http.get.mock.calls).toEqual([['/me/favorites/albums/a1']]);
+    expect(http.put.mock.calls).toEqual([['/me/favorites/albums/a1', {}]]);
+    expect(http.delete.mock.calls).toEqual([['/me/favorites/albums/a1']]);
+  });
+
+  it('CA13: lista a página pedida de cada tipo com a busca, de 20 em 20, e não manda q vazio', async () => {
+    http.getPage.mockResolvedValue(emptyPage);
+
+    await favoritesApi.list('cards', 'messi', 1);
+    await favoritesApi.list('cards', '', 2);
+    await favoritesApi.list('albums', 'copa', 3);
 
     expect(http.getPage.mock.calls).toEqual([
       ['/me/favorites/cards', { q: 'messi', page: 1, pageSize: 20 }],
       ['/me/favorites/cards', { q: undefined, page: 2, pageSize: 20 }],
+      ['/me/favorites/albums', { q: 'copa', page: 3, pageSize: 20 }],
     ]);
   });
 
   it('CA12: busca o resumo dos favoritos', async () => {
-    http.get.mockResolvedValue({ cards: 3, albums: 0, groups: 0, total: 3 });
+    http.get.mockResolvedValue({ cards: 3, albums: 2, groups: 0, total: 5 });
 
-    expect(await favoritesApi.summary()).toEqual({ cards: 3, albums: 0, groups: 0, total: 3 });
+    expect(await favoritesApi.summary()).toEqual({ cards: 3, albums: 2, groups: 0, total: 5 });
     expect(http.get.mock.calls).toEqual([['/me/favorites/summary']]);
   });
 });

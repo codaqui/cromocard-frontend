@@ -2,11 +2,16 @@ import { Button } from '@/components/Button/Button';
 import { Toast } from '@/components/Toast/Toast';
 import { LoginRequiredDialog } from '@/features/auth';
 
-import { favoritesTexts as t } from '../../favorites.labels';
+import type { FavoriteTarget } from '../../favorites.types';
 import { useFavoriteToggle } from '../../hooks/useFavoriteToggle';
 
-export function FavoriteButton({ cardId }: { cardId: string }) {
-  const favorite = useFavoriteToggle(cardId);
+interface FavoriteButtonProps {
+  target: FavoriteTarget;
+  id: string;
+}
+
+export function FavoriteButton({ target, id }: FavoriteButtonProps) {
+  const favorite = useFavoriteToggle(target, id);
   return (
     <>
       <Button
@@ -15,7 +20,7 @@ export function FavoriteButton({ cardId }: { cardId: string }) {
         disabled={favorite.isPending}
         onClick={() => favorite.toggle()}
       >
-        {favorite.favorited ? t.favorited : t.favorite}
+        {favorite.label}
       </Button>
       <LoginRequiredDialog open={favorite.loginOpen} onClose={favorite.closeLogin} />
       <Toast
