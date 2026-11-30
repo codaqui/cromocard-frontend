@@ -15,3 +15,8 @@ export function formatReais(amount: string | null): string {
   const formatter = Number.isInteger(value) ? wholeCurrency : centsCurrency;
   return formatter.format(value);
 }
+
+/** Valor em reais sempre com centavos, como nos valores do checkout e do pedido (`R$ 1.788,40`). */
+export function formatReaisWithCents(amount: string): string {
+  return centsCurrency.format(Number(amount));
+}

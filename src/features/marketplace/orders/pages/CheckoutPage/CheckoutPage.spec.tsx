@@ -178,15 +178,15 @@ describe('CheckoutPage', () => {
     expect(screen.queryByText('CPF do comprador')).not.toBeInTheDocument();
   });
 
-  it('CA27: CPF de outra conta mostra a mensagem da API no campo', async () => {
+  it('CA27: CPF de outra conta (409 CPF_TAKEN) mostra o texto da spec no campo', async () => {
     renderPage();
     await userEvent.click(await screen.findByRole('radio', { name: /Correios SEDEX/ }));
     await userEvent.type(screen.getByRole('textbox', { name: 'CPF do comprador' }), '52998224725');
-    const message = 'Este CPF já está em uso em outra conta.';
+    const message = 'Já existe um usuário cadastrado com este CPF';
     api.post.mockRejectedValueOnce(
       new ApiError({
         status: 409,
-        code: 'CPF_IN_USE',
+        code: 'CPF_TAKEN',
         message,
         details: [{ field: 'cpf', message }],
       }),
@@ -194,7 +194,8 @@ describe('CheckoutPage', () => {
 
     await userEvent.click(payButton());
 
-    expect(await screen.findByText(message)).toBeVisible();
+    expect(await screen.findByText('Este CPF já está em uso em outra conta.')).toBeVisible();
+    expect(screen.queryByText(message)).not.toBeInTheDocument();
   });
 
   it('CA9: se a carta esgotou antes do pagamento, volta ao anúncio', async () => {
@@ -232,7 +233,33 @@ describe('CheckoutPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Esta carta não está mais disponível.' }),
     ).toBeVisible();
+    expect(
+      screen.getByText('O anúncio esgotou, foi pausado ou não pode ser comprado por você.'),
+    ).toBeVisible();
     expect(screen.getByRole('link', { name: 'Voltar ao anúncio' })).toBeVisible();
+  });
+
+  it('CA8: anúncio que não existe (404) também mostra que a carta não está disponível', async () => {
+    api.get.mockRejectedValue(
+      new ApiError({ status: 404, code: 'LISTING_NOT_FOUND', message: 'x' }),
+    );
+    renderPage();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Esta carta não está mais disponível.' }),
+    ).toBeVisible();
+  });
+
+  it('falha ao carregar o checkout mostra o erro, e não que a carta esgotou', async () => {
+    api.get.mockRejectedValue(new ApiError({ status: 500, code: 'INTERNAL', message: 'x' }));
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        'Não foi possível carregar o checkout. Tente novamente em instantes.',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText('Esta carta não está mais disponível.')).not.toBeInTheDocument();
   });
 
   it('CA25: cadastra um endereço novo no modal, que já vem escolhido e é cotado', async () => {
@@ -293,5 +320,40 @@ describe('CheckoutPage', () => {
       await within(dialog).findByText('Não foi possível salvar o endereço. Tente novamente.'),
     ).toBeVisible();
     expect(addressPosts()[0]?.[1]).toMatchObject({ complement: 'Sala 2', zipCode: '13010000' });
+  });
+
+  it('CA25: o erro de validação da API vai para o campo', async () => {
+    renderPage();
+    const dialog = await openAddressModal();
+    api.post.mockRejectedValue(
+      new ApiError({
+        status: 400,
+        code: 'VALIDATION_ERROR',
+        message: 'x',
+        details: [{ field: 'zipCode', message: 'CEP não encontrado.' }],
+      }),
+    );
+    await fillAddress(dialog, fullAddress);
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar endereço' }));
+
+    expect(await within(dialog).findByText('CEP não encontrado.')).toBeVisible();
+    expect(
+      within(dialog).queryByText('Não foi possível salvar o endereço. Tente novamente.'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('CA25: enquanto salva, o botão fica desabilitado e um segundo clique não grava de novo', async () => {
+    renderPage();
+    const dialog = await openAddressModal();
+    api.post.mockReturnValue(new Promise(() => undefined));
+    await fillAddress(dialog, fullAddress);
+    const save = within(dialog).getByRole('button', { name: 'Salvar endereço' });
+
+    await userEvent.click(save);
+    await userEvent.click(save);
+
+    expect(save).toBeDisabled();
+    expect(addressPosts()).toHaveLength(1);
   });
 });

@@ -1,7 +1,9 @@
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { toApiError } from '@/lib/api-error';
 
-import { deliveryTextOf, formatMoney, shippingNameOf } from '../../checkout.format';
+import { formatReaisWithCents } from '@/utils/formatReais';
+
+import { deliveryTextOf, shippingNameOf } from '../../checkout.format';
 import { checkoutTexts as texts } from '../../checkout.labels';
 import type { ShippingOption } from '../../checkout.types';
 import choice from '../choice.module.css';
@@ -59,7 +61,7 @@ function ShippingChoice({ option, checked, onSelect }: ShippingChoiceProps) {
         <span className={choice.name}>{shippingNameOf(option)}</span>
         <span className={choice.detail}>{deliveryTextOf(option)}</span>
       </span>
-      <span className={choice.price}>{formatMoney(option.price)}</span>
+      <span className={choice.price}>{formatReaisWithCents(option.price)}</span>
     </label>
   );
 }

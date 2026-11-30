@@ -1,6 +1,6 @@
 import { cn } from '@/utils/cn';
+import { formatReaisWithCents } from '@/utils/formatReais';
 
-import { formatMoney } from '../../sales.format';
 import { salesTexts } from '../../sales.labels';
 import type { SalesSummary } from '../../sales.types';
 import styles from './SalesSummaryCards.module.css';
@@ -26,6 +26,10 @@ function SummaryCard({ label, value, chip, tone, hint }: SummaryCardProps) {
   );
 }
 
+function retainedCardOf(amount: string): SummaryCardProps {
+  return { label: texts.retained, value: formatReaisWithCents(amount), hint: texts.retainedHint };
+}
+
 function cardsOf(summary: SalesSummary): SummaryCardProps[] {
   const carriers = summary.inTransitCarriers;
   return [
@@ -47,7 +51,7 @@ function cardsOf(summary: SalesSummary): SummaryCardProps[] {
       chip: texts.weekChip(summary.deliveredThisWeek),
       tone: 'positive',
     },
-    { label: texts.retained, value: formatMoney(summary.retainedAmount), hint: texts.retainedHint },
+    retainedCardOf(summary.retainedAmount),
   ];
 }
 

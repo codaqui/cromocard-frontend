@@ -1,8 +1,9 @@
 import { Badge } from '@/components/Badge/Badge';
+import { UserIdentity } from '@/components/UserIdentity/UserIdentity';
 import { EMPTY_VALUE } from '@/utils/emptyValue';
 import { cn } from '@/utils/cn';
+import { formatReaisWithCents } from '@/utils/formatReais';
 
-import { formatMoney, initialsOf } from '../../checkout.format';
 import { checkoutTexts as texts } from '../../checkout.labels';
 import styles from './SummaryParts.module.css';
 
@@ -39,13 +40,7 @@ export function SummarySeller({
 }) {
   return (
     <div className={styles.seller}>
-      <span className={styles.avatar} aria-hidden="true">
-        {initialsOf(username)}
-      </span>
-      <span className={styles.sellerText}>
-        <span className={styles.sellerName}>{username ?? EMPTY_VALUE}</span>
-        <span className={styles.muted}>{location}</span>
-      </span>
+      <UserIdentity name={username} detail={location} />
     </div>
   );
 }
@@ -61,15 +56,15 @@ export function SummaryTotals({ items, shipping, total }: SummaryTotalsProps) {
     <dl className={styles.totals}>
       <div className={styles.line}>
         <dt>{texts.card}</dt>
-        <dd>{formatMoney(items)}</dd>
+        <dd>{formatReaisWithCents(items)}</dd>
       </div>
       <div className={styles.line}>
         <dt>{texts.freight}</dt>
-        <dd>{shipping ? formatMoney(shipping) : EMPTY_VALUE}</dd>
+        <dd>{shipping ? formatReaisWithCents(shipping) : EMPTY_VALUE}</dd>
       </div>
       <div className={cn(styles.line, styles.total)}>
         <dt>{texts.total}</dt>
-        <dd>{formatMoney(total)}</dd>
+        <dd>{formatReaisWithCents(total)}</dd>
       </div>
     </dl>
   );

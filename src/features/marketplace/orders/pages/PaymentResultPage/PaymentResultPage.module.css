@@ -25,8 +25,8 @@
 }
 
 .success {
-  background: var(--color-success-soft);
-  color: var(--color-success);
+  background: var(--color-positive-soft);
+  color: var(--color-positive);
 }
 
 .warning {
