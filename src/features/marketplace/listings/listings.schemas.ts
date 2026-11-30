@@ -51,3 +51,17 @@ export function emptyListingForm(cardId = ''): CreateListingFormValues {
     photoUrls: [],
   };
 }
+
+export const REQUIRED_FIELD_MESSAGE = 'Preencha este campo';
+
+const required = <T extends z.ZodType<unknown, string>>(schema: T) =>
+  z.string().trim().min(1, { error: REQUIRED_FIELD_MESSAGE }).pipe(schema);
+
+export const updateListingSchema = createListingSchema.omit({ cardId: true }).extend({
+  conditionId: z.string().min(1, { error: REQUIRED_FIELD_MESSAGE }),
+  price: required(createListingSchema.shape.price),
+  availableQuantity: required(createListingSchema.shape.availableQuantity),
+});
+
+export type UpdateListingFormValues = z.input<typeof updateListingSchema>;
+export type UpdateListingInput = z.output<typeof updateListingSchema>;

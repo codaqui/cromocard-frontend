@@ -79,6 +79,14 @@ export interface SellerListing {
   condition: { id: string; name: string } | null;
 }
 
+export interface SellerListingDetail extends SellerListing {
+  description: string | null;
+  platformFee: string;
+  netAmount: string;
+  updatedAt: string;
+  photos: { url: string; sortOrder: number }[];
+}
+
 export interface SellerListingCounts {
   active: number;
   paused: number;
