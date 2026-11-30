@@ -153,6 +153,16 @@ describe('OrderDetailDrawer (CCD111)', () => {
     expect(screen.getByRole('button', { name: 'Cancelar e reembolsar' })).toBeVisible();
   });
 
+  it('CA22: depois de resolvido, o relato continua no detalhe como histórico, ao lado do aviso de encerrado', async () => {
+    renderDrawer({ ...completedOrder, problem: problemOrder.problem });
+
+    expect(await screen.findByRole('region', { name: 'Problema relatado' })).toHaveTextContent(
+      'A carta chegou com a quina amassada.',
+    );
+    expect(screen.getByText('Pedido encerrado: não há ações disponíveis.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Liberar agora' })).not.toBeInTheDocument();
+  });
+
   it('R18: o vendedor sem nome de usuário e sem conta pronta aparece só com o nome', async () => {
     renderDrawer({
       ...deliveredOrder,
