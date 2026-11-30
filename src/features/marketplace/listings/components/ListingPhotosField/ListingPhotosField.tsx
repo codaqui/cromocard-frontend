@@ -18,11 +18,13 @@ interface ListingPhotosFieldProps {
   value: string[];
   currentPhotos: () => string[];
   onChange: (photoUrls: string[]) => void;
+  keptPhotos?: string[];
 }
 
 interface PhotoSlotProps {
   index: number;
   url?: string;
+  kept: boolean;
   onUpload: (index: number, url: string) => void;
   onRemove: (index: number) => void;
   onReject: (message: string | null) => void;
@@ -59,16 +61,28 @@ function usePhotoUpload({ index, onUpload, onReject }: PhotoSlotProps) {
 
 type PhotoUpload = ReturnType<typeof usePhotoUpload>;
 
+function KeptPhotoStatus() {
+  return (
+    <>
+      <span className={styles.hint}>Clique para trocar a foto</span>
+      <span className={styles.loaded}>✓ Foto atual mantida</span>
+    </>
+  );
+}
+
 function SlotStatus({
   index,
   url,
+  kept,
   isPending,
 }: {
   index: number;
   url?: string;
+  kept: boolean;
   isPending: boolean;
 }) {
   if (isPending) return <span className={styles.hint}>Enviando a foto…</span>;
+  if (url && kept) return <KeptPhotoStatus />;
   if (!url) return <span className={styles.hint}>Arraste ou clique para enviar</span>;
   return (
     <span className={styles.loaded}>
@@ -85,7 +99,7 @@ function SlotPicker({ slot, upload }: { slot: PhotoSlotProps; upload: PhotoUploa
     <label className={styles.picker}>
       <Icon name="cloudUpload" size={22} />
       <strong className={styles.title}>{label}</strong>
-      <SlotStatus index={slot.index} url={slot.url} isPending={upload.isPending} />
+      <SlotStatus index={slot.index} url={slot.url} kept={slot.kept} isPending={upload.isPending} />
       <input
         type="file"
         className={styles.hiddenInput}
@@ -127,6 +141,7 @@ function PhotoSlots({
   currentPhotos,
   onChange,
   onReject,
+  keptPhotos = [],
 }: ListingPhotosFieldProps & Pick<PhotoSlotProps, 'onReject'>) {
   const slots = Array.from({ length: photoSlotCount(value.length) }, (_, index) => index);
 
@@ -137,6 +152,7 @@ function PhotoSlots({
           key={index}
           index={index}
           url={value[index]}
+          kept={keptPhotos.includes(value[index] ?? '')}
           onUpload={(position, url) => onChange(withPhotoAt(currentPhotos(), position, url))}
           onRemove={(position) => onChange(withoutPhotoAt(currentPhotos(), position))}
           onReject={onReject}
