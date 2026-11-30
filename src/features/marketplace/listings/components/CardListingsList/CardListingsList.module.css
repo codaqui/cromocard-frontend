@@ -93,47 +93,6 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-.seller {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.avatar {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-avatar-sm);
-  height: var(--size-avatar-sm);
-  border-radius: var(--radius-pill);
-  background: var(--color-info-soft);
-  color: var(--color-info);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-}
-
-.identity {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.location {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
-.username {
-  overflow: hidden;
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .condition {
   color: var(--color-text-muted);
 }

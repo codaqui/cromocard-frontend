@@ -3,9 +3,10 @@ import { Link } from 'react-router';
 import { VisuallyHidden } from '@/components/VisuallyHidden/VisuallyHidden';
 import { orderPathFor, paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
+import { formatReaisWithCents } from '@/utils/formatReais';
 
 import { myOrdersTexts as texts } from '../../orders.labels';
-import { formatMoney, formatOrderDate, orderCodeOf, sellerHandleOf } from '../../orders.format';
+import { formatOrderDate, orderCodeOf, sellerHandleOf } from '../../orders.format';
 import type { OrderListItem } from '../../orders.types';
 import { OrderStatusBadge } from '../OrderStatusBadge/OrderStatusBadge';
 import styles from './OrdersTable.module.css';
@@ -47,7 +48,7 @@ function OrderRow({ order }: { order: OrderListItem }) {
       <td className={cn(styles.muted, styles.date)} data-label={date}>
         {formatOrderDate(order.createdAt)}
       </td>
-      <td className={styles.total}>{formatMoney(order.totalAmount)}</td>
+      <td className={styles.total}>{formatReaisWithCents(order.totalAmount)}</td>
       <td className={styles.statusCell}>
         <OrderStatusBadge status={order.status} />
       </td>

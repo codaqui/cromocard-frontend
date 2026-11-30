@@ -1,11 +1,11 @@
 import { Icon } from '@/components/Icon/Icon';
 import { cn } from '@/utils/cn';
+import { formatReaisWithCents } from '@/utils/formatReais';
 
 import {
   cardTitleOf,
   deliveryLinesOf,
   dimensionsOf,
-  formatMoney,
   senderAddressOf,
   weightOf,
 } from '../../sales.format';
@@ -25,7 +25,7 @@ function CardBlock({ sale }: { sale: SaleDetail }) {
       <div className={styles.stack}>
         <p className={styles.cardTitle}>{cardTitleOf(sale.card)}</p>
         <p className={styles.muted}>
-          {texts.buyer(sale.buyer.displayName, formatMoney(sale.itemsAmount))}
+          {texts.buyer(sale.buyer.displayName, formatReaisWithCents(sale.itemsAmount))}
         </p>
         <span className={cn(styles.chip, released && styles.released)}>
           {!released && <Icon name="lock" size={11} />}
@@ -53,7 +53,7 @@ function ShippingBlock({ sale }: { sale: SaleDetail }) {
     <section className={styles.shipping} aria-label={texts.shippingTitle}>
       <h3 className={styles.shippingTitle}>{texts.shippingTitle}</h3>
       <p className={styles.strong}>
-        {texts.shippingLine(sale.shippingMethod, formatMoney(sale.shippingAmount))}
+        {texts.shippingLine(sale.shippingMethod, formatReaisWithCents(sale.shippingAmount))}
       </p>
     </section>
   );
@@ -65,7 +65,11 @@ function PackageBlock({ sale }: { sale: SaleDetail }) {
     <section className={cn(styles.block, styles.packageBlock)} aria-label={texts.packageTitle}>
       <h3 className={styles.caps}>{texts.packageTitle}</h3>
       <p className={styles.strong}>
-        {texts.packageLine(dimensionsOf(box), weightOf(box), formatMoney(box.declaredValue))}
+        {texts.packageLine(
+          dimensionsOf(box),
+          weightOf(box),
+          formatReaisWithCents(box.declaredValue),
+        )}
       </p>
       {sender && <p className={styles.muted}>{texts.sender(senderAddressOf(sender))}</p>}
     </section>
@@ -85,6 +89,8 @@ export function LabelSummary({ sale }: { sale: SaleDetail }) {
 
 export function LabelNotice({ sale }: { sale: SaleDetail }) {
   return (
-    <p className={styles.notice}>{texts.notice(formatMoney(sale.netAmount), sale.releaseDays)}</p>
+    <p className={styles.notice}>
+      {texts.notice(formatReaisWithCents(sale.netAmount), sale.releaseDays)}
+    </p>
   );
 }
