@@ -18,6 +18,7 @@ interface TabsProps<TId extends string> {
   onChange: (id: TId) => void;
   children: ReactNode;
   actions?: ReactNode;
+  variant?: 'underline' | 'pills';
 }
 
 const stepByKey: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
@@ -141,13 +142,18 @@ function TabList<TId extends string>({
   );
 }
 
-export function Tabs<TId extends string>({ children, actions, ...listProps }: TabsProps<TId>) {
+export function Tabs<TId extends string>({
+  children,
+  actions,
+  variant = 'underline',
+  ...listProps
+}: TabsProps<TId>) {
   const baseId = useId();
   const panelId = `${baseId}-panel`;
   const tabIdOf = (id: string) => `${baseId}-tab-${id}`;
 
   return (
-    <div className={styles.tabs}>
+    <div className={cn(styles.tabs, variant === 'pills' && styles.pills)}>
       <div className={styles.bar}>
         <TabList {...listProps} panelId={panelId} tabIdOf={tabIdOf} />
         {actions && <div className={styles.actions}>{actions}</div>}
