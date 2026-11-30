@@ -28,6 +28,13 @@ vi.mock('@/features/marketplace/listings/listings.api', () => ({
   },
 }));
 
+const listNotifications = vi.hoisted(() => vi.fn());
+
+vi.mock('@/features/notifications/notifications.api', () => ({
+  notificationsApi: { list: listNotifications, markAsRead: vi.fn() },
+}));
+vi.mock('@/lib/socket', () => ({ connectSocket: () => ({ on: vi.fn(), off: vi.fn() }) }));
+
 const routes = [
   {
     element: <SiteShell />,
@@ -46,6 +53,13 @@ function renderShell(user: AuthenticatedUser | null = null, signOut = vi.fn()) {
 
 describe('SiteShell', () => {
   beforeEach(() => {
+    listNotifications.mockResolvedValue({
+      data: [],
+      meta: {
+        nextCursor: null,
+        counts: { ALL: 3, UNREAD: 3, MESSAGES: 0, GROUPS: 0, PLATFORM: 3, ORDERS: 0 },
+      },
+    });
     getStripeAccount.mockResolvedValue({
       status: 'NOT_CONNECTED',
       pendingReason: null,
@@ -68,6 +82,7 @@ describe('SiteShell', () => {
       'Álbuns',
       'Comunidades',
       'Mensagens',
+      'Meus pedidos',
       'Sugestões',
       'Perfil',
       'Configurações',
@@ -84,13 +99,14 @@ describe('SiteShell', () => {
     ['SELLER', true],
     ['ADMIN', false],
   ] as const)(
-    'CCD103 R1 e CCD046 R2: Sugestões e Mensagens para %s aparecem = %s (o admin não usa)',
+    'CCD103 R1, CCD046 R2 e CCD077 R2: Sugestões, Mensagens e Meus pedidos para %s aparecem = %s (o admin não usa)',
     (role, shown) => {
       renderShell({ id: '1', role });
 
       const menu = screen.getByRole('navigation', { name: 'Menu principal' });
       expect(within(menu).queryByRole('link', { name: 'Sugestões' }) !== null).toBe(shown);
       expect(within(menu).queryByRole('link', { name: 'Mensagens' }) !== null).toBe(shown);
+      expect(within(menu).queryByRole('link', { name: 'Meus pedidos' }) !== null).toBe(shown);
     },
   );
 
@@ -230,5 +246,23 @@ describe('SiteShell', () => {
     expect(
       await screen.findByRole('heading', { name: 'Painel administrativo' }),
     ).toBeInTheDocument();
+  });
+
+  it('CA19: cliente e vendedor veem o sino com o número de não lidas', async () => {
+    renderShell({ id: 'u-1', role: 'CUSTOMER' });
+
+    expect(
+      await screen.findByRole('button', { name: 'Notificações, 3 não lidas' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Notificações' })).toBeInTheDocument();
+  });
+
+  it('o administrador não tem central de notificações no site', async () => {
+    renderShell({ id: 'u-2', role: 'ADMIN' });
+
+    await screen.findByRole('heading', { name: 'Início' });
+    expect(screen.queryByRole('button', { name: /^Notificações/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Notificações' })).not.toBeInTheDocument();
+    expect(listNotifications).not.toHaveBeenCalled();
   });
 });

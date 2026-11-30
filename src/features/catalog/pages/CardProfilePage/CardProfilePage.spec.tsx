@@ -30,13 +30,13 @@ const messi: CardProfile = {
   market: { averagePrice: '2100.00', lowestListingPrice: '1750.00', activeListingsCount: 4 },
 };
 
-vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), getPage: vi.fn() } }));
+vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), getPage: vi.fn(), put: vi.fn() } }));
 
 const listingOf = (id: string, price: string, username: string): ListingSummary => ({
   id,
   price,
   condition: { name: 'Bom' },
-  seller: { id: `seller-${id}`, username },
+  seller: { id: `seller-${id}`, username, location: null },
 });
 
 const listings = [
@@ -49,10 +49,11 @@ const listings = [
 const customer: AuthenticatedUser = { id: 'u1', role: 'CUSTOMER' };
 const seller: AuthenticatedUser = { id: 'u2', role: 'SELLER' };
 
-function renderPage(user: AuthenticatedUser | null = null) {
+function renderPage(user: AuthenticatedUser | null = null, initialState?: unknown) {
   return renderWithProviders({
     user,
     initialPath: `/cartas/${CARD_ID}`,
+    initialState,
     routes: [
       { path: '/cartas/:id', element: <CardProfilePage /> },
       { path: '/login', element: <p>Tela de login</p> },
@@ -148,11 +149,22 @@ describe('CardProfilePage', () => {
   it('CA6: o cliente logado não vê o aviso e não abre o modal', async () => {
     renderPage(customer);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Favoritar' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Adicionar à coleção' }));
 
     expect(screen.queryByText(GUEST_NOTICE)).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Entre para continuar' })).not.toBeInTheDocument();
     expect(screen.getByText('Disponível em breve.')).toBeVisible();
+  });
+
+  it('CA1 (CCD056): o cliente logado favorita a carta pelo perfil', async () => {
+    vi.mocked(api).put.mockResolvedValue({ favorited: true });
+    renderPage(customer);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Favoritar' }));
+
+    expect(vi.mocked(api).put.mock.calls).toContainEqual([`/me/favorites/cards/${messi.id}`, {}]);
+    expect(await screen.findByRole('button', { name: 'Favoritada' })).toBeVisible();
+    expect(await screen.findByText('Carta adicionada aos favoritos.')).toBeVisible();
   });
 
   it('CA3: Ver anúncio abre o detalhe daquele anúncio', async () => {
@@ -195,6 +207,21 @@ describe('CardProfilePage', () => {
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'Carta não encontrada' })).toBeVisible();
+  });
+
+  it('CCD053 CA5: carta excluída aberta por uma notificação avisa que o conteúdo não está mais disponível', async () => {
+    vi.mocked(api).get.mockRejectedValue(
+      new ApiError({ status: 404, code: 'CARD_NOT_FOUND', message: 'Carta não encontrada' }),
+    );
+    renderPage(customer, { fromNotification: true });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Este conteúdo não está mais disponível.' }),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Voltar para as notificações' })).toHaveAttribute(
+      'href',
+      '/notificacoes',
+    );
   });
 
   it('mostra o erro quando a API falha', async () => {

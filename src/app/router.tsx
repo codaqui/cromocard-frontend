@@ -7,7 +7,7 @@ import { authRoutes, tokenLinkRoutes } from '@/features/auth';
 import { chatRoutes } from '@/features/chat';
 import { catalogBackofficeRoutes, catalogCustomerRoutes, catalogRoutes } from '@/features/catalog';
 import { collectionRoutes } from '@/features/collection';
-import { marketplaceRoutes } from '@/features/marketplace';
+import { marketplaceCustomerRoutes, marketplaceRoutes } from '@/features/marketplace';
 import { communityBackofficeRoutes, communityRoutes } from '@/features/community';
 import { sellerRoutes } from '@/features/marketplace';
 import { notificationsRoutes } from '@/features/notifications';
@@ -47,12 +47,16 @@ export const router = createBrowserRouter([
             children: [
               ...usersRoutes,
               ...collectionRoutes,
-              ...notificationsRoutes,
               ...catalogCustomerRoutes,
+              ...marketplaceCustomerRoutes,
               ...chatRoutes,
             ],
           },
         ],
+      },
+      {
+        element: <RequireRole role={['CUSTOMER', 'SELLER']} />,
+        children: [{ element: <CustomerLayout />, children: notificationsRoutes }],
       },
       {
         element: <RequireRole role="SELLER" />,
