@@ -4,7 +4,7 @@ import { cn } from '@/utils/cn';
 
 import styles from './Badge.module.css';
 
-export type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
+export type BadgeTone = 'neutral' | 'success' | 'positive' | 'warning' | 'danger' | 'info';
 export type BadgeShape = 'pill' | 'tag';
 
 interface BadgeProps {

@@ -16,6 +16,11 @@
   text-transform: uppercase;
 }
 
+.positive {
+  background: var(--color-positive-soft);
+  color: var(--color-positive);
+}
+
 .neutral {
   background: var(--color-neutral-soft);
   color: var(--color-neutral);
