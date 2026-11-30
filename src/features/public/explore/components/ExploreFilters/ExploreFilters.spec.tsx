@@ -58,4 +58,19 @@ describe('ExploreFilters', () => {
 
     expect(screen.getByRole('button', { name: /Preço:\s*Qualquer valor/ })).toBeInTheDocument();
   });
+
+  it('CA5: aplicar a faixa de preço mantém os outros filtros', async () => {
+    const onChange = renderFilters({ categoryId: 'c1', sort: 'price' });
+
+    await userEvent.click(screen.getByRole('button', { name: /Preço:/ }));
+    await userEvent.type(screen.getByLabelText('De (R$)'), '100');
+    await userEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
+
+    expect(onChange).toHaveBeenCalledWith({
+      categoryId: 'c1',
+      sort: 'price',
+      minPrice: '100',
+      maxPrice: undefined,
+    });
+  });
 });
