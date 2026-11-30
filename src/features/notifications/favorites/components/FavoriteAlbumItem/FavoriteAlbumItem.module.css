@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
-  padding: 0.9375rem;
+  padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -33,8 +33,8 @@
   right: var(--space-2);
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--size-avatar-sm);
+  height: var(--size-avatar-sm);
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-danger-tint);
@@ -119,7 +119,7 @@
 .action {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 1.4375rem;
+  min-height: auto;
   padding: var(--space-1) var(--space-2);
   font-size: var(--font-size-hint);
 }

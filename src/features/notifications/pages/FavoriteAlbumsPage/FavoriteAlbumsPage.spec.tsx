@@ -109,7 +109,7 @@ describe('FavoriteAlbumsPage', () => {
     expect(router.state.location.pathname).toBe('/albuns/copa');
   });
 
-  it('mostra as abas com a contagem, Álbuns ativa, e volta para Cartas', async () => {
+  it('CA11: mostra as abas com a contagem, Álbuns ativa, e volta para Cartas', async () => {
     const router = renderPage();
 
     expect(await screen.findByRole('link', { name: 'Álbuns (2)' })).toHaveAttribute(
@@ -124,7 +124,7 @@ describe('FavoriteAlbumsPage', () => {
     expect(router.state.location.pathname).toBe('/favoritos');
   });
 
-  it('CA2: o ♥ remove o álbum, avisa com "Desfazer" e o "Desfazer" o traz de volta', async () => {
+  it('CA10: o ♥ remove o álbum, avisa com "Desfazer" e o "Desfazer" o traz de volta', async () => {
     renderPage();
 
     await userEvent.click(await removeButton('Copa do Mundo 2026'));
@@ -157,7 +157,7 @@ describe('FavoriteAlbumsPage', () => {
     expect(screen.queryByRole('button', { name: 'Desfazer' })).not.toBeInTheDocument();
   });
 
-  it('a busca filtra pelo título e avisa quando nenhum álbum corresponde', async () => {
+  it('CA12: a busca filtra pelo título e avisa quando nenhum álbum corresponde', async () => {
     renderPage();
     await grid();
 
@@ -174,7 +174,7 @@ describe('FavoriteAlbumsPage', () => {
     expect(await screen.findByText('Nenhum álbum favoritado corresponde à busca.')).toBeVisible();
   });
 
-  it('sem álbuns favoritados, mostra o vazio com o link para Pesquisar', async () => {
+  it('CA13: sem álbuns favoritados, mostra o vazio com o link para Pesquisar', async () => {
     withAlbums([]);
     const router = renderPage();
 
@@ -184,7 +184,7 @@ describe('FavoriteAlbumsPage', () => {
     expect(router.state.location.pathname).toBe('/pesquisar');
   });
 
-  it('"Carregar mais" traz os próximos 20 álbuns e some na última página', async () => {
+  it('CA14: "Carregar mais" traz os próximos 20 álbuns e some na última página', async () => {
     withAlbums(
       Array.from({ length: 21 }, (_, index) =>
         aFavoriteAlbum(`a${index + 1}`, `Álbum ${index + 1}`),

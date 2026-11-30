@@ -4,29 +4,32 @@ import { useCancelCheckout, useOrderResult } from '../checkout.queries';
 import type { OrderResult } from '../checkout.types';
 
 export const CONFIRMATION_TIMEOUT_MS = 30_000;
+export const PAYMENT_RETURN_PARAM = 'retorno';
 export const CANCELED_RETURN = 'cancelado';
 
 export type PaymentView = 'loading' | 'waiting' | 'slow' | 'confirmed' | 'failed' | 'error';
 
 function useCancelOnReturn(orderId: string, canceled: boolean) {
   const cancel = useCancelCheckout(orderId);
+  const { mutate } = cancel;
   const sent = useRef(false);
   useEffect(() => {
     if (!canceled || sent.current) return;
     sent.current = true;
-    cancel.mutate();
-  }, [canceled, cancel]);
+    mutate();
+  }, [canceled, mutate]);
   return cancel;
 }
 
-function useSlowConfirmation(waiting: boolean): boolean {
-  const [slow, setSlow] = useState(false);
+/** Fica `true` 30 s depois de a espera começar: a tela avisa que pode demorar e a consulta para. */
+function useConfirmationDeadline(waiting: boolean): boolean {
+  const [expired, setExpired] = useState(false);
   useEffect(() => {
     if (!waiting) return undefined;
-    const timer = setTimeout(() => setSlow(true), CONFIRMATION_TIMEOUT_MS);
+    const timer = setTimeout(() => setExpired(true), CONFIRMATION_TIMEOUT_MS);
     return () => clearTimeout(timer);
   }, [waiting]);
-  return slow;
+  return expired;
 }
 
 function viewOf(order: OrderResult | undefined, slow: boolean): PaymentView {
@@ -39,13 +42,15 @@ function viewOf(order: OrderResult | undefined, slow: boolean): PaymentView {
 export function usePaymentResult(orderId: string, outcome: string | null) {
   const canceled = outcome === CANCELED_RETURN;
   const cancel = useCancelOnReturn(orderId, canceled);
-  const query = useOrderResult(orderId, !canceled);
-  const order = cancel.data ?? query.data;
-  const slow = useSlowConfirmation(order?.status === 'AWAITING_PAYMENT' && !canceled);
+  // Se a Stripe não expirou a sessão, o pedido segue aguardando: a tela acompanha até o webhook decidir.
+  const watching = !canceled || cancel.data?.status === 'AWAITING_PAYMENT';
+  const expired = useConfirmationDeadline(watching);
+  const query = useOrderResult(orderId, watching && !expired);
+  const order = watching ? (query.data ?? cancel.data) : (cancel.data ?? query.data);
   const failedToLoad = query.isError || cancel.isError;
   const pendingCancel = canceled && !cancel.data && !failedToLoad;
   const view: PaymentView = failedToLoad
     ? 'error'
-    : viewOf(pendingCancel ? undefined : order, slow);
+    : viewOf(pendingCancel ? undefined : order, expired);
   return { order, view };
 }

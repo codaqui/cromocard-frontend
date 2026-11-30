@@ -1,7 +1,4 @@
-export interface SellerLocation {
-  city: string;
-  state: string;
-}
+import type { SellerSummary } from '../seller.types';
 
 type Named = { name: string } | null;
 
@@ -21,5 +18,5 @@ export interface ListingDetail {
     language: Named;
   };
   condition: Named;
-  seller: { id: string; username: string | null; location: SellerLocation | null };
+  seller: SellerSummary;
 }

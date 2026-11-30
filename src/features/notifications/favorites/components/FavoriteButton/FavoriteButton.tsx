@@ -12,14 +12,11 @@ interface FavoriteButtonProps {
 
 export function FavoriteButton({ target, id }: FavoriteButtonProps) {
   const favorite = useFavoriteToggle(target, id);
+  if (favorite.hidden) return null;
   return (
     <>
-      <Button
-        variant="secondary"
-        aria-pressed={favorite.favorited}
-        disabled={favorite.isPending}
-        onClick={() => favorite.toggle()}
-      >
+      <Button variant="secondary" disabled={favorite.isPending} onClick={() => favorite.toggle()}>
+        {favorite.favorited && <span aria-hidden="true">♥ </span>}
         {favorite.label}
       </Button>
       <LoginRequiredDialog open={favorite.loginOpen} onClose={favorite.closeLogin} />

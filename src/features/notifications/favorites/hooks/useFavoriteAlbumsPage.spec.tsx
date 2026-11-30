@@ -33,7 +33,7 @@ beforeEach(() => {
 });
 
 describe('useFavoriteAlbumsPage', () => {
-  it('CA2: remover avisa com o título e oferece "Desfazer", que favorita de novo', async () => {
+  it('CA10: remover avisa com o título e oferece "Desfazer", que favorita de novo', async () => {
     const { result } = renderPageHook();
 
     act(() => result.current.remove(euro));

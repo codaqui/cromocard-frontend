@@ -1,4 +1,3 @@
-const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const integer = new Intl.NumberFormat('pt-BR');
 
 const SKIPPED_WORDS = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
@@ -7,10 +6,6 @@ const INITIALS_LENGTH = 2;
 
 const isInitialWord = (word: string) =>
   STARTS_WITH_LETTER.test(word) && !SKIPPED_WORDS.has(word.toLocaleLowerCase('pt-BR'));
-
-export function formatFavoritePrice(amount: string): string {
-  return currency.format(Number(amount));
-}
 
 export function groupInitials(name: string): string {
   return name

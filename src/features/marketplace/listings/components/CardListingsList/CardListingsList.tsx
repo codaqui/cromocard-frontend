@@ -6,21 +6,21 @@ import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
 import { useStripeOnboarding } from '@/features/marketplace';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
-import { listingDetailPathFor } from '@/routes/paths';
+import { CARD_LISTINGS_SECTION_ID, listingDetailPathFor } from '@/routes/paths';
 import { EMPTY_VALUE } from '@/utils/emptyValue';
 import { formatReais } from '@/utils/formatReais';
 
-import { initialsOf } from '../../listings.format';
+import { UserIdentity } from '@/components/UserIdentity/UserIdentity';
+import { locationOf } from '../../listing-detail.format';
 import { useCardListings } from '../../listings.queries';
 import type { CardOption, ListingSummary } from '../../listings.types';
 import { CreateListingTrigger } from '../CreateListingTrigger/CreateListingTrigger';
 import styles from './CardListingsList.module.css';
 
-export const CARD_LISTINGS_SECTION_ID = 'anuncios';
-
 interface CardListingsListProps {
   cardId: string;
-  count: number;
+  /** Total do perfil da carta; sem ele, a lista espera o total da API. */
+  count?: number;
   listingCard: CardOption | null;
   excludeListingId?: string;
 }
@@ -42,12 +42,12 @@ function SellThisCard({ card }: { card: CardOption }) {
 
 const HEADINGS = {
   card: {
-    title: (count: number) => `Anúncios disponíveis (${count})`,
+    title: 'Anúncios disponíveis',
     subtitle: 'Pagamento retido pela CromoCard até você receber a carta',
     empty: 'Ainda não há anúncios ativos para esta carta.',
   },
   listing: {
-    title: (count: number) => `Outros anúncios desta carta (${count})`,
+    title: 'Outros anúncios desta carta',
     subtitle: 'Compare com os outros vendedores',
     empty: 'Não há outros anúncios desta carta.',
   },
@@ -56,21 +56,7 @@ const HEADINGS = {
 type Heading = (typeof HEADINGS)[keyof typeof HEADINGS];
 
 function SellerCell({ seller }: { seller: ListingSummary['seller'] }) {
-  return (
-    <span className={styles.seller}>
-      <span className={styles.avatar} aria-hidden="true">
-        {initialsOf(seller.username)}
-      </span>
-      <span className={styles.identity}>
-        <span className={styles.username}>{seller.username ?? EMPTY_VALUE}</span>
-        {seller.location && (
-          <span
-            className={styles.location}
-          >{`${seller.location.city} - ${seller.location.state}`}</span>
-        )}
-      </span>
-    </span>
-  );
+  return <UserIdentity name={seller.username} detail={locationOf(seller.location)} />;
 }
 
 function ConditionCell({ condition }: { condition: ListingSummary['condition'] }) {
@@ -131,11 +117,13 @@ function SortSelect() {
   );
 }
 
-function ListingsHeader({ count, heading }: { count: number; heading: Heading }) {
+function ListingsHeader({ count, heading }: { count: number | undefined; heading: Heading }) {
   return (
     <header className={styles.header}>
       <div>
-        <h2 className={styles.title}>{heading.title(count)}</h2>
+        <h2 className={styles.title}>
+          {count === undefined ? heading.title : `${heading.title} (${count})`}
+        </h2>
         <p className={styles.subtitle}>{heading.subtitle}</p>
       </div>
       <SortSelect />
@@ -199,9 +187,9 @@ function ListingsTable({ cardId, excludeListingId }: ListingsQuery) {
 
 function useTotalFromListOrProfile(
   cardId: string,
-  profileCount: number,
+  profileCount: number | undefined,
   excludeListingId?: string,
-): number {
+): number | undefined {
   const { data } = useCardListings(cardId, excludeListingId);
   return data?.pages[0]?.meta.total ?? profileCount;
 }

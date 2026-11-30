@@ -35,7 +35,8 @@ const renderCard = (user: AuthenticatedUser | null = customer) =>
   renderButton('cards', CARD_ID, user);
 const renderAlbum = (user: AuthenticatedUser | null = customer) =>
   renderButton('albums', ALBUM_ID, user);
-const renderGroup = () => renderButton('groups', GROUP_ID, customer);
+const renderGroup = (user: AuthenticatedUser | null = customer) =>
+  renderButton('groups', GROUP_ID, user);
 
 const button = (name: string | RegExp) => screen.findByRole('button', { name });
 
@@ -54,7 +55,7 @@ describe('FavoriteButton da carta (CCD056)', () => {
 
     expect(api.status).toHaveBeenCalledWith('cards', CARD_ID);
     expect(api.add).toHaveBeenCalledWith('cards', CARD_ID);
-    expect(await button('♥ Favoritada')).toHaveAttribute('aria-pressed', 'true');
+    expect(await button('Favoritada')).toHaveTextContent('♥ Favoritada');
     expect(await screen.findByText('Carta adicionada aos favoritos.')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }));
     expect(screen.queryByText('Carta adicionada aos favoritos.')).not.toBeInTheDocument();
@@ -64,10 +65,10 @@ describe('FavoriteButton da carta (CCD056)', () => {
     api.status.mockResolvedValue({ favorited: true });
     renderCard();
 
-    await userEvent.click(await button('♥ Favoritada'));
+    await userEvent.click(await button('Favoritada'));
 
     expect(api.remove).toHaveBeenCalledWith('cards', CARD_ID);
-    expect(await button('Favoritar')).toHaveAttribute('aria-pressed', 'false');
+    expect(await button('Favoritar')).toBeVisible();
     expect(await screen.findByText('Carta removida dos favoritos.')).toBeVisible();
   });
 
@@ -82,7 +83,7 @@ describe('FavoriteButton da carta (CCD056)', () => {
     expect(
       await screen.findByText('Esta carta não está disponível para ser favoritada.'),
     ).toBeVisible();
-    expect(await button('Favoritar')).toHaveAttribute('aria-pressed', 'false');
+    expect(await button('Favoritar')).toBeVisible();
   });
 
   it('avisa quando a API falha por outro motivo', async () => {
@@ -119,7 +120,7 @@ describe('FavoriteButton do álbum (CCD055)', () => {
 
     expect(api.status).toHaveBeenCalledWith('albums', ALBUM_ID);
     expect(api.add).toHaveBeenCalledWith('albums', ALBUM_ID);
-    expect(await button('♥ Favoritado')).toHaveAttribute('aria-pressed', 'true');
+    expect(await button('Favoritado')).toHaveTextContent('♥ Favoritado');
     expect(await screen.findByText('Álbum adicionado aos favoritos.')).toBeVisible();
   });
 
@@ -127,10 +128,10 @@ describe('FavoriteButton do álbum (CCD055)', () => {
     api.status.mockResolvedValue({ favorited: true });
     renderAlbum();
 
-    await userEvent.click(await button('♥ Favoritado'));
+    await userEvent.click(await button('Favoritado'));
 
     expect(api.remove).toHaveBeenCalledWith('albums', ALBUM_ID);
-    expect(await button('Favoritar')).toHaveAttribute('aria-pressed', 'false');
+    expect(await button('Favoritar')).toBeVisible();
     expect(await screen.findByText('Álbum removido dos favoritos.')).toBeVisible();
   });
 
@@ -145,7 +146,7 @@ describe('FavoriteButton do álbum (CCD055)', () => {
     expect(
       await screen.findByText('Este álbum não está disponível para ser favoritado.'),
     ).toBeVisible();
-    expect(await button('Favoritar')).toHaveAttribute('aria-pressed', 'false');
+    expect(await button('Favoritar')).toBeVisible();
   });
 
   it('CA5: o visitante vê "Entre para continuar" e nada é gravado', async () => {
@@ -174,7 +175,7 @@ describe('FavoriteButton do grupo (CCD057)', () => {
 
     expect(api.status).toHaveBeenCalledWith('groups', GROUP_ID);
     expect(api.add).toHaveBeenCalledWith('groups', GROUP_ID);
-    expect(await button('♥ Favoritado')).toHaveAttribute('aria-pressed', 'true');
+    expect(await button('Favoritado')).toHaveTextContent('♥ Favoritado');
     expect(await screen.findByText('Grupo adicionado aos favoritos.')).toBeVisible();
   });
 
@@ -182,10 +183,10 @@ describe('FavoriteButton do grupo (CCD057)', () => {
     api.status.mockResolvedValue({ favorited: true });
     renderGroup();
 
-    await userEvent.click(await button('♥ Favoritado'));
+    await userEvent.click(await button('Favoritado'));
 
     expect(api.remove).toHaveBeenCalledWith('groups', GROUP_ID);
-    expect(await button('Favoritar')).toHaveAttribute('aria-pressed', 'false');
+    expect(await button('Favoritar')).toBeVisible();
     expect(await screen.findByText('Grupo removido dos favoritos.')).toBeVisible();
   });
 
@@ -199,7 +200,7 @@ describe('FavoriteButton do grupo (CCD057)', () => {
 
     expect(await screen.findByText(unavailable)).toBeVisible();
     expect(screen.queryByText(failed)).not.toBeInTheDocument();
-    expect(await button('Favoritar')).toHaveAttribute('aria-pressed', 'false');
+    expect(await button('Favoritar')).toBeVisible();
   });
 
   it('CA4: grupo suspenso (422 GROUP_UNAVAILABLE) mostra o mesmo aviso de indisponível', async () => {
@@ -212,7 +213,7 @@ describe('FavoriteButton do grupo (CCD057)', () => {
 
     expect(await screen.findByText(unavailable)).toBeVisible();
     expect(screen.queryByText(failed)).not.toBeInTheDocument();
-    expect(await button('Favoritar')).toHaveAttribute('aria-pressed', 'false');
+    expect(await button('Favoritar')).toBeVisible();
   });
 
   it('L10: quem deixou de ser membro (403 NOT_GROUP_MEMBER) vê o aviso genérico de falha', async () => {
@@ -229,5 +230,30 @@ describe('FavoriteButton do grupo (CCD057)', () => {
 
     expect(await screen.findByText(failed)).toBeVisible();
     expect(screen.queryByText(unavailable)).not.toBeInTheDocument();
+  });
+});
+
+describe('FavoriteButton para o administrador', () => {
+  const admin: AuthenticatedUser = { id: 'admin', role: 'ADMIN' };
+
+  it('não mostra o botão da carta nem consulta o estado do favorito', () => {
+    renderCard(admin);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(api.status).not.toHaveBeenCalled();
+  });
+
+  it('não mostra o botão do álbum nem consulta o estado do favorito', () => {
+    renderAlbum(admin);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(api.status).not.toHaveBeenCalled();
+  });
+
+  it('não mostra o botão do grupo nem consulta o estado do favorito', () => {
+    renderGroup(admin);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(api.status).not.toHaveBeenCalled();
   });
 });

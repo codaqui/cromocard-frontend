@@ -36,17 +36,24 @@ function useChangeWithNotice(target: FavoriteTarget, id: string) {
   return { change, isPending: mutation.isPending, ...feedback };
 }
 
-export function useFavoriteToggle(target: FavoriteTarget, id: string) {
+/** O estado do favorito para quem está logado; o administrador não favorita. */
+function useFavoriteState(target: FavoriteTarget, id: string) {
   const { user } = useAuth();
+  const hidden = user?.role === 'ADMIN';
+  const status = useFavoriteStatus(target, id, Boolean(user) && !hidden);
+  return { user, hidden, favorited: Boolean(user) && status.data?.favorited === true };
+}
+
+export function useFavoriteToggle(target: FavoriteTarget, id: string) {
+  const { user, hidden, favorited } = useFavoriteState(target, id);
   const [loginOpen, setLoginOpen] = useState(false);
-  const status = useFavoriteStatus(target, id, Boolean(user));
   const { change, ...feedback } = useChangeWithNotice(target, id);
-  const favorited = Boolean(user) && status.data?.favorited === true;
 
   return {
+    hidden,
     favorited,
     label: favorited ? t.byTarget[target].favorited : t.favorite,
-    toggle: (want = !favorited) => (user ? change(want) : setLoginOpen(true)),
+    toggle: () => (user ? change(!favorited) : setLoginOpen(true)),
     loginOpen,
     closeLogin: () => setLoginOpen(false),
     ...feedback,

@@ -97,6 +97,13 @@ export function groupChatPathFor(id: string): string {
   return paths.groupChat.replace(':id', id);
 }
 
+/** Id da seção de anúncios no perfil da carta; o perfil rola até ela quando a URL tem o hash. */
+export const CARD_LISTINGS_SECTION_ID = 'anuncios';
+
+export function cardListingsPathFor(id: string): string {
+  return `${cardProfilePathFor(id)}#${CARD_LISTINGS_SECTION_ID}`;
+}
+
 export function listingDetailPathFor(id: string): string {
   return paths.listingDetail.replace(':id', id);
 }
