@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { favoritesApi } from './favorites.api';
-import type { FavoriteState } from './favorites.types';
+import type { FavoriteCardsPage, FavoriteState } from './favorites.types';
 
 export const favoritesKeys = {
   all: ['favorites'] as const,
@@ -48,10 +48,15 @@ export function useRemoveFavoriteCard() {
   });
 }
 
+const nextPage = ({ meta }: FavoriteCardsPage) =>
+  meta.page < meta.totalPages ? meta.page + 1 : undefined;
+
 export function useFavoriteCards(q: string) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: favoritesKeys.cardList(q),
-    queryFn: () => favoritesApi.listCards(q),
+    queryFn: ({ pageParam }) => favoritesApi.listCards(q, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: nextPage,
   });
 }
 

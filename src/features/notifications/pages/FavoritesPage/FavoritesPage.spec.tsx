@@ -34,12 +34,19 @@ const charizard = favorite('charizard', 'Charizard VMAX', '1790.00');
 const neymar = favorite('neymar', 'Neymar Jr', '720.00');
 const messi = favorite('messi', 'Lionel Messi', null);
 
+const PAGE_SIZE = 20;
+
 function withFavorites(items: FavoriteCard[]) {
-  api.listCards.mockImplementation((q) => {
-    const data = items.filter(({ card }) => card.name.toLowerCase().includes(q.toLowerCase()));
+  api.listCards.mockImplementation((q, page) => {
+    const found = items.filter(({ card }) => card.name.toLowerCase().includes(q.toLowerCase()));
     return Promise.resolve({
-      data,
-      meta: { page: 1, pageSize: 20, total: data.length, totalPages: 1 },
+      data: found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+      meta: {
+        page,
+        pageSize: PAGE_SIZE,
+        total: found.length,
+        totalPages: Math.ceil(found.length / PAGE_SIZE),
+      },
     });
   });
   api.summary.mockResolvedValue({ cards: items.length, albums: 0, groups: 0, total: items.length });
@@ -86,6 +93,24 @@ describe('FavoritesPage', () => {
     const last = within(await grid()).getAllByRole('listitem')[2] as HTMLElement;
     expect(within(last).getByText('Sem anúncios')).toBeVisible();
     expect(within(last).queryByRole('link', { name: 'Comprar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument();
+  });
+
+  it('"Carregar mais" traz as próximas 20 cartas e some na última página', async () => {
+    const many = Array.from({ length: 21 }, (_, index) =>
+      favorite(`c${index + 1}`, `Carta ${index + 1}`, null),
+    );
+    withFavorites(many);
+    renderPage();
+
+    expect(await namesIn()).toHaveLength(20);
+    expect(screen.queryByRole('link', { name: 'Carta 21' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Carregar mais' }));
+
+    expect(await screen.findByRole('link', { name: 'Carta 21' })).toBeVisible();
+    expect(await namesIn()).toHaveLength(21);
+    expect(api.listCards).toHaveBeenLastCalledWith('', 2);
+    expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument();
   });
 
   it('CA6: o nome abre o perfil da carta', async () => {
@@ -156,7 +181,7 @@ describe('FavoritesPage', () => {
     );
 
     await waitFor(async () => expect(await namesIn()).toEqual(['Lionel Messi']));
-    expect(api.listCards).toHaveBeenLastCalledWith('messi');
+    expect(api.listCards).toHaveBeenLastCalledWith('messi', 1);
     await userEvent.clear(screen.getByRole('searchbox'));
     await userEvent.type(screen.getByRole('searchbox'), 'pelé');
 
