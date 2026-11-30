@@ -73,7 +73,6 @@ export interface ListingContact {
 export interface ContactListing {
   id: string;
   cardName: string;
-  /** Em reais, como a API manda (`"1750.00"`). */
   price: string;
 }
 

@@ -25,7 +25,6 @@ function OpenedConversation() {
   return <p>{`Mensagens ${search} ${JSON.stringify(state.draft)}`}</p>;
 }
 
-/** Como a página do anúncio monta: o botão no quadro do vendedor e o aviso logo abaixo dele. */
 function ListingContact() {
   const action = useContactSellerAction({ listing, seller, onLoginRequired });
   return (

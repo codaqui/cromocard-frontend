@@ -20,10 +20,6 @@ function failureOf(error: unknown, username: string): string | undefined {
   return listingContactTexts.failure;
 }
 
-/**
- * Estado do "Entrar em contato" de um anúncio. O botão e o aviso são montados
- * em lugares diferentes: o aviso fica abaixo do quadro do vendedor (1345-381).
- */
 export function useContactSellerAction({ listing, seller, onLoginRequired }: ContactSellerTarget) {
   const { user } = useAuth();
   const contact = useContactSeller(listing);
