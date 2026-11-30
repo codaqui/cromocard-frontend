@@ -2,9 +2,9 @@ import { useState } from 'react';
 
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
-import { Toast } from '@/components/Toast/Toast';
 
 import { AllCaughtUp } from '../../components/AllCaughtUp/AllCaughtUp';
+import { CentralFeedbackProvider } from '../../components/CentralFeedback/CentralFeedback';
 import { NotificationFilters } from '../../components/NotificationFilters/NotificationFilters';
 import { LoadMore, NotificationList } from '../../components/NotificationList/NotificationList';
 import { NotificationsHeader } from '../../components/NotificationsHeader/NotificationsHeader';
@@ -18,17 +18,6 @@ import type { NotificationFilter } from '../../notifications.types';
 import styles from './NotificationsPage.module.css';
 
 type NotificationsQuery = ReturnType<typeof useNotifications>;
-
-function RemovedToast({ removal }: { removal: ReturnType<typeof useRemoveWithFeedback> }) {
-  return (
-    <Toast
-      message={removal.feedback?.message ?? null}
-      tone={removal.feedback?.tone}
-      placement="top"
-      onDismiss={removal.dismiss}
-    />
-  );
-}
 
 function CaughtUpNotice() {
   return (
@@ -65,7 +54,6 @@ function NotificationsContent({ query }: { query: NotificationsQuery }) {
         onRemove={removal.remove}
       />
       <MoreNotifications query={query} />
-      <RemovedToast removal={removal} />
     </>
   );
 }
@@ -76,11 +64,13 @@ export function NotificationsPage() {
   const counts = query.data?.pages[0]?.meta.counts;
   const saved = useFavoritesSummary().data?.total;
   return (
-    <div className={styles.page}>
-      <NotificationsHeader unread={counts?.UNREAD} saved={saved} total={counts?.ALL} clearable />
-      <NotificationTabs unread={counts?.UNREAD} saved={saved} />
-      <NotificationFilters active={filter} counts={counts} onChange={setFilter} />
-      <NotificationsContent query={query} />
-    </div>
+    <CentralFeedbackProvider>
+      <div className={styles.page}>
+        <NotificationsHeader unread={counts?.UNREAD} saved={saved} total={counts?.ALL} clearable />
+        <NotificationTabs unread={counts?.UNREAD} saved={saved} />
+        <NotificationFilters active={filter} counts={counts} onChange={setFilter} />
+        <NotificationsContent query={query} />
+      </div>
+    </CentralFeedbackProvider>
   );
 }

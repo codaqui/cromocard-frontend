@@ -8,30 +8,32 @@ import type {
 } from './notifications.types';
 
 const NOTIFICATIONS_URL = '/me/notifications';
-const PREFERENCES_URL = '/me/notification-preferences';
-export const MARK_UNREAD_MAX_IDS = 500;
+export const MARK_UNREAD_BATCH_SIZE = 500;
 
-const batchesOf = (ids: readonly string[]) =>
-  Array.from({ length: Math.ceil(ids.length / MARK_UNREAD_MAX_IDS) }, (_, index) =>
-    ids.slice(index * MARK_UNREAD_MAX_IDS, (index + 1) * MARK_UNREAD_MAX_IDS),
+function batchesOf<T>(items: readonly T[], size: number): T[][] {
+  return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
+    items.slice(index * size, (index + 1) * size),
   );
-
-/** O backend aceita até 500 ids por chamada; o "Desfazer" de muitas notificações vai em lotes. */
-async function markAsUnread(ids: readonly string[]): Promise<{ updated: number }> {
-  const results = await Promise.all(
-    batchesOf(ids).map((batch) =>
-      api.post<{ updated: number }>(`${NOTIFICATIONS_URL}/mark-unread`, { ids: batch }),
-    ),
-  );
-  return { updated: results.reduce((total, { updated }) => total + updated, 0) };
 }
+
+async function markAsUnreadInBatches(ids: readonly string[]): Promise<{ updated: number }> {
+  let updated = 0;
+  for (const batch of batchesOf(ids, MARK_UNREAD_BATCH_SIZE)) {
+    const result = await api.post<{ updated: number }>(`${NOTIFICATIONS_URL}/mark-unread`, {
+      ids: batch,
+    });
+    updated += result.updated;
+  }
+  return { updated };
+}
+const PREFERENCES_URL = '/me/notification-preferences';
 
 export const notificationsApi = {
   list: (params: ListNotificationsParams) =>
     api.getWithMeta<Notification[], NotificationsMeta>(NOTIFICATIONS_URL, params),
   markAsRead: (id: string) => api.patch<Notification>(`${NOTIFICATIONS_URL}/${id}/read`, {}),
   markAllAsRead: () => api.post<{ ids: string[] }>(`${NOTIFICATIONS_URL}/read-all`),
-  markAsUnread,
+  markAsUnread: markAsUnreadInBatches,
   clearAll: () => api.delete(NOTIFICATIONS_URL),
   remove: (id: string) => api.delete(`${NOTIFICATIONS_URL}/${id}`),
   getPreferences: () => api.get<NotificationPreferences>(PREFERENCES_URL),

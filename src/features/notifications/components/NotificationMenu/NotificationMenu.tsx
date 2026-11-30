@@ -88,15 +88,25 @@ function MenuList({ id, ...items }: MenuListProps) {
   );
 }
 
-export function NotificationMenu({ isRead, ...actions }: NotificationMenuProps) {
+function useMenuState() {
   const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setIsOpen(false), []);
+  const closeAndFocus = useCallback(() => {
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  }, []);
   const ref = useDismiss(isOpen, close);
-  const menuId = useId();
+  return { isOpen, setIsOpen, triggerRef, closeAndFocus, ref, menuId: useId() };
+}
+
+export function NotificationMenu({ isRead, ...actions }: NotificationMenuProps) {
+  const { isOpen, setIsOpen, triggerRef, closeAndFocus, ref, menuId } = useMenuState();
 
   return (
     <div ref={ref} className={styles.wrapper}>
       <button
+        ref={triggerRef}
         type="button"
         className={styles.trigger}
         aria-label={notificationsTexts.moreActions}
@@ -107,7 +117,7 @@ export function NotificationMenu({ isRead, ...actions }: NotificationMenuProps) 
       >
         <Icon name="moreVert" size={18} />
       </button>
-      {isOpen && <MenuList id={menuId} isRead={isRead} {...actions} close={close} />}
+      {isOpen && <MenuList id={menuId} isRead={isRead} {...actions} close={closeAndFocus} />}
     </div>
   );
 }
