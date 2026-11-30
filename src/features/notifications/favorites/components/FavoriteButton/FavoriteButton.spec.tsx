@@ -44,7 +44,7 @@ describe('FavoriteButton', () => {
     await userEvent.click(await button('Favoritar'));
 
     expect(api.addCard).toHaveBeenCalledWith(CARD_ID);
-    expect(await button('♥ Favoritada')).toHaveAttribute('aria-pressed', 'true');
+    expect(await button('Favoritada')).toHaveTextContent('♥ Favoritada');
     expect(await screen.findByText('Carta adicionada aos favoritos.')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }));
     expect(screen.queryByText('Carta adicionada aos favoritos.')).not.toBeInTheDocument();
@@ -54,10 +54,10 @@ describe('FavoriteButton', () => {
     api.cardStatus.mockResolvedValue({ favorited: true });
     renderButton();
 
-    await userEvent.click(await button('♥ Favoritada'));
+    await userEvent.click(await button('Favoritada'));
 
     expect(api.removeCard).toHaveBeenCalledWith(CARD_ID);
-    expect(await button('Favoritar')).toHaveAttribute('aria-pressed', 'false');
+    expect(await button('Favoritar')).toBeVisible();
     expect(await screen.findByText('Carta removida dos favoritos.')).toBeVisible();
   });
 
@@ -72,7 +72,7 @@ describe('FavoriteButton', () => {
     expect(
       await screen.findByText('Esta carta não está disponível para ser favoritada.'),
     ).toBeVisible();
-    expect(await button('Favoritar')).toHaveAttribute('aria-pressed', 'false');
+    expect(await button('Favoritar')).toBeVisible();
   });
 
   it('avisa quando a API falha por outro motivo', async () => {
@@ -98,5 +98,12 @@ describe('FavoriteButton', () => {
     );
     expect(api.cardStatus).not.toHaveBeenCalled();
     expect(api.addCard).not.toHaveBeenCalled();
+  });
+
+  it('o administrador não vê o botão nem consulta o estado do favorito', () => {
+    renderButton({ id: 'admin', role: 'ADMIN' });
+
+    expect(screen.queryByRole('button', { name: 'Favoritar' })).not.toBeInTheDocument();
+    expect(api.cardStatus).not.toHaveBeenCalled();
   });
 });

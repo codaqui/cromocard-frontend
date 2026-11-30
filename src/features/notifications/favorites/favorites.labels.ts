@@ -1,6 +1,6 @@
 export const favoritesTexts = {
   favorite: 'Favoritar',
-  favorited: '♥ Favoritada',
+  favorited: 'Favoritada',
   added: 'Carta adicionada aos favoritos.',
   removed: 'Carta removida dos favoritos.',
   unavailable: 'Esta carta não está disponível para ser favoritada.',
@@ -15,7 +15,7 @@ export const favoritesTexts = {
   removeFrom: (name: string) => `Remover ${name} dos favoritos`,
   empty: 'Você ainda não favoritou nenhuma carta.',
   explore: 'Explorar o Marketplace',
-  noMatch: 'Nenhuma carta favoritada corresponde à busca.',
+  noMatch: 'Nenhuma carta favoritada encontrada.',
   loading: 'Carregando seus favoritos…',
   loadError: 'Não foi possível carregar seus favoritos.',
   subtitle: (album: string | undefined, number: string | null) =>

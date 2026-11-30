@@ -176,7 +176,21 @@ describe('ListingDetailPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Favoritar' }));
 
     expect(api.put).toHaveBeenCalledWith(`/me/favorites/cards/${messiListing.card.id}`, {});
-    expect(await screen.findByRole('button', { name: '♥ Favoritada' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Favoritada' })).toBeVisible();
+    expect(await screen.findByText('Carta adicionada aos favoritos.')).toBeVisible();
+  });
+
+  it('CA11 (CCD056): o visitante que favorita no anúncio vê "Entre para continuar" e volta ao anúncio', async () => {
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Favoritar' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Entre para continuar' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Entrar com e-mail e senha' })).toHaveAttribute(
+      'href',
+      expect.stringContaining(encodeURIComponent(`/anuncios/${LISTING_ID}`)),
+    );
+    expect(api.put).not.toHaveBeenCalled();
   });
 
   it('CA8: anúncio excluído ou de vendedor inativo mostra "Anúncio não encontrado"', async () => {
