@@ -141,6 +141,17 @@ describe('AdminOrdersPage (CCD111)', () => {
     expect(screen.getAllByRole('row')).toHaveLength(2);
   });
 
+  it('R6: a busca aceita até 100 caracteres, o limite da API', async () => {
+    renderPage();
+    const search = screen.getByRole('searchbox', {
+      name: 'Buscar por pedido, comprador ou vendedor',
+    });
+
+    await userEvent.type(search, 'a'.repeat(105));
+
+    expect(search).toHaveValue('a'.repeat(100));
+  });
+
   it('CA20: o período muda a lista e as abas, e os totais continuam os mesmos', async () => {
     renderPage();
     await screen.findByRole('row', { name: /#PED-10482/ });

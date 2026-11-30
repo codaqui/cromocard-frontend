@@ -4,6 +4,8 @@ import { TextField } from '@/components/TextField/TextField';
 
 import { adminOrderPeriods, adminOrdersTexts as texts } from '../../admin-orders.labels';
 import type { AdminOrderPeriod } from '../../admin-orders.types';
+
+const SEARCH_MAX_LENGTH = 100;
 import styles from './OrdersFilters.module.css';
 
 interface PeriodSelectProps {
@@ -56,6 +58,7 @@ export function OrdersFilters({
           placeholder={texts.searchLabel}
           icon="search"
           type="search"
+          maxLength={SEARCH_MAX_LENGTH}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
         />
