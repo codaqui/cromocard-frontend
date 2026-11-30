@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { paths } from '@/routes/paths';
@@ -23,5 +24,15 @@ describe('catalogRoutes', () => {
     const loaded = await lazy?.();
 
     expect(loaded?.Component.name).toBe('CardProfilePage');
+  });
+
+  it('deixa a página pública do álbum em construção até a CCD002', async () => {
+    const route = catalogRoutes.find(({ path }) => path === paths.catalogAlbum);
+    const lazy = route?.lazy as (() => Promise<{ element: ReactElement }>) | undefined;
+
+    const loaded = await lazy?.();
+
+    expect(paths.catalogAlbum).toBe('/catalogo/albuns/:id');
+    expect(loaded?.element.props).toEqual({ title: 'Álbum', story: 'CCD002' });
   });
 });

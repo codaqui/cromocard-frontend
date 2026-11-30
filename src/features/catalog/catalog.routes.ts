@@ -24,6 +24,7 @@ export const catalogRoutes: RouteObject[] = [
   },
   underConstructionRoute({ path: paths.highlights, title: 'Destaques', story: 'CCD001' }),
   underConstructionRoute({ path: paths.search, title: 'Pesquisar', story: 'CCD002' }),
+  underConstructionRoute({ path: paths.catalogAlbum, title: 'Álbum', story: 'CCD002' }),
   underConstructionRoute({ path: paths.categories, title: 'Categorias', story: 'CCD027' }),
 ];
 
