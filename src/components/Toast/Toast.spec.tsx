@@ -1,8 +1,8 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Toast } from './Toast';
+import { ACTION_DURATION_MS, Toast } from './Toast';
 
 describe('Toast', () => {
   afterEach(() => {
@@ -100,5 +100,64 @@ describe('Toast', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('Salvo');
     expect(container.querySelector('svg')).not.toBeInTheDocument();
+  });
+
+  it('com uma ação, mostra o botão dela no lugar de fechar, com o ícone do tom', async () => {
+    const onClick = vi.fn();
+    const { container } = render(
+      <Toast
+        message="5 notificações marcadas como lidas"
+        action={{ label: 'Desfazer', onClick }}
+        placement="top"
+        onDismiss={vi.fn()}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: 'Fechar aviso' })).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Desfazer' })).toHaveAccessibleDescription(
+      '5 notificações marcadas como lidas',
+    );
+  });
+
+  it('com uma ação, o aviso dura mais e para de contar enquanto o mouse ou o foco estão nele', async () => {
+    vi.useFakeTimers();
+    const onDismiss = vi.fn();
+    render(
+      <Toast
+        message="3 notificações marcadas como lidas"
+        action={{ label: 'Desfazer', onClick: vi.fn() }}
+        onDismiss={onDismiss}
+      />,
+    );
+    const region = screen.getByRole('status');
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6000);
+    });
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    fireEvent.mouseEnter(region);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20_000);
+    });
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    fireEvent.mouseLeave(region);
+    fireEvent.focus(region);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20_000);
+    });
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    fireEvent.blur(region);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ACTION_DURATION_MS);
+    });
+    expect(onDismiss).toHaveBeenCalledOnce();
+    vi.useRealTimers();
   });
 });

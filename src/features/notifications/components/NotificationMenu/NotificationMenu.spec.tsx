@@ -8,7 +8,12 @@ import { NotificationMenu } from './NotificationMenu';
 
 function renderMenu() {
   renderWithProviders({
-    routes: [{ path: '*', element: <NotificationMenu isRead={false} onMarkAsRead={vi.fn()} /> }],
+    routes: [
+      {
+        path: '*',
+        element: <NotificationMenu isRead={false} onMarkAsRead={vi.fn()} onRemove={vi.fn()} />,
+      },
+    ],
     initialPath: '/notificacoes',
   });
 }
@@ -23,6 +28,8 @@ describe('NotificationMenu', () => {
     expect(screen.getByRole('menuitem', { name: 'Marcar como lida' })).toHaveFocus();
     await userEvent.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: 'Configurar este tipo de alerta' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'Excluir notificação' })).toHaveFocus();
     await userEvent.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: 'Marcar como lida' })).toHaveFocus();
 

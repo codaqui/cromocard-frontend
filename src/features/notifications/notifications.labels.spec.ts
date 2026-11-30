@@ -19,6 +19,13 @@ describe('typeLabelOf', () => {
   });
 });
 
+describe('notificationsTexts.markedAsRead', () => {
+  it('CA4: diz quantas foram marcadas, no singular e no plural', () => {
+    expect(notificationsTexts.markedAsRead(1)).toBe('1 notificação marcada como lida');
+    expect(notificationsTexts.markedAsRead(5)).toBe('5 notificações marcadas como lidas');
+  });
+});
+
 describe('contagens no singular e no plural', () => {
   it('uma notificação fica no singular', () => {
     expect(notificationsTexts.unread(1)).toBe('1 Não Lida');
@@ -30,5 +37,13 @@ describe('contagens no singular e no plural', () => {
     expect(notificationsTexts.unread(0)).toBe('0 Não Lidas');
     expect(notificationsTexts.bellNew(3)).toBe('3 novas');
     expect(notificationsTexts.bellLabel(3)).toBe('Notificações, 3 não lidas');
+  });
+});
+
+describe('notificationsTexts.saved', () => {
+  it('CA12 (CCD056): mostra o total de itens salvos, no singular e no plural', () => {
+    expect(notificationsTexts.saved(1)).toBe('1 Item Salvo');
+    expect(notificationsTexts.saved(28)).toBe('28 Itens Salvos');
+    expect(notificationsTexts.saved()).toBe('Itens Salvos');
   });
 });
