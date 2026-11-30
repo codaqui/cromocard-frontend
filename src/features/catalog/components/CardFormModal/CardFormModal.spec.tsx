@@ -569,6 +569,38 @@ describe('CardFormModal', () => {
     expect(catalogApi.publishCard).not.toHaveBeenCalled();
   });
 
+  it('CCD106 CA4: o 400 da publicação marca o campo que a API devolve e mantém o rascunho', async () => {
+    vi.mocked(catalogApi.publishCard).mockRejectedValue(
+      new ApiError({
+        status: 400,
+        code: 'VALIDATION_ERROR',
+        message: 'Dados inválidos',
+        details: [{ field: 'rarityId', message: 'Selecione a raridade.' }],
+      }),
+    );
+    renderModal({ ...card, status: 'DRAFT' });
+    await saveAndConfirm();
+
+    expect(await screen.findByText('Selecione a raridade.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Raridade *')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('dialog', { name: 'Editar rascunho' })).toBeInTheDocument();
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('CCD106 CA13: a publicação que falha não grava as alterações do formulário à parte', async () => {
+    vi.mocked(catalogApi.publishCard).mockRejectedValue(
+      new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'Erro interno do servidor' }),
+    );
+    renderModal({ ...card, status: 'DRAFT', rarityId: null, rarity: null });
+    await chooseOption('Raridade *', rarity.name);
+    await saveAndConfirm();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Erro interno do servidor');
+    expect(catalogApi.publishCard).toHaveBeenCalledTimes(1);
+    expect(catalogApi.updateCard).not.toHaveBeenCalled();
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
   it('CCD106 CA5: sem verso enviado, mostra o verso padrão da franquia', async () => {
     renderModal();
     await chooseOption('Franquia *', cardCategory.name);
