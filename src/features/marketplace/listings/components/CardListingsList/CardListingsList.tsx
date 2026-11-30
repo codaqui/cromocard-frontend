@@ -10,7 +10,8 @@ import { listingDetailPathFor } from '@/routes/paths';
 import { EMPTY_VALUE } from '@/utils/emptyValue';
 import { formatReais } from '@/utils/formatReais';
 
-import { initialsOf } from '../../listings.format';
+import { UserIdentity } from '@/components/UserIdentity/UserIdentity';
+import { locationOf } from '../../listing-detail.format';
 import { useCardListings } from '../../listings.queries';
 import type { CardOption, ListingSummary } from '../../listings.types';
 import { CreateListingTrigger } from '../CreateListingTrigger/CreateListingTrigger';
@@ -56,21 +57,7 @@ const HEADINGS = {
 type Heading = (typeof HEADINGS)[keyof typeof HEADINGS];
 
 function SellerCell({ seller }: { seller: ListingSummary['seller'] }) {
-  return (
-    <span className={styles.seller}>
-      <span className={styles.avatar} aria-hidden="true">
-        {initialsOf(seller.username)}
-      </span>
-      <span className={styles.identity}>
-        <span className={styles.username}>{seller.username ?? EMPTY_VALUE}</span>
-        {seller.location && (
-          <span
-            className={styles.location}
-          >{`${seller.location.city} - ${seller.location.state}`}</span>
-        )}
-      </span>
-    </span>
-  );
+  return <UserIdentity name={seller.username} detail={locationOf(seller.location)} />;
 }
 
 function ConditionCell({ condition }: { condition: ListingSummary['condition'] }) {

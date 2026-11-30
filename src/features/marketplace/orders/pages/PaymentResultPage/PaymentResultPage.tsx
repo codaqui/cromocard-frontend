@@ -5,8 +5,9 @@ import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { listingActionPathFor, listingDetailPathFor, orderPathFor, paths } from '@/routes/paths';
 import { cn } from '@/utils/cn';
+import { formatReaisWithCents } from '@/utils/formatReais';
 
-import { formatMoney, orderCodeOf } from '../../checkout.format';
+import { orderCodeOf } from '../../checkout.format';
 import { paymentResultTexts as texts } from '../../checkout.labels';
 import type { OrderResult } from '../../checkout.types';
 import { usePaymentResult } from '../../hooks/usePaymentResult';
@@ -23,7 +24,7 @@ function Confirmed({ order }: { order: OrderResult }) {
       </h1>
       <p
         className={cn(styles.summary, styles.confirmedSummary)}
-      >{`Pedido ${orderCodeOf(order.code)} • ${order.cardName} • ${formatMoney(order.totalAmount)}`}</p>
+      >{`Pedido ${orderCodeOf(order.code)} • ${order.cardName} • ${formatReaisWithCents(order.totalAmount)}`}</p>
       <p className={styles.text}>{texts.confirmedText}</p>
       <div className={styles.actions}>
         <ButtonLink to={orderPathFor(paths.orderDetail, order.id)}>{texts.viewOrder}</ButtonLink>

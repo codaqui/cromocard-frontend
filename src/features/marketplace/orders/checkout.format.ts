@@ -1,16 +1,9 @@
-import type { SellerLocation } from '../listings/listing-detail.types';
 import type { Address, ShippingOption } from './checkout.types';
 
-export { initialsOf } from '../listings/listings.format';
+export { locationOf } from '../seller.format';
 
 const CODE_DIGITS = 5;
 const CENTS = 100;
-
-const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-
-export function formatMoney(amount: string | number): string {
-  return money.format(Number(amount));
-}
 
 export function totalOf(price: string, shipping: string | null): string {
   const cents = Math.round(Number(price) * CENTS) + Math.round(Number(shipping ?? 0) * CENTS);
@@ -35,10 +28,6 @@ export function addressLineOf(address: Address): string {
     .filter(Boolean)
     .join(' - ');
   return `${street}, ${address.city} - ${address.state} • CEP ${address.zipCode}`;
-}
-
-export function locationOf(location: SellerLocation | null): string | null {
-  return location ? `${location.city} - ${location.state}` : null;
 }
 
 export function maskCpfInput(value: string): string {
