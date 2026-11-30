@@ -19,22 +19,21 @@ describe('useCardProfileActions', () => {
     document.body.innerHTML = '';
   });
 
-  it('CA4 e CA5: o visitante abre o modal de login ao favoritar ou adicionar', () => {
+  it('CA4 e CA5: o visitante abre o modal de login ao adicionar à coleção', () => {
     const { result } = renderActions(null);
 
-    act(() => result.current.onFavorite());
-    expect(result.current.loginOpen).toBe(true);
-    act(() => result.current.closeLogin());
     act(() => result.current.onAddToCollection());
 
     expect(result.current.loginOpen).toBe(true);
     expect(result.current.notice).toBeNull();
+    act(() => result.current.closeLogin());
+    expect(result.current.loginOpen).toBe(false);
   });
 
   it('CA6: o cliente logado vê o aviso de em breve e pode fechá-lo', () => {
     const { result } = renderActions({ id: 'u1', role: 'CUSTOMER' });
 
-    act(() => result.current.onFavorite());
+    act(() => result.current.onAddToCollection());
     expect(result.current.loginOpen).toBe(false);
     expect(result.current.notice).toBe(COMING_SOON_MESSAGE);
     act(() => result.current.dismissNotice());

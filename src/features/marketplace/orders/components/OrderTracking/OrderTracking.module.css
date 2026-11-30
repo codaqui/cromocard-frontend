@@ -1,0 +1,31 @@
+.link {
+  align-self: flex-start;
+  margin-top: var(--space-2);
+  color: var(--color-eyebrow);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.canceled {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.canceledTitle {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
