@@ -21,7 +21,8 @@ export const CARD_LISTINGS_SECTION_ID = 'anuncios';
 
 interface CardListingsListProps {
   cardId: string;
-  count: number;
+  /** Total do perfil da carta; sem ele, a lista espera o total da API. */
+  count?: number;
   listingCard: CardOption | null;
   excludeListingId?: string;
 }
@@ -43,12 +44,12 @@ function SellThisCard({ card }: { card: CardOption }) {
 
 const HEADINGS = {
   card: {
-    title: (count: number) => `Anúncios disponíveis (${count})`,
+    title: 'Anúncios disponíveis',
     subtitle: 'Pagamento retido pela CromoCard até você receber a carta',
     empty: 'Ainda não há anúncios ativos para esta carta.',
   },
   listing: {
-    title: (count: number) => `Outros anúncios desta carta (${count})`,
+    title: 'Outros anúncios desta carta',
     subtitle: 'Compare com os outros vendedores',
     empty: 'Não há outros anúncios desta carta.',
   },
@@ -118,11 +119,13 @@ function SortSelect() {
   );
 }
 
-function ListingsHeader({ count, heading }: { count: number; heading: Heading }) {
+function ListingsHeader({ count, heading }: { count: number | undefined; heading: Heading }) {
   return (
     <header className={styles.header}>
       <div>
-        <h2 className={styles.title}>{heading.title(count)}</h2>
+        <h2 className={styles.title}>
+          {count === undefined ? heading.title : `${heading.title} (${count})`}
+        </h2>
         <p className={styles.subtitle}>{heading.subtitle}</p>
       </div>
       <SortSelect />
@@ -186,9 +189,9 @@ function ListingsTable({ cardId, excludeListingId }: ListingsQuery) {
 
 function useTotalFromListOrProfile(
   cardId: string,
-  profileCount: number,
+  profileCount: number | undefined,
   excludeListingId?: string,
-): number {
+): number | undefined {
   const { data } = useCardListings(cardId, excludeListingId);
   return data?.pages[0]?.meta.total ?? profileCount;
 }

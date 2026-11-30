@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { EmptyState } from '@/components/EmptyState/EmptyState';
+import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
+import { toApiError } from '@/lib/api-error';
 import { listingDetailPathFor } from '@/routes/paths';
 
 import { checkoutTexts as texts } from '../../checkout.labels';
-import type { Address, Checkout } from '../../checkout.types';
+import { useCreateAddress } from '../../checkout.queries';
+import type { Checkout, NewAddress } from '../../checkout.types';
 import { AddressFormModal } from '../../components/AddressFormModal/AddressFormModal';
 import { AddressSelector } from '../../components/AddressSelector/AddressSelector';
 import { BuyerCpfField } from '../../components/BuyerCpfField/BuyerCpfField';
@@ -17,6 +20,14 @@ import { useCheckoutPage } from '../../hooks/useCheckoutPage';
 import styles from './CheckoutPage.module.css';
 
 type CheckoutState = ReturnType<typeof useCheckoutPage>;
+
+const UNAVAILABLE_CODES: ReadonlySet<string> = new Set(['LISTING_UNAVAILABLE', 'OWN_LISTING']);
+
+/** Anúncio esgotado, pausado, do próprio comprador ou que não existe; o resto é erro de carga. */
+function isUnavailable(error: unknown): boolean {
+  const apiError = toApiError(error);
+  return apiError.status === 404 || UNAVAILABLE_CODES.has(apiError.code);
+}
 
 function CheckoutHeader() {
   return (
@@ -30,7 +41,7 @@ function CheckoutHeader() {
 
 function Unavailable({ listingId }: { listingId: string }) {
   return (
-    <EmptyState title={texts.unavailable} message={texts.chooseAddress}>
+    <EmptyState title={texts.unavailable} message={texts.unavailableHint}>
       <Link to={listingDetailPathFor(listingId)}>{texts.backToListing}</Link>
     </EmptyState>
   );
@@ -88,17 +99,32 @@ function CpfBlock({ state }: { state: CheckoutState }) {
   );
 }
 
-function useAddressModal(state: CheckoutState) {
+function useAddressModal(listingId: string, onCreated: (addressId: string) => void) {
   const [open, setOpen] = useState(false);
-  const onCreated = (address: Address) => {
+  const creation = useCreateAddress(listingId);
+  const close = () => {
     setOpen(false);
-    state.selection.selectAddress(address.id);
+    creation.reset();
   };
-  return { open, show: () => setOpen(true), close: () => setOpen(false), onCreated };
+  const submit = (address: NewAddress) =>
+    creation.mutate(address, {
+      onSuccess: (created) => {
+        close();
+        onCreated(created.id);
+      },
+    });
+  return {
+    open,
+    show: () => setOpen(true),
+    close,
+    submit,
+    isSubmitting: creation.isPending,
+    apiError: creation.error,
+  };
 }
 
 function CheckoutForm({ checkout, state }: { checkout: Checkout; state: CheckoutState }) {
-  const modal = useAddressModal(state);
+  const modal = useAddressModal(checkout.listing.id, state.selection.selectAddress);
   return (
     <div className={styles.form}>
       <AddressBlock checkout={checkout} state={state} onAdd={modal.show} />
@@ -106,9 +132,10 @@ function CheckoutForm({ checkout, state }: { checkout: Checkout; state: Checkout
       <ShippingBlock checkout={checkout} state={state} />
       <AddressFormModal
         open={modal.open}
-        listingId={checkout.listing.id}
         onClose={modal.close}
-        onCreated={modal.onCreated}
+        onSubmit={modal.submit}
+        isSubmitting={modal.isSubmitting}
+        apiError={modal.apiError}
       />
     </div>
   );
@@ -138,9 +165,10 @@ function CheckoutContent({ checkout, state }: { checkout: Checkout; state: Check
 export function CheckoutPage() {
   const { id = '' } = useParams();
   const state = useCheckoutPage(id);
-  const { data, isPending } = state.checkoutQuery;
+  const { data, isPending, error } = state.checkoutQuery;
 
-  if (isPending) return <LoadingState message="Carregando checkout…" />;
-  if (!data) return <Unavailable listingId={id} />;
-  return <CheckoutContent checkout={data} state={state} />;
+  if (isPending) return <LoadingState message={texts.loading} />;
+  if (data) return <CheckoutContent checkout={data} state={state} />;
+  if (isUnavailable(error)) return <Unavailable listingId={id} />;
+  return <ErrorState message={texts.loadError} />;
 }

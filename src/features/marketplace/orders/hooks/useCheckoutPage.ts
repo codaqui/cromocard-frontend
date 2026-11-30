@@ -51,6 +51,8 @@ export function useCheckoutPage(listingId: string) {
   return { checkoutQuery, selection, quotes, cpf, shipping, pay, placement };
 }
 
+const CPF_TAKEN = 'CPF_TAKEN';
+
 function usePlaceOrderFlow(listingId: string, setCpfError: (message: string | null) => void) {
   const navigate = useNavigate();
   const mutation = usePlaceOrder();
@@ -58,6 +60,7 @@ function usePlaceOrderFlow(listingId: string, setCpfError: (message: string | nu
 
   const onFailure = (failure: unknown) => {
     const apiError = toApiError(failure);
+    if (apiError.code === CPF_TAKEN) return setCpfError(checkoutTexts.cpfTaken);
     const cpfDetail = apiError.details?.find(({ field }) => field === 'cpf');
     if (cpfDetail) return setCpfError(cpfDetail.message);
     if (apiError.code === 'LISTING_UNAVAILABLE') {

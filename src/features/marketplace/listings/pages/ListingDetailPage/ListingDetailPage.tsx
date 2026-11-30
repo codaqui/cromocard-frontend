@@ -83,12 +83,7 @@ function ListingDetailContent({ listing }: { listing: ListingDetail }) {
         <CardGallery name={listing.card.name} images={galleryOf(listing)} />
         <ListingDetails listing={listing} actions={actions} />
       </div>
-      <CardListingsList
-        cardId={listing.card.id}
-        count={0}
-        listingCard={null}
-        excludeListingId={listing.id}
-      />
+      <CardListingsList cardId={listing.card.id} listingCard={null} excludeListingId={listing.id} />
       <LoginRequiredDialog open={actions.loginOpen} onClose={actions.closeLogin} />
       <CheckoutNotice />
     </article>
