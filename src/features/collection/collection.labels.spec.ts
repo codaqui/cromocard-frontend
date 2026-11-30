@@ -5,6 +5,7 @@ import {
   collectionLabels,
   priceLabelOf,
   statusLabelOf,
+  statusTones,
   tabLabelOf,
 } from './collection.labels';
 
@@ -17,6 +18,12 @@ describe('statusLabelOf', () => {
       statusLabelOf({ status: 'MISSING', quantity: 0 }),
       statusLabelOf({ status: 'DUPLICATE', quantity: 2 }),
     ]).toEqual(['Possuo', 'Faltante', 'Repetida (x2)']);
+  });
+});
+
+describe('statusTones', () => {
+  it('R11: possuo verde, faltante âmbar e repetida azul, como no frame 1122-17812', () => {
+    expect(statusTones).toEqual({ OWNED: 'success', MISSING: 'warning', DUPLICATE: 'info' });
   });
 });
 
