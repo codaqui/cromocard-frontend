@@ -1,4 +1,4 @@
-import type { SellerLocation } from '../listings/listing-detail.types';
+import type { SellerSummary } from '../seller.types';
 
 export interface Address {
   id: string;
@@ -24,7 +24,7 @@ export interface CheckoutListing {
     albumTitle: string | null;
   };
   condition: { name: string } | null;
-  seller: { id: string; username: string | null; location: SellerLocation | null };
+  seller: SellerSummary;
 }
 
 export interface Checkout {
