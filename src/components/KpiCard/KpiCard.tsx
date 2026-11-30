@@ -24,6 +24,21 @@ interface KpiCardProps {
   highlighted?: boolean;
 }
 
+interface KpiValueProps {
+  value: ReactNode;
+  unit?: string;
+  highlighted: boolean;
+}
+
+function KpiValue({ value, unit, highlighted }: KpiValueProps) {
+  return (
+    <p className={cn(styles.value, highlighted && styles.highlighted)}>
+      {value}
+      {unit && <span className={styles.unit}> {unit}</span>}
+    </p>
+  );
+}
+
 export function KpiCard({
   label,
   value,
@@ -44,10 +59,7 @@ export function KpiCard({
         </h2>
         {trend && <Badge tone={trend.tone ?? 'success'}>{trend.label}</Badge>}
       </header>
-      <p className={cn(styles.value, highlighted && styles.highlighted)}>
-        {value}
-        {unit && <span className={styles.unit}> {unit}</span>}
-      </p>
+      <KpiValue value={value} unit={unit} highlighted={highlighted} />
       {hint && <p className={cn(styles.hint, styles[hintTone])}>{hint}</p>}
     </section>
   );

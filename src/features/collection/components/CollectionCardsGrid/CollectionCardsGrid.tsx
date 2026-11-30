@@ -21,7 +21,9 @@ import { CollectionCardTile } from '../CollectionCardTile/CollectionCardTile';
 import styles from './CollectionCardsGrid.module.css';
 
 const EMPTY_COUNTS: CardStatusCounts = { all: 0, owned: 0, missing: 0, duplicateCards: 0 };
-const SORT_OPTIONS = [{ value: 'value_desc', label: collectionLabels.sortByValue }];
+const SORT_BY_VALUE = 'value_desc';
+const SORT_OPTIONS = [{ value: SORT_BY_VALUE, label: collectionLabels.sortByValue }];
+const SEARCH_MAX_LENGTH = 160;
 
 interface CardsListProps {
   cards: CollectionCardItem[];
@@ -47,11 +49,12 @@ function GridToolbar({ search, onSearch }: { search: string; onSearch: (term: st
         hideLabel
         icon="search"
         type="search"
+        maxLength={SEARCH_MAX_LENGTH}
         placeholder={collectionLabels.searchPlaceholder}
         value={search}
         onChange={(event) => onSearch(event.target.value)}
       />
-      <Select label="Ordenar" hideLabel options={SORT_OPTIONS} defaultValue="value_desc" />
+      <Select label="Ordenar" hideLabel options={SORT_OPTIONS} defaultValue={SORT_BY_VALUE} />
     </div>
   );
 }
