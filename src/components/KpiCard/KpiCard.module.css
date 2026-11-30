@@ -40,3 +40,37 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
+
+.highlighted {
+  color: var(--color-highlight);
+}
+
+.positive {
+  color: var(--color-positive);
+}
+
+.inset {
+  gap: var(--space-1);
+  min-width: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  box-shadow: none;
+}
+
+.inset .label {
+  font-size: var(--font-size-chip);
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--color-text-muted);
+}
+
+.inset .value {
+  font-size: var(--font-size-heading);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+}
+
+.inset .hint {
+  font-size: var(--font-size-hint);
+}
