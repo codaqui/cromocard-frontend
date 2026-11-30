@@ -1,8 +1,6 @@
-import { Link } from 'react-router';
-
 import { Badge } from '@/components/Badge/Badge';
+import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
 import { cardListingsPathFor, cardProfilePathFor } from '@/routes/paths';
-import { cn } from '@/utils/cn';
 
 import { formatPrice } from '../../collection.format';
 import { priceLabelOf, statusLabelOf, statusTones } from '../../collection.labels';
@@ -53,9 +51,14 @@ export function CollectionCardTile({ card, canAnnounce }: CollectionCardTileProp
       </Badge>
       <p className={styles.priceLabel}>{priceLabelOf(card)}</p>
       <p className={styles.price}>{priceOf(card)}</p>
-      <Link to={action.to} className={cn(styles.action, action.primary && styles.primary)}>
+      <ButtonLink
+        to={action.to}
+        variant={action.primary ? 'primary' : 'secondary'}
+        size="sm"
+        className={styles.action}
+      >
         {action.label}
-      </Link>
+      </ButtonLink>
     </article>
   );
 }
