@@ -3,6 +3,7 @@ import type { UserRole } from '@/types/authenticated-user';
 export const paths = {
   home: '/',
   dashboard: '/inicio',
+  collectionShare: '/colecao/compartilhar',
   login: '/login',
   googleLogin: '/login/google',
   register: '/cadastro',

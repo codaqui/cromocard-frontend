@@ -11,6 +11,11 @@ export const collectionRoutes: RouteObject[] = [
       return { Component: CollectionHomePage };
     },
   },
+  underConstructionRoute({
+    path: paths.collectionShare,
+    title: 'Compartilhar coleção',
+    story: 'CCD012',
+  }),
   underConstructionRoute({ path: paths.albums, title: 'Álbuns', story: 'CCD008' }),
   underConstructionRoute({
     path: paths.cardRequest,
