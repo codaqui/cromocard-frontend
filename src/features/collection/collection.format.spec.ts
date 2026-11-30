@@ -14,8 +14,11 @@ describe('formatPrice', () => {
     expect(normalizeSpaces(formatPrice('34250.00'))).toBe('R$ 34.250');
   });
 
-  it('mantém os centavos quando existem', () => {
-    expect(normalizeSpaces(formatPrice('12.50'))).toBe('R$ 12,5');
+  it('R7: com centavos, mostra sempre as duas casas', () => {
+    expect([formatPrice('12.50'), formatPrice('1234.05')].map(normalizeSpaces)).toEqual([
+      'R$ 12,50',
+      'R$ 1.234,05',
+    ]);
   });
 
   it('sem preço mostra o traço', () => {

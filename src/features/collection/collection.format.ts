@@ -1,11 +1,16 @@
 import { EMPTY_VALUE } from './collection.labels';
 
-const priceFormatter = new Intl.NumberFormat('pt-BR', {
+const wholePriceFormatter = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
+  maximumFractionDigits: 0,
 });
+
+const centsPriceFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+function priceFormatterOf(value: number): Intl.NumberFormat {
+  return Number.isInteger(value) ? wholePriceFormatter : centsPriceFormatter;
+}
 
 const percentFormatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 
@@ -17,7 +22,9 @@ const variationFormatter = new Intl.NumberFormat('pt-BR', {
 const monthFormatter = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' });
 
 export function formatPrice(amount: string | null): string {
-  return amount === null ? EMPTY_VALUE : priceFormatter.format(Number(amount));
+  if (amount === null) return EMPTY_VALUE;
+  const value = Number(amount);
+  return priceFormatterOf(value).format(value);
 }
 
 export function formatPercent(value: number): string {
