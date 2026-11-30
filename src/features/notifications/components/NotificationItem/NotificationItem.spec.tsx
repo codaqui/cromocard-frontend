@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { aNotification } from '../../notifications.fixtures';
 import type { Notification } from '../../notifications.types';
@@ -10,15 +10,30 @@ import { NotificationItem } from './NotificationItem';
 function renderItem(notification: Notification) {
   const onOpen = vi.fn();
   const onMarkAsRead = vi.fn();
+  const onRemove = vi.fn();
   render(
     <MemoryRouter>
-      <NotificationItem notification={notification} onOpen={onOpen} onMarkAsRead={onMarkAsRead} />
+      <NotificationItem
+        notification={notification}
+        onOpen={onOpen}
+        onMarkAsRead={onMarkAsRead}
+        onRemove={onRemove}
+      />
     </MemoryRouter>,
   );
-  return { onOpen, onMarkAsRead };
+  return { onOpen, onMarkAsRead, onRemove };
 }
 
 describe('NotificationItem', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-29T15:00:00'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('mostra o rótulo do tipo, o tempo, o título, a mensagem e o destaque de não lida', () => {
     renderItem(aNotification());
 
@@ -85,6 +100,17 @@ describe('NotificationItem', () => {
     expect(screen.queryByRole('img', { name: 'Não lida' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Marcar como lida' })).toBeDisabled();
     expect(screen.queryByRole('menuitem', { name: 'Marcar como lida' })).not.toBeInTheDocument();
+  });
+
+  it('CCD054 CA11: "Excluir notificação" no menu ⋮ exclui a notificação e fecha o menu', async () => {
+    const notification = aNotification({ isRead: true });
+    const { onRemove } = renderItem(notification);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mais ações' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Excluir notificação' }));
+
+    expect(onRemove).toHaveBeenCalledWith(notification);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
   it('o menu fecha com Esc', async () => {

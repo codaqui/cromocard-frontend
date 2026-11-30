@@ -30,7 +30,7 @@ const messi: CardProfile = {
   market: { averagePrice: '2100.00', lowestListingPrice: '1750.00', activeListingsCount: 4 },
 };
 
-vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), getPage: vi.fn() } }));
+vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), getPage: vi.fn(), put: vi.fn() } }));
 
 const listingOf = (id: string, price: string, username: string): ListingSummary => ({
   id,
@@ -149,11 +149,22 @@ describe('CardProfilePage', () => {
   it('CA6: o cliente logado não vê o aviso e não abre o modal', async () => {
     renderPage(customer);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Favoritar' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Adicionar à coleção' }));
 
     expect(screen.queryByText(GUEST_NOTICE)).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Entre para continuar' })).not.toBeInTheDocument();
     expect(screen.getByText('Disponível em breve.')).toBeVisible();
+  });
+
+  it('CA1 (CCD056): o cliente logado favorita a carta pelo perfil', async () => {
+    vi.mocked(api).put.mockResolvedValue({ favorited: true });
+    renderPage(customer);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Favoritar' }));
+
+    expect(vi.mocked(api).put.mock.calls).toContainEqual([`/me/favorites/cards/${messi.id}`, {}]);
+    expect(await screen.findByRole('button', { name: 'Favoritada' })).toBeVisible();
+    expect(await screen.findByText('Carta adicionada aos favoritos.')).toBeVisible();
   });
 
   it('CA3: Ver anúncio abre o detalhe daquele anúncio', async () => {

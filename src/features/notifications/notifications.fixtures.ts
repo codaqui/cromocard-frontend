@@ -2,8 +2,8 @@ import type { Notification, NotificationCounts, NotificationsPage } from './noti
 
 const MINUTE_IN_MS = 60 * 1000;
 
-export const minutesAgo = (minutes: number) =>
-  new Date(Date.now() - minutes * MINUTE_IN_MS).toISOString();
+export const minutesAgo = (minutes: number, now = new Date()) =>
+  new Date(now.getTime() - minutes * MINUTE_IN_MS).toISOString();
 
 export const aNotification = (overrides: Partial<Notification> = {}): Notification => ({
   id: 'n-1',

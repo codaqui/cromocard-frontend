@@ -89,9 +89,9 @@
 .action {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-4);
-  max-width: 11rem;
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-3);
+  max-width: 9.5rem;
+  padding: var(--space-3);
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--color-surface-raised);
@@ -123,7 +123,7 @@
   }
 
   .action {
-    flex: 1 1 0;
+    flex: 1 1 7.5rem;
     gap: var(--space-2);
     max-width: none;
     min-width: 0;
