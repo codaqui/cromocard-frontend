@@ -17,7 +17,6 @@ import { RedirectIfAuthenticated } from '@/routes/guards/RedirectIfAuthenticated
 import { RequireAuth } from '@/routes/guards/RequireAuth';
 import { RequireRole } from '@/routes/guards/RequireRole';
 import { paths } from '@/routes/paths';
-import { RoleHomeRedirect } from '@/routes/RoleHomeRedirect';
 
 import { AdminLayout } from './layouts/AdminLayout/AdminLayout';
 import { CustomerLayout } from './layouts/CustomerLayout/CustomerLayout';
@@ -32,7 +31,6 @@ export const router = createBrowserRouter([
       {
         element: <PublicLayout />,
         children: [
-          { index: true, element: <RoleHomeRedirect /> },
           ...catalogRoutes,
           ...marketplaceRoutes,
           ...communityRoutes,

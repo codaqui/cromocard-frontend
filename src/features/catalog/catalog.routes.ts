@@ -22,7 +22,6 @@ export const catalogRoutes: RouteObject[] = [
       Component: (await import('./pages/CardProfilePage/CardProfilePage')).CardProfilePage,
     }),
   },
-  underConstructionRoute({ path: paths.highlights, title: 'Destaques', story: 'CCD001' }),
   underConstructionRoute({ path: paths.search, title: 'Pesquisar', story: 'CCD002' }),
   underConstructionRoute({ path: paths.categories, title: 'Categorias', story: 'CCD027' }),
 ];

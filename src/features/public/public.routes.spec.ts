@@ -8,6 +8,7 @@ vi.mock('./help/pages/HelpCenterPage/HelpCenterPage', () => ({ HelpCenterPage: (
 vi.mock('./how-it-works/pages/HowItWorksPage/HowItWorksPage', () => ({
   HowItWorksPage: () => null,
 }));
+vi.mock('./home/pages/HomePage/HomeIndex', () => ({ HomeIndex: () => null }));
 
 async function componentNameOf(route: { lazy?: unknown }) {
   const lazy = route.lazy as () => Promise<{ Component: { name: string } }>;
@@ -16,8 +17,17 @@ async function componentNameOf(route: { lazy?: unknown }) {
 
 describe('public.routes', () => {
   it('CA1 e CA5: a Central de ajuda e o Como funciona abrem nos caminhos públicos', async () => {
-    expect(publicRoutes.map((route) => route.path)).toEqual([paths.help, paths.howItWorks]);
-    expect(await componentNameOf(publicRoutes[0]!)).toBe('HelpCenterPage');
-    expect(await componentNameOf(publicRoutes[1]!)).toBe('HowItWorksPage');
+    const routeOf = (path: string) => publicRoutes.find((route) => route.path === path)!;
+    expect(await componentNameOf(routeOf(paths.help))).toBe('HelpCenterPage');
+    expect(await componentNameOf(routeOf(paths.howItWorks))).toBe('HowItWorksPage');
+  });
+
+  it('CCD001 R1: a rota índice abre a Home, e o marketplace e os termos ficam em construção', async () => {
+    const index = publicRoutes.find((route) => route.index)!;
+
+    expect(await componentNameOf(index)).toBe('HomeIndex');
+    expect(publicRoutes.map((route) => route.path)).toEqual(
+      expect.arrayContaining([paths.marketplace, paths.terms]),
+    );
   });
 });
