@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  type QueryKey,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { toApiError } from '@/lib/api-error';
 
@@ -34,32 +40,38 @@ export function useAdminOrder(id: string) {
   });
 }
 
-function useOrderActionCallbacks(id: string) {
+function useOrderCache(id: string) {
   const queryClient = useQueryClient();
+  const refresh = (...queryKeys: QueryKey[]) =>
+    queryKeys.forEach((queryKey) => void queryClient.invalidateQueries({ queryKey }));
   return {
-    onSuccess: (order: AdminOrderDetail) => {
+    storeUpdated: (order: AdminOrderDetail) => {
       queryClient.setQueryData(adminOrdersKeys.detail(id), order);
-      void queryClient.invalidateQueries({ queryKey: adminOrdersKeys.lists() });
-      void queryClient.invalidateQueries({ queryKey: adminOrdersKeys.summary() });
+      refresh(adminOrdersKeys.lists(), adminOrdersKeys.summary());
     },
-    onError: (error: unknown) => {
+    refreshAll: () =>
+      refresh(adminOrdersKeys.detail(id), adminOrdersKeys.lists(), adminOrdersKeys.summary()),
+    refreshIfClosed: (error: unknown) => {
       if (toApiError(error).code !== ORDER_ALREADY_CLOSED) return;
-      void queryClient.invalidateQueries({ queryKey: adminOrdersKeys.detail(id) });
-      void queryClient.invalidateQueries({ queryKey: adminOrdersKeys.lists() });
+      refresh(adminOrdersKeys.detail(id), adminOrdersKeys.lists());
     },
   };
 }
 
 export function useCancelAdminOrder(id: string) {
+  const cache = useOrderCache(id);
   return useMutation({
     mutationFn: (reason: string) => adminOrdersApi.cancel(id, reason),
-    ...useOrderActionCallbacks(id),
+    onSuccess: cache.storeUpdated,
+    onError: cache.refreshIfClosed,
   });
 }
 
 export function useReleaseAdminOrder(id: string) {
+  const cache = useOrderCache(id);
   return useMutation({
     mutationFn: () => adminOrdersApi.release(id),
-    ...useOrderActionCallbacks(id),
+    onSuccess: cache.storeUpdated,
+    onError: cache.refreshAll,
   });
 }

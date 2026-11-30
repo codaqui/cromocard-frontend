@@ -72,16 +72,31 @@ describe('admin orders mutations (CCD111)', () => {
     expect(isInvalidated(queryClient, adminOrdersKeys.summary())).toBe(true);
   });
 
-  it('CA8, CA25: o pedido que já fechou recarrega o detalhe e a lista, para as ações sumirem', async () => {
-    vi.mocked(adminOrdersApi.release).mockRejectedValue(closedError);
+  it('CA8, CA25: o cancelamento do pedido que já fechou recarrega o detalhe e a lista, para as ações sumirem', async () => {
+    vi.mocked(adminOrdersApi.cancel).mockRejectedValue(closedError);
+    const { queryClient, wrapper } = setup();
+    const { result } = renderHook(() => useCancelAdminOrder('o-10482'), { wrapper });
+
+    await act(() => result.current.mutateAsync('Motivo').catch(() => undefined));
+
+    expect(isInvalidated(queryClient, detailKey)).toBe(true);
+    expect(isInvalidated(queryClient, listKey)).toBe(true);
+    expect(isInvalidated(queryClient, adminOrdersKeys.summary())).toBe(false);
+  });
+
+  it('CA26, CA27: a liberação que falha recarrega o detalhe, a lista e os totais, que passam a mostrar o repasse pendente', async () => {
+    vi.mocked(adminOrdersApi.release).mockRejectedValue(
+      new ApiError({ status: 422, code: 'STRIPE_ACCOUNT_NOT_READY', message: 'Conta não pronta.' }),
+    );
     const { queryClient, wrapper } = setup();
     const { result } = renderHook(() => useReleaseAdminOrder('o-10482'), { wrapper });
 
     await act(() => result.current.mutateAsync().catch(() => undefined));
 
+    expect(queryClient.getQueryData(detailKey)).toEqual(deliveredOrder);
     expect(isInvalidated(queryClient, detailKey)).toBe(true);
     expect(isInvalidated(queryClient, listKey)).toBe(true);
-    expect(isInvalidated(queryClient, adminOrdersKeys.summary())).toBe(false);
+    expect(isInvalidated(queryClient, adminOrdersKeys.summary())).toBe(true);
   });
 
   it('CA11: a recusa da Stripe não mexe no detalhe nem recarrega nada', async () => {
