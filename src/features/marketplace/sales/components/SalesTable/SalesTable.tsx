@@ -1,7 +1,7 @@
 import { cn } from '@/utils/cn';
+import { formatReaisWithCents } from '@/utils/formatReais';
 
 import {
-  formatMoney,
   hoursLeftOf,
   buyerInitialsOf,
   cardTitleOf,
@@ -126,7 +126,7 @@ function SaleRow({ sale, now, ...actions }: { sale: SaleListItem; now: Date } & 
       <td className={styles.buyerCell}>
         <BuyerCell buyer={sale.buyer} />
       </td>
-      <td className={styles.amount}>{formatMoney(sale.itemsAmount)}</td>
+      <td className={styles.amount}>{formatReaisWithCents(sale.itemsAmount)}</td>
       <td className={styles.statusCell}>
         <StatusCell sale={sale} now={now} />
       </td>

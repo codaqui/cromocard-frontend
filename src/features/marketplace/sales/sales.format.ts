@@ -1,6 +1,6 @@
 import type { SaleDetail } from './sales.types';
 
-export { formatMoney, orderCodeOf } from '../orders/checkout.format';
+export { orderCodeOf } from '../orders/checkout.format';
 
 const TIME_ZONE = 'America/Sao_Paulo';
 const HOUR_IN_MS = 60 * 60 * 1000;
