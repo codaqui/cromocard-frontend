@@ -86,6 +86,17 @@
   max-width: 100%;
 }
 
+.toolbar .search {
+  font-size: var(--font-size-caption);
+}
+
+.toolbar .sort {
+  min-height: auto;
+  padding-block: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
 .footer {
   display: flex;
   flex-wrap: wrap;

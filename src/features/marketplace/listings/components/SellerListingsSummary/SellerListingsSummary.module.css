@@ -27,7 +27,7 @@
 }
 
 .value {
-  font-size: var(--font-size-display);
+  font-size: var(--font-size-xl);
   font-weight: 800;
   line-height: 1.1;
 }

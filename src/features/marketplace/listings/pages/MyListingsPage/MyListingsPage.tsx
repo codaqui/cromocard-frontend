@@ -70,6 +70,7 @@ function ListingsToolbar({ search, sort, changeSearch, changeSort }: SellerListi
         placeholder="Buscar por carta ou coleção..."
         icon="search"
         type="search"
+        className={styles.search}
         value={search}
         onChange={(event) => changeSearch(event.target.value)}
       />
@@ -77,6 +78,7 @@ function ListingsToolbar({ search, sort, changeSearch, changeSort }: SellerListi
         label="Ordenar"
         hideLabel
         options={sellerListingSortOptions}
+        className={styles.sort}
         value={sort}
         onChange={(event) => changeSort(event.target.value as SellerListingSort)}
       />
