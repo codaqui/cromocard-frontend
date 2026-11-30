@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { api } from '@/lib/http';
 
-import { notificationsApi } from './notifications.api';
+import { MARK_UNREAD_MAX_IDS, notificationsApi } from './notifications.api';
 import { NOTIFICATION_EVENTS } from './notifications.types';
 
 vi.mock('@/lib/http', () => ({
@@ -10,8 +10,13 @@ vi.mock('@/lib/http', () => ({
 }));
 
 const callsOf = (method: keyof typeof api) => vi.mocked(api)[method].mock.calls;
+const idsUpTo = (count: number) => Array.from({ length: count }, (_, index) => `n-${index + 1}`);
 
 describe('notificationsApi', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('list busca a página de notificações com o filtro, o limite e o cursor', () => {
     void notificationsApi.list({ filter: 'MESSAGES', limit: 50, cursor: 'n-1' });
     expect(callsOf('getWithMeta')[0]).toEqual([
@@ -26,6 +31,7 @@ describe('notificationsApi', () => {
   });
 
   it('CA4, CA10: marca todas como lidas e desfaz com os ids recebidos', () => {
+    vi.mocked(api.post).mockResolvedValue({ updated: 2 });
     void notificationsApi.markAllAsRead();
     void notificationsApi.markAsUnread(['n-1', 'n-2']);
 
@@ -33,6 +39,32 @@ describe('notificationsApi', () => {
       ['/me/notifications/read-all'],
       ['/me/notifications/mark-unread', { ids: ['n-1', 'n-2'] }],
     ]);
+  });
+
+  it('CA10: o "Desfazer" de 501 notificações vai em dois lotes, de 500 e de 1', async () => {
+    const ids = idsUpTo(501);
+    vi.mocked(api.post).mockImplementation((_url, body) =>
+      Promise.resolve({ updated: (body as { ids: string[] }).ids.length }),
+    );
+
+    const result = await notificationsApi.markAsUnread(ids);
+
+    expect(MARK_UNREAD_MAX_IDS).toBe(500);
+    expect(callsOf('post')).toEqual([
+      ['/me/notifications/mark-unread', { ids: ids.slice(0, 500) }],
+      ['/me/notifications/mark-unread', { ids: ['n-501'] }],
+    ]);
+    expect(result).toEqual({ updated: 501 });
+  });
+
+  it('CA10: o "Desfazer" de 500 notificações vai numa chamada só', async () => {
+    const ids = idsUpTo(500);
+    vi.mocked(api.post).mockResolvedValue({ updated: 500 });
+
+    const result = await notificationsApi.markAsUnread(ids);
+
+    expect(callsOf('post')).toEqual([['/me/notifications/mark-unread', { ids }]]);
+    expect(result).toEqual({ updated: 500 });
   });
 
   it('CA1, CA11: limpa a central inteira e exclui uma notificação pelo id', () => {
