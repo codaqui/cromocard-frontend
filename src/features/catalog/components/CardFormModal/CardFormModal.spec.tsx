@@ -465,6 +465,39 @@ describe('CardFormModal', () => {
     expect(catalogApi.createCard).not.toHaveBeenCalled();
   });
 
+  it('CCD106 CA3: clicar duas vezes em Confirmar cadastra uma vez só', async () => {
+    let finish: (value: Card) => void = () => undefined;
+    vi.mocked(catalogApi.createCard).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    renderModal();
+    await fillNewCard();
+    await userEvent.click(screen.getByRole('button', { name: CREATE }));
+    const confirm = await screen.findByRole('button', { name: 'Confirmar' });
+
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await vi.waitFor(() => expect(catalogApi.createCard).toHaveBeenCalled());
+    finish(card);
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(catalogApi.createCard).toHaveBeenCalledTimes(1);
+  });
+
+  it('CCD106 CA3: clicar duas vezes em Confirmar publica o rascunho uma vez só', async () => {
+    let finish: (value: Card) => void = () => undefined;
+    vi.mocked(catalogApi.publishCard).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    renderModal({ ...card, status: 'DRAFT' });
+    await userEvent.click(screen.getByRole('button', { name: CREATE }));
+    const confirm = await screen.findByRole('button', { name: 'Confirmar' });
+
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await vi.waitFor(() => expect(catalogApi.publishCard).toHaveBeenCalled());
+    finish(card);
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(catalogApi.publishCard).toHaveBeenCalledTimes(1);
+  });
+
   it('CCD106 R5: depois de salvar o rascunho, Cadastrar volta a exigir todos os campos', async () => {
     renderModal();
     await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Zapdos');
