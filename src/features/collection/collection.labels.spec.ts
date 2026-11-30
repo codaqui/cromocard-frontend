@@ -23,7 +23,7 @@ describe('statusLabelOf', () => {
 
 describe('statusTones', () => {
   it('R11: possuo verde, faltante âmbar e repetida azul, como no frame 1122-17812', () => {
-    expect(statusTones).toEqual({ OWNED: 'success', MISSING: 'warning', DUPLICATE: 'info' });
+    expect(statusTones).toEqual({ OWNED: 'positive', MISSING: 'warning', DUPLICATE: 'info' });
   });
 });
 

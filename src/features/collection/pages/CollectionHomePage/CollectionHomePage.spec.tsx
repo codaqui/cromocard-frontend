@@ -62,7 +62,7 @@ describe('CollectionHomePage', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Total de cartas' })).toHaveTextContent('264');
     expect(screen.getByText('Álbum em destaque: Copa do Mundo 2026')).toBeInTheDocument();
-    expect(screen.getByRole('tablist', { name: 'Cartas da coleção' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Cartas da coleção' })).toBeInTheDocument();
   });
 
   it('R15: "Compartilhar coleção" leva à CCD012 e "Editar perfil" ao perfil', async () => {
@@ -96,7 +96,7 @@ describe('CollectionHomePage', () => {
       paths.search,
     );
     expect(screen.getByRole('region', { name: 'Possuo' })).toHaveTextContent('0');
-    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Cartas da coleção' })).not.toBeInTheDocument();
   });
 
   it('CA7: carregando e depois o erro com a mensagem da API', async () => {

@@ -1,8 +1,7 @@
-import { KpiCard } from '@/components/KpiCard/KpiCard';
-
 import { formatPrice, formatVariation } from '../../collection.format';
 import { collectionLabels } from '../../collection.labels';
 import type { CollectionSummary } from '../../collection.types';
+import { SummaryStat } from '../SummaryStat/SummaryStat';
 import styles from './CollectionSummaryCards.module.css';
 
 interface CollectionSummaryCardsProps {
@@ -19,15 +18,16 @@ export function CollectionSummaryCards({ summary }: CollectionSummaryCardsProps)
 
   return (
     <div className={styles.cards}>
-      <KpiCard
+      <SummaryStat
         label="Valor estimado"
         value={formatPrice(estimatedValue.amount)}
         hint={variationHint(estimatedValue.variationPercent)}
+        highlighted
       />
-      <KpiCard label="Total de cartas" value={cards.total} />
-      <KpiCard label="Possuo" value={cards.owned} />
-      <KpiCard label="Faltantes" value={cards.missing} />
-      <KpiCard label="Repetidas" value={cards.extraCopies} />
+      <SummaryStat label="Total de cartas" value={cards.total} />
+      <SummaryStat label="Possuo" value={cards.owned} />
+      <SummaryStat label="Faltantes" value={cards.missing} />
+      <SummaryStat label="Repetidas" value={cards.extraCopies} />
     </div>
   );
 }

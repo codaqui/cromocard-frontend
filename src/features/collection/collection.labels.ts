@@ -17,7 +17,7 @@ const statusLabels: Record<CollectionCardStatus, string> = {
 };
 
 export const statusTones: Record<CollectionCardStatus, BadgeTone> = {
-  OWNED: 'success',
+  OWNED: 'positive',
   MISSING: 'warning',
   DUPLICATE: 'info',
 };
@@ -45,6 +45,8 @@ const tabCounts: Record<CollectionCardsTab, keyof CardStatusCounts> = {
 };
 
 export const collectionCardsTabs: CollectionCardsTab[] = ['all', 'OWNED', 'MISSING', 'DUPLICATE'];
+
+export const statusFilterLabel = 'Status das cartas';
 
 export function tabLabelOf(tab: CollectionCardsTab, counts: CardStatusCounts): string {
   return `${tabLabels[tab]} (${counts[tabCounts[tab]]})`;
