@@ -4,13 +4,35 @@ import { underConstructionRoute } from '@/components/UnderConstructionPage/under
 import { paths } from '@/routes/paths';
 
 import { sellerListingsRoutes } from './listings';
+import { ordersRoutes } from './orders/orders.routes';
 import { sellerAccountRoutes } from './seller-account';
 
 export const marketplaceRoutes: RouteObject[] = [
-  underConstructionRoute({
+  {
     path: paths.listingDetail,
-    title: 'Detalhe do anúncio',
-    story: 'CCD079',
+    lazy: async () => ({
+      Component: (await import('./listings/pages/ListingDetailPage/ListingDetailPage'))
+        .ListingDetailPage,
+    }),
+  },
+];
+
+export const marketplaceCustomerRoutes: RouteObject[] = [
+  ...ordersRoutes,
+  underConstructionRoute({
+    path: paths.listingContact,
+    title: 'Entrar em contato',
+    story: 'CCD073',
+  }),
+  underConstructionRoute({
+    path: paths.listingReport,
+    title: 'Denunciar anúncio',
+    story: 'CCD082',
+  }),
+  underConstructionRoute({
+    path: paths.orderConfirmReceipt,
+    title: 'Confirmar recebimento',
+    story: 'CCD110',
   }),
 ];
 

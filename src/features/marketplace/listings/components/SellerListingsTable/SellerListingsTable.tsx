@@ -1,6 +1,6 @@
 import { DataTable, type DataTableColumn } from '@/components/DataTable/DataTable';
 
-import { formatListingPrice } from '../../listings.format';
+import { formatReaisWithCents } from '@/utils/formatReais';
 import { sellerListingStatusOf } from '../../listings.labels';
 import type { SellerListing } from '../../listings.types';
 import { ListingTag } from '../ListingTag/ListingTag';
@@ -37,7 +37,7 @@ const columns: DataTableColumn<SellerListing>[] = [
   {
     key: 'price',
     header: 'Preço',
-    render: ({ price }) => <span className={styles.price}>{formatListingPrice(price)}</span>,
+    render: ({ price }) => <span className={styles.price}>{formatReaisWithCents(price)}</span>,
   },
   { key: 'stock', header: 'Estoque', render: ({ availableQuantity }) => availableQuantity },
   { key: 'status', header: 'Status', render: StatusCell },

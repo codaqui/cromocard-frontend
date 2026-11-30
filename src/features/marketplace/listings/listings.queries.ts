@@ -15,7 +15,8 @@ export const SELLER_LISTINGS_PAGE_SIZE = 20;
 
 export const listingsKeys = {
   all: ['listings'] as const,
-  byCard: (cardId: string) => [...listingsKeys.all, 'card', cardId] as const,
+  byCard: (cardId: string, excludeListingId = '') =>
+    [...listingsKeys.all, 'card', cardId, excludeListingId] as const,
   eligibility: () => [...listingsKeys.all, 'eligibility'] as const,
   cardSearch: (q: string) => [...listingsKeys.all, 'card-search', q] as const,
   conditions: () => [...listingsKeys.all, 'conditions'] as const,
@@ -67,11 +68,15 @@ export function useSellerListings(params: SellerListingsParams) {
   });
 }
 
-export function useCardListings(cardId: string) {
+export function useCardListings(cardId: string, excludeListingId?: string) {
   return useInfiniteQuery({
-    queryKey: listingsKeys.byCard(cardId),
+    queryKey: listingsKeys.byCard(cardId, excludeListingId),
     queryFn: ({ pageParam }) =>
-      listingsApi.listByCard(cardId, { page: pageParam, pageSize: CARD_LISTINGS_PAGE_SIZE }),
+      listingsApi.listByCard(cardId, {
+        page: pageParam,
+        pageSize: CARD_LISTINGS_PAGE_SIZE,
+        excludeListingId,
+      }),
     initialPageParam: 1,
     getNextPageParam: ({ meta }) => (meta.page < meta.totalPages ? meta.page + 1 : undefined),
   });
