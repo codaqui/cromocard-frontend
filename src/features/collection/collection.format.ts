@@ -28,7 +28,7 @@ export function formatPrice(amount: string | null): string {
 }
 
 export function formatPercent(value: number): string {
-  return `${percentFormatter.format(value)}%`;
+  return `${percentFormatter.format(Math.floor(value))}%`;
 }
 
 export function formatVariation(percent: number | null): string | null {
