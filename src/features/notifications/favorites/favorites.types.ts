@@ -25,3 +25,8 @@ export interface FavoritesSummary {
   groups: number;
   total: number;
 }
+
+export interface FavoriteNotice {
+  message: string;
+  tone: 'success' | 'warning' | 'danger';
+}

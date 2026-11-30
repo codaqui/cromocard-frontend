@@ -5,11 +5,7 @@ import { ApiError, HTTP_NOT_FOUND } from '@/lib/api-error';
 
 import { favoritesTexts as t } from '../favorites.labels';
 import { useCardFavorite, useToggleCardFavorite } from '../favorites.queries';
-
-export interface FavoriteNotice {
-  message: string;
-  tone: 'success' | 'warning' | 'danger';
-}
+import type { FavoriteNotice } from '../favorites.types';
 
 const failureNotice = (error: unknown): FavoriteNotice =>
   error instanceof ApiError && error.status === HTTP_NOT_FOUND
