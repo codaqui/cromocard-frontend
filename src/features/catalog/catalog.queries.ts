@@ -117,6 +117,7 @@ export function useCardDuplicates(params: CardDuplicatesParams) {
     queryKey: catalogKeys.duplicates(params),
     queryFn: () => catalogApi.findCardDuplicates(params),
     enabled: params.name.length >= DUPLICATE_MIN_NAME_LENGTH,
+    placeholderData: keepPreviousData,
   });
 }
 

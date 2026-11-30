@@ -39,7 +39,6 @@ export const catalogItemTexts: Record<CatalogItemKind, CatalogItemTexts> = {
     createSubtitle: 'Preencha os dados e envie as imagens da carta.',
     createLabel: 'Cadastrar Carta no Catálogo',
     createAction: 'cadastrar a carta',
-    createNote: 'Nenhuma carta parecida encontrada no catálogo.',
     editTitle: 'Editar carta',
     editSubtitle: editSubtitleOf,
     confirmSave: 'Confirma salvar os dados da carta?',
@@ -127,6 +126,8 @@ export const DRAFT_LABEL = 'Salvar como Rascunho';
 
 export const DUPLICATE_WARNING_NOTE = 'Possível duplicata encontrada.';
 
+export const NO_DUPLICATE_NOTE = 'Nenhuma carta parecida encontrada no catálogo.';
+
 export const DRAFT_BADGE_LABEL = 'Rascunho';
 
 export const draftDeletionTexts = {
@@ -152,9 +153,9 @@ export function draftModalTextsOf(name: string) {
     title: 'Editar rascunho',
     subtitle: texts.editSubtitle(name),
     submitLabel: texts.createLabel,
-    note: texts.createNote,
     draftLabel: DRAFT_LABEL,
     warningNote: DUPLICATE_WARNING_NOTE,
+    noDuplicateNote: NO_DUPLICATE_NOTE,
     invalidNote: invalidNoteOf(texts.createAction),
     confirmMessage: texts.confirmSave,
   };
@@ -176,6 +177,9 @@ export function duplicateModalTextsOf(sourceName: string) {
 const warningNoteOf = (kind: CatalogItemKind) =>
   kind === 'card' ? DUPLICATE_WARNING_NOTE : undefined;
 
+const noDuplicateNoteOf = (kind: CatalogItemKind) =>
+  kind === 'card' ? NO_DUPLICATE_NOTE : undefined;
+
 function createModalTextsOf(kind: CatalogItemKind) {
   const texts = catalogItemTexts[kind];
   return {
@@ -185,6 +189,7 @@ function createModalTextsOf(kind: CatalogItemKind) {
     note: texts.createNote,
     draftLabel: kind === 'card' ? DRAFT_LABEL : undefined,
     warningNote: warningNoteOf(kind),
+    noDuplicateNote: noDuplicateNoteOf(kind),
     invalidNote: invalidNoteOf(texts.createAction),
     confirmMessage: texts.confirmSave,
   };

@@ -8,7 +8,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { catalogApi } from '../../catalog.api';
 import type * as CatalogImage from '../../catalog.image';
 import { readImageSize } from '../../catalog.image';
-import type { Card } from '../../catalog.types';
+import type { Card, CardDuplicate } from '../../catalog.types';
 import {
   album,
   albumCategory,
@@ -47,6 +47,16 @@ vi.mock('../../catalog.image', async (importOriginal) => ({
 const FRONT_IMAGE_URL = 'https://hml-api.cromocard.com.br/uploads/cards/nova.webp';
 const CREATE = 'Cadastrar Carta no Catálogo';
 const EXISTING_CARD_LINK = 'Ver carta existente (abre em nova aba)';
+const NO_DUPLICATE_NOTE = 'Nenhuma carta parecida encontrada no catálogo.';
+const GARRINCHA_WARNING =
+  'Já existe uma carta com este nome sem álbum: Garrincha. Você pode cadastrar mesmo assim.';
+const garrincha: CardDuplicate = {
+  id: card.id,
+  name: 'Garrincha',
+  number: null,
+  code: null,
+  status: 'ACTIVE',
+};
 const onSaved = vi.fn();
 
 const onClose = vi.fn();
@@ -612,6 +622,53 @@ describe('CardFormModal', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/#007/)).not.toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: EXISTING_CARD_LINK })).toHaveLength(1);
+  });
+
+  it('CCD106 CA6: só diz que não há carta parecida depois que a busca responde', async () => {
+    let answer: (duplicates: CardDuplicate[]) => void = () => undefined;
+    vi.mocked(catalogApi.findCardDuplicates).mockReturnValue(
+      new Promise((resolve) => (answer = resolve)),
+    );
+    renderModal();
+
+    expect(screen.queryByText(NO_DUPLICATE_NOTE)).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Zapdos');
+    await vi.waitFor(() => expect(catalogApi.findCardDuplicates).toHaveBeenCalled());
+    expect(screen.queryByText(NO_DUPLICATE_NOTE)).not.toBeInTheDocument();
+    answer([]);
+
+    expect(await screen.findByText(NO_DUPLICATE_NOTE)).toBeInTheDocument();
+  });
+
+  it('CCD106 CA6: o aviso de duplicata continua enquanto a nova busca não responde', async () => {
+    vi.mocked(catalogApi.findCardDuplicates)
+      .mockResolvedValueOnce([garrincha])
+      .mockReturnValue(new Promise(() => undefined));
+    renderModal();
+    await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Garrincha');
+    expect(await screen.findByText(GARRINCHA_WARNING)).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('Nome da carta *'), 's');
+    await vi.waitFor(() =>
+      expect(catalogApi.findCardDuplicates).toHaveBeenLastCalledWith(
+        expect.objectContaining({ name: 'Garrinchas' }),
+      ),
+    );
+
+    expect(screen.getByText(GARRINCHA_WARNING)).toBeInTheDocument();
+    expect(screen.getByText('Possível duplicata encontrada.')).toBeInTheDocument();
+  });
+
+  it('CCD106 CA6: apagar o nome tira o aviso de duplicata', async () => {
+    vi.mocked(catalogApi.findCardDuplicates).mockResolvedValue([garrincha]);
+    renderModal();
+    await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Garrincha');
+    expect(await screen.findByText(GARRINCHA_WARNING)).toBeInTheDocument();
+
+    await userEvent.clear(screen.getByLabelText('Nome da carta *'));
+
+    await vi.waitFor(() => expect(screen.queryByText(GARRINCHA_WARNING)).not.toBeInTheDocument());
+    expect(screen.queryByText(NO_DUPLICATE_NOTE)).not.toBeInTheDocument();
   });
 
   it('CCD106 CA12: o rascunho parecido leva à Gestão no filtro Rascunhos', async () => {

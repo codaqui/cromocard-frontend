@@ -53,7 +53,7 @@ export function CardFormModal({ card, source, onClose, onSaved }: CardFormModalP
       save={save}
       onClose={onClose}
     >
-      {(formId, { reportInvalid, reportWarning, bindDraft }) => (
+      {(formId, { reportInvalid, reportDuplicateCheck, bindDraft }) => (
         <CardForm
           formId={formId}
           card={source ? duplicateOf(source) : card}
@@ -61,7 +61,7 @@ export function CardFormModal({ card, source, onClose, onSaved }: CardFormModalP
           apiError={save.apiError}
           onSubmit={submit}
           onInvalidChange={reportInvalid}
-          onWarningChange={reportWarning}
+          onCheckChange={reportDuplicateCheck}
           onDraftBind={bindDraft}
         />
       )}

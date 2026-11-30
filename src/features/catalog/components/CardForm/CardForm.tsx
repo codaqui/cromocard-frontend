@@ -23,7 +23,11 @@ import {
   useRarityOptions,
 } from '../../hooks/useCatalogFilterOptions';
 import { DescriptionField, IconInput, IconSelect, WideRow } from '../CatalogFields/CatalogFields';
-import type { BindDraft, ReportInvalid, ReportWarning } from '../CatalogFormModal/CatalogFormModal';
+import type {
+  BindDraft,
+  ReportDuplicateCheck,
+  ReportInvalid,
+} from '../CatalogFormModal/CatalogFormModal';
 import { CatalogFormPanel } from '../CatalogFormPanel/CatalogFormPanel';
 import { DuplicateWarning } from '../DuplicateWarning/DuplicateWarning';
 import { ImageUploadController } from '../ImageUploadController/ImageUploadController';
@@ -38,7 +42,7 @@ interface CardFormProps {
   onSubmit: (save: CardSave) => void;
   onInvalidChange?: ReportInvalid;
   editingCardId?: string;
-  onWarningChange?: ReportWarning;
+  onCheckChange?: ReportDuplicateCheck;
   onDraftBind?: BindDraft;
 }
 

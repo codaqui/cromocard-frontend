@@ -12,6 +12,8 @@ export const CARD_STATUSES = ['ACTIVE', 'DRAFT'] as const;
 
 export type CardStatus = (typeof CARD_STATUSES)[number];
 
+export type DuplicateCheck = 'unchecked' | 'none' | 'found';
+
 export interface CatalogReference {
   id: string;
   name: string;

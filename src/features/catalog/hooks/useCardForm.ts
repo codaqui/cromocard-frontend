@@ -23,7 +23,10 @@ import {
 } from '../catalog.schemas';
 import type { Card } from '../catalog.types';
 import type { CatalogFormOptions } from './catalogFormOptions';
-import type { BindDraft, ReportWarning } from '../components/CatalogFormModal/CatalogFormModal';
+import type {
+  BindDraft,
+  ReportDuplicateCheck,
+} from '../components/CatalogFormModal/CatalogFormModal';
 import { useCardDuplicateWarning } from './useCardDuplicateWarning';
 import { useAlbumCategoryOf } from './useCatalogFilterOptions';
 import { useReportInvalid } from './useReportInvalid';
@@ -141,7 +144,7 @@ function useIntentForm({ card, onSubmit, onDraftBind }: IntentFormOptions) {
 
 export interface CardFormOptions extends CatalogFormOptions<Card, CardSave> {
   editingCardId?: string;
-  onWarningChange?: ReportWarning;
+  onCheckChange?: ReportDuplicateCheck;
   onDraftBind?: BindDraft;
 }
 
