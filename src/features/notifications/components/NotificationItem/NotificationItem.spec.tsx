@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { aNotification } from '../../notifications.fixtures';
 import type { Notification } from '../../notifications.types';
@@ -25,6 +25,15 @@ function renderItem(notification: Notification) {
 }
 
 describe('NotificationItem', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-29T15:00:00'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('mostra o rótulo do tipo, o tempo, o título, a mensagem e o destaque de não lida', () => {
     renderItem(aNotification());
 
