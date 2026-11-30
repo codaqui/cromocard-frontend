@@ -19,17 +19,17 @@
 }
 
 .controls > * {
-  width: 15rem;
+  width: var(--size-search-field);
   max-width: 100%;
 }
 
 .controls > :last-child {
-  width: 11.875rem;
+  width: var(--size-sort-field);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-collection-card-min), 1fr));
   gap: var(--space-4);
 }
 

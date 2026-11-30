@@ -82,6 +82,13 @@
   --size-vote-button-min: 6.5rem;
 
   --size-control: 2.5rem;
+  --size-search-field: 15rem;
+  --size-sort-field: 11.875rem;
+  --size-collection-card-min: 13rem;
+  --size-summary-stat-min: 9rem;
+  --size-featured-body-min: 20rem;
+  --size-progress-max: 37.5rem;
+  --ratio-card-image: 202 / 166;
   --size-topbar: 4rem;
   --size-brand-logo: 2.25rem;
   --size-user-menu: 12rem;
