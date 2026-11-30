@@ -1,7 +1,11 @@
-import { useDeferredValue, useState } from 'react';
+import { useState } from 'react';
+
+import { useDebounce } from '@/hooks/useDebounce';
 
 import type { CollectionCardsTab } from '../collection.labels';
 import { COLLECTION_CARDS_PAGE_SIZE, type CollectionCardsParams } from '../collection.types';
+
+const SEARCH_DELAY_IN_MS = 400;
 
 function paramsOf(tab: CollectionCardsTab, term: string): CollectionCardsParams {
   return {
@@ -16,7 +20,7 @@ export function useCollectionCardsFilters() {
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState<string>();
   const [page, setPage] = useState(1);
-  const term = useDeferredValue(search.trim());
+  const term = useDebounce(search.trim(), SEARCH_DELAY_IN_MS);
   const withFirstPage =
     <T>(setter: (value: T) => void) =>
     (value: T) => {
