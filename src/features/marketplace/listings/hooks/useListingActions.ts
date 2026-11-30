@@ -22,7 +22,6 @@ export function useListingActions(listing: ListingDetail) {
     loginOpen,
     closeLogin: () => setLoginOpen(false),
     onBuy: goTo(paths.checkout),
-    onFavorite: goTo(paths.listingFavorite),
     onContact: goTo(paths.listingContact),
     onReport: goTo(paths.listingReport),
   };

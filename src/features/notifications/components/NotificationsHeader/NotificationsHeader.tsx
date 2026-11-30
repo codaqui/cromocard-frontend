@@ -6,7 +6,12 @@ import { paths } from '@/routes/paths';
 import { notificationsTexts } from '../../notifications.labels';
 import styles from './NotificationsHeader.module.css';
 
-function HeaderChips({ unread }: { unread?: number }) {
+interface HeaderCounts {
+  unread?: number;
+  saved?: number;
+}
+
+function HeaderChips({ unread, saved }: HeaderCounts) {
   return (
     <ul className={styles.chips} aria-label="Resumo">
       {unread !== undefined && (
@@ -17,7 +22,7 @@ function HeaderChips({ unread }: { unread?: number }) {
       )}
       <li className={styles.chip}>
         <Icon name="bookmark" size={14} />
-        {notificationsTexts.saved}
+        {notificationsTexts.saved(saved)}
       </li>
     </ul>
   );
@@ -38,7 +43,7 @@ function HeaderActions() {
   );
 }
 
-export function NotificationsHeader({ unread }: { unread?: number }) {
+export function NotificationsHeader({ unread, saved }: HeaderCounts) {
   return (
     <header className={styles.header}>
       <div className={styles.intro}>
@@ -48,7 +53,7 @@ export function NotificationsHeader({ unread }: { unread?: number }) {
         </p>
         <h1 className={styles.title}>{notificationsTexts.title}</h1>
         <p className={styles.description}>{notificationsTexts.description}</p>
-        <HeaderChips unread={unread} />
+        <HeaderChips unread={unread} saved={saved} />
       </div>
       <HeaderActions />
     </header>

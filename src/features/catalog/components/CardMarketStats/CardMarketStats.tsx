@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { Button } from '@/components/Button/Button';
 import { cn } from '@/utils/cn';
 import { formatReais } from '@/utils/formatReais';
@@ -10,7 +12,7 @@ interface CardMarketStatsProps {
   isGuest: boolean;
   onSeeListings: () => void;
   onAddToCollection: () => void;
-  onFavorite: () => void;
+  favoriteAction: ReactNode;
 }
 
 interface StatProps {
@@ -48,9 +50,7 @@ export function CardMarketStats({ market, isGuest, ...actions }: CardMarketStats
         <Button variant="secondary" onClick={actions.onAddToCollection}>
           Adicionar à coleção
         </Button>
-        <Button variant="secondary" onClick={actions.onFavorite}>
-          Favoritar
-        </Button>
+        {actions.favoriteAction}
       </div>
       {isGuest && <p className={styles.notice}>{GUEST_NOTICE}</p>}
     </section>

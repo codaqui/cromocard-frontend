@@ -32,7 +32,6 @@ describe('marketplaceRoutes', () => {
     expect(marketplaceCustomerRoutes.map(({ path }) => path)).toEqual([
       paths.checkout,
       paths.paymentResult,
-      paths.listingFavorite,
       paths.listingContact,
       paths.listingReport,
       paths.orderDetail,
