@@ -1,4 +1,6 @@
-import { carrierPhraseOf, formatMoney, formatOrderDate } from '../../orders.format';
+import { formatReaisWithCents } from '@/utils/formatReais';
+
+import { carrierPhraseOf, formatOrderDate } from '../../orders.format';
 import { orderDetailTexts as texts } from '../../orders.labels';
 import { timelineStepsOf } from '../../orders.timeline';
 import type { OrderDetail } from '../../orders.types';
@@ -22,7 +24,10 @@ function CanceledInfo({ order }: { order: OrderDetail }) {
       <p className={styles.muted}>{texts.reason(order.cancelReason)}</p>
       {order.refunded && order.refundedAt && (
         <p className={styles.muted}>
-          {texts.refunded(formatMoney(order.totalAmount), formatOrderDate(order.refundedAt))}
+          {texts.refunded(
+            formatReaisWithCents(order.totalAmount),
+            formatOrderDate(order.refundedAt),
+          )}
         </p>
       )}
     </div>

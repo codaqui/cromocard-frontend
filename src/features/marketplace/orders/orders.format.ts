@@ -1,7 +1,7 @@
 import { addressLineOf, orderCodeOf } from './checkout.format';
 import type { OrderDetail } from './orders.types';
 
-export { formatMoney, initialsOf, orderCodeOf } from './checkout.format';
+export { orderCodeOf } from './checkout.format';
 
 const TIME_ZONE = 'America/Sao_Paulo';
 
