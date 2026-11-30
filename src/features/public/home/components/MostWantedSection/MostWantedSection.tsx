@@ -46,7 +46,8 @@ function MostWantedBody({ items }: { items: MostWantedCard[] }) {
 export function MostWantedSection() {
   const { data, isPending, isError } = useMostWanted();
 
-  if (data?.length === 0) return null;
+  const hasNoSalesInWindow = data?.length === 0;
+  if (hasNoSalesInWindow) return null;
   return (
     <section className={styles.section} aria-labelledby="most-wanted-title">
       <SectionHeader

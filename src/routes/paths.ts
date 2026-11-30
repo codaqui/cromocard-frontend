@@ -73,6 +73,12 @@ export function userDetailPathFor(id: string): string {
   return `${paths.backoffice.users}/${id}`;
 }
 
+export type MarketplaceSort = 'recentes';
+
+export function marketplacePathFor({ sort }: { sort: MarketplaceSort }): string {
+  return `${paths.marketplace}?${new URLSearchParams({ ordem: sort }).toString()}`;
+}
+
 export function cardProfilePathFor(id: string): string {
   return paths.cardProfile.replace(':id', id);
 }

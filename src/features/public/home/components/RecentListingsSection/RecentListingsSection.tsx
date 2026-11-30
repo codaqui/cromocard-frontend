@@ -1,7 +1,7 @@
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
-import { paths } from '@/routes/paths';
+import { marketplacePathFor } from '@/routes/paths';
 
 import { homeLabels } from '../../home.labels';
 import { useRecentListings } from '../../home.queries';
@@ -11,8 +11,6 @@ import { SectionHeader } from '../SectionHeader/SectionHeader';
 import styles from './RecentListingsSection.module.css';
 
 const labels = homeLabels.recent;
-
-export const recentListingsPath = `${paths.marketplace}?ordem=recentes`;
 
 function RecentListingsBody({ items }: { items: RecentListing[] }) {
   if (items.length === 0) return <EmptyState title={labels.empty} message={labels.emptyMessage} />;
@@ -36,7 +34,7 @@ export function RecentListingsSection() {
         id="recent-listings-title"
         title={labels.title}
         linkLabel={labels.seeAll}
-        linkTo={recentListingsPath}
+        linkTo={marketplacePathFor({ sort: 'recentes' })}
       />
       {isPending && <LoadingState />}
       {isError && <ErrorState message={labels.error} />}

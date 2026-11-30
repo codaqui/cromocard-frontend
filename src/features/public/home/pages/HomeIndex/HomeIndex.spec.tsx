@@ -7,7 +7,7 @@ import type { AuthenticatedUser } from '@/types/authenticated-user';
 
 import { HomeIndex } from './HomeIndex';
 
-vi.mock('./HomePage', () => ({ HomePage: () => <h1>Home</h1> }));
+vi.mock('../HomePage/HomePage', () => ({ HomePage: () => <h1>Home</h1> }));
 
 function renderIndex(user: AuthenticatedUser | null, isRestoringSession = false) {
   return renderWithProviders({

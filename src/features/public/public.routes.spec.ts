@@ -8,7 +8,7 @@ vi.mock('./help/pages/HelpCenterPage/HelpCenterPage', () => ({ HelpCenterPage: (
 vi.mock('./how-it-works/pages/HowItWorksPage/HowItWorksPage', () => ({
   HowItWorksPage: () => null,
 }));
-vi.mock('./home/pages/HomePage/HomeIndex', () => ({ HomeIndex: () => null }));
+vi.mock('./home/pages/HomeIndex/HomeIndex', () => ({ HomeIndex: () => null }));
 
 async function componentNameOf(route: { lazy?: unknown }) {
   const lazy = route.lazy as () => Promise<{ Component: { name: string } }>;

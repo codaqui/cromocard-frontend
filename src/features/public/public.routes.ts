@@ -7,7 +7,7 @@ export const publicRoutes: RouteObject[] = [
   {
     index: true,
     lazy: async () => ({
-      Component: (await import('./home/pages/HomePage/HomeIndex')).HomeIndex,
+      Component: (await import('./home/pages/HomeIndex/HomeIndex')).HomeIndex,
     }),
   },
   underConstructionRoute({ path: paths.marketplace, title: 'Marketplace', story: 'CCD078' }),

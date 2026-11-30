@@ -4,7 +4,7 @@ import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { useAuth } from '@/hooks/useAuth';
 import { paths } from '@/routes/paths';
 
-import { HomePage } from './HomePage';
+import { HomePage } from '../HomePage/HomePage';
 
 export function HomeIndex() {
   const { user, isRestoringSession } = useAuth();
