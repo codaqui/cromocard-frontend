@@ -45,6 +45,7 @@ export const paths = {
     userDetail: '/backoffice/users/:id',
     notifications: '/backoffice/notifications',
     catalog: '/backoffice/catalog',
+    orders: '/backoffice/orders',
     communities: '/backoffice/communities',
     reports: '/backoffice/reports',
     requests: '/backoffice/requests',
