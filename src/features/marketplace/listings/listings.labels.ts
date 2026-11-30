@@ -1,4 +1,13 @@
-import type { CardOption } from './listings.types';
+import type { SelectOption } from '@/components/Select/Select';
+
+import type { ListingTagTone } from './components/ListingTag/ListingTag';
+
+import type {
+  CardOption,
+  SellerListing,
+  SellerListingCounts,
+  SellerListingsTabId,
+} from './listings.types';
 
 export function cardOptionLabel({ name, album, number }: CardOption): string {
   const withAlbum = album ? `${name} - ${album.title}` : name;
@@ -17,3 +26,58 @@ export function photoSlotLabelOf(index: number): string {
 }
 
 export const PHOTO_REJECTED_MESSAGE = 'Envie uma imagem PNG, JPG ou WEBP de até 4 MB.';
+
+interface SellerListingsTab {
+  id: SellerListingsTabId;
+  label: string;
+  emptyMessage: string;
+  countOf: (counts: SellerListingCounts) => number;
+}
+
+export const SELLER_LISTINGS_TABS: SellerListingsTab[] = [
+  {
+    id: 'ALL',
+    label: 'Todos',
+    emptyMessage: 'Não existem anúncios no momento.',
+    countOf: ({ active, paused, soldOut }) => active + paused + soldOut,
+  },
+  {
+    id: 'ACTIVE',
+    label: 'Ativos',
+    emptyMessage: 'Não existem anúncios ativos no momento.',
+    countOf: ({ active }) => active,
+  },
+  {
+    id: 'PAUSED',
+    label: 'Pausados',
+    emptyMessage: 'Não existem anúncios pausados no momento.',
+    countOf: ({ paused }) => paused,
+  },
+  {
+    id: 'SOLD_OUT',
+    label: 'Esgotados',
+    emptyMessage: 'Não existem anúncios esgotados no momento.',
+    countOf: ({ soldOut }) => soldOut,
+  },
+];
+
+export const SELLER_LISTINGS_TAB_BY_ID = Object.fromEntries(
+  SELLER_LISTINGS_TABS.map((tab) => [tab.id, tab]),
+) as Record<SellerListingsTabId, SellerListingsTab>;
+
+export const sellerListingSortOptions: SelectOption[] = [
+  { value: '-createdAt', label: 'Mais recentes' },
+  { value: 'price', label: 'Menor preço' },
+  { value: '-price', label: 'Maior preço' },
+];
+
+interface ListingStatusLabel {
+  label: string;
+  tone: ListingTagTone;
+}
+
+export function sellerListingStatusOf({ status, soldOut }: SellerListing): ListingStatusLabel {
+  if (status === 'PAUSED') return { label: 'Pausado', tone: 'warning' };
+  if (soldOut) return { label: 'Esgotado', tone: 'danger' };
+  return { label: 'Ativo', tone: 'positive' };
+}

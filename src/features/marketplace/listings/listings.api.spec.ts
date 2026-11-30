@@ -61,4 +61,18 @@ describe('listingsApi', () => {
       },
     ]);
   });
+
+  it('pede os anúncios do vendedor com a aba, a busca, a ordenação e a página', () => {
+    const params = {
+      status: 'ACTIVE' as const,
+      q: 'chari',
+      sort: 'price' as const,
+      page: 2,
+      pageSize: 20,
+    };
+
+    void listingsApi.listMine(params);
+
+    expect(calls('getPage')).toContainEqual(['/me/listings', params]);
+  });
 });
