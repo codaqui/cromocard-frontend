@@ -78,10 +78,9 @@ export const orderDetailTexts = {
   confirmReceipt: 'Confirmar recebimento',
   supportNotice:
     'Se a carta chegou diferente do anúncio, não confirme: o suporte analisa e pode devolver seu dinheiro.',
-  talkToSupport: 'Falar com o suporte',
   reportProblem: 'Relatar problema',
   problemReported: (date: string) =>
-    `Status: Problema relatado em ${date}. O pagamento fica retido até o suporte analisar.`,
+    `Status: Problema relatado. O pagamento fica retido até o suporte analisar. Relatado em ${date}.`,
   loading: 'Carregando o pedido…',
   error: 'Não foi possível carregar o pedido. Tente de novo.',
   notFound: 'Pedido não encontrado.',

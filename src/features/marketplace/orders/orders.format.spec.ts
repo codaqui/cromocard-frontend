@@ -7,6 +7,7 @@ import {
   formatOrderDate,
   formatOrderDateTime,
   orderHeadlineOf,
+  orderStatusLineOf,
   sellerHandleOf,
   sellerLocationOf,
 } from './orders.format';
@@ -72,5 +73,35 @@ describe('orders.labels', () => {
   it('CA2: as abas mostram a quantidade entre parênteses', () => {
     expect(orderTabLabel('ALL', 12)).toBe('Todos (12)');
     expect(orderTabLabel('AWAITING_PAYMENT', 1)).toBe('Aguardando pagamento (1)');
+  });
+
+  it('CCD110 CA17: com problema relatado no pedido enviado ou entregue, o status vira a frase com a data do relato', () => {
+    const problemReportedAt = '2026-11-21T13:00:00Z';
+    const expected =
+      'Status: Problema relatado. O pagamento fica retido até o suporte analisar. Relatado em 21/11/2026 às 10:00.';
+
+    expect(orderStatusLineOf({ ...deliveredOrder, problemReportedAt })).toBe(expected);
+    expect(orderStatusLineOf({ ...deliveredOrder, status: 'SHIPPED', problemReportedAt })).toBe(
+      expected,
+    );
+  });
+
+  it('CCD110 CA20: concluído ou cancelado depois do relato volta ao status do pedido; sem relato, nada muda', () => {
+    const problemReportedAt = '2026-11-21T13:00:00Z';
+
+    expect(orderStatusLineOf({ ...deliveredOrder, status: 'COMPLETED', problemReportedAt })).toBe(
+      'Status: Concluído. O valor foi liberado ao vendedor.',
+    );
+    expect(
+      orderStatusLineOf({
+        ...deliveredOrder,
+        status: 'CANCELED',
+        cancelReason: 'Carta não chegou',
+        problemReportedAt,
+      }),
+    ).toBe('Status: Cancelado. Motivo: Carta não chegou.');
+    expect(orderStatusLineOf(deliveredOrder)).toBe(
+      'Status: Entregue. Confira a carta e confirme o recebimento.',
+    );
   });
 });
