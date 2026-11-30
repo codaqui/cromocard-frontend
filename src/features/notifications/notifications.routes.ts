@@ -1,6 +1,5 @@
 import type { RouteObject } from 'react-router';
 
-import { underConstructionRoute } from '@/components/UnderConstructionPage/underConstructionRoute';
 import { paths } from '@/routes/paths';
 
 export const notificationsRoutes: RouteObject[] = [
@@ -33,9 +32,11 @@ export const notificationsRoutes: RouteObject[] = [
       return { Component: FavoriteAlbumsPage };
     },
   },
-  underConstructionRoute({
+  {
     path: paths.favoriteGroups,
-    title: 'Grupos favoritos',
-    story: 'CCD057',
-  }),
+    lazy: async () => {
+      const { FavoriteGroupsPage } = await import('./pages/FavoriteGroupsPage/FavoriteGroupsPage');
+      return { Component: FavoriteGroupsPage };
+    },
+  },
 ];

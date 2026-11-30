@@ -5,7 +5,7 @@ import { notificationsRoutes } from './notifications.routes';
 type LazyRoute = () => Promise<{ Component: { name: string } }>;
 
 describe('notificationsRoutes', () => {
-  it('tem a central, as Configurações, Meus Favoritos com as abas de álbuns e de grupos (em construção)', () => {
+  it('tem a central, as Configurações e Meus Favoritos com as abas de álbuns e de grupos', () => {
     expect(notificationsRoutes.map(({ path }) => path)).toEqual([
       '/notificacoes',
       '/configuracoes',
@@ -15,11 +15,9 @@ describe('notificationsRoutes', () => {
     ]);
   });
 
-  it('carrega a central, as Configurações e as abas Cartas e Álbuns sob demanda (CCD053, CCD051, CCD056, CCD055)', async () => {
-    const [central, settings, cards, albums] = notificationsRoutes;
-
+  it('carrega a central, as Configurações e as abas Cartas, Álbuns e Grupos sob demanda (CCD053, CCD051, CCD056, CCD055, CCD057)', async () => {
     const pages = await Promise.all(
-      [central, settings, cards, albums].map((route) => (route?.lazy as LazyRoute)()),
+      notificationsRoutes.map((route) => (route.lazy as LazyRoute)()),
     );
 
     expect(pages.map(({ Component }) => Component.name)).toEqual([
@@ -27,6 +25,7 @@ describe('notificationsRoutes', () => {
       'NotificationSettingsPage',
       'FavoritesPage',
       'FavoriteAlbumsPage',
+      'FavoriteGroupsPage',
     ]);
   });
 });
