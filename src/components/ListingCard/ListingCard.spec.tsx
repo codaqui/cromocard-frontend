@@ -42,6 +42,15 @@ describe('ListingCard', () => {
     expect(screen.getByText('@rodrigo_slabs')).toBeInTheDocument();
   });
 
+  it('CA18: de vendedor sem nome de usuário, mostra o cartão sem o @ e com os demais dados', () => {
+    renderCard({ seller: { id: 'seller-1', username: null } });
+
+    expect(screen.queryByText(/^@/)).not.toBeInTheDocument();
+    expect(screen.getByText('Charizard VMAX Shiny')).toBeInTheDocument();
+    expect(screen.getByText('Near Mint')).toBeInTheDocument();
+    expect(screen.getByText(/R\$\s380,00/)).toBeInTheDocument();
+  });
+
   it('R4: sem condição nem nome de usuário, omite os dois', () => {
     renderCard({ condition: null, seller: { id: 'seller-1', username: null } });
 
