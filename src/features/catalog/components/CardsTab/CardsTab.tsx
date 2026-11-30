@@ -103,6 +103,8 @@ const initialFilters = { categoryId: '', albumId: '', rarityId: '', year: '', st
 
 const cardsFound = { one: 'carta encontrada', many: 'cartas encontradas' };
 
+const draftsFound = { one: 'rascunho encontrado', many: 'rascunhos encontrados' };
+
 type CardFilterName = keyof typeof initialFilters;
 
 type CardFilterSelect = CatalogFilterSelectConfig<CardFilterName>;
@@ -120,6 +122,10 @@ const PUBLISHED: CardStatus = 'ACTIVE';
 
 function cardStatusOf(value?: string): CardStatus {
   return CARD_STATUSES.find((status) => status === value) ?? PUBLISHED;
+}
+
+function foundNounOf(status: string) {
+  return isDraftCard({ status: cardStatusOf(status) }) ? draftsFound : cardsFound;
 }
 
 function cardsParamsOf({ params }: CatalogListFilters<typeof initialFilters>) {
@@ -243,13 +249,14 @@ function useCardFilterSelects(): CardFilterSelect[] {
 
 interface CardFiltersProps {
   list: CatalogListFilters<typeof initialFilters>;
-  summary?: string;
+  total?: number;
 }
 
-function CardFilters({ list, summary }: CardFiltersProps) {
+function CardFilters({ list, total }: CardFiltersProps) {
   const selects = useCardFilterSelects();
   const onRemove = (name: CardFilterName) => list.changeFilter(name, '');
   const chips = selectChips({ selects, values: list.filters, onRemove });
+  const summary = listSummary(total, foundNounOf(list.filters.status));
   const state = filtersStateOf(list, chips, summary);
 
   return (
@@ -301,7 +308,7 @@ export function CardsTab({ pageSize, notify }: CatalogTabProps) {
     <div className={styles.tab}>
       <CatalogDialogs dialogs={dialogs} renderForm={renderCardForm(dialogs)} />
       <BulkDeletionDialog bulk={bulk} selection={selection} />
-      <CardFilters list={list} summary={listSummary(cardsQuery.data?.meta.total, cardsFound)} />
+      <CardFilters list={list} total={cardsQuery.data?.meta.total} />
       <CatalogListResult
         query={cardsQuery}
         table={cardsTableOf({ dialogs, selection, rows, stats: stats.data })}

@@ -186,6 +186,22 @@ describe('CatalogAdminPage', () => {
     expect(listCalls().at(-1)).toEqual([published(LIST_PAGE)]);
   });
 
+  it('CCD106 R4: no filtro Rascunhos, o contador fala em rascunhos, como no frame 832-4379', async () => {
+    const asDraft = (item: Card): Card => ({ ...item, status: 'DRAFT' });
+    const firstDraft = asDraft(secondCard);
+    vi.mocked(catalogApi.listCards).mockResolvedValue(
+      pageOf([firstDraft, asDraft(thirdCard), asDraft(card)]),
+    );
+    renderPage(catalogDraftsPathFor('Zapdos'));
+
+    expect(await screen.findByText('3 rascunhos encontrados')).toBeInTheDocument();
+    vi.mocked(catalogApi.listCards).mockResolvedValue(pageOf([firstDraft]));
+    await userEvent.click(screen.getByRole('button', { name: 'Remover filtro Busca: Zapdos' }));
+    expect(await screen.findByText('1 rascunho encontrado')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Remover filtro Status: Rascunhos' }));
+    expect(await screen.findByText('1 carta encontrada')).toBeInTheDocument();
+  });
+
   it('CCD106 R4: status desconhecido na URL volta para as publicadas', async () => {
     renderPage(`${paths.backoffice.catalog}?status=QUALQUER`);
 
