@@ -170,6 +170,22 @@ describe('CatalogAdminPage', () => {
     expect(screen.getByText('Status: Rascunhos')).toBeInTheDocument();
   });
 
+  it('CCD106 CA12: limpar todos os filtros sai de Rascunhos, também ao voltar para a aba', async () => {
+    renderPage(catalogDraftsPathFor('Teste'));
+    expect(await screen.findByText('Status: Rascunhos')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Limpar todos os filtros' }));
+
+    expect(screen.queryByText('Status: Rascunhos')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Buscar carta pelo nome, número ou código')).toHaveValue('');
+    await vi.waitFor(() => expect(listCalls().at(-1)).toEqual([published(LIST_PAGE)]));
+    await userEvent.click(screen.getByRole('tab', { name: /Álbuns Oficiais/ }));
+    await userEvent.click(screen.getByRole('tab', { name: /Todas as Cartas/ }));
+
+    expect(await screen.findByRole('table', { name: 'Cartas do catálogo' })).toBeInTheDocument();
+    expect(screen.queryByText('Status: Rascunhos')).not.toBeInTheDocument();
+    expect(listCalls().at(-1)).toEqual([published(LIST_PAGE)]);
+  });
+
   it('CCD106 R4: status desconhecido na URL volta para as publicadas', async () => {
     renderPage(`${paths.backoffice.catalog}?status=QUALQUER`);
 

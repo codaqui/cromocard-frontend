@@ -126,11 +126,20 @@ function cardsParamsOf({ params }: CatalogListFilters<typeof initialFilters>) {
   return { ...params, status: cardStatusOf(params.status) };
 }
 
-function useInitialListState() {
-  const [searchParams] = useSearchParams();
+function startingListStateOf(searchParams: URLSearchParams) {
   const status = cardStatusOf(searchParams.get('status') ?? undefined);
   const filters = { ...initialFilters, status: status === PUBLISHED ? '' : status };
   return { filters, search: searchParams.get('q') ?? undefined };
+}
+
+function useCardListFilters(pageSize: number): CatalogListFilters<typeof initialFilters> {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const list = useCatalogListFilters(initialFilters, pageSize, startingListStateOf(searchParams));
+  const clearAll = () => {
+    list.clearAll();
+    setSearchParams({}, { replace: true });
+  };
+  return { ...list, clearAll };
 }
 
 const cardActionsOptions = (dialogs: CatalogItemDialogs<Card>) => ({
@@ -280,8 +289,7 @@ function selectionBarOf(bulk: BulkDeletion, selection: CardSelection) {
 }
 
 export function CardsTab({ pageSize, notify }: CatalogTabProps) {
-  const initial = useInitialListState();
-  const list = useCatalogListFilters(initial.filters, pageSize, initial.search);
+  const list = useCardListFilters(pageSize);
   const cardsQuery = useCardsList(cardsParamsOf(list));
   const dialogs = useCatalogItemDialogs<Card>(notify);
   const selection = useCardSelection();
