@@ -10,7 +10,7 @@ export interface CardTotals {
   total: number;
   owned: number;
   missing: number;
-  duplicates: number;
+  extraCopies: number;
 }
 
 export interface EstimatedValue {
@@ -57,7 +57,7 @@ export interface CardStatusCounts {
   all: number;
   owned: number;
   missing: number;
-  duplicates: number;
+  duplicateCards: number;
 }
 
 export interface CollectionCardsMeta extends PaginationMeta {

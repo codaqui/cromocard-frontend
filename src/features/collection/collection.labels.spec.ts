@@ -8,7 +8,7 @@ import {
   tabLabelOf,
 } from './collection.labels';
 
-const COUNTS = { all: 264, owned: 184, missing: 80, duplicates: 28 };
+const COUNTS = { all: 264, owned: 184, missing: 80, duplicateCards: 28 };
 
 describe('statusLabelOf', () => {
   it('mostra a quantidade só na repetida', () => {

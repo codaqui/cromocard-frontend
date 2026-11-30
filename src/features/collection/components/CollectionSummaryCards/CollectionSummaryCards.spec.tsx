@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CollectionSummaryCards } from './CollectionSummaryCards';
 
-const cards = { total: 264, owned: 184, missing: 80, duplicates: 28 };
+const cards = { total: 264, owned: 184, missing: 80, extraCopies: 28 };
 
 function valueOf(label: string) {
   return screen.getByRole('region', { name: label }).textContent;
@@ -31,7 +31,7 @@ describe('CollectionSummaryCards', () => {
     render(
       <CollectionSummaryCards
         summary={{
-          cards: { total: 0, owned: 0, missing: 0, duplicates: 0 },
+          cards: { total: 0, owned: 0, missing: 0, extraCopies: 0 },
           estimatedValue: { amount: '0.00', variationPercent: null },
         }}
       />,

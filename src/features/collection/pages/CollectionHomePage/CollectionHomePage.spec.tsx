@@ -20,7 +20,7 @@ function summary(overrides: Partial<CollectionSummary> = {}): CollectionSummary 
     collector: { firstName: 'Elisa', memberSince: '2026-10-01' },
     activeAlbums: 4,
     averageProgress: 70.58,
-    cards: { total: 264, owned: 184, missing: 80, duplicates: 28 },
+    cards: { total: 264, owned: 184, missing: 80, extraCopies: 28 },
     estimatedValue: { amount: '34250.00', variationPercent: 14.2 },
     featuredAlbum: {
       albumId: 'album-1',
@@ -70,7 +70,7 @@ describe('CollectionHomePage', () => {
       summary({
         activeAlbums: 0,
         averageProgress: 0,
-        cards: { total: 0, owned: 0, missing: 0, duplicates: 0 },
+        cards: { total: 0, owned: 0, missing: 0, extraCopies: 0 },
         estimatedValue: { amount: '0.00', variationPercent: null },
         featuredAlbum: null,
       }),

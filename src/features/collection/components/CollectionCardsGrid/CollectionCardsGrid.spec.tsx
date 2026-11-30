@@ -37,7 +37,7 @@ function pageOf(cards: CollectionCardItem[], meta: Partial<CollectionCardsMeta> 
       pageSize: 8,
       total: cards.length,
       totalPages: 1,
-      counts: { all: 10, owned: 7, missing: 3, duplicates: 1 },
+      counts: { all: 10, owned: 7, missing: 3, duplicateCards: 1 },
       categories: [{ id: 'futebol', name: 'Futebol' }],
       ...meta,
     },

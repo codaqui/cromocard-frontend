@@ -15,7 +15,7 @@ import { CategoryFilter } from '../CategoryFilter/CategoryFilter';
 import { CollectionCardTile } from '../CollectionCardTile/CollectionCardTile';
 import styles from './CollectionCardsGrid.module.css';
 
-const EMPTY_COUNTS: CardStatusCounts = { all: 0, owned: 0, missing: 0, duplicates: 0 };
+const EMPTY_COUNTS: CardStatusCounts = { all: 0, owned: 0, missing: 0, duplicateCards: 0 };
 const SORT_OPTIONS = [{ value: 'value_desc', label: 'Maior valor' }];
 
 interface CardsListProps {
