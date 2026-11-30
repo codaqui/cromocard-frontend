@@ -203,11 +203,11 @@ function CardDataPanel({ form, card }: { form: CardFormState; card?: Card }) {
   return (
     <CatalogFormPanel icon="shield" title="Dados da carta">
       <div className={styles.fields}>
-        {form.duplicate && (
-          <WideRow>
+        <div className={styles.duplicateStatus} role="status">
+          {form.duplicate && (
             <DuplicateWarning duplicate={form.duplicate} inAlbum={Boolean(form.albumId)} />
-          </WideRow>
-        )}
+          )}
+        </div>
         <IdentityFields register={register} errors={errors} card={card} />
         <CodeFields register={register} errors={errors} />
         <AlbumField form={form} card={card} />

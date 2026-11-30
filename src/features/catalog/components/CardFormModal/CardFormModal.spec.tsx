@@ -671,6 +671,17 @@ describe('CardFormModal', () => {
     expect(screen.queryByText(NO_DUPLICATE_NOTE)).not.toBeInTheDocument();
   });
 
+  it('CCD106 CA6: o aviso entra numa região de status que já existia, para o leitor de tela anunciar', async () => {
+    vi.mocked(catalogApi.findCardDuplicates).mockResolvedValue([garrincha]);
+    renderModal();
+    const status = screen.getByRole('status');
+    expect(status).toBeEmptyDOMElement();
+
+    await userEvent.type(screen.getByLabelText('Nome da carta *'), 'Garrincha');
+
+    await vi.waitFor(() => expect(status).toHaveTextContent(GARRINCHA_WARNING));
+  });
+
   it('CCD106 CA12: o rascunho parecido leva à Gestão no filtro Rascunhos', async () => {
     vi.mocked(catalogApi.findCardDuplicates).mockResolvedValue([
       { id: card.id, name: 'Zapdos', number: null, code: null, status: 'DRAFT' },

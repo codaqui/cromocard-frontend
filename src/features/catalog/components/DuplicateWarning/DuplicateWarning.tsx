@@ -29,7 +29,7 @@ export function DuplicateWarning({ duplicate, inAlbum }: DuplicateWarningProps) 
   const draftNote = isDraftCard(duplicate) ? ', salva como rascunho' : '';
 
   return (
-    <div className={styles.warning} role="status">
+    <div className={styles.warning}>
       <p className={styles.text}>
         Já existe uma carta com este nome {where}: {identityOf(duplicate)}
         {draftNote}. Você pode cadastrar mesmo assim.
