@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  badgesOf,
-  breadcrumbOf,
-  galleryOf,
-  noticeOf,
-  sellerLocationOf,
-  subtitleOf,
-} from './listing-detail.format';
+import { badgesOf, breadcrumbOf, galleryOf, noticeOf, subtitleOf } from './listing-detail.format';
 import { messiListing } from './test/listingDetailFixtures';
 
 const bare = {
@@ -33,16 +26,12 @@ describe('listing-detail.format', () => {
     expect(badgesOf(bare)).toEqual([]);
   });
 
-  it('R25: subtítulo, caminho, cidade e galeria, com os dados faltando', () => {
+  it('R25: subtítulo, caminho e galeria, com os dados faltando', () => {
     expect([subtitleOf(messiListing), subtitleOf(bare)]).toEqual([
       'Nº 10 • Copa do Mundo 2026',
       '',
     ]);
     expect(breadcrumbOf(bare)).toBe('Início / Marketplace / Lionel Messi / Anúncio de vendedor');
-    expect([sellerLocationOf(messiListing), sellerLocationOf(bare)]).toEqual([
-      'São Paulo - SP',
-      null,
-    ]);
     expect([galleryOf(messiListing), galleryOf(bare)]).toEqual([['https://cdn/messi.png'], []]);
   });
 

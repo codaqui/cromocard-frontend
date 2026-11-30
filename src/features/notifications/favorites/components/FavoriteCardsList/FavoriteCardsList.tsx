@@ -18,7 +18,7 @@ function NoFavorites({ isSearching }: { isSearching: boolean }) {
   if (isSearching) return <EmptyState title={t.noMatch} message="" />;
   return (
     <EmptyState title={t.empty} message="">
-      <ButtonLink to={paths.home}>{t.explore}</ButtonLink>
+      <ButtonLink to={paths.search}>{t.explore}</ButtonLink>
     </EmptyState>
   );
 }

@@ -1,4 +1,10 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import type { PaginationMeta } from '@/types/api';
 
@@ -52,6 +58,7 @@ export function useFavoriteList<T extends FavoriteTarget>(target: T, q: string) 
     queryFn: ({ pageParam }) => favoritesApi.list(target, q, pageParam),
     initialPageParam: 1,
     getNextPageParam: nextPage,
+    placeholderData: keepPreviousData,
   });
 }
 

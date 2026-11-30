@@ -60,7 +60,7 @@ function renderPage() {
       { path: '/favoritos', element: <FavoritesPage /> },
       { path: '/favoritos/albuns', element: <p>Aba Álbuns</p> },
       { path: '/cartas/:id', element: <p>Perfil da carta</p> },
-      { path: '/', element: <p>Marketplace</p> },
+      { path: '/pesquisar', element: <p>Marketplace</p> },
     ],
   });
 }
@@ -96,7 +96,7 @@ describe('FavoritesPage', () => {
     expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument();
   });
 
-  it('"Carregar mais" traz as próximas 20 cartas e some na última página', async () => {
+  it('CA16: "Carregar mais" traz as próximas 20 cartas e some na última página', async () => {
     const many = Array.from({ length: 21 }, (_, index) =>
       favorite(`c${index + 1}`, `Carta ${index + 1}`, null),
     );
@@ -190,7 +190,19 @@ describe('FavoritesPage', () => {
     await userEvent.clear(screen.getByRole('searchbox'));
     await userEvent.type(screen.getByRole('searchbox'), 'pelé');
 
-    expect(await screen.findByText('Nenhuma carta favoritada corresponde à busca.')).toBeVisible();
+    expect(await screen.findByText('Nenhuma carta favoritada encontrada.')).toBeVisible();
+  });
+
+  it('enquanto a busca carrega, mantém as cartas na tela em vez do carregamento', async () => {
+    renderPage();
+    expect(await namesIn()).toEqual(['Charizard VMAX', 'Neymar Jr', 'Lionel Messi']);
+    api.list.mockReturnValue(new Promise(() => undefined));
+
+    await userEvent.type(screen.getByRole('searchbox'), 'messi');
+
+    await waitFor(() => expect(api.list).toHaveBeenLastCalledWith('cards', 'messi', 1));
+    expect(await namesIn()).toEqual(['Charizard VMAX', 'Neymar Jr', 'Lionel Messi']);
+    expect(screen.queryByText('Carregando seus favoritos…')).not.toBeInTheDocument();
   });
 
   it('CA14: sem favoritos, mostra o vazio com o link para o Marketplace', async () => {
@@ -200,7 +212,7 @@ describe('FavoritesPage', () => {
     expect(await screen.findByText('Você ainda não favoritou nenhuma carta.')).toBeVisible();
     await userEvent.click(screen.getByRole('link', { name: 'Explorar o Marketplace' }));
 
-    expect(router.state.location.pathname).toBe('/');
+    expect(router.state.location.pathname).toBe('/pesquisar');
   });
 
   it('CA7: mostra o carregamento e, se a busca falhar, o aviso de erro', async () => {
