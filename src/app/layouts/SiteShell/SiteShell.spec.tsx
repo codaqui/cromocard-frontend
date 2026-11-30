@@ -66,8 +66,39 @@ describe('SiteShell', () => {
     });
   });
 
-  it('mostra a logo e o menu lateral do protótipo', () => {
+  it('CCD001 CA11: o visitante vê Início, Marketplace e Pesquisar, a divisória e as páginas de ajuda', () => {
     renderShell();
+
+    const menu = screen.getByRole('navigation', { name: 'Menu principal' });
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Início', 'Marketplace', 'Pesquisar', 'Como funciona', 'Central de ajuda']);
+    expect(within(menu).getByRole('link', { name: 'Início' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('CCD001 CA11: o visitante vê o rodapé com os três links', () => {
+    renderShell();
+
+    const footer = screen.getByRole('navigation', { name: 'Rodapé' });
+    expect(screen.getByText('© 2026 CromoCard')).toBeInTheDocument();
+    expect(
+      within(footer)
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Como funciona', paths.howItWorks],
+      ['Central de ajuda', paths.help],
+      ['Termos de Uso e Privacidade', paths.terms],
+    ]);
+  });
+
+  it('CCD001 CA11: o cliente logado vê o menu da Área do Cliente, sem o rodapé', () => {
+    renderShell({ id: '1', role: 'CUSTOMER' });
 
     expect(screen.getByRole('link', { name: 'CromoCard' })).toHaveAttribute('href', paths.home);
     const menu = screen.getByRole('navigation', { name: 'Menu principal' });
@@ -92,6 +123,7 @@ describe('SiteShell', () => {
       'aria-current',
       'page',
     );
+    expect(screen.queryByRole('navigation', { name: 'Rodapé' })).not.toBeInTheDocument();
   });
 
   it.each([
@@ -219,12 +251,14 @@ describe('SiteShell', () => {
     expect(getStripeAccount).not.toHaveBeenCalled();
   });
 
-  it('para o visitante, oferece Login, Cadastrar e os atalhos', () => {
+  it('CCD001 R15: para o visitante, oferece Entrar e Criar conta grátis', () => {
     renderShell();
 
-    expect(screen.getByRole('navigation', { name: 'Atalhos' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Login' })).toHaveAttribute('href', paths.login);
-    expect(screen.getByRole('link', { name: 'Cadastrar' })).toHaveAttribute('href', paths.register);
+    expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', paths.login);
+    expect(screen.getByRole('link', { name: 'Criar conta grátis' })).toHaveAttribute(
+      'href',
+      paths.register,
+    );
   });
 
   it('a busca leva para Pesquisar com o termo e o tipo escolhido', async () => {
@@ -241,8 +275,7 @@ describe('SiteShell', () => {
     const signOut = vi.fn();
     renderShell({ id: '1', role: 'CUSTOMER' }, signOut);
 
-    expect(screen.queryByRole('link', { name: 'Login' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('navigation', { name: 'Atalhos' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Cliente' }));
     expect(screen.queryByRole('menuitem', { name: 'BackOffice' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('menuitem', { name: 'Sair' }));

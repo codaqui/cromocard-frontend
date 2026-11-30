@@ -16,6 +16,17 @@ interface SiteLink {
   label: string;
 }
 
+export const visitorMainMenu: SiteMenuItem[] = [
+  { to: paths.home, label: 'Início', icon: 'homeOutline', end: true },
+  { to: paths.marketplace, label: 'Marketplace', icon: 'trendingUp' },
+  { to: paths.search, label: 'Pesquisar', icon: 'exploreOutline' },
+];
+
+export const visitorSecondaryMenu: SiteMenuItem[] = [
+  { to: paths.howItWorks, label: 'Como funciona', icon: 'gridView' },
+  { to: paths.help, label: 'Central de ajuda', icon: 'infoOutline' },
+];
+
 export const siteMainMenu: SiteMenuItem[] = [
   { to: paths.home, label: 'Início', icon: 'homeOutline', end: true },
   { to: paths.search, label: 'Pesquisar', icon: 'exploreOutline' },
@@ -52,11 +63,10 @@ export const siteSecondaryMenu: SiteMenuItem[] = [
   { to: paths.help, label: 'Central de ajuda', icon: 'infoOutline' },
 ];
 
-export const siteLinks: SiteLink[] = [
-  { to: paths.highlights, label: 'Destaques' },
-  { to: paths.categories, label: 'Categorias' },
-  { to: paths.communities, label: 'Comunidades' },
-  { to: paths.help, label: 'FAQ' },
+export const footerLinks: SiteLink[] = [
+  { to: paths.howItWorks, label: 'Como funciona' },
+  { to: paths.help, label: 'Central de ajuda' },
+  { to: paths.terms, label: 'Termos de Uso e Privacidade' },
 ];
 
 export const searchScopes: readonly SearchScope[] = [
