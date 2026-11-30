@@ -93,6 +93,34 @@ describe('ListingDetailPage', () => {
     });
   });
 
+  it('R25: enquanto os outros anúncios carregam ou se falham, não diz que não há outros', async () => {
+    api.getPage.mockReturnValueOnce(new Promise(() => undefined));
+    renderPage();
+
+    expect(await screen.findByText('Carregando anúncios…')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Outros anúncios desta carta' })).toBeVisible();
+    expect(screen.queryByText('Não há outros anúncios desta carta.')).not.toBeInTheDocument();
+  });
+
+  it('R25: falha ao carregar os outros anúncios mostra o erro, e não a lista vazia', async () => {
+    api.getPage.mockRejectedValue(new ApiError({ status: 500, code: 'INTERNAL', message: 'x' }));
+    renderPage();
+
+    expect(await screen.findByText('Não foi possível carregar os anúncios.')).toBeVisible();
+    expect(screen.queryByText('Não há outros anúncios desta carta.')).not.toBeInTheDocument();
+  });
+
+  it('R25: sem outros anúncios, mostra o total zero e o vazio', async () => {
+    api.getPage.mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+    });
+    renderPage();
+
+    expect(await screen.findByText('Não há outros anúncios desta carta.')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Outros anúncios desta carta (0)' })).toBeVisible();
+  });
+
   it('CA1: o cliente seleciona "Comprar" e vai para o checkout do anúncio', async () => {
     renderPage(customer);
 
@@ -148,7 +176,21 @@ describe('ListingDetailPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Favoritar' }));
 
     expect(api.put).toHaveBeenCalledWith(`/me/favorites/cards/${messiListing.card.id}`, {});
-    expect(await screen.findByRole('button', { name: '♥ Favoritada' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Favoritada' })).toBeVisible();
+    expect(await screen.findByText('Carta adicionada aos favoritos.')).toBeVisible();
+  });
+
+  it('CA11 (CCD056): o visitante que favorita no anúncio vê "Entre para continuar" e volta ao anúncio', async () => {
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Favoritar' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Entre para continuar' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Entrar com e-mail e senha' })).toHaveAttribute(
+      'href',
+      expect.stringContaining(encodeURIComponent(`/anuncios/${LISTING_ID}`)),
+    );
+    expect(api.put).not.toHaveBeenCalled();
   });
 
   it('CA8: anúncio excluído ou de vendedor inativo mostra "Anúncio não encontrado"', async () => {

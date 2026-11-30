@@ -1,5 +1,6 @@
-import { locationOf } from '../orders/checkout.format';
 import type { ListingDetail } from './listing-detail.types';
+
+export { locationOf } from '../seller.format';
 
 export const LISTING_NOTICE_STATE = 'listingNotice';
 
@@ -31,10 +32,6 @@ export function breadcrumbOf({ card, seller }: ListingDetail): string {
   return ['Início', 'Marketplace', card.name, `Anúncio de ${seller.username ?? 'vendedor'}`].join(
     ' / ',
   );
-}
-
-export function sellerLocationOf({ seller }: ListingDetail): string | null {
-  return locationOf(seller.location);
 }
 
 export function galleryOf({ card }: ListingDetail): string[] {

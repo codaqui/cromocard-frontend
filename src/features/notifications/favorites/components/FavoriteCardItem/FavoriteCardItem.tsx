@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 
 import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
-import { cardProfilePathFor } from '@/routes/paths';
+import { cardListingsPathFor, cardProfilePathFor } from '@/routes/paths';
+import { formatReaisWithCents } from '@/utils/formatReais';
 
-import { formatFavoritePrice } from '../../favorites.format';
 import { favoritesTexts as t } from '../../favorites.labels';
 import type { FavoriteCard } from '../../favorites.types';
 import styles from './FavoriteCardItem.module.css';
@@ -14,12 +14,12 @@ interface FavoriteCardItemProps {
   onRemove: (favorite: FavoriteCard) => void;
 }
 
-function Price({ value, cardPath }: { value: string | null; cardPath: string }) {
+function Price({ value, cardId }: { value: string | null; cardId: string }) {
   if (!value) return <p className={styles.noListings}>{t.noListings}</p>;
   return (
     <>
-      <p className={styles.price}>{formatFavoritePrice(value)}</p>
-      <ButtonLink to={`${cardPath}#anuncios`} className={styles.buy}>
+      <p className={styles.price}>{formatReaisWithCents(value)}</p>
+      <ButtonLink to={cardListingsPathFor(cardId)} className={styles.buy}>
         {t.buy}
       </ButtonLink>
     </>
@@ -47,7 +47,7 @@ export function FavoriteCardItem({ favorite, isRemoving, onRemove }: FavoriteCar
         {card.name}
       </Link>
       <p className={styles.subtitle}>{t.subtitle(card.album?.title, card.number)}</p>
-      <Price value={favorite.lowestListingPrice} cardPath={cardPath} />
+      <Price value={favorite.lowestListingPrice} cardId={card.id} />
     </li>
   );
 }

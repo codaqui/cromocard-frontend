@@ -3,7 +3,10 @@ import { Button } from '@/components/Button/Button';
 import { EMPTY_VALUE } from '@/utils/emptyValue';
 import { cn } from '@/utils/cn';
 
-import { formatMoney, initialsOf, locationOf, totalOf } from '../../checkout.format';
+import { formatReaisWithCents } from '@/utils/formatReais';
+
+import { UserIdentity } from '@/components/UserIdentity/UserIdentity';
+import { locationOf, totalOf } from '../../checkout.format';
 import { checkoutTexts as texts } from '../../checkout.labels';
 import type { CheckoutListing, ShippingOption } from '../../checkout.types';
 import styles from './OrderSummary.module.css';
@@ -43,13 +46,7 @@ function CardRow({ listing }: { listing: CheckoutListing }) {
 function SellerRow({ seller }: { seller: CheckoutListing['seller'] }) {
   return (
     <div className={styles.seller}>
-      <span className={styles.avatar} aria-hidden="true">
-        {initialsOf(seller.username)}
-      </span>
-      <span className={styles.sellerText}>
-        <span className={styles.sellerName}>{seller.username ?? EMPTY_VALUE}</span>
-        <span className={styles.muted}>{locationOf(seller.location)}</span>
-      </span>
+      <UserIdentity name={seller.username} detail={locationOf(seller.location)} />
     </div>
   );
 }
@@ -59,15 +56,15 @@ function Totals({ price, shipping }: { price: string; shipping: ShippingOption |
     <dl className={styles.totals}>
       <div className={styles.line}>
         <dt>{texts.card}</dt>
-        <dd>{formatMoney(price)}</dd>
+        <dd>{formatReaisWithCents(price)}</dd>
       </div>
       <div className={styles.line}>
         <dt>{texts.freight}</dt>
-        <dd>{shipping ? formatMoney(shipping.price) : EMPTY_VALUE}</dd>
+        <dd>{shipping ? formatReaisWithCents(shipping.price) : EMPTY_VALUE}</dd>
       </div>
       <div className={cn(styles.line, styles.total)}>
         <dt>{texts.total}</dt>
-        <dd>{formatMoney(totalOf(price, shipping?.price ?? null))}</dd>
+        <dd>{formatReaisWithCents(totalOf(price, shipping?.price ?? null))}</dd>
       </div>
     </dl>
   );

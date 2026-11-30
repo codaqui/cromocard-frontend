@@ -1,4 +1,6 @@
-import type { ContactScope, ConversationFilter } from './chat.types';
+import { formatReais } from '@/utils/formatReais';
+
+import type { ContactListing, ContactScope, ConversationFilter } from './chat.types';
 
 export const filterLabels: Record<ConversationFilter, string> = {
   all: 'Todas',
@@ -40,3 +42,12 @@ export const chatTexts = {
 } as const;
 
 export const replyingTo = (handle: string) => `Respondendo a ${handle}`;
+
+export const listingContactTexts = {
+  button: 'Entrar em contato',
+  sellerUnavailable: 'Não foi possível iniciar a conversa com este vendedor.',
+  failure: chatTexts.startError,
+} as const;
+
+export const suggestedMessage = ({ cardName, price }: ContactListing) =>
+  `Olá! Tenho interesse no anúncio ${cardName} (${formatReais(price)}).`;

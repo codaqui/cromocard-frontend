@@ -4,8 +4,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 
 import { favoritesTexts as t } from '../favorites.labels';
 import { useFavoriteCards, useRemoveFavoriteCard } from '../favorites.queries';
-import type { FavoriteCard } from '../favorites.types';
-import type { FavoriteNotice } from './useFavoriteToggle';
+import type { FavoriteCard, FavoriteNotice } from '../favorites.types';
 
 const SEARCH_DELAY_MS = 300;
 
