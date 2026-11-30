@@ -1,15 +1,9 @@
-import {
-  type KeyboardEvent,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
 import type { IconName } from '@/components/Icon/icon-paths';
+import { useDismiss } from '@/hooks/useDismiss';
+import { useMenuKeyboard } from '@/hooks/useMenuKeyboard';
 import { cn } from '@/utils/cn';
 
 import styles from './UserMenu.module.css';
@@ -29,38 +23,6 @@ interface UserMenuIdentity {
 
 interface UserMenuProps extends UserMenuIdentity {
   actions: UserMenuAction[];
-}
-
-function useDismiss(isOpen: boolean, close: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && ref.current?.contains(event.target)) return;
-      close();
-    };
-    const onKeyDown = (event: globalThis.KeyboardEvent) => event.key === 'Escape' && close();
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [isOpen, close]);
-
-  return ref;
-}
-
-const ARROW_STEPS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
-
-function moveFocus(menu: HTMLElement, event: KeyboardEvent) {
-  const step = ARROW_STEPS[event.key];
-  if (!step) return;
-  event.preventDefault();
-  const items = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
-  const current = items.findIndex((item) => item === document.activeElement);
-  items.at((current + step) % items.length)?.focus();
 }
 
 interface UserMenuListProps {
@@ -88,27 +50,15 @@ function UserMenuItem({ action, close }: { action: UserMenuAction; close: () => 
 
 function UserMenuList({ id, actions, close }: UserMenuListProps) {
   const menuRef = useRef<HTMLDivElement>(null);
-  useFocusFirstItem(menuRef);
+  const onKeyDown = useMenuKeyboard(menuRef);
 
   return (
-    <div
-      ref={menuRef}
-      id={id}
-      role="menu"
-      className={styles.menu}
-      onKeyDown={(event) => menuRef.current && moveFocus(menuRef.current, event)}
-    >
+    <div ref={menuRef} id={id} role="menu" className={styles.menu} onKeyDown={onKeyDown}>
       {actions.map((action) => (
         <UserMenuItem key={action.label} action={action} close={close} />
       ))}
     </div>
   );
-}
-
-function useFocusFirstItem(menuRef: RefObject<HTMLDivElement | null>) {
-  useEffect(() => {
-    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-  }, [menuRef]);
 }
 
 interface UserMenuTriggerProps {

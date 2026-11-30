@@ -71,6 +71,54 @@ describe('PaymentResultPage', () => {
     expect(screen.getByRole('link', { name: 'Ver pedido' })).toBeVisible();
   });
 
+  it('R27: depois dos 30 s, a consulta ao pedido para', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    api.get.mockResolvedValue(order('AWAITING_PAYMENT'));
+    renderPage('sucesso');
+    await screen.findByRole('heading', { name: 'Confirmando o pagamento…' });
+    await act(() => vi.advanceTimersByTimeAsync(32_000));
+    const callsAtDeadline = api.get.mock.calls.length;
+
+    await act(() => vi.advanceTimersByTimeAsync(20_000));
+
+    expect(callsAtDeadline).toBeGreaterThan(1);
+    expect(api.get).toHaveBeenCalledTimes(callsAtDeadline);
+  });
+
+  it('R19: se a Stripe não expirou a sessão, acompanha o pedido até o webhook decidir', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    api.post.mockResolvedValue(order('AWAITING_PAYMENT'));
+    api.get.mockResolvedValue(order('AWAITING_PAYMENT'));
+    renderPage('cancelado');
+    expect(await screen.findByRole('heading', { name: 'Confirmando o pagamento…' })).toBeVisible();
+
+    api.get.mockResolvedValue(order('CANCELED'));
+    await act(() => vi.advanceTimersByTimeAsync(2100));
+
+    expect(await screen.findByRole('heading', { name: 'Pagamento não concluído' })).toBeVisible();
+  });
+
+  it('R19: sem decisão em 30 s depois do cancelamento, avisa e mostra "Ver pedido"', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    api.post.mockResolvedValue(order('AWAITING_PAYMENT'));
+    api.get.mockResolvedValue(order('AWAITING_PAYMENT'));
+    renderPage('cancelado');
+    await screen.findByRole('heading', { name: 'Confirmando o pagamento…' });
+
+    await act(() => vi.advanceTimersByTimeAsync(30_000));
+
+    expect(screen.getByText(/A confirmação pode levar alguns minutos/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Ver pedido' })).toBeVisible();
+  });
+
+  it('o resultado fica numa região que o leitor de tela anuncia', async () => {
+    api.get.mockResolvedValue(order('PAID'));
+    renderPage('sucesso');
+
+    const heading = await screen.findByRole('heading', { name: 'Pagamento confirmado' });
+    expect(heading.closest('[aria-live="polite"]')).not.toBeNull();
+  });
+
   it('CA11: na volta pelo cancel_url, cancela o pedido e mostra "Pagamento não concluído"', async () => {
     api.get.mockResolvedValue(order('AWAITING_PAYMENT'));
     api.post.mockResolvedValue(order('CANCELED'));

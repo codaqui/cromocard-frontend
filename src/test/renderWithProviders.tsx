@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { Fragment, StrictMode } from 'react';
-import { createMemoryRouter, type RouteObject } from 'react-router';
+import { createMemoryRouter, parsePath, type RouteObject } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { vi } from 'vitest';
 
@@ -11,6 +11,7 @@ import type { AuthenticatedUser } from '@/types/authenticated-user';
 interface RenderWithProvidersOptions {
   routes: RouteObject[];
   initialPath: string;
+  initialState?: unknown;
   user?: AuthenticatedUser | null;
   isRestoringSession?: boolean;
   hasSignedOut?: boolean;
@@ -19,16 +20,22 @@ interface RenderWithProvidersOptions {
   strict?: boolean;
 }
 
+const memoryRouterFor = (routes: RouteObject[], path: string, state: unknown) =>
+  createMemoryRouter(routes, {
+    initialEntries: [state === undefined ? path : { ...parsePath(path), state }],
+  });
+
 export function renderWithProviders({
   routes,
   initialPath,
+  initialState,
   user = null,
   isRestoringSession = false,
   hasSignedOut = false,
   signOut = vi.fn(),
   strict = false,
 }: RenderWithProvidersOptions) {
-  const router = createMemoryRouter(routes, { initialEntries: [initialPath] });
+  const router = memoryRouterFor(routes, initialPath, initialState);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
   const Mode = strict ? StrictMode : Fragment;

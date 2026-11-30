@@ -2,11 +2,11 @@ import { Button } from '@/components/Button/Button';
 import { FormError } from '@/components/FormError/FormError';
 import { Modal } from '@/components/Modal/Modal';
 import { TextField } from '@/components/TextField/TextField';
+import type { ApiError } from '@/lib/api-error';
 
 import { addressFormTexts as texts } from '../../checkout.labels';
-import { useCreateAddress } from '../../checkout.queries';
 import type { AddressFormValues } from '../../checkout.schemas';
-import type { Address } from '../../checkout.types';
+import type { NewAddress } from '../../checkout.types';
 import { useAddressForm } from '../../hooks/useAddressForm';
 import styles from './AddressFormModal.module.css';
 
@@ -14,9 +14,10 @@ const FORM_ID = 'novo-endereco';
 
 interface AddressFormModalProps {
   open: boolean;
-  listingId: string;
   onClose: () => void;
-  onCreated: (address: Address) => void;
+  onSubmit: (address: NewAddress) => void;
+  isSubmitting: boolean;
+  apiError: ApiError | null;
 }
 
 type FormApi = ReturnType<typeof useAddressForm>;
@@ -47,34 +48,36 @@ function AddressFields({ register, errors }: Pick<FormApi, 'register' | 'errors'
   );
 }
 
-function AddressForm({
-  listingId,
-  onCreated,
-}: Pick<AddressFormModalProps, 'listingId' | 'onCreated'>) {
-  const creation = useCreateAddress(listingId);
-  const form = useAddressForm((address) => creation.mutate(address, { onSuccess: onCreated }));
+function AddressForm({ onSubmit, apiError }: Pick<AddressFormModalProps, 'onSubmit' | 'apiError'>) {
+  const form = useAddressForm(onSubmit, apiError);
   return (
     <form id={FORM_ID} noValidate onSubmit={form.submit}>
       <AddressFields register={form.register} errors={form.errors} />
-      {creation.isError && <FormError message={texts.error} />}
+      {form.formError && <FormError message={texts.error} />}
     </form>
   );
 }
 
-export function AddressFormModal({ open, listingId, onClose, onCreated }: AddressFormModalProps) {
+export function AddressFormModal({
+  open,
+  onClose,
+  onSubmit,
+  isSubmitting,
+  apiError,
+}: AddressFormModalProps) {
   const footer = (
     <>
       <Button variant="secondary" onClick={onClose}>
         {texts.cancel}
       </Button>
-      <Button type="submit" form={FORM_ID}>
+      <Button type="submit" form={FORM_ID} disabled={isSubmitting}>
         {texts.save}
       </Button>
     </>
   );
   return (
     <Modal open={open} title={texts.title} onClose={onClose} footer={footer}>
-      {open && <AddressForm listingId={listingId} onCreated={onCreated} />}
+      {open && <AddressForm onSubmit={onSubmit} apiError={apiError} />}
     </Modal>
   );
 }
