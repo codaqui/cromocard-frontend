@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { api } from '@/lib/http';
 
-import { MARK_UNREAD_MAX_IDS, notificationsApi } from './notifications.api';
+import { MARK_UNREAD_BATCH_SIZE, notificationsApi } from './notifications.api';
 import { NOTIFICATION_EVENTS } from './notifications.types';
 
 vi.mock('@/lib/http', () => ({
@@ -49,7 +49,7 @@ describe('notificationsApi', () => {
 
     const result = await notificationsApi.markAsUnread(ids);
 
-    expect(MARK_UNREAD_MAX_IDS).toBe(500);
+    expect(MARK_UNREAD_BATCH_SIZE).toBe(500);
     expect(callsOf('post')).toEqual([
       ['/me/notifications/mark-unread', { ids: ids.slice(0, 500) }],
       ['/me/notifications/mark-unread', { ids: ['n-501'] }],
@@ -65,6 +65,22 @@ describe('notificationsApi', () => {
 
     expect(callsOf('post')).toEqual([['/me/notifications/mark-unread', { ids }]]);
     expect(result).toEqual({ updated: 500 });
+  });
+
+  it('CA10: com mais de 500 ids, o desfazer vai em lotes de 500 e soma as atualizadas', async () => {
+    vi.mocked(api).post.mockClear();
+    vi.mocked(api).post.mockImplementation((_url: string, body?: unknown) =>
+      Promise.resolve({ updated: (body as { ids: string[] }).ids.length }),
+    );
+    const ids = Array.from({ length: 1001 }, (_, index) => `n-${String(index)}`);
+
+    const result = await notificationsApi.markAsUnread(ids);
+
+    expect(callsOf('post').map(([, body]) => (body as { ids: string[] }).ids.length)).toEqual([
+      500, 500, 1,
+    ]);
+    expect(callsOf('post')[2]).toEqual(['/me/notifications/mark-unread', { ids: ['n-1000'] }]);
+    expect(result).toEqual({ updated: 1001 });
   });
 
   it('CA1, CA11: limpa a central inteira e exclui uma notificação pelo id', () => {

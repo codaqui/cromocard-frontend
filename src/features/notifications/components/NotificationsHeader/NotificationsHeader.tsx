@@ -14,7 +14,6 @@ interface HeaderCounts {
 }
 
 interface NotificationsHeaderProps extends HeaderCounts {
-  /** Total da central: com ele, o topo ganha "Limpar notificações" (só na central, CCD054). */
   total?: number;
   clearable?: boolean;
 }

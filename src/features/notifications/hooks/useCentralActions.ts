@@ -1,7 +1,5 @@
 import { useState } from 'react';
 
-import type { ToastAction } from '@/components/Toast/Toast';
-
 import { notificationsTexts } from '../notifications.labels';
 import {
   useClearNotifications,
@@ -10,28 +8,11 @@ import {
   useRemoveNotification,
 } from '../notifications.queries';
 import type { Notification } from '../notifications.types';
-
-export interface CentralFeedback {
-  message: string;
-  tone: 'success' | 'danger' | 'warning';
-  action?: ToastAction;
-}
-
-export function useFeedback() {
-  const [feedback, setFeedback] = useState<CentralFeedback | null>(null);
-  return {
-    feedback,
-    dismiss: () => setFeedback(null),
-    succeed: (message: string, action?: ToastAction) =>
-      setFeedback({ message, tone: 'success', action }),
-    inform: (message: string) => setFeedback({ message, tone: 'warning' }),
-    fail: () => setFeedback({ message: notificationsTexts.actionError, tone: 'danger' }),
-  };
-}
+import { useCentralFeedback } from './centralFeedback';
 
 export function useMarkAllWithUndo() {
-  const { feedback, dismiss, succeed, fail } = useFeedback();
-  const { mutate: markAll } = useMarkAllAsRead();
+  const { dismiss, succeed, fail } = useCentralFeedback();
+  const { mutate: markAll, isPending } = useMarkAllAsRead();
   const { mutate: markUnread } = useMarkAsUnread();
   const undo = (ids: string[]) => {
     dismiss();
@@ -45,20 +26,17 @@ export function useMarkAllWithUndo() {
       });
   };
   return {
-    feedback,
-    dismiss,
+    isPending,
     markAllAsRead: () => markAll(undefined, { onSuccess: offerUndo, onError: fail }),
   };
 }
 
 export function useClearCentral(total?: number) {
-  const { feedback, dismiss, succeed, inform, fail } = useFeedback();
+  const { succeed, inform, fail } = useCentralFeedback();
   const [confirming, setConfirming] = useState(false);
   const { mutate: clearAll, isPending } = useClearNotifications();
   const close = () => setConfirming(false);
   return {
-    feedback,
-    dismiss,
     confirming,
     isPending,
     cancel: close,
@@ -73,11 +51,9 @@ export function useClearCentral(total?: number) {
 }
 
 export function useRemoveWithFeedback() {
-  const { feedback, dismiss, succeed, fail } = useFeedback();
+  const { succeed, fail } = useCentralFeedback();
   const { mutate: remove } = useRemoveNotification();
   return {
-    feedback,
-    dismiss,
     remove: ({ id }: Notification) =>
       remove(id, { onSuccess: () => succeed(notificationsTexts.removed), onError: fail }),
   };

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { Toast } from '@/components/Toast/Toast';
 
+import { CentralFeedbackProvider } from '../CentralFeedback/CentralFeedback';
 import { NotificationsHeader } from '../NotificationsHeader/NotificationsHeader';
 import { NotificationTabs } from '../NotificationTabs/NotificationTabs';
 import { useNotifications } from '../../notifications.queries';
@@ -21,20 +22,22 @@ export function FavoritesShell({ active, tab, children }: FavoritesShellProps) {
   const summary = useFavoritesSummary().data;
   const unread = useNotifications('ALL', 1).data?.pages[0]?.meta.counts.UNREAD;
   return (
-    <div className={styles.page}>
-      <NotificationsHeader unread={unread} saved={summary?.total} />
-      <NotificationTabs active="favorites" unread={unread} saved={summary?.total} />
-      <section className={styles.panel} aria-label="Meus Favoritos">
-        <FavoritesToolbar
-          active={active}
-          summary={summary}
-          search={tab.search}
-          onSearch={tab.setSearch}
-        />
-        {children}
-      </section>
-      <FavoritesNotice tab={tab} />
-    </div>
+    <CentralFeedbackProvider>
+      <div className={styles.page}>
+        <NotificationsHeader unread={unread} saved={summary?.total} />
+        <NotificationTabs active="favorites" unread={unread} saved={summary?.total} />
+        <section className={styles.panel} aria-label="Meus Favoritos">
+          <FavoritesToolbar
+            active={active}
+            summary={summary}
+            search={tab.search}
+            onSearch={tab.setSearch}
+          />
+          {children}
+        </section>
+        <FavoritesNotice tab={tab} />
+      </div>
+    </CentralFeedbackProvider>
   );
 }
 

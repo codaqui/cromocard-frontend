@@ -40,9 +40,11 @@ export interface GroupedItems<T> {
   items: T[];
 }
 
-/** HOJE mostra só as não lidas de hoje; as lidas, inclusive as de hoje, ficam em ANTERIORES (CCD053 R19, CCD054 R12). */
+const isUnreadFromToday = (item: DatedItem, now: Date): boolean =>
+  !item.isRead && groupOf(item.createdAt, now) === 'TODAY';
+
 const groupFor = (item: DatedItem, now: Date): NotificationGroup =>
-  !item.isRead && groupOf(item.createdAt, now) === 'TODAY' ? 'TODAY' : 'EARLIER';
+  isUnreadFromToday(item, now) ? 'TODAY' : 'EARLIER';
 
 export function groupByDay<T extends DatedItem>(
   items: readonly T[],

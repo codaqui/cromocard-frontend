@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useId, useState } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
 import { cn } from '@/utils/cn';
@@ -25,17 +25,18 @@ interface ToastProps {
    */
   placement?: ToastPlacement;
   tinted?: boolean;
-  /** Ação do aviso, como o "Desfazer" do frame 675-11716: entra no lugar do botão de fechar. */
   action?: ToastAction;
   durationMs?: number;
   onDismiss: () => void;
 }
 
 const DEFAULT_DURATION_MS = 5000;
+export const ACTION_DURATION_MS = 10_000;
 
 const toneIcon = { success: 'check', danger: 'errorCircle', warning: 'infoOutline' } as const;
 
 interface ToastMessageProps {
+  textId: string;
   message: string;
   detail?: string;
   tone?: ToastTone;
@@ -60,10 +61,19 @@ const toastClass = ({ tone, asCard, withAction, tinted }: ToastLook) =>
     tinted && styles.tinted,
   );
 
-function ToastEnd({ action, onDismiss }: Pick<ToastMessageProps, 'action' | 'onDismiss'>) {
+function ToastEnd({
+  textId,
+  action,
+  onDismiss,
+}: Pick<ToastMessageProps, 'textId' | 'action' | 'onDismiss'>) {
   if (action)
     return (
-      <button type="button" className={styles.action} onClick={action.onClick}>
+      <button
+        type="button"
+        className={styles.action}
+        aria-describedby={textId}
+        onClick={action.onClick}
+      >
         {action.label}
       </button>
     );
@@ -76,6 +86,7 @@ function ToastEnd({ action, onDismiss }: Pick<ToastMessageProps, 'action' | 'onD
 
 /** Com a segunda linha, o aviso vira o cartão do Figma: ícone, borda na cor do tom e título claro. */
 function ToastMessage({
+  textId,
   message,
   detail,
   tone = 'success',
@@ -91,36 +102,53 @@ function ToastMessage({
           <Icon name={toneIcon[tone]} size={20} />
         </span>
       )}
-      <span className={styles.text}>
+      <span id={textId} className={styles.text}>
         <span className={detail && styles.title}>{message}</span>
         {detail && <span className={styles.detail}>{detail}</span>}
       </span>
-      <ToastEnd action={action} onDismiss={onDismiss} />
+      <ToastEnd textId={textId} action={action} onDismiss={onDismiss} />
     </div>
   );
+}
+
+function useAutoDismiss(message: string | null, durationMs: number, onDismiss: () => void) {
+  const [paused, setPaused] = useState(false);
+  const dismiss = useEffectEvent(onDismiss);
+
+  useEffect(() => {
+    if (!message || paused) return;
+    const timer = setTimeout(() => dismiss(), durationMs);
+    return () => clearTimeout(timer);
+  }, [message, durationMs, paused]);
+
+  return {
+    onMouseEnter: () => setPaused(true),
+    onMouseLeave: () => setPaused(false),
+    onFocus: () => setPaused(true),
+    onBlur: () => setPaused(false),
+  };
 }
 
 export function Toast({
   message,
   placement = 'bottom',
-  durationMs = DEFAULT_DURATION_MS,
+  durationMs,
   onDismiss,
   ...look
 }: ToastProps) {
-  const dismiss = useEffectEvent(onDismiss);
-
-  useEffect(() => {
-    if (!message) return;
-    const timer = setTimeout(() => dismiss(), durationMs);
-    return () => clearTimeout(timer);
-  }, [message, durationMs]);
+  const textId = useId();
+  const duration = durationMs ?? (look.action ? ACTION_DURATION_MS : DEFAULT_DURATION_MS);
+  const pause = useAutoDismiss(message, duration, onDismiss);
 
   return (
     <div
       className={cn(styles.region, styles[placement])}
       role={look.tone === 'danger' ? 'alert' : 'status'}
+      {...pause}
     >
-      {message && <ToastMessage message={message} {...look} onDismiss={onDismiss} />}
+      {message && (
+        <ToastMessage textId={textId} message={message} {...look} onDismiss={onDismiss} />
+      )}
     </div>
   );
 }
