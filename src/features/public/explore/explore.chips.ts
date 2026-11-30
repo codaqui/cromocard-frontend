@@ -42,3 +42,7 @@ export function withoutChip(filters: ExploreFilters, key: ChipKey): ExploreFilte
   if (key === 'price') return { ...filters, minPrice: undefined, maxPrice: undefined };
   return { ...filters, [key]: undefined };
 }
+
+export function clearedFilters({ sort }: ExploreFilters): ExploreFilters {
+  return { sort };
+}
