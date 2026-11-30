@@ -15,7 +15,7 @@
 
 .title {
   margin: 0;
-  font-size: var(--font-size-page-title);
+  font-size: var(--font-size-public-title);
   font-weight: 800;
   line-height: var(--line-height-title);
   letter-spacing: var(--letter-spacing-tight);
