@@ -18,8 +18,8 @@ const statusLabels: Record<CollectionCardStatus, string> = {
 
 export const statusTones: Record<CollectionCardStatus, BadgeTone> = {
   OWNED: 'success',
-  MISSING: 'danger',
-  DUPLICATE: 'warning',
+  MISSING: 'warning',
+  DUPLICATE: 'info',
 };
 
 export function statusLabelOf({
@@ -58,6 +58,8 @@ export const collectionLabels = {
   greeting: (firstName: string) => `Olá, ${firstName}`,
   memberSince: (since: string) => `Colecionador desde ${since}`,
   eyebrow: 'Minha coleção',
+  shareCollection: 'Compartilhar coleção',
+  editProfile: 'Editar perfil',
   averageProgress: (percent: string) => `${percent} de completude média`,
   emptyTitle: 'Sua coleção ainda está vazia',
   emptyMessage: 'Adicione o primeiro álbum para acompanhar suas cartas por aqui.',
