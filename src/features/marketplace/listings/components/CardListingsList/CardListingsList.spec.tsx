@@ -26,7 +26,7 @@ const listingOf = (
   id,
   price,
   condition: condition === null ? null : { name: condition },
-  seller: { id: `s-${id}`, username: `vendedor_${id}` },
+  seller: { id: `s-${id}`, username: `vendedor_${id}`, location: null },
 });
 
 function pageOf(items: ListingSummary[], page: number, totalPages: number) {
@@ -149,7 +149,10 @@ describe('CardListingsList', () => {
   });
 
   it('mostra ? e o traço quando o vendedor não tem nome de usuário', async () => {
-    const anonymous = { ...listingOf('x', '50.00'), seller: { id: 's', username: null } };
+    const anonymous = {
+      ...listingOf('x', '50.00'),
+      seller: { id: 's', username: null, location: null },
+    };
     vi.mocked(listingsApi.listByCard).mockResolvedValue(pageOf([anonymous], 1, 1));
     renderList(1);
 
