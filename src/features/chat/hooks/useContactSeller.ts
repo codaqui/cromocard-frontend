@@ -5,13 +5,8 @@ import { paths } from '@/routes/paths';
 
 import { suggestedMessage } from '../chat.labels';
 import { refreshConversations } from '../chat.queries';
-import type { ContactListing } from '../chat.types';
+import type { ContactListing, ConversationDraft } from '../chat.types';
 import { listingContactApi } from '../listing-contact.api';
-
-export interface ConversationDraft {
-  conversationId: string;
-  text: string;
-}
 
 export function useContactSeller(listing: ContactListing) {
   const queryClient = useQueryClient();

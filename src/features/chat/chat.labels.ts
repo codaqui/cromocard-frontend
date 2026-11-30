@@ -1,4 +1,5 @@
-import { formatListingPrice } from './chat.format';
+import { formatReais } from '@/utils/formatReais';
+
 import type { ContactListing, ContactScope, ConversationFilter } from './chat.types';
 
 export const filterLabels: Record<ConversationFilter, string> = {
@@ -49,4 +50,4 @@ export const listingContactTexts = {
 } as const;
 
 export const suggestedMessage = ({ cardName, price }: ContactListing) =>
-  `Olá! Tenho interesse no anúncio ${cardName} (${formatListingPrice(price)}).`;
+  `Olá! Tenho interesse no anúncio ${cardName} (${formatReais(price)}).`;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
-import type { ConversationDraft } from '../../hooks/useContactSeller';
+import type { ConversationDraft } from '../../chat.types';
 
 const draftOf = (state: unknown): ConversationDraft | null =>
   (state as { draft?: ConversationDraft } | null)?.draft ?? null;

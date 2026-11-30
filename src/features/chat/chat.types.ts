@@ -73,5 +73,11 @@ export interface ListingContact {
 export interface ContactListing {
   id: string;
   cardName: string;
-  price: number;
+  /** Em reais, como a API manda (`"1750.00"`). */
+  price: string;
+}
+
+export interface ConversationDraft {
+  conversationId: string;
+  text: string;
 }

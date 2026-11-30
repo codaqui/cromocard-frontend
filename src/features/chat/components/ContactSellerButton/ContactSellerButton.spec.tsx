@@ -14,7 +14,7 @@ vi.mock('../../listing-contact.api', () => ({ listingContactApi: { contact: vi.f
 
 const GABRIEL: AuthenticatedUser = { id: 'gabriel', role: 'CUSTOMER' };
 const TIAGO: AuthenticatedUser = { id: 'tiago', role: 'SELLER' };
-const listing = { id: 'anuncio-messi', cardName: 'Lionel Messi', price: 1750 };
+const listing = { id: 'anuncio-messi', cardName: 'Lionel Messi', price: '1750.00' };
 const seller = { id: TIAGO.id, username: 'tiago_trocas' };
 const onLoginRequired = vi.fn();
 
