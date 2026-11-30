@@ -14,6 +14,10 @@ describe('admin-orders.labels', () => {
     expect(adminOrderTabLabel('PROBLEM_REPORTED', 1)).toBe('Problema relatado (1)');
   });
 
+  it('CA12: enquanto a lista carrega, a aba aparece sem a quantidade', () => {
+    expect(adminOrderTabLabel('PAID')).toBe('Pago');
+  });
+
   it('R15: oferece 7, 30 e 90 dias e Todos no período', () => {
     expect(adminOrderPeriods.map(({ label }) => label)).toEqual([
       'Últimos 7 dias',

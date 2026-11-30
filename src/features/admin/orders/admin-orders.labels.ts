@@ -10,8 +10,8 @@ const tabLabels: Record<AdminOrderTab, string> = {
   PROBLEM_REPORTED: 'Problema relatado',
 };
 
-export const adminOrderTabLabel = (tab: AdminOrderTab, count: number) =>
-  `${tabLabels[tab]} (${count})`;
+export const adminOrderTabLabel = (tab: AdminOrderTab, count?: number) =>
+  count === undefined ? tabLabels[tab] : `${tabLabels[tab]} (${count})`;
 
 export const adminOrderPeriods: readonly { value: AdminOrderPeriod; label: string }[] = [
   { value: '7', label: 'Últimos 7 dias' },

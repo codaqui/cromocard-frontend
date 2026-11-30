@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  cardLineOf,
+  flagsOf,
+  formatDayMonth,
+  formatTime,
+  personHandleOf,
+  shortStripeIdOf,
+  soldByOf,
+  statusDetailTextOf,
+} from './admin-orders.format';
+import { deliveredOrder } from './test/adminOrderFixtures';
+
+describe('admin-orders.format', () => {
+  it('usa o fuso de Brasília no dia e na hora, mesmo quando a data em UTC é outra', () => {
+    expect(formatDayMonth('2026-11-26T02:00:00Z')).toBe('25/11');
+    expect(formatTime('2026-11-13T01:42:00Z')).toBe('22:42');
+  });
+
+  it('CA21: escreve a linha de apoio de cada status', () => {
+    expect(statusDetailTextOf({ kind: 'RESERVED_UNTIL', at: '2026-11-12T13:42:00Z' })).toBe(
+      'Reserva até 10:42',
+    );
+    expect(statusDetailTextOf({ kind: 'SHIP_BY', at: '2026-11-19T02:30:00Z' })).toBe(
+      'Prazo até 18/11',
+    );
+    expect(statusDetailTextOf({ kind: 'NO_LABEL_FOR', days: 3 })).toBe('Sem etiqueta há 3 dias');
+    expect(statusDetailTextOf({ kind: 'SHIPPED_VIA', service: 'Correios PAC' })).toBe(
+      'Correios PAC',
+    );
+    expect(statusDetailTextOf({ kind: 'RELEASES_ON', at: '2026-11-26T02:00:00Z' })).toBe(
+      'Libera em 25/11',
+    );
+    expect(statusDetailTextOf({ kind: 'TRANSFER_FAILED' })).toBe('Falha na Stripe');
+    expect(statusDetailTextOf({ kind: 'RELEASED_ON', at: '2026-11-16T15:00:00Z' })).toBe(
+      'Liberado em 16/11',
+    );
+    expect(statusDetailTextOf({ kind: 'REFUNDED' })).toBe('Reembolsado');
+  });
+
+  it('R17: o Entregue com problema relatado não tem linha de apoio', () => {
+    expect(statusDetailTextOf(null)).toBeNull();
+  });
+
+  it('R5, R16, R17: lista os selos do pedido na ordem da tela', () => {
+    expect(flagsOf({ late: true, releasePending: false, problemReported: false })).toEqual([
+      'late',
+    ]);
+    expect(flagsOf({ late: false, releasePending: true, problemReported: true })).toEqual([
+      'releasePending',
+      'problemReported',
+    ]);
+    expect(flagsOf({ late: false, releasePending: false, problemReported: false })).toEqual([]);
+  });
+
+  it('R4, R18: mostra o @ de quem tem nome de usuário e o nome de quem não tem', () => {
+    expect(personHandleOf({ name: 'Gabriel Souza', username: 'gabriel12' })).toBe('@gabriel12');
+    expect(personHandleOf({ name: 'Gabriel Souza', username: null })).toBe('Gabriel Souza');
+    expect(soldByOf({ id: 's1', name: 'Slab Vault', username: 'slabvault_br' })).toBe(
+      'vendido por @slabvault_br',
+    );
+  });
+
+  it('R18: junta categoria, álbum e condição, pulando o que a carta avulsa não tem', () => {
+    expect(cardLineOf(deliveredOrder.card)).toBe('Pokémon TCG • Espada & Escudo • Near Mint');
+    expect(cardLineOf({ ...deliveredOrder.card, album: null })).toBe('Pokémon TCG • Near Mint');
+  });
+
+  it('R7: encurta o id da Stripe no meio, como no frame, e deixa o curto inteiro', () => {
+    expect(shortStripeIdOf('ch_3QK2Lm9xYz8fA')).toBe('ch_3QK2…8fA');
+    expect(shortStripeIdOf('ch_123')).toBe('ch_123');
+  });
+});
