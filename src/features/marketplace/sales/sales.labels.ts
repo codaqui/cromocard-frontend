@@ -32,8 +32,7 @@ const senderFieldLabels: Readonly<Record<SenderField, string>> = {
 };
 
 function listOf(items: readonly string[]): string {
-  if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} e ${items.at(-1) ?? ''}`;
+  return [items.slice(0, -1).join(', '), ...items.slice(-1)].filter(Boolean).join(' e ');
 }
 
 export const salesTexts = {
