@@ -7,23 +7,27 @@ import { conversationsOf, useConversations } from '../../chat.queries';
 import type { ConversationFilter, ConversationSummary } from '../../chat.types';
 import { useChatSocket } from '../../hooks/useChatSocket';
 import { usePresence } from '../../hooks/usePresence';
+import { useConversationDraft } from './useConversationDraft';
 
 const CONVERSATION_PARAM = 'conversa';
 
 function useOpenConversation() {
   const [params, setParams] = useSearchParams();
+  const { draftFor, forget } = useConversationDraft();
   const openId = params.get(CONVERSATION_PARAM);
-  const open = (id: string | null) =>
+  const open = (id: string | null) => {
+    forget();
     setParams((current) => {
       if (id) current.set(CONVERSATION_PARAM, id);
       else current.delete(CONVERSATION_PARAM);
       return current;
     });
-  return { openId, open };
+  };
+  return { openId, open, draft: draftFor(openId) };
 }
 
 function useOpenedConversation(items: ConversationSummary[]) {
-  const { openId, open } = useOpenConversation();
+  const { openId, open, draft } = useOpenConversation();
   const [kept, keep] = useState<ConversationSummary | null>(null);
   const listed = items.find(({ id }) => id === openId);
   if (listed && listed !== kept) keep(listed);
@@ -32,7 +36,7 @@ function useOpenedConversation(items: ConversationSummary[]) {
     keep(conversation);
     open(conversation.id);
   };
-  return { openId, open, opened, openStarted };
+  return { openId, open, opened, openStarted, draft };
 }
 
 function useConversationList() {
@@ -56,9 +60,9 @@ export function useMessagesPage() {
   const list = useConversationList();
   const { items } = list;
   const online = usePresence(items.map(({ contact }) => contact.id));
-  const { openId, open, opened, openStarted } = useOpenedConversation(items);
+  const { openId, open, opened, openStarted, draft } = useOpenedConversation(items);
   useChatSocket(openId);
-  return { ...list, user, online, openId, open, opened, openStarted };
+  return { ...list, user, online, openId, open, opened, openStarted, draft };
 }
 
 export type MessagesPageState = ReturnType<typeof useMessagesPage>;
