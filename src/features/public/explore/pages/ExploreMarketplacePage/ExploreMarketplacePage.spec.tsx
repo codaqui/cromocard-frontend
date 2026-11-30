@@ -16,7 +16,7 @@ vi.mock('../../explore.api', () => ({
   exploreApi: { listings: vi.fn(), defaultCategories: vi.fn(), cardConditions: vi.fn() },
 }));
 
-const POKEMON = { id: 'c1', name: 'Pokémon' };
+const POKEMON = { id: '0193a1b2-0000-7000-8000-000000000001', name: 'Pokémon' };
 const FUTEBOL = { id: 'c2', name: 'Futebol' };
 
 const listing = (index: number): PublicListing => ({
@@ -26,7 +26,7 @@ const listing = (index: number): PublicListing => ({
   card: { id: `card-${index}`, name: `Carta ${index}` },
   category: index % 2 === 0 ? POKEMON : FUTEBOL,
   album: null,
-  condition: { id: 'n1', name: 'Near Mint' },
+  condition: { id: '0193a1b2-0000-7000-8000-000000000002', name: 'Near Mint' },
   seller: { id: 's1', username: 'rodrigo_slabs' },
 });
 
@@ -62,7 +62,9 @@ describe('ExploreMarketplacePage', () => {
       Promise.resolve(pageOf(filters, page)),
     );
     vi.mocked(exploreApi.defaultCategories).mockResolvedValue([POKEMON, FUTEBOL]);
-    vi.mocked(exploreApi.cardConditions).mockResolvedValue([{ id: 'n1', name: 'Near Mint' }]);
+    vi.mocked(exploreApi.cardConditions).mockResolvedValue([
+      { id: '0193a1b2-0000-7000-8000-000000000002', name: 'Near Mint' },
+    ]);
   });
 
   it('CA1: mostra o cabeçalho, o total e os 8 primeiros anúncios', async () => {
@@ -94,7 +96,7 @@ describe('ExploreMarketplacePage', () => {
     await userEvent.selectOptions(screen.getByLabelText('Categoria:'), 'Pokémon');
 
     expect(await screen.findByText('10 anúncios')).toBeInTheDocument();
-    expect(lastFilters()).toMatchObject({ categoryId: 'c1' });
+    expect(lastFilters()).toMatchObject({ categoryId: '0193a1b2-0000-7000-8000-000000000001' });
     await userEvent.click(screen.getByRole('button', { name: 'Remover filtro Pokémon' }));
     expect(await screen.findByText('20 anúncios')).toBeInTheDocument();
   });
@@ -110,7 +112,7 @@ describe('ExploreMarketplacePage', () => {
   });
 
   it('CA15: o link "Limpar filtros" ao lado das etiquetas tira todos os filtros', async () => {
-    renderExplore('?categoria=c1&ordem=maior-preco');
+    renderExplore('?categoria=0193a1b2-0000-7000-8000-000000000001&ordem=maior-preco');
     await screen.findByText('10 anúncios');
     const panel = screen.getByRole('region', { name: 'Filtros' });
 
@@ -125,7 +127,7 @@ describe('ExploreMarketplacePage', () => {
       data: [],
       meta: { page: 1, pageSize: 8, total: 0, totalPages: 0 },
     });
-    renderExplore('?categoria=c1');
+    renderExplore('?categoria=0193a1b2-0000-7000-8000-000000000001');
 
     expect(
       await screen.findByRole('heading', { name: 'Nenhum anúncio encontrado' }),

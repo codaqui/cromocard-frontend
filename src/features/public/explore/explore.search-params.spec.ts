@@ -17,25 +17,34 @@ describe('explore.search-params', () => {
   it('L9: lê os filtros em pt-BR, como o link da Home (?ordem=recentes)', () => {
     expect(read('ordem=recentes')).toEqual({ sort: '-createdAt' });
     expect(
-      read('busca=chari&categoria=c1&condicao=n1&precoMin=100&precoMax=2000&ordem=menor-preco'),
+      read(
+        'busca=chari&categoria=0193a1b2-0000-7000-8000-000000000001&condicao=0193a1b2-0000-7000-8000-000000000002&precoMin=100&precoMax=2000&ordem=menor-preco',
+      ),
     ).toEqual({
       q: 'chari',
-      categoryId: 'c1',
-      conditionId: 'n1',
+      categoryId: '0193a1b2-0000-7000-8000-000000000001',
+      conditionId: '0193a1b2-0000-7000-8000-000000000002',
       minPrice: '100',
       maxPrice: '2000',
       sort: 'price',
     });
   });
 
-  it('ignora ordem desconhecida, preço inválido e busca com menos de 2 letras', () => {
-    expect(read('ordem=nome&precoMin=abc&busca=c')).toEqual({ sort: '-createdAt' });
+  it('ignora ordem desconhecida, preço inválido e busca com menos de 2 letras e id que não é uuid', () => {
+    expect(read('ordem=nome&precoMin=abc&busca=c&categoria=pokemon')).toEqual({
+      sort: '-createdAt',
+    });
   });
 
   it('L9: grava só o que difere do padrão', () => {
-    const params = searchParamsFromFilters({ categoryId: 'c1', sort: '-price' });
+    const params = searchParamsFromFilters({
+      categoryId: '0193a1b2-0000-7000-8000-000000000001',
+      sort: '-price',
+    });
 
-    expect(params.toString()).toBe('categoria=c1&ordem=maior-preco');
+    expect(params.toString()).toBe(
+      'categoria=0193a1b2-0000-7000-8000-000000000001&ordem=maior-preco',
+    );
     expect(searchParamsFromFilters({ sort: '-createdAt' }).toString()).toBe('');
   });
 
