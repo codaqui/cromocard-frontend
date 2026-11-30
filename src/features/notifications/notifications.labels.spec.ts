@@ -19,6 +19,13 @@ describe('typeLabelOf', () => {
   });
 });
 
+describe('notificationsTexts.markedAsRead', () => {
+  it('CA4: diz quantas foram marcadas, no singular e no plural', () => {
+    expect(notificationsTexts.markedAsRead(1)).toBe('1 notificação marcada como lida');
+    expect(notificationsTexts.markedAsRead(5)).toBe('5 notificações marcadas como lidas');
+  });
+});
+
 describe('contagens no singular e no plural', () => {
   it('uma notificação fica no singular', () => {
     expect(notificationsTexts.unread(1)).toBe('1 Não Lida');

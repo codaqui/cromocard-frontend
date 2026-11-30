@@ -1,4 +1,10 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { favoritesApi } from './favorites.api';
 import type { FavoriteCardsPage, FavoriteState } from './favorites.types';
@@ -57,6 +63,7 @@ export function useFavoriteCards(q: string) {
     queryFn: ({ pageParam }) => favoritesApi.listCards(q, pageParam),
     initialPageParam: 1,
     getNextPageParam: nextPage,
+    placeholderData: keepPreviousData,
   });
 }
 

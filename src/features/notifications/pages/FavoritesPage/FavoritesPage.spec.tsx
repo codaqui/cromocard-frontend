@@ -188,6 +188,18 @@ describe('FavoritesPage', () => {
     expect(await screen.findByText('Nenhuma carta favoritada encontrada.')).toBeVisible();
   });
 
+  it('enquanto a busca carrega, mantém as cartas na tela em vez do carregamento', async () => {
+    renderPage();
+    expect(await namesIn()).toEqual(['Charizard VMAX', 'Neymar Jr', 'Lionel Messi']);
+    api.listCards.mockReturnValue(new Promise(() => undefined));
+
+    await userEvent.type(screen.getByRole('searchbox'), 'messi');
+
+    await waitFor(() => expect(api.listCards).toHaveBeenLastCalledWith('messi', 1));
+    expect(await namesIn()).toEqual(['Charizard VMAX', 'Neymar Jr', 'Lionel Messi']);
+    expect(screen.queryByText('Carregando seus favoritos…')).not.toBeInTheDocument();
+  });
+
   it('CA14: sem favoritos, mostra o vazio com o link para o Marketplace', async () => {
     withFavorites([]);
     const router = renderPage();

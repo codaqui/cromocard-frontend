@@ -17,8 +17,6 @@ import type { CardOption, ListingSummary } from '../../listings.types';
 import { CreateListingTrigger } from '../CreateListingTrigger/CreateListingTrigger';
 import styles from './CardListingsList.module.css';
 
-export { CARD_LISTINGS_SECTION_ID };
-
 interface CardListingsListProps {
   cardId: string;
   /** Total do perfil da carta; sem ele, a lista espera o total da API. */
