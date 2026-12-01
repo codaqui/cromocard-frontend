@@ -3,27 +3,34 @@
   grid-template-columns: var(--size-album-cover) minmax(0, 1fr);
   gap: var(--space-6);
   padding: var(--space-6);
-  border: 1px solid var(--color-primary-outline);
+  border: 1px solid var(--color-primary-outline-soft);
   border-radius: var(--radius-md);
   background: var(--color-surface);
 }
 
 .cover {
+  align-self: start;
   overflow: hidden;
   border-radius: var(--radius-sm);
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 10 / 13;
+}
+
+.cover > :only-child {
+  height: 100%;
+  aspect-ratio: auto;
 }
 
 .details {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: var(--space-2-5);
   min-width: 0;
 }
 
 .eyebrow {
   margin: 0;
+  line-height: var(--line-height-tight);
   color: var(--color-eyebrow);
   font-size: var(--font-size-xs);
   font-weight: 700;
@@ -39,8 +46,9 @@
 }
 
 .description {
-  max-width: var(--size-intro-text);
+  max-width: var(--size-album-description);
   margin: 0;
+  line-height: var(--line-height-tight);
   color: var(--color-label);
   font-size: var(--font-size-sm);
 }
@@ -56,12 +64,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
+  padding: calc(var(--space-3) + var(--space-0-5)) var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-surface-sunken);
 }
 
 .statLabel {
+  line-height: var(--line-height-tight);
   color: var(--color-text-muted);
   font-size: var(--font-size-chip);
   font-weight: 600;
@@ -71,8 +80,9 @@
 
 .statValue {
   margin: 0;
+  line-height: var(--line-height-tight);
   color: var(--color-text);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   font-weight: 600;
 }
 

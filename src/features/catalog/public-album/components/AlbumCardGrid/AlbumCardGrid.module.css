@@ -23,11 +23,11 @@
 
 .search {
   display: flex;
-  flex: 0 1 var(--size-side-card);
+  flex: 0 1 var(--size-album-search);
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  height: var(--size-filter-control);
+  height: var(--size-control);
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -71,16 +71,16 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   height: 100%;
   padding: var(--space-3);
-  border: 1px solid var(--color-primary-outline);
+  border: 1px solid var(--color-primary-outline-soft);
   border-radius: var(--radius-md);
   background: var(--color-surface);
 }
 
 .number {
-  margin-top: var(--space-2);
+  line-height: var(--line-height-tight);
   color: var(--color-text-muted);
   font-size: var(--font-size-chip);
   font-weight: 600;
@@ -88,7 +88,8 @@
 
 .name {
   margin: 0;
-  font-size: var(--font-size-md);
+  line-height: var(--line-height-tight);
+  font-size: var(--font-size-result-title);
   font-weight: 600;
   overflow-wrap: break-word;
 }
@@ -98,7 +99,7 @@
   margin-top: auto;
   min-height: auto;
   padding: var(--space-1) var(--space-3);
-  font-size: var(--font-size-caption);
+  font-size: var(--font-size-label);
 }
 
 @media (max-width: 64rem) {
@@ -107,8 +108,6 @@
   }
 
   .search {
-    --size-filter-control: var(--size-control);
-
     flex-basis: 100%;
   }
 
