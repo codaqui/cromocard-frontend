@@ -7,13 +7,16 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { PublicLayout } from './PublicLayout';
 
 describe('PublicLayout', () => {
-  it('CCD003 R2: a Home oferece Cadastrar e Login', () => {
+  it('CCD003 R2 e CCD001 R15: a Home oferece Criar conta grátis e Entrar', () => {
     renderWithProviders({
       routes: [{ path: paths.home, element: <PublicLayout /> }],
       initialPath: paths.home,
     });
 
-    expect(screen.getByRole('link', { name: 'Cadastrar' })).toHaveAttribute('href', paths.register);
-    expect(screen.getByRole('link', { name: 'Login' })).toHaveAttribute('href', paths.login);
+    expect(screen.getByRole('link', { name: 'Criar conta grátis' })).toHaveAttribute(
+      'href',
+      paths.register,
+    );
+    expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', paths.login);
   });
 });
