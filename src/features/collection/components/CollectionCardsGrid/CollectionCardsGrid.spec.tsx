@@ -105,11 +105,17 @@ describe('CollectionCardsGrid', () => {
     expect(await screen.findByRole('link', { name: 'Anunciar repetida' })).toBeInTheDocument();
   });
 
-  it('sem carta no filtro, avisa que nada foi encontrado', async () => {
-    listCards.mockResolvedValue(pageOf([]));
+  it('CA11: a busca sem carta na coleção mostra "Nenhuma carta encontrada" no lugar da grade', async () => {
+    listCards.mockImplementation(({ q }) => Promise.resolve(pageOf(q ? [] : [card('c1')])));
     renderGrid();
 
+    await userEvent.type(
+      await screen.findByRole('searchbox', { name: 'Buscar carta na coleção' }),
+      'zzz',
+    );
+
     expect(await screen.findByText('Nenhuma carta encontrada')).toBeInTheDocument();
+    expect(screen.queryByRole('article', { name: 'Carta c1' })).not.toBeInTheDocument();
   });
 
   it('R10: erro da API mostra a mensagem', async () => {

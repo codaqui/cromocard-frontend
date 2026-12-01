@@ -31,7 +31,7 @@ interface CardsListProps {
 }
 
 function CardsList({ cards, canAnnounce }: CardsListProps) {
-  if (cards.length === 0) return <EmptyState title="Nenhuma carta encontrada" />;
+  if (cards.length === 0) return <EmptyState title={collectionLabels.noCardsFound} />;
   return (
     <div className={styles.grid}>
       {cards.map((card) => (

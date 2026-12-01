@@ -65,7 +65,7 @@ describe('CollectionHomePage', () => {
     expect(screen.getByRole('region', { name: 'Cartas da coleção' })).toBeInTheDocument();
   });
 
-  it('R15: "Compartilhar coleção" leva à CCD012 e "Editar perfil" ao perfil', async () => {
+  it('CA10: "Editar perfil" leva ao perfil e "Compartilhar coleção" à página em construção da CCD012 (R15)', async () => {
     getSummary.mockResolvedValue(summary());
     renderPage();
 

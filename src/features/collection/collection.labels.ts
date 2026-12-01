@@ -72,6 +72,7 @@ export const collectionLabels = {
     `${owned} de ${total} cartas • ${percent} completo`,
   addFirstAlbum: 'Adicionar Primeiro Álbum',
   searchPlaceholder: 'Buscar carta na coleção',
+  noCardsFound: 'Nenhuma carta encontrada',
   sortByValue: 'Ordenar: Maior valor',
   allCategories: 'Todas',
 };
