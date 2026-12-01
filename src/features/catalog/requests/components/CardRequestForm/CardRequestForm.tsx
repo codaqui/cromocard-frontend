@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { Button } from '@/components/Button/Button';
 import { FormError } from '@/components/FormError/FormError';
 import { Icon } from '@/components/Icon/Icon';
+import type { IconName } from '@/components/Icon/icon-paths';
 import { Select } from '@/components/Select/Select';
 import { TextField } from '@/components/TextField/TextField';
 import { paths } from '@/routes/paths';
@@ -143,17 +144,18 @@ interface ReferenceSelectProps {
   label: string;
   placeholder: string;
   items: NamedOption[];
+  trailingIcon?: IconName;
 }
 
-function ReferenceSelect({ form, field, label, placeholder, items }: ReferenceSelectProps) {
+function ReferenceSelect({ form, field, label, items, ...select }: ReferenceSelectProps) {
   return (
     <Labeled label={label}>
       <Select
         label={label}
         hideLabel
         className={styles.input}
-        placeholder={placeholder}
         options={toSelectOptions(items)}
+        {...select}
         error={form.errors[field]?.message}
         {...form.register(field)}
       />
@@ -177,6 +179,7 @@ function RarityAndLanguage({ form, options }: FormProps) {
         label={labels.language}
         placeholder={labels.languagePlaceholder}
         items={options.languages}
+        trailingIcon="language"
       />
     </div>
   );
@@ -205,7 +208,7 @@ function IdentificationSection({ form, options }: FormProps) {
 function PhotoTip() {
   return (
     <div className={styles.tip}>
-      <Icon name="autoAwesome" size={22} />
+      <Icon name="lightbulbOutline" size={22} />
       <p>
         <strong>{labels.tipTitle}</strong>
         {labels.tip}

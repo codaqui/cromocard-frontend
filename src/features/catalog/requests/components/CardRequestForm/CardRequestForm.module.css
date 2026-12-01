@@ -53,6 +53,10 @@
   color: var(--color-info);
 }
 
+.tip svg {
+  flex-shrink: 0;
+}
+
 .tip p {
   display: flex;
   flex-direction: column;

@@ -9,6 +9,7 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
   padding-bottom: var(--space-5);
@@ -30,13 +31,14 @@
 
 .titles {
   display: flex;
-  flex: 1;
+  flex: 1 1 var(--size-request-section-title);
   flex-direction: column;
   min-width: 0;
 }
 
 .title {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-request-section);
   font-weight: 600;
   line-height: var(--line-height-tight);

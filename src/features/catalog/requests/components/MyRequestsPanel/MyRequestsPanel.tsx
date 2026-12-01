@@ -12,8 +12,8 @@ import type { MyCatalogRequest } from '../../customer-requests.types';
 import styles from './MyRequestsPanel.module.css';
 
 const STATUS_LOOK: Record<CatalogRequestStatus, { tone: BadgeTone; icon: IconName }> = {
-  PENDING: { tone: 'warning', icon: 'schedule' },
-  APPROVED: { tone: 'success', icon: 'checkCircle' },
+  PENDING: { tone: 'warning', icon: 'hourglassEmpty' },
+  APPROVED: { tone: 'success', icon: 'checkCircleOutline' },
   REJECTED: { tone: 'danger', icon: 'errorCircle' },
 };
 

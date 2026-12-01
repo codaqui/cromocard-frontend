@@ -96,7 +96,7 @@ function SentActions({ total, anotherLabel, onAnother }: Omit<RequestSentDialogP
 function SentHelp() {
   return (
     <p className={styles.help}>
-      <Icon name="infoOutline" size={16} />
+      <Icon name="headsetMic" size={16} />
       {labels.doubt}
       <Link to={paths.help} className={styles.helpLink}>
         {labels.help}

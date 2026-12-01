@@ -10,7 +10,7 @@ export function RequestHelpCard() {
   return (
     <aside className={styles.card} aria-label={labels.title}>
       <span className={styles.icon}>
-        <Icon name="infoOutline" size={22} />
+        <Icon name="headsetMic" size={22} />
       </span>
       <div className={styles.text}>
         <strong className={styles.title}>{labels.title}</strong>
