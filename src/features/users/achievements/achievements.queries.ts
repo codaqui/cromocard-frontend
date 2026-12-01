@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 
 import { achievementsApi } from './achievements.api';
 import type { AchievementOwner } from './achievements.types';
@@ -22,8 +22,7 @@ export function useAchievements(owner: AchievementOwner) {
 export function useAchievementDetail(owner: AchievementOwner, achievementId: string | null) {
   return useQuery({
     queryKey: achievementsKeys.detail(owner, achievementId ?? ''),
-    queryFn: () => achievementsApi.getDetail(owner, achievementId ?? ''),
-    enabled: achievementId !== null,
+    queryFn: achievementId ? () => achievementsApi.getDetail(owner, achievementId) : skipToken,
     staleTime: 0,
   });
 }
