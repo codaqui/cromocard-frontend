@@ -30,7 +30,9 @@ const messi: CardProfile = {
   market: { averagePrice: '2100.00', lowestListingPrice: '1750.00', activeListingsCount: 4 },
 };
 
-vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), getPage: vi.fn(), put: vi.fn() } }));
+vi.mock('@/lib/http', () => ({
+  api: { get: vi.fn(), getPage: vi.fn(), put: vi.fn(), post: vi.fn() },
+}));
 
 const listingOf = (id: string, price: string, username: string): ListingSummary => ({
   id,
@@ -64,8 +66,16 @@ function renderPage(user: AuthenticatedUser | null = null, initialState?: unknow
   });
 }
 
-function withCard(card: CardProfile, items: ListingSummary[] = listings) {
-  vi.mocked(api).get.mockResolvedValue(card);
+const NOT_IN_COLLECTION = { cardId: CARD_ID, status: 'MISSING', quantity: 0 };
+
+function withCard(
+  card: CardProfile,
+  items: ListingSummary[] = listings,
+  holding = NOT_IN_COLLECTION,
+) {
+  vi.mocked(api).get.mockImplementation((url: string) =>
+    Promise.resolve(url.startsWith('/collections/me/cards/') ? holding : card),
+  );
   vi.mocked(api).getPage.mockResolvedValue({
     data: items,
     meta: { page: 1, pageSize: 20, total: items.length, totalPages: 1 },
@@ -146,14 +156,36 @@ describe('CardProfilePage', () => {
     expect(sessionStorage.getItem(PENDING_REDIRECT_KEY)).toContain(`"path":"/cartas/${CARD_ID}"`);
   });
 
-  it('CA6: o cliente logado não vê o aviso e não abre o modal', async () => {
+  it('CA6 e CCD022 CA2: o cliente logado não vê o aviso e adiciona a carta pela coleção', async () => {
+    vi.mocked(api).post.mockResolvedValue({
+      card: { cardId: CARD_ID, status: 'OWNED', quantity: 1 },
+      album: null,
+    });
     renderPage(customer);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Adicionar à coleção' }));
 
     expect(screen.queryByText(GUEST_NOTICE)).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Entre para continuar' })).not.toBeInTheDocument();
-    expect(screen.getByText('Disponível em breve.')).toBeVisible();
+    expect(vi.mocked(api).post.mock.calls).toEqual([
+      ['/collections/me/cards', { cardId: CARD_ID }],
+    ]);
+    expect(await screen.findByRole('button', { name: 'Na coleção' })).toBeDisabled();
+    expect(screen.getByText('Carta adicionada à sua coleção')).toBeVisible();
+  });
+
+  it('CCD022 CA12: a carta que já está na coleção mostra Na coleção, desabilitado', async () => {
+    withCard(messi, listings, { cardId: CARD_ID, status: 'DUPLICATE', quantity: 2 });
+    renderPage(customer);
+
+    expect(await screen.findByRole('button', { name: 'Na coleção' })).toBeDisabled();
+  });
+
+  it('CCD022 L11: o administrador não vê Adicionar à coleção', async () => {
+    renderPage({ id: 'admin', role: 'ADMIN' });
+
+    expect(await screen.findByRole('button', { name: /Ver anúncios/ })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Adicionar à coleção' })).not.toBeInTheDocument();
   });
 
   it('CA1 (CCD056): o cliente logado favorita a carta pelo perfil', async () => {
@@ -254,20 +286,11 @@ describe('CardProfilePage', () => {
     expect(scrollIntoView.mock.contexts[0]).toHaveAttribute('id', 'anuncios');
   });
 
-  it('fecha o modal e o aviso de em breve', async () => {
+  it('fecha o modal de entrar', async () => {
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: 'Favoritar' }));
     await userEvent.click(screen.getByRole('button', { name: 'Fechar' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
-
-  it('o cliente logado fecha o aviso de em breve', async () => {
-    renderPage(customer);
-    await userEvent.click(await screen.findByRole('button', { name: 'Adicionar à coleção' }));
-
-    await userEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }));
-
-    expect(screen.queryByText('Disponível em breve.')).not.toBeInTheDocument();
   });
 
   it('mostra o traço nos dados de identificação que a carta não tem', async () => {
