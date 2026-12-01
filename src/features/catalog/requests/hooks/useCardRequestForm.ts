@@ -7,16 +7,16 @@ import {
   cardRequestSchema,
   emptyCardRequest,
 } from '../card-request.schemas';
-import type { CardRequestData, CardRequestOptions, NamedOption } from '../customer-requests.types';
+import type { CardRequestData, RequestOptions, NamedOption } from '../customer-requests.types';
 
 type CardRequestFormApi = UseFormReturn<CardRequestFormValues, unknown, CardRequestData>;
 type PhotoField = 'frontImageUrl' | 'backImageUrl';
 
-const franchiseOfAlbum = (options: CardRequestOptions, albumId: string) =>
+const franchiseOfAlbum = (options: RequestOptions, albumId: string) =>
   options.albums.find(({ id }) => id === albumId)?.franchise ?? null;
 
 /** O álbum com franquia preenche e trava a franquia da carta (CCD023, R12; ADR-064). */
-function useAlbumFranchise(form: CardRequestFormApi, options: CardRequestOptions) {
+function useAlbumFranchise(form: CardRequestFormApi, options: RequestOptions) {
   const values: CardRequestFormValues = {
     ...emptyCardRequest,
     ...useWatch({ control: form.control }),
@@ -36,7 +36,7 @@ function useAlbumFranchise(form: CardRequestFormApi, options: CardRequestOptions
 }
 
 export interface CardRequestFormOptions {
-  options: CardRequestOptions;
+  options: RequestOptions;
   /** Recebe o que vai para a API e o que o cliente preencheu, para montar a confirmação. */
   onSubmit: (data: CardRequestData, values: CardRequestFormValues) => void;
 }

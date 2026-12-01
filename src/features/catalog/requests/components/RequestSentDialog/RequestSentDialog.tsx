@@ -11,11 +11,17 @@ import type { SentSummary } from '../../customer-requests.types';
 import { PreviewCard } from '../RequestPreview/RequestPreview';
 import styles from './RequestSentDialog.module.css';
 
-interface RequestSentDialogProps {
+export interface RequestSentActions {
+  /** "Solicitar Outra Carta" ou "Solicitar outro álbum". */
+  anotherLabel: string;
+  /** "Acompanhar Solicitações (n)" (carta) ou "Acompanhar solicitações (n)" (álbum, CCD010, L10). */
+  trackLabel: (total: number) => string;
+  onAnother: () => void;
+}
+
+interface RequestSentDialogProps extends RequestSentActions {
   summary: SentSummary;
   total?: number;
-  anotherLabel: string;
-  onAnother: () => void;
 }
 
 function SentHeader({ titleId, ref }: { titleId: string; ref: Ref<HTMLHeadingElement> }) {
@@ -78,7 +84,12 @@ function SentSummaryCard({ summary }: { summary: SentSummary }) {
   );
 }
 
-function SentActions({ total, anotherLabel, onAnother }: Omit<RequestSentDialogProps, 'summary'>) {
+function SentActions({
+  total,
+  anotherLabel,
+  trackLabel,
+  onAnother,
+}: Omit<RequestSentDialogProps, 'summary'>) {
   return (
     <div className={styles.actions}>
       <Button variant="secondary" onClick={onAnother}>
@@ -87,7 +98,7 @@ function SentActions({ total, anotherLabel, onAnother }: Omit<RequestSentDialogP
       </Button>
       <ButtonLink to={paths.myCatalogRequests} className={styles.track}>
         <Icon name="checkCircleOutline" size={18} />
-        {labels.track(total ?? 0)}
+        {trackLabel(total ?? 0)}
       </ButtonLink>
     </div>
   );
@@ -105,7 +116,7 @@ function SentHelp() {
   );
 }
 
-/** Confirmação "Solicitação enviada" sobre o formulário desfocado (CCD023, R8, R9; frame 1160-24932). */
+/** Confirmação "Solicitação enviada" sobre o formulário desfocado (CCD023, R8, R9; CCD010, R7; frame 1160-24932). */
 export function RequestSentDialog({ summary, ...actions }: RequestSentDialogProps) {
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);

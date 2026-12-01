@@ -1,8 +1,5 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { Button } from '@/components/Button/Button';
-import { FormError } from '@/components/FormError/FormError';
 import { Icon } from '@/components/Icon/Icon';
 import type { IconName } from '@/components/Icon/icon-paths';
 import { Select } from '@/components/Select/Select';
@@ -12,16 +9,24 @@ import { paths } from '@/routes/paths';
 import { LOOSE_CARD } from '../../card-request.schemas';
 import { albumOptionLabel } from '../../customer-requests.format';
 import { cardRequestLabels as labels, requestPageLabels } from '../../customer-requests.labels';
-import type { CardRequestOptions, NamedOption } from '../../customer-requests.types';
+import type { RequestOptions, NamedOption } from '../../customer-requests.types';
 import type { CardRequestForm as CardRequestFormApi } from '../../hooks/useCardRequestForm';
 import { FranchisePicker } from '../FranchisePicker/FranchisePicker';
+import {
+  HashAdornment,
+  RequestField,
+  RequestFormShell,
+  RequestRow,
+  RequestTip,
+} from '../RequestForm/RequestForm';
+import { requestInputClassName } from '../RequestForm/request-input';
 import { RequestPhotoField } from '../RequestPhotoField/RequestPhotoField';
-import { FieldHeading, RequestSection } from '../RequestSection/RequestSection';
+import { RequestSection } from '../RequestSection/RequestSection';
 import styles from './CardRequestForm.module.css';
 
 interface CardRequestFormProps {
   form: CardRequestFormApi;
-  options: CardRequestOptions;
+  options: RequestOptions;
   isSubmitting: boolean;
   errorMessage?: string;
 }
@@ -31,72 +36,55 @@ type FormProps = Pick<CardRequestFormProps, 'form' | 'options'>;
 const toSelectOptions = (items: NamedOption[]) =>
   items.map(({ id, name }) => ({ value: id, label: name }));
 
-const albumOptions = (options: CardRequestOptions) => [
+const albumOptions = (options: RequestOptions) => [
   { value: LOOSE_CARD, label: labels.looseCard },
   ...options.albums.map((album) => ({ value: album.id, label: albumOptionLabel(album) })),
 ];
 
-function Labeled({
-  label,
-  aside,
-  children,
-}: {
-  label: string;
-  aside?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className={styles.field}>
-      <FieldHeading label={label} aside={aside} />
-      {children}
-    </div>
-  );
-}
-
 function NameField({ form }: Pick<FormProps, 'form'>) {
   return (
-    <Labeled label={labels.name} aside={labels.nameHint}>
+    <RequestField label={labels.name} aside={requestPageLabels.nameHint}>
       <TextField
         label={labels.name}
         hideLabel
-        className={styles.input}
+        className={requestInputClassName}
         endAdornment={<Icon name="badge" size={20} />}
         error={form.errors.name?.message}
         {...form.register('name')}
       />
-    </Labeled>
+    </RequestField>
   );
 }
 
 function NumberField({ form }: Pick<FormProps, 'form'>) {
   return (
-    <Labeled label={labels.number}>
+    <RequestField label={labels.number}>
       <TextField
         label={labels.number}
         hideLabel
-        className={styles.input}
-        endAdornment={<span className={styles.hash}>#</span>}
+        className={requestInputClassName}
+        endAdornment={<HashAdornment />}
         error={form.errors.number?.message}
         {...form.register('number')}
       />
-    </Labeled>
+    </RequestField>
   );
 }
 
 function YearField({ form }: Pick<FormProps, 'form'>) {
   return (
-    <Labeled label={labels.releaseYear}>
+    <RequestField label={labels.releaseYear}>
       <TextField
         label={labels.releaseYear}
         hideLabel
-        className={styles.input}
+        className={requestInputClassName}
         inputMode="numeric"
         maxLength={4}
         endAdornment={<Icon name="calendar" size={20} />}
         error={form.errors.releaseYear?.message}
         {...form.register('releaseYear')}
       />
-    </Labeled>
+    </RequestField>
   );
 }
 
@@ -111,24 +99,24 @@ function SuggestAlbumLink() {
 
 function AlbumField({ form, options }: FormProps) {
   return (
-    <Labeled label={labels.album} aside={<SuggestAlbumLink />}>
+    <RequestField label={labels.album} aside={<SuggestAlbumLink />}>
       <Select
         label={labels.album}
         hideLabel
-        className={styles.input}
+        className={requestInputClassName}
         placeholder={labels.albumPlaceholder}
         options={albumOptions(options)}
         error={form.errors.albumId?.message}
         {...form.registerAlbum()}
       />
-    </Labeled>
+    </RequestField>
   );
 }
 
 function FranchiseField({ form, options }: FormProps) {
   return (
     <FranchisePicker
-      label={labels.franchise}
+      label={requestPageLabels.franchise}
       categories={options.categories}
       value={form.values.categoryId}
       locked={form.lockedFranchise}
@@ -149,23 +137,23 @@ interface ReferenceSelectProps {
 
 function ReferenceSelect({ form, field, label, items, ...select }: ReferenceSelectProps) {
   return (
-    <Labeled label={label}>
+    <RequestField label={label}>
       <Select
         label={label}
         hideLabel
-        className={styles.input}
+        className={requestInputClassName}
         options={toSelectOptions(items)}
         {...select}
         error={form.errors[field]?.message}
         {...form.register(field)}
       />
-    </Labeled>
+    </RequestField>
   );
 }
 
 function RarityAndLanguage({ form, options }: FormProps) {
   return (
-    <div className={styles.row}>
+    <RequestRow>
       <ReferenceSelect
         form={form}
         field="rarityId"
@@ -181,7 +169,7 @@ function RarityAndLanguage({ form, options }: FormProps) {
         items={options.languages}
         trailingIcon="language"
       />
-    </div>
+    </RequestRow>
   );
 }
 
@@ -191,13 +179,13 @@ function IdentificationSection({ form, options }: FormProps) {
       step="01"
       title={labels.identificationTitle}
       subtitle={labels.identificationSubtitle}
-      badge={labels.required}
+      badge={requestPageLabels.required}
     >
       <NameField form={form} />
-      <div className={styles.row}>
+      <RequestRow>
         <NumberField form={form} />
         <YearField form={form} />
-      </div>
+      </RequestRow>
       <AlbumField form={form} options={options} />
       <FranchiseField form={form} options={options} />
       <RarityAndLanguage form={form} options={options} />
@@ -205,39 +193,37 @@ function IdentificationSection({ form, options }: FormProps) {
   );
 }
 
-function PhotoTip() {
+function CardPhotos({ form }: Pick<FormProps, 'form'>) {
   return (
-    <div className={styles.tip}>
-      <Icon name="lightbulbOutline" size={22} />
-      <p>
-        <strong>{labels.tipTitle}</strong>
-        {labels.tip}
-      </p>
-    </div>
+    <RequestRow>
+      <RequestPhotoField
+        label={labels.front}
+        side="foto da frente"
+        required
+        value={form.values.frontImageUrl}
+        onChange={(url) => form.setPhoto('frontImageUrl', url)}
+        error={form.errors.frontImageUrl?.message}
+      />
+      <RequestPhotoField
+        label={labels.back}
+        side="foto do verso"
+        optionalLabel={labels.optional}
+        value={form.values.backImageUrl}
+        onChange={(url) => form.setPhoto('backImageUrl', url)}
+      />
+    </RequestRow>
   );
 }
 
 function PhotosSection({ form }: Pick<FormProps, 'form'>) {
   return (
-    <RequestSection step="02" title={labels.photosTitle} subtitle={labels.photosSubtitle}>
-      <PhotoTip />
-      <div className={styles.row}>
-        <RequestPhotoField
-          label={labels.front}
-          side="foto da frente"
-          required
-          value={form.values.frontImageUrl}
-          onChange={(url) => form.setPhoto('frontImageUrl', url)}
-          error={form.errors.frontImageUrl?.message}
-        />
-        <RequestPhotoField
-          label={labels.back}
-          side="foto do verso"
-          optionalLabel={labels.optional}
-          value={form.values.backImageUrl}
-          onChange={(url) => form.setPhoto('backImageUrl', url)}
-        />
-      </div>
+    <RequestSection
+      step="02"
+      title={labels.photosTitle}
+      subtitle={requestPageLabels.photosSubtitle}
+    >
+      <RequestTip text={labels.tip} />
+      <CardPhotos form={form} />
     </RequestSection>
   );
 }
@@ -250,16 +236,13 @@ export function CardRequestForm({
   errorMessage,
 }: CardRequestFormProps) {
   return (
-    <form className={styles.form} noValidate onSubmit={form.submit}>
+    <RequestFormShell
+      onSubmit={form.submit}
+      isSubmitting={isSubmitting}
+      errorMessage={errorMessage}
+    >
       <IdentificationSection form={form} options={options} />
       <PhotosSection form={form} />
-      <div className={styles.submitBar}>
-        <FormError message={errorMessage} />
-        <Button type="submit" className={styles.submit} disabled={isSubmitting}>
-          <Icon name="send" size={20} />
-          {isSubmitting ? requestPageLabels.submitting : requestPageLabels.submit}
-        </Button>
-      </div>
-    </form>
+    </RequestFormShell>
   );
 }

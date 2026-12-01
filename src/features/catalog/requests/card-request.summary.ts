@@ -2,7 +2,7 @@ import { type CardRequestFormValues, LOOSE_CARD } from './card-request.schemas';
 import { albumOptionLabel, joinDetails, photosAttachedLabel } from './customer-requests.format';
 import { previewLabels } from './customer-requests.labels';
 import type {
-  CardRequestOptions,
+  RequestOptions,
   NamedOption,
   PreviewItem,
   SentSummary,
@@ -15,13 +15,13 @@ const nameIn = (items: NamedOption[], id?: string) =>
 
 const yearOf = (year?: string) => (year && /^\d{4}$/.test(year) ? Number(year) : null);
 
-function franchiseOf(values: PartialValues, options: CardRequestOptions) {
+function franchiseOf(values: PartialValues, options: RequestOptions) {
   const album = options.albums.find(({ id }) => id === values.albumId);
   return album?.franchise?.name ?? nameIn(options.categories, values.categoryId);
 }
 
 /** O que a "Prévia no catálogo" mostra enquanto o cliente digita (CCD023, R13 e L14). */
-export function cardPreviewOf(values: PartialValues, options: CardRequestOptions): PreviewItem {
+export function cardPreviewOf(values: PartialValues, options: RequestOptions): PreviewItem {
   const album = options.albums.find(({ id }) => id === values.albumId);
   const looseCard = values.albumId === LOOSE_CARD;
   return {
@@ -37,7 +37,7 @@ export function cardPreviewOf(values: PartialValues, options: CardRequestOptions
 /** O resumo da confirmação "Solicitação enviada" (CCD023, R8, L15 e L16). */
 export function cardSentSummaryOf(
   values: CardRequestFormValues,
-  options: CardRequestOptions,
+  options: RequestOptions,
 ): SentSummary {
   const preview = cardPreviewOf(values, options);
   const album = options.albums.find(({ id }) => id === values.albumId);
