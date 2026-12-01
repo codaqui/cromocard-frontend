@@ -319,6 +319,19 @@
   --size-album-detail-tip-text: 35rem;
   --font-size-album-detail-title: 2.5rem;
   --line-height-album-detail-title: 1.1;
+  --color-album-progress-panel: rgb(2 15 27 / 0.4);
+  --gradient-album-progress: linear-gradient(
+    90deg,
+    var(--color-primary),
+    var(--color-eyebrow),
+    var(--color-highlight-soft)
+  );
+  --size-album-progress-bar: 0.875rem;
+  --line-height-album-progress: 1.25rem;
+  --size-album-stat: 6.375rem;
+  --size-album-stat-icon: 3rem;
+  --line-height-album-stat-title: 0.875rem;
+  --line-height-album-stat-value: 1.75rem;
   --ratio-album-detail-card: 3 / 4;
 }
 
