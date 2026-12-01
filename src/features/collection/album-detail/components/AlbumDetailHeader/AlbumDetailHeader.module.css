@@ -132,6 +132,13 @@
   font-weight: 600;
 }
 
+.progress {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
