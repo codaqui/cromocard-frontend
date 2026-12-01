@@ -1,6 +1,6 @@
 import type { PaginationMeta } from '@/types/api';
 
-import type { CardRequestOptions, MyCatalogRequest } from '../customer-requests.types';
+import type { RequestOptions, MyCatalogRequest } from '../customer-requests.types';
 
 export const FUTEBOL = { id: 'cat-futebol', name: 'Futebol' };
 export const POKEMON = { id: 'cat-pokemon', name: 'Pokémon' };
@@ -19,11 +19,12 @@ export const SEM_FRANQUIA = {
   franchise: null,
 };
 
-export const cardRequestOptions: CardRequestOptions = {
+export const cardRequestOptions: RequestOptions = {
   albums: [COPA_2026, SEM_FRANQUIA],
   categories: [FUTEBOL, POKEMON],
   rarities: [{ id: 'rar-lendaria', name: 'Lendária' }],
-  languages: [{ id: 'lang-pt', name: 'Português (Brasil)' }],
+  languages: [{ id: 'lang-pt', name: 'Português (Brasil)', code: 'pt-BR' }],
+  publishers: ['Konami', 'Panini'],
 };
 
 export const FRONT_URL = 'https://cdn.cromocard.dev/requests/u/frente.png';

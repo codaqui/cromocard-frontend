@@ -2,9 +2,9 @@ import { api } from '@/lib/http';
 import type { PaginationParams } from '@/types/api';
 
 import type {
-  CardRequestOptions,
-  CreateCardRequestInput,
+  CreateCatalogRequestInput,
   MyCatalogRequest,
+  RequestOptions,
   StoredRequestImage,
 } from './customer-requests.types';
 
@@ -19,9 +19,9 @@ function imageForm(file: File): FormData {
 }
 
 export const customerRequestsApi = {
-  options: () => api.get<CardRequestOptions>(`${REQUESTS_PATH}/options`),
+  options: () => api.get<RequestOptions>(`${REQUESTS_PATH}/options`),
   listMine: (params: PaginationParams) =>
     api.getPage<MyCatalogRequest>(`/me${REQUESTS_PATH}`, params),
-  create: (input: CreateCardRequestInput) => api.post<MyCatalogRequest>(REQUESTS_PATH, input),
+  create: (input: CreateCatalogRequestInput) => api.post<MyCatalogRequest>(REQUESTS_PATH, input),
   uploadImage: (file: File) => api.post<StoredRequestImage>('/uploads', imageForm(file)),
 };
