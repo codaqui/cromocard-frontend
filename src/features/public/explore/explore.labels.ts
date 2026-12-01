@@ -6,6 +6,15 @@ export const exploreLabels = {
   category: 'Categoria:',
   condition: 'Condição:',
   price: 'Preço:',
+  seller: 'Vendedor:',
+  allSellers: 'Todos',
+  sellerSearch: 'Buscar vendedor',
+  noSellers: 'Nenhum vendedor encontrado.',
+  sellerSummary: (location: string | null, count: number) =>
+    [location, `${count} ${count === 1 ? 'anúncio ativo' : 'anúncios ativos'}`]
+      .filter(Boolean)
+      .join(' • '),
+  sellerWithoutListings: 'Este vendedor não possui anúncios ativos.',
   sort: 'Ordenar:',
   all: 'Todas',
   anyPrice: 'Qualquer valor',
