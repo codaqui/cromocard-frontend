@@ -13,7 +13,7 @@ export interface ExploreFilters {
 
 export interface PublicSeller {
   id: string;
-  username: string | null;
+  username: string;
   avatarUrl: string | null;
   location: { city: string; state: string } | null;
   activeListingsCount: number;
