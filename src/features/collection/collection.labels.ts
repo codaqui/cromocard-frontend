@@ -96,6 +96,8 @@ export const albumsLabels = {
   category: (name: string, count: number) => `${name} (${count})`,
   categoriesLabel: 'Filtrar álbuns por categoria',
   sortLabel: 'Ordenar álbuns',
+  search: 'Buscar álbum pelo nome ou ano',
+  noAlbumsFound: (text: string) => `Nenhum álbum encontrado para "${text}"`,
   albums: 'Álbuns',
   albumsUnit: 'coleções',
   albumsHint: 'na sua coleção',
