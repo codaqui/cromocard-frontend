@@ -45,7 +45,7 @@ describe('CollectionAlbumCard', () => {
     expect(within(card).getByRole('progressbar')).toHaveAttribute('value', '81.48');
   });
 
-  it('CA1: "Abrir álbum" leva ao detalhe do álbum', () => {
+  it('CA4: "Abrir álbum" leva ao detalhe do álbum', () => {
     const card = renderCard(worldCup);
 
     expect(within(card).getByRole('link', { name: 'Abrir álbum' })).toHaveAttribute(

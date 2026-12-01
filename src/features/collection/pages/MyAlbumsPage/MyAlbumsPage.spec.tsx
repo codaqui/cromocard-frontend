@@ -126,16 +126,18 @@ describe('MyAlbumsPage', () => {
     requestLinks.forEach((link) => expect(link).toHaveAttribute('href', paths.albumRequest));
   });
 
-  it('CA5: sem álbuns mostra a mensagem e o botão para o catálogo', async () => {
+  it('CA5: sem álbuns mostra a mensagem, "Ver catálogo" e "Solicitar álbum"', async () => {
     listMyAlbums.mockResolvedValue([]);
     renderPage();
 
-    expect(
-      await screen.findByRole('region', { name: 'Você ainda não tem álbuns' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver catálogo' })).toHaveAttribute(
+    const empty = await screen.findByRole('region', { name: 'Você ainda não tem álbuns' });
+    expect(within(empty).getByRole('link', { name: 'Ver catálogo' })).toHaveAttribute(
       'href',
       paths.search,
+    );
+    expect(within(empty).getByRole('link', { name: 'Solicitar álbum' })).toHaveAttribute(
+      'href',
+      paths.albumRequest,
     );
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
   });
