@@ -297,14 +297,13 @@ describe('SiteShell', () => {
     );
   });
 
-  it('a busca leva para Pesquisar com o termo e o tipo escolhido', async () => {
+  it('CA1: a busca leva para Pesquisar com o termo, na aba Tudo', async () => {
     const router = renderShell();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Grupos' }));
     await userEvent.type(screen.getByRole('searchbox'), 'pokemon{Enter}');
 
     expect(await screen.findByRole('heading', { name: 'Pesquisar' })).toBeInTheDocument();
-    expect(router.state.location.search).toBe('?q=pokemon&tipo=grupos');
+    expect(router.state.location.search).toBe('?q=pokemon&tipo=tudo');
   });
 
   it('para quem entrou, o menu da conta tem o Sair', async () => {

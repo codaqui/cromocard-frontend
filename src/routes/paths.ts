@@ -75,8 +75,8 @@ export function checkEmailPathFor(email: string): string {
   return `${paths.checkEmail}?${new URLSearchParams({ email }).toString()}`;
 }
 
-export function searchPathFor(term: string, scope: string): string {
-  return `${paths.search}?${new URLSearchParams({ q: term, tipo: scope }).toString()}`;
+export function searchPathFor(term: string, tab = 'tudo'): string {
+  return `${paths.search}?${new URLSearchParams({ q: term, tipo: tab }).toString()}`;
 }
 
 export function userDetailPathFor(id: string): string {

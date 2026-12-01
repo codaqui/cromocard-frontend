@@ -1,58 +1,33 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useId, useState } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
-import { cn } from '@/utils/cn';
 
 import styles from './SearchBar.module.css';
 
-export interface SearchScope {
-  value: string;
-  label: string;
-}
-
-export interface SearchQuery {
-  term: string;
-  scope: string;
-}
-
 interface SearchBarProps {
-  scopes: readonly SearchScope[];
   label: string;
-  onSearch: (query: SearchQuery) => void;
+  minLength?: number;
+  onSearch: (term: string) => void;
 }
 
-interface ScopeTabsProps {
-  scopes: readonly SearchScope[];
-  selected: string;
-  onSelect: (scope: string) => void;
-}
+const DEFAULT_MIN_LENGTH = 2;
+const MAX_LENGTH = 100;
 
-function ScopeTabs({ scopes, selected, onSelect }: ScopeTabsProps) {
-  return (
-    <div className={styles.scopes} role="group" aria-label="Buscar em">
-      {scopes.map(({ value, label }) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={value === selected}
-          className={cn(styles.scope, value === selected && styles.selected)}
-          onClick={() => onSelect(value)}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function SearchBar({ scopes, label, onSearch }: SearchBarProps) {
-  const [term, setTerm] = useState('');
-  const [scope, setScope] = useState(scopes[0]?.value ?? '');
-
+function useSearchTerm(minLength: number, onSearch: (term: string) => void) {
+  const [text, setText] = useState('');
+  const [tooShort, setTooShort] = useState(false);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSearch({ term: term.trim(), scope });
+    const term = text.trim();
+    setTooShort(term.length < minLength);
+    if (term.length >= minLength) onSearch(term);
   };
+  return { text, setText, tooShort, submit };
+}
+
+export function SearchBar({ label, minLength = DEFAULT_MIN_LENGTH, onSearch }: SearchBarProps) {
+  const hintId = useId();
+  const { text, setText, tooShort, submit } = useSearchTerm(minLength, onSearch);
 
   return (
     <form role="search" className={styles.form} onSubmit={submit}>
@@ -61,11 +36,18 @@ export function SearchBar({ scopes, label, onSearch }: SearchBarProps) {
         type="search"
         className={styles.input}
         aria-label={label}
-        placeholder={`${label}…`}
-        value={term}
-        onChange={(event) => setTerm(event.target.value)}
+        aria-describedby={tooShort ? hintId : undefined}
+        aria-invalid={tooShort}
+        placeholder={label}
+        maxLength={MAX_LENGTH}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
       />
-      <ScopeTabs scopes={scopes} selected={scope} onSelect={setScope} />
+      {tooShort && (
+        <span id={hintId} role="alert" className={styles.hint}>
+          Digite pelo menos {minLength} caracteres
+        </span>
+      )}
     </form>
   );
 }
