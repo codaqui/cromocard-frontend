@@ -333,6 +333,20 @@
   --line-height-album-stat-title: 0.875rem;
   --line-height-album-stat-value: 1.75rem;
   --ratio-album-detail-card: 3 / 4;
+  --color-share-accent: #22d3ee;
+  --color-share-owned: #67e8f9;
+  --color-share-price: #34d399;
+  --color-share-card-border: rgb(22 139 255 / 0.2);
+  --color-share-box-border: rgb(22 139 255 / 0.1);
+  --color-share-input: #0d1421;
+  --color-black: #000000;
+  --size-share-qr-tile: 4rem;
+  --size-share-qr-large: 16rem;
+  --size-share-alert: 30rem;
+  --size-share-thumb-width: 2.5rem;
+  --size-share-thumb-height: 3.5rem;
+  --size-share-progress-bar: 0.375rem;
+  --line-height-share-hint: 0.875rem;
 }
 
 [data-theme='auth'] {
