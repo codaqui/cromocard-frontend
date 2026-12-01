@@ -1,6 +1,12 @@
 import { api } from '@/lib/http';
 
-import type { AlbumCard, CardStatusTab, CollectionAlbum } from './album-detail.types';
+import type {
+  AlbumCard,
+  CardMarking,
+  CardStatusTab,
+  CollectionAlbum,
+  CollectionCardStatus,
+} from './album-detail.types';
 
 export const ALBUM_CARDS_PAGE_SIZE = 24;
 
@@ -14,4 +20,6 @@ export const albumDetailApi = {
       page,
       pageSize: ALBUM_CARDS_PAGE_SIZE,
     }),
+  mark: (cardId: string, status: CollectionCardStatus) =>
+    api.patch<CardMarking>(`/collections/me/cards/${cardId}`, { status }),
 };

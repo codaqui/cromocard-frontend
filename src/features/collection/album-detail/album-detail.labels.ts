@@ -30,6 +30,7 @@ export const albumDetailTexts = {
   remove: 'Remover da coleção',
   details: 'Ver Detalhes',
   markersLabel: 'Status na coleção',
+  saveFailed: 'Não foi possível salvar. Verifique a conexão e tente novamente.',
   loadMore: 'Carregar mais',
   loadingMore: 'Carregando…',
   emptyTitle: 'Nenhuma carta cadastrada para este álbum ainda',
