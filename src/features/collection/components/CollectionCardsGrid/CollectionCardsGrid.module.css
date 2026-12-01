@@ -27,6 +27,11 @@
   width: var(--size-sort-field);
 }
 
+.controls .field {
+  border-color: var(--color-primary-border);
+  background: var(--color-surface-sunken);
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--size-collection-card-min), 1fr));

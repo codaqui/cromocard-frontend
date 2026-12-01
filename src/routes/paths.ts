@@ -12,7 +12,8 @@ export const paths = {
   checkEmail: '/confirme-seu-email',
   verifyEmail: '/confirmar-email',
   profile: '/profile',
-  highlights: '/destaques',
+  marketplace: '/marketplace',
+  terms: '/termos',
   search: '/pesquisar',
   categories: '/categorias',
   albums: '/albuns',
@@ -22,6 +23,7 @@ export const paths = {
   albumRemove: '/albuns/:id/remover',
   communities: '/comunidades',
   help: '/ajuda',
+  howItWorks: '/como-funciona',
   settings: '/configuracoes',
   notifications: '/notificacoes',
   favorites: '/favoritos',
@@ -30,6 +32,8 @@ export const paths = {
   suggestions: '/sugestoes',
   messages: '/mensagens',
   publicProfile: '/usuarios/:id',
+  catalogAlbum: '/catalogo/albuns/:id',
+  cardRequest: '/cartas/solicitar',
   cardProfile: '/cartas/:id',
   listingDetail: '/anuncios/:id',
   checkout: '/anuncios/:id/checkout',
@@ -44,6 +48,7 @@ export const paths = {
     stripeReturn: '/vendedor/stripe/retorno',
     stripeRefresh: '/vendedor/stripe/renovar',
     store: '/vendedor/loja',
+    listings: '/vendedor/anuncios',
   },
   backoffice: {
     root: '/backoffice',
@@ -78,12 +83,23 @@ export function checkEmailPathFor(email: string): string {
   return `${paths.checkEmail}?${new URLSearchParams({ email }).toString()}`;
 }
 
-export function searchPathFor(term: string, scope: string): string {
-  return `${paths.search}?${new URLSearchParams({ q: term, tipo: scope }).toString()}`;
+export function searchPathFor(term: string, tab = 'tudo'): string {
+  return `${paths.search}?${new URLSearchParams({ q: term, tipo: tab }).toString()}`;
 }
 
 export function userDetailPathFor(id: string): string {
   return `${paths.backoffice.users}/${id}`;
+}
+
+export function catalogDraftsPathFor(name: string): string {
+  const query = new URLSearchParams({ status: 'DRAFT', q: name });
+  return `${paths.backoffice.catalog}?${query.toString()}`;
+}
+
+export type MarketplaceSort = 'recentes';
+
+export function marketplacePathFor({ sort }: { sort: MarketplaceSort }): string {
+  return `${paths.marketplace}?${new URLSearchParams({ ordem: sort }).toString()}`;
 }
 
 export function albumDetailPathFor(id: string): string {
@@ -114,6 +130,10 @@ export function listingDetailPathFor(id: string): string {
 
 export function publicProfilePathFor(userId: string): string {
   return paths.publicProfile.replace(':id', userId);
+}
+
+export function catalogAlbumPathFor(albumId: string): string {
+  return paths.catalogAlbum.replace(':id', albumId);
 }
 
 export function listingActionPathFor(

@@ -22,8 +22,10 @@ describe('catalog.labels', () => {
       title: 'Cadastrar nova carta',
       subtitle: 'Preencha os dados e envie as imagens da carta.',
       submitLabel: 'Cadastrar Carta no Catálogo',
-      note: undefined,
+      noDuplicateNote: 'Nenhuma carta parecida encontrada no catálogo.',
+      warningNote: 'Possível duplicata encontrada.',
     });
+    expect(texts.note).toBeUndefined();
     expect(texts.invalidNote(1)).toBe('Corrija o campo destacado para cadastrar a carta.');
     expect(texts.invalidNote(5)).toBe('Corrija os 5 campos destacados para cadastrar a carta.');
   });

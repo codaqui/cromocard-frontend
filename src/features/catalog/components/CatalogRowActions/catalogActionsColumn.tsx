@@ -1,30 +1,47 @@
 import type { DataTableColumn } from '@/components/DataTable/DataTable';
 
-import type { CatalogItemKind } from '../../catalog.types';
+import type { CatalogItemKind, CatalogItemRef } from '../../catalog.types';
 import type { CatalogItemDialogs } from '../../hooks/useCatalogItemDialogs';
 import { CatalogRowActions } from './CatalogRowActions';
-
-const DUPLICABLE_KINDS = new Set<CatalogItemKind>(['card']);
 
 type RowDialogs<T> = Pick<CatalogItemDialogs<T>, 'openEdit' | 'openDelete'> &
   Partial<Pick<CatalogItemDialogs<T>, 'openDuplicate'>>;
 
+export interface CatalogActionsOptions<T> {
+  nameOf: (row: T) => string;
+  dialogs: RowDialogs<T>;
+  canDuplicate?: (row: T) => boolean;
+  isDraft?: (row: T) => boolean;
+}
+
+function duplicateActionOf<T>(row: T, options: CatalogActionsOptions<T>) {
+  const { dialogs, canDuplicate } = options;
+  if (!dialogs.openDuplicate || !canDuplicate?.(row)) return undefined;
+  const openDuplicate = dialogs.openDuplicate;
+  return () => openDuplicate(row);
+}
+
+function deletedRefOf<T extends { id: string }>(
+  kind: CatalogItemKind,
+  row: T,
+  options: CatalogActionsOptions<T>,
+): CatalogItemRef {
+  return { kind, id: row.id, name: options.nameOf(row), isDraft: options.isDraft?.(row) };
+}
+
 export function catalogActionsColumn<T extends { id: string }>(
   kind: CatalogItemKind,
-  nameOf: (row: T) => string,
-  dialogs: RowDialogs<T>,
+  options: CatalogActionsOptions<T>,
 ): DataTableColumn<T> {
-  const openDuplicate = DUPLICABLE_KINDS.has(kind) ? dialogs.openDuplicate : undefined;
-
   return {
     key: 'actions',
     header: 'Ações',
     render: (row) => (
       <CatalogRowActions
-        name={nameOf(row)}
-        onEdit={() => dialogs.openEdit(row)}
-        onDuplicate={openDuplicate && (() => openDuplicate(row))}
-        onDelete={() => dialogs.openDelete({ kind, id: row.id, name: nameOf(row) })}
+        name={options.nameOf(row)}
+        onEdit={() => options.dialogs.openEdit(row)}
+        onDuplicate={duplicateActionOf(row, options)}
+        onDelete={() => options.dialogs.openDelete(deletedRefOf(kind, row, options))}
       />
     ),
   };

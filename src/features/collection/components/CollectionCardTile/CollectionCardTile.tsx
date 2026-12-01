@@ -46,7 +46,7 @@ export function CollectionCardTile({ card, canAnnounce }: CollectionCardTileProp
       </div>
       <p className={styles.origin}>{originOf(card)}</p>
       <h3 className={styles.name}>{card.name}</h3>
-      <Badge tone={statusTones[card.status]} shape="tag">
+      <Badge tone={statusTones[card.status]} shape="tag" size="sm">
         {statusLabelOf(card)}
       </Badge>
       <p className={styles.priceLabel}>{priceLabelOf(card)}</p>

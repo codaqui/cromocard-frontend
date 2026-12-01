@@ -19,6 +19,7 @@
   min-height: 0;
   padding: var(--space-1-5) var(--space-2);
   font-size: var(--font-size-label);
+  line-height: var(--line-height-tight);
 }
 
 .button:disabled {

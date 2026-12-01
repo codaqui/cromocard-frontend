@@ -55,7 +55,10 @@ type CategoryFilters = typeof initialFilters;
 const categoriesFound = { one: 'categoria', many: 'categorias' };
 
 function categoriesTableWith(dialogs: CatalogItemDialogs<Category>): CatalogTable<Category> {
-  const actions = catalogActionsColumn<Category>('category', (category) => category.name, dialogs);
+  const actions = catalogActionsColumn<Category>('category', {
+    nameOf: (category) => category.name,
+    dialogs,
+  });
   return { ...categoriesTable, columns: [...categoriesTable.columns, actions] };
 }
 

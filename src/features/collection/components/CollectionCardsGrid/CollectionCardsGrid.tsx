@@ -31,7 +31,7 @@ interface CardsListProps {
 }
 
 function CardsList({ cards, canAnnounce }: CardsListProps) {
-  if (cards.length === 0) return <EmptyState title="Nenhuma carta encontrada" />;
+  if (cards.length === 0) return <EmptyState title={collectionLabels.noCardsFound} />;
   return (
     <div className={styles.grid}>
       {cards.map((card) => (
@@ -51,10 +51,17 @@ function GridToolbar({ search, onSearch }: { search: string; onSearch: (term: st
         type="search"
         maxLength={SEARCH_MAX_LENGTH}
         placeholder={collectionLabels.searchPlaceholder}
+        className={styles.field}
         value={search}
         onChange={(event) => onSearch(event.target.value)}
       />
-      <Select label="Ordenar" hideLabel options={SORT_OPTIONS} defaultValue={SORT_BY_VALUE} />
+      <Select
+        label="Ordenar"
+        hideLabel
+        options={SORT_OPTIONS}
+        defaultValue={SORT_BY_VALUE}
+        className={styles.field}
+      />
     </div>
   );
 }

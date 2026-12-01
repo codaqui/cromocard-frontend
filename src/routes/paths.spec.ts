@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { paths } from './paths';
-
 import {
   albumActionPathFor,
   albumDetailPathFor,
   cardProfilePathFor,
   listingDetailPathFor,
+  marketplacePathFor,
+  paths,
 } from './paths';
 
 describe('paths', () => {
+  it('CCD001 R19: o marketplace na ordem Mais recentes', () => {
+    expect(marketplacePathFor({ sort: 'recentes' })).toBe('/marketplace?ordem=recentes');
+  });
+
   it('CCD007 R12: monta o endereço do detalhe do álbum', () => {
     expect(albumDetailPathFor('a1')).toBe('/albuns/a1');
   });
