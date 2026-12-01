@@ -57,6 +57,15 @@ describe('AddToCollectionButton', () => {
     expect(screen.getByRole('button', { name: 'Adicionar à coleção' })).toBeDisabled();
   });
 
+  it('R2: enquanto grava, o botão fica desabilitado', async () => {
+    apiMock.post.mockReturnValue(new Promise(() => undefined));
+    const user = renderButton(customer);
+
+    await user.click(await screen.findByRole('button', { name: 'Adicionar à coleção' }));
+
+    expect(screen.getByRole('button', { name: 'Adicionar à coleção' })).toBeDisabled();
+  });
+
   it('L12: se adicionar falha, avisa e o botão continua "Adicionar à coleção"', async () => {
     apiMock.post.mockRejectedValue(new Error('rede'));
     const user = renderButton(customer);
