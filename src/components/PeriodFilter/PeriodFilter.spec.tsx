@@ -77,6 +77,7 @@ describe('PeriodFilter', () => {
           { value: 'year', label: '1 Ano' },
         ]}
         summary="Intervalo: 01 Nov, 2026 - Hoje"
+        size="sm"
       />,
     );
 

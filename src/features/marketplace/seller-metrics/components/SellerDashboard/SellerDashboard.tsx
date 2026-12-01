@@ -64,6 +64,7 @@ function RangeFilter({
         onChange={onChange}
         options={SELLER_PERIOD_OPTIONS}
         summary={summary.data && rangeLabelOf(summary.data.range)}
+        size="sm"
       />
     </div>
   );

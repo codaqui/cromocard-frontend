@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
+import { Icon } from '@/components/Icon/Icon';
 import { TextField } from '@/components/TextField/TextField';
 import { cn } from '@/utils/cn';
 
@@ -26,6 +27,7 @@ interface PeriodFilterProps<P extends string> {
   onChange: (period: Period<P>) => void;
   options?: PeriodOption<P>[];
   summary?: string;
+  size?: 'md' | 'sm';
 }
 
 const presetOptions: PeriodOption[] = [
@@ -40,11 +42,12 @@ const isDateRange = <P extends string>(period: Period<P>): period is DateRange =
 interface PresetButtonProps {
   label: string;
   shortLabel?: string;
+  withCalendar?: boolean;
   pressed: boolean;
   onClick: () => void;
 }
 
-function PresetButton({ label, shortLabel, pressed, onClick }: PresetButtonProps) {
+function PresetButton({ label, shortLabel, withCalendar, pressed, onClick }: PresetButtonProps) {
   return (
     <button
       type="button"
@@ -53,6 +56,7 @@ function PresetButton({ label, shortLabel, pressed, onClick }: PresetButtonProps
       className={cn(styles.preset, pressed && styles.pressed)}
       onClick={onClick}
     >
+      {withCalendar && <Icon name="calendar" size={14} />}
       {shortLabel ?? label}
     </button>
   );
@@ -97,6 +101,8 @@ function CustomRange({ initial, onApply }: CustomRangeProps) {
   );
 }
 
+const customButton = { label: 'Personalizado', withCalendar: true };
+
 interface PresetGroupProps<P extends string> {
   options: PeriodOption<P>[];
   activePreset?: P;
@@ -123,7 +129,7 @@ function PresetGroup<P extends string>({
           onClick={() => onSelectPreset(option.value)}
         />
       ))}
-      <PresetButton label="Personalizado" pressed={isCustomOpen} onClick={onOpenCustom} />
+      <PresetButton {...customButton} pressed={isCustomOpen} onClick={onOpenCustom} />
     </div>
   );
 }
@@ -147,11 +153,12 @@ export function PeriodFilter<P extends string = PeriodPreset>({
   onChange,
   options = presetOptions as PeriodOption<P>[],
   summary,
+  size = 'md',
 }: PeriodFilterProps<P>) {
   const { isCustomOpen, activePreset, selectPreset, openCustom } = usePeriodFilter(value, onChange);
 
   return (
-    <div className={styles.filter}>
+    <div className={cn(styles.filter, size === 'sm' && styles.small)}>
       <PresetGroup
         options={options}
         activePreset={activePreset}
