@@ -20,7 +20,14 @@ import type {
 import { AlbumDetailPage } from './AlbumDetailPage';
 
 vi.mock('../../album-detail.api', () => ({
-  albumDetailApi: { get: vi.fn(), cards: vi.fn(), mark: vi.fn(), setQuantity: vi.fn() },
+  albumDetailApi: {
+    get: vi.fn(),
+    cards: vi.fn(),
+    mark: vi.fn(),
+    setQuantity: vi.fn(),
+    decrement: vi.fn(),
+    remove: vi.fn(),
+  },
 }));
 vi.mock('@/lib/http', () => ({ api: { get: vi.fn() } }));
 
@@ -474,5 +481,106 @@ describe('AlbumDetailPage — quantidade da carta (CCD017)', () => {
     );
     expect(within(tile).getByLabelText('Qtd: 1')).toHaveTextContent('1');
     expect(within(tile).getByText('NO ÁLBUM')).toBeInTheDocument();
+  });
+});
+
+describe('AlbumDetailPage — remover a carta (CCD018)', () => {
+  const answer = (cardId: string, holding: CardHolding, counts: AlbumCardCounts = COPA.counts) => {
+    savedHoldings.set(cardId, holding);
+    return Promise.resolve({
+      card: { cardId, ...holding },
+      album: { albumId: 'copa', progressPercentage: 0, counts },
+    });
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    savedHoldings.clear();
+    savedHoldings.set('carta-2', { status: 'DUPLICATE', quantity: 3 });
+    savedHoldings.set('carta-3', { status: 'DUPLICATE', quantity: 2 });
+    mocked.get.mockResolvedValue(COPA);
+    mocked.cards.mockImplementation((albumId, tab, current) =>
+      Promise.resolve(cardsFor(albumId, tab, current)),
+    );
+  });
+
+  it('CA1: o "−" em "Qtd: 3" grava 2 e a carta mostra "Qtd: 2"', async () => {
+    mocked.decrement.mockImplementation((cardId: string) =>
+      answer(cardId, { status: 'DUPLICATE', quantity: 2 }),
+    );
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 2' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Diminuir a quantidade' }));
+
+    expect(mocked.decrement).toHaveBeenCalledWith('carta-2');
+    expect(await within(tile).findByLabelText('Qtd: 2')).toHaveTextContent('2');
+  });
+
+  it('CA9: o "−" na repetida de 2 deixa "Qtd: 1" e o selo "NO ÁLBUM"', async () => {
+    mocked.decrement.mockImplementation((cardId: string) =>
+      answer(cardId, { status: 'OWNED', quantity: 1 }),
+    );
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 3' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Diminuir a quantidade' }));
+
+    expect(await within(tile).findByText('NO ÁLBUM')).toBeInTheDocument();
+    expect(within(tile).getByLabelText('Qtd: 1')).toHaveTextContent('1');
+  });
+
+  it('CA8: a lixeira e "Cancelar" mantêm as 3 unidades, sem chamar a API', async () => {
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 2' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Remover da coleção' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Remover Carta 2 da sua coleção?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(mocked.remove).not.toHaveBeenCalled();
+    expect(within(tile).getByLabelText('Qtd: 3')).toHaveTextContent('3');
+  });
+
+  it('CA3 e CA8: a lixeira confirmada com "Remover carta" deixa a carta "FALTANDO" com 0', async () => {
+    mocked.remove.mockImplementation((cardId: string) =>
+      answer(
+        cardId,
+        { status: 'MISSING', quantity: 0 },
+        { ...COPA.counts, owned: 43, missing: 11 },
+      ),
+    );
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 2' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Remover da coleção' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Remover Carta 2 da sua coleção?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remover carta' }));
+
+    expect(mocked.remove).toHaveBeenCalledWith('carta-2');
+    expect(await within(tile).findByText('FALTANDO')).toBeInTheDocument();
+    expect(within(tile).getByLabelText('Qtd: 0')).toHaveTextContent('0');
+    expect(within(tile).getByRole('button', { name: 'Remover da coleção' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Faltantes 11' })).toBeInTheDocument();
+  });
+
+  it('CA6: com a API fora do ar, o "−" mostra a mensagem de erro e a quantidade continua', async () => {
+    mocked.decrement.mockRejectedValue(
+      new ApiError({
+        status: 0,
+        code: 'NETWORK_ERROR',
+        message: 'Não foi possível conectar ao servidor. Tente novamente.',
+      }),
+    );
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 2' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Diminuir a quantidade' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível conectar ao servidor. Tente novamente.',
+    );
+    expect(within(tile).getByLabelText('Qtd: 3')).toHaveTextContent('3');
   });
 });

@@ -39,13 +39,7 @@
 }
 
 .remove {
-  display: inline-flex;
   margin-left: auto;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: default;
 }
 
 .variant + .remove {
@@ -124,8 +118,6 @@
 
 @media (max-width: 64rem) {
   .remove {
-    align-items: center;
-    justify-content: center;
     min-width: var(--size-control);
     min-height: var(--size-control);
   }

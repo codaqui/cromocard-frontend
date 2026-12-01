@@ -7,6 +7,7 @@ import { CardDetailsLink } from '../CardDetailsLink/CardDetailsLink';
 import { CardQuantityControl } from '../CardQuantityControl/CardQuantityControl';
 import { CardStatusBadge } from '../CardStatusBadge/CardStatusBadge';
 import { CardStatusMarkers } from '../CardStatusMarkers/CardStatusMarkers';
+import { RemoveCardButton } from '../RemoveCardButton/RemoveCardButton';
 import styles from './AlbumCardRow.module.css';
 
 function RowFacts({ card }: { card: AlbumCard }) {
@@ -17,6 +18,25 @@ function RowFacts({ card }: { card: AlbumCard }) {
       <p className={styles.price}>
         {texts.averagePrice} <strong>{formatAveragePrice(card.averagePrice)}</strong>
       </p>
+    </div>
+  );
+}
+
+function RowActions({ card, actions }: { card: AlbumCard; actions: AlbumCardActions }) {
+  return (
+    <div className={styles.actions}>
+      <CardQuantityControl
+        quantity={card.quantity}
+        isSaving={actions.isSaving(card.cardId)}
+        onChange={(quantity) => actions.setQuantity(card, quantity)}
+        onDecrement={() => actions.decrement(card)}
+      />
+      <CardDetailsLink cardId={card.cardId} name={card.name} />
+      <RemoveCardButton
+        className={styles.remove}
+        disabled={card.quantity === 0 || actions.isSaving(card.cardId)}
+        onClick={() => actions.askRemove(card)}
+      />
     </div>
   );
 }
@@ -35,14 +55,7 @@ export function AlbumCardRow({ card, actions }: { card: AlbumCard; actions: Albu
       </div>
       <RowFacts card={card} />
       <CardStatusMarkers status={card.status} onMark={(status) => actions.mark(card, status)} />
-      <div className={styles.actions}>
-        <CardQuantityControl
-          quantity={card.quantity}
-          isSaving={actions.isSaving(card.cardId)}
-          onChange={(quantity) => actions.setQuantity(card, quantity)}
-        />
-        <CardDetailsLink cardId={card.cardId} name={card.name} />
-      </div>
+      <RowActions card={card} actions={actions} />
     </article>
   );
 }
