@@ -10,9 +10,9 @@ export interface TabItem<TId extends string = string> {
   count?: number;
 }
 
-/** `TId` deixa a tela receber o id já com o tipo das abas dela, sem conferir nem converter. */
 type TabsVariant = 'underline' | 'pills' | 'chips';
 
+/** `TId` deixa a tela receber o id já com o tipo das abas dela, sem conferir nem converter. */
 interface TabsProps<TId extends string> {
   label: string;
   items: TabItem<TId>[];
