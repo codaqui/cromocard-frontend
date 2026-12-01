@@ -42,7 +42,7 @@
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--color-text);
-  font-size: var(--font-size-display);
+  font-size: var(--font-size-xl);
   font-weight: 700;
   line-height: var(--line-height-title);
 }
@@ -88,7 +88,7 @@
 .statValue {
   margin: 0;
   color: var(--color-text);
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-heading);
   font-weight: 700;
 }
 
@@ -116,7 +116,7 @@
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--color-text);
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-lg);
   font-weight: 600;
 }
 
