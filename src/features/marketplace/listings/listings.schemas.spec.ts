@@ -87,9 +87,13 @@ describe('updateListingSchema', () => {
       conditionId: 'condition-1',
       price: '1790.00',
       availableQuantity: 3,
-      description: undefined,
+      description: '',
       photoUrls: [],
     });
+  });
+
+  it('R4: a descrição apagada vai vazia, para a API limpar o texto', () => {
+    expect(updateListingSchema.parse({ ...values, description: '  ' }).description).toBe('');
   });
 
   it('CA3: campo vazio pede "Preencha este campo"', () => {

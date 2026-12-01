@@ -61,6 +61,12 @@ export const updateListingSchema = createListingSchema.omit({ cardId: true }).ex
   conditionId: z.string().min(1, { error: REQUIRED_FIELD_MESSAGE }),
   price: required(createListingSchema.shape.price),
   availableQuantity: required(createListingSchema.shape.availableQuantity),
+  description: z
+    .string()
+    .trim()
+    .max(MAX_DESCRIPTION_LENGTH, {
+      error: `A descrição pode ter no máximo ${MAX_DESCRIPTION_LENGTH} caracteres`,
+    }),
 });
 
 export type UpdateListingFormValues = z.input<typeof updateListingSchema>;

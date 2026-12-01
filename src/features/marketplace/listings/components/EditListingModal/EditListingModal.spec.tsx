@@ -87,6 +87,15 @@ describe('EditListingModal', () => {
     ]);
   });
 
+  it('R4: apagar a descrição envia o campo vazio para a API limpar o texto', async () => {
+    renderModal();
+    await userEvent.clear(await screen.findByLabelText('Descrição do Anúncio'));
+    await save();
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(vi.mocked(listingsApi.update).mock.calls[0]?.[1]).toMatchObject({ description: '' });
+  });
+
   it('CA3: preço vazio pede o preenchimento e nada é gravado', async () => {
     renderModal();
     await typePrice('');
