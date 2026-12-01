@@ -41,3 +41,30 @@ export function rangeLabelOf({ from, to }: { from: string; to: string }, now = n
   const end = format(new Date(to)) === format(now) ? 'Hoje' : format(new Date(to));
   return `Intervalo: ${format(new Date(from))} - ${end}`;
 }
+
+const dayMonth = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+export function dayMonthOf(date: string): string {
+  const parts = dayMonth.formatToParts(new Date(`${date}T12:00:00Z`));
+  const day = parts.find(({ type }) => type === 'day')?.value ?? '';
+  const month = parts.find(({ type }) => type === 'month')?.value ?? '';
+  return `${day} ${capitalized(month.replace('.', ''))}`;
+}
+
+export const todayKey = (now = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(now);
+
+const MAX_TICKS = 7;
+
+export function axisTicksOf(dates: string[], today = todayKey()): string[] {
+  const count = Math.min(MAX_TICKS, dates.length);
+  const step = count > 1 ? (dates.length - 1) / (count - 1) : 0;
+  return Array.from({ length: count }, (_, index) => {
+    const date = dates[Math.round(index * step)] ?? '';
+    return date === today ? `Hoje (${dayMonthOf(date)})` : dayMonthOf(date);
+  });
+}

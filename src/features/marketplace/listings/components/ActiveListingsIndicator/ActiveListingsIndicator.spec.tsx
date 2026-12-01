@@ -31,7 +31,7 @@ describe('ActiveListingsIndicator', () => {
     renderIndicator();
 
     const link = await screen.findByRole('link', { name: /Anúncios Ativos/ });
-    expect(link).toHaveTextContent('Anúncios Ativos86 cartas14 pausados • 3 esgotados');
+    expect(link).toHaveTextContent('InventárioAnúncios Ativos86 cartas14 pausados • 3 esgotados');
     expect(link).toHaveAttribute('href', `${paths.seller.listings}?aba=ativos`);
   });
 

@@ -1,12 +1,12 @@
 .indicator {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  max-width: var(--size-card-preview);
+  gap: var(--space-4);
+  min-width: 0;
   padding: var(--space-4);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
+  background: var(--color-surface);
   color: inherit;
   text-decoration: none;
 }
@@ -16,16 +16,43 @@
   border-color: var(--color-highlight);
 }
 
-.label {
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--color-label);
   font-size: var(--font-size-xs);
   font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
-  color: var(--color-label);
+}
+
+.label {
+  font-size: var(--font-size-md);
+  font-weight: 500;
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-primary);
 }
 
 .value {
-  font-size: var(--font-size-display);
+  font-size: var(--font-size-heading);
   font-weight: 800;
   line-height: 1.1;
 }

@@ -53,3 +53,12 @@
   font-size: var(--font-size-xs);
   white-space: nowrap;
 }
+
+.filter:has(.summary) {
+  flex-flow: row wrap;
+  align-items: center;
+}
+
+.filter:has(.summary) .range {
+  flex-basis: 100%;
+}
