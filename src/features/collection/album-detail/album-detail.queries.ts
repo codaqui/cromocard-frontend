@@ -53,6 +53,15 @@ export interface MarkCardInput {
   status: CollectionCardStatus;
 }
 
+export interface CardQuantityInput {
+  card: AlbumCard;
+  quantity: number;
+}
+
+interface CardInput {
+  card: AlbumCard;
+}
+
 /**
  * As ações das cartas do álbum vão para a API uma de cada vez, na ordem dos cliques; só a última grava a resposta e
  * recarrega as listas das abas (L14), para uma resposta antiga não desfazer um clique mais novo.
@@ -103,7 +112,7 @@ export function useMarkCard(albumId: string, onFailed: () => void) {
  * Quantidade, "−" e lixeira só mudam a carta com a resposta (CCD017 R4 e R6; CCD018 R5 e R7): um valor recusado nunca
  * aparece como salvo.
  */
-export function useCardRequest<TInput extends { card: AlbumCard }>(
+function useCardRequest<TInput extends CardInput>(
   albumId: string,
   request: (input: TInput) => Promise<CardMarking>,
   onFailed: (error: Error) => void,
@@ -114,6 +123,33 @@ export function useCardRequest<TInput extends { card: AlbumCard }>(
     mutationFn: request,
     onError: onFailed,
   });
+}
+
+/** O "+" e o valor digitado gravam a quantidade da carta (CCD017, R3). */
+export function useSetCardQuantity(albumId: string, onFailed: (error: Error) => void) {
+  return useCardRequest(
+    albumId,
+    ({ card, quantity }: CardQuantityInput) => albumDetailApi.setQuantity(card.cardId, quantity),
+    onFailed,
+  );
+}
+
+/** O "−" tira uma unidade; com zero, a carta fica faltante (CCD018, R3 e R4). */
+export function useDecrementCard(albumId: string, onFailed: (error: Error) => void) {
+  return useCardRequest(
+    albumId,
+    ({ card }: CardInput) => albumDetailApi.decrement(card.cardId),
+    onFailed,
+  );
+}
+
+/** A lixeira confirmada zera a quantidade e deixa a carta faltante (CCD018, R3, L3). */
+export function useRemoveCard(albumId: string, onFailed: (error: Error) => void) {
+  return useCardRequest(
+    albumId,
+    ({ card }: CardInput) => albumDetailApi.remove(card.cardId),
+    onFailed,
+  );
 }
 
 type CardActionInput = { card: AlbumCard } | undefined;
