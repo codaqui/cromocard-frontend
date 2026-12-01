@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import type { SellerListingActionHandlers } from '../components/SellerListingActions/SellerListingActions';
-import { SELLER_LISTING_NOTICES, sellerListingErrorOf } from '../listings.labels';
+import { SELLER_LISTING_NOTICES } from '../listings.labels';
 import { useSellerListingMutations } from '../listings.queries';
 import type { SellerListing } from '../listings.types';
 
@@ -23,12 +23,12 @@ function useNotice() {
     notice,
     dismissNotice: () => setNotice(null),
     succeed: (message: string) => setNotice({ message, tone: 'success' }),
-    fail: (error: Error) => setNotice({ message: sellerListingErrorOf(error), tone: 'danger' }),
+    fail: (error: Error) => setNotice({ message: error.message, tone: 'danger' }),
   };
 }
 
 function dialogErrorOf(mutation: Mutations['remove'] | Mutations['pause']) {
-  return mutation.error ? sellerListingErrorOf(mutation.error) : undefined;
+  return mutation.error?.message;
 }
 
 function useDialogs(mutations: Mutations) {

@@ -37,7 +37,7 @@ const pageOf = (items: SellerListing[]) => ({
   meta: { page: 1, pageSize: 20, total: items.length, totalPages: 1, counts },
 });
 
-const apiError = (code: string) => new ApiError({ status: 422, code, message: 'da API' });
+const apiError = (code: string, message: string) => new ApiError({ status: 422, code, message });
 
 async function renderPage() {
   renderWithProviders({
@@ -79,7 +79,12 @@ describe('ações de "Meus anúncios"', () => {
   });
 
   it('CA7: a pausa bloqueada mantém a caixa aberta com o alerta', async () => {
-    vi.mocked(listingsApi.pause).mockRejectedValue(apiError('LISTING_HAS_PENDING_ORDER'));
+    vi.mocked(listingsApi.pause).mockRejectedValue(
+      apiError(
+        'LISTING_HAS_PENDING_ORDER',
+        'Este anúncio tem uma compra em andamento e não pode ser pausado agora',
+      ),
+    );
     await renderPage();
 
     await click('Pausar Charizard VMAX Shiny');
@@ -112,7 +117,12 @@ describe('ações de "Meus anúncios"', () => {
   });
 
   it('CA9: a conta com restrição mostra o erro da reativação', async () => {
-    vi.mocked(listingsApi.reactivate).mockRejectedValue(apiError('STRIPE_ACCOUNT_NOT_READY'));
+    vi.mocked(listingsApi.reactivate).mockRejectedValue(
+      apiError(
+        'STRIPE_ACCOUNT_NOT_READY',
+        'Não foi possível reativar: sua conta está com restrição',
+      ),
+    );
     await renderPage();
 
     await click('Reativar Lionel Messi');
@@ -135,7 +145,12 @@ describe('ações de "Meus anúncios"', () => {
   });
 
   it('CA19: a exclusão bloqueada mostra o texto de pedidos em andamento', async () => {
-    vi.mocked(listingsApi.remove).mockRejectedValue(apiError('LISTING_HAS_OPEN_ORDERS'));
+    vi.mocked(listingsApi.remove).mockRejectedValue(
+      apiError(
+        'LISTING_HAS_OPEN_ORDERS',
+        'Este anúncio tem pedidos em andamento e não pode ser excluído',
+      ),
+    );
     await renderPage();
 
     await click('Excluir Lionel Messi');

@@ -89,17 +89,6 @@ export const SELLER_LISTING_NOTICES = {
   reactivated: 'Anúncio reativado',
 } as const;
 
-const SELLER_LISTING_ERRORS: Record<string, string> = {
-  LISTING_HAS_PENDING_ORDER:
-    'Este anúncio tem uma compra em andamento e não pode ser pausado agora',
-  LISTING_HAS_OPEN_ORDERS: 'Este anúncio tem pedidos em andamento e não pode ser excluído',
-  STRIPE_ACCOUNT_NOT_READY: 'Não foi possível reativar: sua conta está com restrição',
-};
-
-export function sellerListingErrorOf(error: { code?: string; message: string }): string {
-  return (error.code && SELLER_LISTING_ERRORS[error.code]) ?? error.message;
-}
-
 const lastEditFormatter = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short',
   timeStyle: 'short',
