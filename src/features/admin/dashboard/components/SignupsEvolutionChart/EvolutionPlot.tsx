@@ -10,7 +10,7 @@ import {
   smoothLine,
   toChartPoints,
   xOf,
-} from './chart-geometry';
+} from '@/utils/chart-geometry';
 import { pointLabel } from './evolution-labels';
 import styles from './SignupsEvolutionChart.module.css';
 
