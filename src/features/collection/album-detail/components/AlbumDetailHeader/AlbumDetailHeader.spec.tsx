@@ -15,7 +15,8 @@ const COPA: CollectionAlbum = {
   coverUrl: 'https://cdn/copa.png',
   totalCards: 54,
   category: { id: 'futebol', name: 'Futebol' },
-  counts: { all: 54, owned: 44, missing: 10, duplicateCards: 7 },
+  counts: { all: 54, owned: 44, missing: 10, duplicateCards: 7, extraCopies: 7 },
+  estimatedValue: '12785.00',
   collectionAlbums: [
     { albumId: 'copa', title: 'Copa do Mundo 2026' },
     { albumId: 'destinos', title: 'Destinos Brilhantes' },

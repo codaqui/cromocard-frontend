@@ -43,6 +43,28 @@ export const albumDetailTexts = {
   cardsCount: (total: number) => `${total} cartas catalogadas`,
 } as const;
 
+const cardsWord = (count: number) => (count === 1 ? 'carta' : 'cartas');
+
+/** Painel "Progresso do Álbum" e os indicadores do cabeçalho do detalhe (CCD019, frame 1160-23696). */
+export const albumProgressTexts = {
+  label: 'Progresso do álbum',
+  title: 'Progresso do Álbum:',
+  completed: (percentage: number) => `${percentage}% Concluído`,
+  collected: (total: number) => (total === 1 ? 'carta colecionada' : 'cartas colecionadas'),
+  missing: (missing: number) =>
+    missing === 1 ? '(Falta apenas 1 carta)' : `(Faltam apenas ${missing} cartas)`,
+  unavailable: 'Progresso indisponível',
+  statsLabel: 'Resumo do álbum',
+  ownedTitle: 'NO ÁLBUM',
+  ownedUnit: (owned: number, percentage?: number) =>
+    percentage === undefined ? cardsWord(owned) : `${cardsWord(owned)} (${percentage}%)`,
+  missingTitle: 'FALTANTES',
+  missingUnit: 'para fechar',
+  extraTitle: 'REPETIDAS',
+  extraUnit: 'a mais',
+  valueTitle: 'VALOR ESTIMADO',
+} as const;
+
 export const markerLabels = { OWNED: 'Possuo', MISSING: 'Falta', DUPLICATE: 'Repetida' } as const;
 
 export const cardStatusTabs: { id: CardStatusTab; label: string; count: keyof AlbumCardCounts }[] =
