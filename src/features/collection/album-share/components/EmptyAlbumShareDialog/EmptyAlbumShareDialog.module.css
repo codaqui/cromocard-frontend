@@ -1,3 +1,5 @@
 .message {
+  display: block;
+  max-width: var(--size-share-alert-text);
   color: var(--color-text-muted);
 }

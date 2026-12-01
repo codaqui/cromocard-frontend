@@ -102,7 +102,7 @@
 
 .percentage {
   color: var(--color-share-accent);
-  font-size: var(--font-size-card-title);
+  font-size: var(--font-size-share-percent);
   font-weight: 700;
   line-height: var(--line-height-album-stat-value);
 }
@@ -149,6 +149,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -293,7 +295,9 @@
   .progress {
     padding-right: var(--space-4);
   }
+}
 
+@media (max-width: 36rem) {
   .remaining {
     margin-left: 0;
   }
