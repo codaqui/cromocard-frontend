@@ -101,6 +101,30 @@ describe('SharedCollectionPage', () => {
     });
   });
 
+  it('R9: mostra a capa do álbum e a frente da carta quando existem', async () => {
+    const [copa, ...others] = ALBUMS;
+    api.getSharedCollection.mockResolvedValue({
+      ...SHARED,
+      albums: [{ ...copa, coverUrl: 'https://cdn.test/copa.png' }, ...others],
+    });
+    api.listSharedAlbumCards.mockResolvedValue(
+      page([{ ...card('Vini', 'OWNED'), frontImageUrl: 'https://cdn.test/vini.png' }]),
+    );
+    renderPage();
+
+    const cards = await screen.findByRole('region', { name: 'Cartas de Copa do Mundo 2026' });
+    const vini = await within(cards).findByRole('article', { name: 'Vini' });
+    expect(within(vini).getByRole('presentation')).toHaveAttribute(
+      'src',
+      'https://cdn.test/vini.png',
+    );
+    const album = screen.getByRole('article', { name: 'Copa do Mundo 2026' });
+    expect(within(album).getByRole('presentation')).toHaveAttribute(
+      'src',
+      'https://cdn.test/copa.png',
+    );
+  });
+
   it('R9: "Ver cartas" de outro álbum mostra as cartas dele', async () => {
     renderPage();
     await screen.findByRole('region', { name: 'Cartas de Copa do Mundo 2026' });
