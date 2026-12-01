@@ -20,7 +20,10 @@ export function useAlbumRequestForm({ onSubmit }: AlbumRequestFormOptions) {
     resolver: zodResolver(albumRequestSchema),
     defaultValues: emptyAlbumRequest,
   });
-  const values = useWatch({ control: form.control });
+  const values: AlbumRequestFormValues = {
+    ...emptyAlbumRequest,
+    ...useWatch({ control: form.control }),
+  };
   const validateAfterSubmit = () => ({ shouldValidate: form.formState.isSubmitted });
 
   return {

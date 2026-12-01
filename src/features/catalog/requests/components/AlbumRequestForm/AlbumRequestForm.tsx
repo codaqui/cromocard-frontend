@@ -137,7 +137,7 @@ function FranchiseField({ form, options }: FormProps) {
     <FranchisePicker
       label={requestPageLabels.franchise}
       categories={options.categories}
-      value={form.values.categoryId ?? ''}
+      value={form.values.categoryId}
       locked={null}
       onChoose={form.chooseFranchise}
       error={form.errors.categoryId?.message}
@@ -175,7 +175,7 @@ function CoverSection({ form }: FieldProps) {
       <RequestPhotoField
         label={labels.cover}
         side="foto da capa"
-        value={form.values.coverUrl ?? ''}
+        value={form.values.coverUrl}
         onChange={form.setCover}
       />
     </RequestSection>
