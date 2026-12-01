@@ -8,8 +8,13 @@ import { Tabs } from '@/components/Tabs/Tabs';
 import { TextField } from '@/components/TextField/TextField';
 
 import { CreateListingTrigger } from '../../components/CreateListingTrigger/CreateListingTrigger';
+import { SellerListingDialogs } from '../../components/SellerListingDialogs/SellerListingDialogs';
 import { SellerListingsSummary } from '../../components/SellerListingsSummary/SellerListingsSummary';
 import { SellerListingsTable } from '../../components/SellerListingsTable/SellerListingsTable';
+import {
+  type SellerListingActionsState,
+  useSellerListingActions,
+} from '../../hooks/useSellerListingActions';
 import {
   type SellerListingsFilters,
   useSellerListingsFilters,
@@ -88,6 +93,7 @@ function ListingsToolbar({ search, sort, changeSearch, changeSort }: SellerListi
 
 interface ListingsPanelProps {
   filters: SellerListingsFilters;
+  actions: SellerListingActionsState;
   listings: SellerListing[];
   meta: SellerListingsMeta;
 }
@@ -98,7 +104,7 @@ const tabItemsOf = (counts: SellerListingCounts) =>
     label: `${label} (${countOf(counts)})`,
   }));
 
-function ListingsFooter({ filters, listings, meta }: ListingsPanelProps) {
+function ListingsFooter({ filters, listings, meta }: Omit<ListingsPanelProps, 'actions'>) {
   return (
     <footer className={styles.footer}>
       <span>{`Mostrando ${listings.length} de ${meta.total} anúncios`}</span>
@@ -107,7 +113,7 @@ function ListingsFooter({ filters, listings, meta }: ListingsPanelProps) {
   );
 }
 
-function ListingsPanel({ filters, listings, meta }: ListingsPanelProps) {
+function ListingsPanel({ filters, actions, listings, meta }: ListingsPanelProps) {
   return (
     <section className={styles.panel}>
       <Tabs
@@ -121,6 +127,7 @@ function ListingsPanel({ filters, listings, meta }: ListingsPanelProps) {
         <SellerListingsTable
           listings={listings}
           emptyMessage={SELLER_LISTINGS_TAB_BY_ID[filters.tab].emptyMessage}
+          actions={actions.handlers}
         />
         <ListingsFooter filters={filters} listings={listings} meta={meta} />
       </Tabs>
@@ -128,34 +135,49 @@ function ListingsPanel({ filters, listings, meta }: ListingsPanelProps) {
   );
 }
 
-function ListingsContent({ filters }: { filters: SellerListingsFilters }) {
+function ListingsError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className={styles.error}>
+      <ErrorState title="Não foi possível carregar os seus anúncios" />
+      <Button variant="secondary" onClick={onRetry}>
+        Tentar de novo
+      </Button>
+    </div>
+  );
+}
+
+function ListingsContent({
+  filters,
+  actions,
+}: {
+  filters: SellerListingsFilters;
+  actions: SellerListingActionsState;
+}) {
   const query = useSellerListings(filters.params);
 
   if (query.isPending) return <LoadingState message="Carregando os seus anúncios…" />;
-  if (query.isError) {
-    return (
-      <div className={styles.error}>
-        <ErrorState title="Não foi possível carregar os seus anúncios" />
-        <Button variant="secondary" onClick={() => void query.refetch()}>
-          Tentar de novo
-        </Button>
-      </div>
-    );
-  }
+  if (query.isError) return <ListingsError onRetry={() => void query.refetch()} />;
   return (
     <>
       <PageHeader counts={query.data.meta.counts} />
       <SellerListingsSummary counts={query.data.meta.counts} />
-      <ListingsPanel filters={filters} listings={query.data.data} meta={query.data.meta} />
+      <ListingsPanel
+        filters={filters}
+        actions={actions}
+        listings={query.data.data}
+        meta={query.data.meta}
+      />
     </>
   );
 }
 
 export function MyListingsPage() {
   const filters = useSellerListingsFilters();
+  const actions = useSellerListingActions();
   return (
     <div className={styles.page}>
-      <ListingsContent filters={filters} />
+      <ListingsContent filters={filters} actions={actions} />
+      <SellerListingDialogs actions={actions} />
     </div>
   );
 }

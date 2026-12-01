@@ -1,6 +1,6 @@
 import { api } from '@/lib/http';
 
-import type { CreateListingInput } from './listings.schemas';
+import type { CreateListingInput, UpdateListingInput } from './listings.schemas';
 import type {
   CardCondition,
   CardListingsParams,
@@ -9,6 +9,7 @@ import type {
   CreatedListing,
   ListingEligibility,
   SellerListing,
+  SellerListingDetail,
   SellerListingsMeta,
   SellerListingsParams,
   StoredListingPhoto,
@@ -28,6 +29,12 @@ export const listingsApi = {
     api.getPage<ListingSummary>(`/cards/${cardId}/listings`, { ...params, sort: 'price' }),
   listMine: (params: SellerListingsParams) =>
     api.getPage<SellerListing, SellerListingsMeta>('/me/listings', params),
+  getMine: (id: string) => api.get<SellerListingDetail>(`/me/listings/${id}`),
+  update: (id: string, input: UpdateListingInput) =>
+    api.patch<SellerListingDetail>(`/me/listings/${id}`, input),
+  remove: (id: string) => api.delete(`/me/listings/${id}`),
+  pause: (id: string) => api.post<SellerListing>(`/me/listings/${id}/pause`),
+  reactivate: (id: string) => api.post<SellerListing>(`/me/listings/${id}/reactivate`),
   getEligibility: () => api.get<ListingEligibility>('/me/listings/eligibility'),
   create: (input: CreateListingInput) => api.post<CreatedListing>('/me/listings', input),
   searchCards: (q: string) =>

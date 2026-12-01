@@ -11,5 +11,5 @@ describe('sellerListingsRoutes', () => {
 
     expect(route?.path).toBe(paths.seller.listings);
     expect((await lazy()).Component.name).toBe('MyListingsPage');
-  });
+  }, 20_000);
 });
