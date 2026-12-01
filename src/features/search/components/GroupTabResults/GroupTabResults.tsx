@@ -31,7 +31,7 @@ function TabGrid<T extends GroupTab>({ tab, term, columns, render }: TabGridProp
   if (isError) return <ErrorState message={searchLabels.error} />;
   return (
     <ResultsGrid
-      label={searchLabels.tab(tab, data.pages[0]?.meta.total ?? 0)}
+      label={searchLabels.tabName(tab)}
       columns={columns}
       items={data.pages.flatMap((page) => page.data)}
       keyOf={(item) => item.id}

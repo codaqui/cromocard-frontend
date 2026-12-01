@@ -147,4 +147,44 @@ describe('CatalogAlbumPage', () => {
 
     expect(await screen.findByText('Não foi possível carregar o álbum.')).toBeInTheDocument();
   });
+
+  it('álbum sem ano, categoria e descrição mostra o traço; carta sem número e busca curta', async () => {
+    mocked.get.mockResolvedValue({ ...ALBUM, year: null, category: null, description: null });
+    mocked.cards.mockResolvedValue(page([{ ...card(1), number: null }], 1, 1));
+    renderAlbum();
+
+    expect(await screen.findByText('ÁLBUM OFICIAL')).toBeInTheDocument();
+    expect(screen.getAllByText('—')).toHaveLength(2);
+    expect(await screen.findByText('Carta 1')).toBeInTheDocument();
+    expect(screen.queryByText(/^Nº/)).not.toBeInTheDocument();
+
+    await userEvent.type(
+      screen.getByRole('searchbox', { name: 'Buscar carta no álbum' }),
+      'c{Enter}',
+    );
+    expect(mocked.cards).toHaveBeenLastCalledWith('a1', undefined, 1);
+  });
+
+  it('álbum sem cartas mostra o vazio', async () => {
+    mocked.cards.mockResolvedValueOnce(page([], 1, 0));
+    renderAlbum();
+
+    expect(await screen.findByText('Nenhuma carta encontrada neste álbum.')).toBeInTheDocument();
+  });
+
+  it('mostra o carregando do próximo lote e o erro das cartas', async () => {
+    mocked.cards.mockResolvedValueOnce(page([card(1)], 1, 9));
+    mocked.cards.mockReturnValueOnce(new Promise(() => undefined));
+    renderAlbum();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Carregar mais cartas' }));
+    expect(await screen.findByRole('button', { name: 'Carregando mais…' })).toBeDisabled();
+
+    mocked.cards.mockRejectedValue(new Error('falhou'));
+    await userEvent.type(
+      screen.getByRole('searchbox', { name: 'Buscar carta no álbum' }),
+      'erro{Enter}',
+    );
+    expect(await screen.findByText('Não foi possível carregar o álbum.')).toBeInTheDocument();
+  });
 });

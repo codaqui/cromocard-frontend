@@ -139,4 +139,17 @@ describe('CatalogCardsTab', () => {
     await userEvent.selectOptions(screen.getByLabelText('Coleção'), 'copa');
     expect(await screen.findByText('Não foi possível carregar a busca.')).toBeInTheDocument();
   });
+
+  it('sem termo, filtra só pela coleção e mostra o carregando do próximo lote', async () => {
+    mocked.cards.mockResolvedValueOnce(page([card('messi', 'Lionel Messi')], 1, 9));
+    mocked.cards.mockReturnValueOnce(new Promise(() => undefined));
+    renderTab({ albumId: 'copa' });
+
+    expect(
+      await screen.findByRole('searchbox', { name: 'Buscar carta pelo nome ou número' }),
+    ).toHaveValue('');
+    await userEvent.click(await screen.findByRole('button', { name: 'Carregar mais' }));
+    expect(await screen.findByRole('button', { name: 'Carregando mais…' })).toBeDisabled();
+    expect(mocked.cards).toHaveBeenCalledWith({ albumId: 'copa' }, 2);
+  });
 });

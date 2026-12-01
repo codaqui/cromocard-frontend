@@ -194,4 +194,43 @@ describe('SearchPage', () => {
 
     expect(await screen.findByText('Não foi possível carregar a busca.')).toBeInTheDocument();
   });
+
+  it('L10: as abas Grupos e Álbuns mostram só o seu grupo, e o grupo pede login', async () => {
+    mocked.group.mockImplementation((tab) =>
+      Promise.resolve(tab === 'grupos' ? page(SUMMARY.groups, 1, 12) : page(SUMMARY.albums, 1, 5)),
+    );
+    renderSearch('?q=charizard&tipo=grupos');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Entrar no grupo' }));
+    expect(await screen.findByRole('dialog', { name: 'Entre para continuar' })).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Fechar' })[0] as HTMLElement);
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Álbuns (5)' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Álbum Destinos Brilhantes' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Clube do Charizard')).not.toBeInTheDocument();
+  });
+
+  it('mostra o erro quando a aba de um grupo falha', async () => {
+    mocked.group.mockRejectedValue(new Error('falhou'));
+    renderSearch('?q=charizard&tipo=usuarios');
+
+    expect(await screen.findByText('Não foi possível carregar a busca.')).toBeInTheDocument();
+  });
+
+  it('a busca da aba Cartas troca o termo da página', async () => {
+    renderSearch('?q=messi&tipo=cartas');
+
+    const field = await screen.findByRole('searchbox', {
+      name: 'Buscar carta pelo nome ou número',
+    });
+    await userEvent.clear(field);
+    await userEvent.type(field, 'neymar{Enter}');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Resultados para “neymar”' }),
+    ).toBeInTheDocument();
+    expect(mocked.cards).toHaveBeenLastCalledWith({ q: 'neymar' }, 1);
+  });
 });

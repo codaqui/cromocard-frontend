@@ -100,4 +100,18 @@ describe('SearchSection', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ver todos →' }));
     expect(onSeeAll).toHaveBeenCalledOnce();
   });
+
+  describe('UserResultCard sem nome de usuário', () => {
+    it('mostra o traço e mantém o link do perfil', () => {
+      withRouter(
+        <UserResultCard user={{ id: 'u9', username: null, avatarUrl: null, salesCount: 0 }} />,
+      );
+
+      expect(screen.getByText('0 vendas')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Ver perfil/ })).toHaveAttribute(
+        'href',
+        '/usuarios/u9',
+      );
+    });
+  });
 });

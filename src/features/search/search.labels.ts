@@ -24,6 +24,7 @@ export const searchLabels = {
   noTermMessage:
     'Digite pelo menos 2 caracteres na barra de busca para ver cartas, usuários, grupos e álbuns.',
   tabsLabel: 'Resultados da busca',
+  tabName: (tab: SearchTab) => tabNames[tab],
   tab: (tab: SearchTab, count: number) => `${tabNames[tab]} (${count.toLocaleString('pt-BR')})`,
   sections: { listings: 'Cartas', users: 'Usuários', groupsAndAlbums: 'Grupos e álbuns' },
   seeAllFeminine: 'Ver todas →',
