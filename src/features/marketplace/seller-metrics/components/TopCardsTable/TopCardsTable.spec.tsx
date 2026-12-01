@@ -24,6 +24,12 @@ const CA1 = [
   topCard(3, 'Suicune', [15, '3600.00']),
 ];
 
+const CA9 = [
+  topCard(1, 'Suicune', [15, '3600.00']),
+  topCard(2, 'Charizard', [8, '6400.00']),
+  topCard(3, 'Messi', [6, '4200.00']),
+];
+
 const pageOf = (data: TopCard[], hasSalesEver = data.length > 0) => ({
   data,
   meta: { limit: 5, sort: 'revenue' as const, hasSalesEver },
@@ -44,6 +50,8 @@ const rowTexts = () =>
     .slice(1)
     .map((row) => row.textContent);
 
+const cardNames = () => rowTexts().map((text) => /Charizard|Messi|Suicune/.exec(text ?? '')?.[0]);
+
 describe('TopCardsTable', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -63,7 +71,7 @@ describe('TopCardsTable', () => {
     expect(cells.getByText('8 vendidas')).toBeInTheDocument();
     expect(cells.getByText('R$ 800,00')).toBeInTheDocument();
     expect(cells.getByText('R$ 6.400,00')).toBeInTheDocument();
-    expect(rowTexts()).toHaveLength(3);
+    expect(cardNames()).toEqual(['Charizard', 'Messi', 'Suicune']);
   });
 
   it('CA1: pede o mês atual ordenado pelo faturamento', async () => {
@@ -76,18 +84,20 @@ describe('TopCardsTable', () => {
     });
   });
 
-  it('CA9: "Unidades vendidas" pede o ranking pelas unidades', async () => {
+  it('CA9: "Unidades vendidas" pede e mostra o ranking pelas unidades', async () => {
+    vi.mocked(sellerMetricsApi.topCards).mockImplementation(({ sort }) =>
+      Promise.resolve(pageOf(sort === 'units' ? CA9 : CA1)),
+    );
     renderTable();
     await screen.findByText('Charizard #SV107');
 
     await userEvent.selectOptions(screen.getByLabelText('Ordenar por:'), 'Unidades vendidas');
 
-    await waitFor(() =>
-      expect(vi.mocked(sellerMetricsApi.topCards).mock.lastCall?.[0]).toEqual({
-        period: 'month',
-        sort: 'units',
-      }),
-    );
+    await waitFor(() => expect(cardNames()).toEqual(['Suicune', 'Charizard', 'Messi']));
+    expect(vi.mocked(sellerMetricsApi.topCards).mock.lastCall?.[0]).toEqual({
+      period: 'month',
+      sort: 'units',
+    });
   });
 
   it('CA4: quem nunca vendeu vê "Nenhuma carta vendida ainda."', async () => {
