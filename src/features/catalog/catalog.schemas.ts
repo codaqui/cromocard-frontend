@@ -1,7 +1,7 @@
 import { reasonSchema } from '@/lib/reason';
 import { z } from '@/lib/zod';
 
-import { ALBUM_STATUSES, CATEGORY_BADGES } from './catalog.types';
+import { ALBUM_STATUSES, CATEGORY_BADGES, type CardStatus } from './catalog.types';
 
 const SMALLINT_MAX = 32767;
 const URL_MAX_LENGTH = 255;
@@ -105,15 +105,26 @@ export const albumFormSchema = z.object({
   status: z.enum(ALBUM_STATUSES, { error: 'Escolha o status do álbum.' }),
 });
 
-export const cardFormSchema = z.object({
+const cardDraftFields = {
   name: requiredText(CARD_NAME_MAX_LENGTH, 'Informe o nome da carta.'),
   number: optionalText(CARD_NUMBER_MAX_LENGTH),
   code: optionalText(CARD_CODE_MAX_LENGTH),
   variants: optionalVariants,
   description: optionalLongText,
-  frontImageUrl: imageUrl,
+  releaseYear: optionalYear,
+  frontImageUrl: optionalImageUrl,
   backImageUrl: optionalImageUrl,
   albumId: optionalReference,
+  categoryId: optionalReference,
+  rarityId: optionalReference,
+  languageId: optionalReference,
+};
+
+export const cardDraftSchema = z.object(cardDraftFields);
+
+export const cardFormSchema = z.object({
+  ...cardDraftFields,
+  frontImageUrl: z.string().min(1, { error: 'Envie a imagem da frente.' }).pipe(imageUrl),
   categoryId: requiredReference('Selecione a franquia.'),
   rarityId: requiredReference('Selecione a raridade.'),
   languageId: requiredReference('Selecione o idioma.'),
@@ -134,7 +145,14 @@ export const bulkDeleteFormSchema = z.object({ reason: reasonSchema });
 export type AlbumFormValues = z.input<typeof albumFormSchema>;
 export type AlbumInput = z.output<typeof albumFormSchema>;
 export type CardFormValues = z.input<typeof cardFormSchema>;
-export type CardInput = z.output<typeof cardFormSchema>;
+export type CardInput = z.output<typeof cardDraftSchema>;
+
+export type CardSaveIntent = CardStatus;
+
+export interface CardSave {
+  input: CardInput;
+  intent: CardSaveIntent;
+}
 export type CategoryFormValues = z.input<typeof categoryFormSchema>;
 export type CategoryInput = z.output<typeof categoryFormSchema>;
 export type BulkDeleteFormValues = z.input<typeof bulkDeleteFormSchema>;
