@@ -14,8 +14,8 @@ import type { AlbumCard, AlbumCardActions } from '../album-detail.types';
 function useCardRemoval(albumId: string, onFailed: (error: Error) => void) {
   const [removing, setRemoving] = useState<AlbumCard | null>(null);
   const removeCard = useRemoveCard(albumId, onFailed);
-  const confirm = () => {
-    if (removing) removeCard.mutate({ card: removing });
+  const confirm = (card: AlbumCard) => {
+    removeCard.mutate({ card });
     setRemoving(null);
   };
   return { card: removing, ask: setRemoving, confirm, cancel: () => setRemoving(null) };

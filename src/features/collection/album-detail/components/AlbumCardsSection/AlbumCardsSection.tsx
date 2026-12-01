@@ -113,7 +113,13 @@ export function AlbumCardsSection({ albumId, tab, layout, hasCards }: AlbumCards
         <MarkersHint />
       </div>
       {hasCards ? <CardsContent query={query} view={{ layout, actions }} /> : <EmptyAlbum />}
-      <RemoveCardDialog card={removal.card} onConfirm={removal.confirm} onCancel={removal.cancel} />
+      {removal.card && (
+        <RemoveCardDialog
+          card={removal.card}
+          onConfirm={removal.confirm}
+          onCancel={removal.cancel}
+        />
+      )}
       <Toast message={notice} tone="danger" onDismiss={dismissNotice} />
     </section>
   );

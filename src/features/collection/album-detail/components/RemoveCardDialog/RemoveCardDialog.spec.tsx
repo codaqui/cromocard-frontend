@@ -14,7 +14,7 @@ const VINICIUS = {
   quantity: 3,
 } as AlbumCard;
 
-function renderDialog(card: AlbumCard | null) {
+function renderDialog(card: AlbumCard) {
   const onConfirm = vi.fn();
   const onCancel = vi.fn();
   renderWithProviders({
@@ -54,12 +54,6 @@ describe('RemoveCardDialog', () => {
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Remover carta' }));
 
-    expect(onConfirm).toHaveBeenCalledOnce();
-  });
-
-  it('R9: sem carta escolhida, o modal fica fechado', () => {
-    renderDialog(null);
-
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith(VINICIUS);
   });
 });
