@@ -535,10 +535,12 @@ describe('AlbumDetailPage — remover a carta (CCD018)', () => {
     const tile = await screen.findByRole('article', { name: 'Carta 2' });
 
     await userEvent.click(within(tile).getByRole('button', { name: 'Remover da coleção' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Remover Carta 2 da sua coleção?' });
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Remover Carta 2 da sua coleção?',
+    });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
 
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
     expect(mocked.remove).not.toHaveBeenCalled();
     expect(within(tile).getByLabelText('Qtd: 3')).toHaveTextContent('3');
   });
@@ -555,7 +557,9 @@ describe('AlbumDetailPage — remover a carta (CCD018)', () => {
     const tile = await screen.findByRole('article', { name: 'Carta 2' });
 
     await userEvent.click(within(tile).getByRole('button', { name: 'Remover da coleção' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Remover Carta 2 da sua coleção?' });
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Remover Carta 2 da sua coleção?',
+    });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Remover carta' }));
 
     expect(mocked.remove).toHaveBeenCalledWith('carta-2');
