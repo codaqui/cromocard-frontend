@@ -4,7 +4,7 @@ import { cn } from '@/utils/cn';
 
 import { formatAveragePrice, formatCardNumber } from '../../album-detail.format';
 import { albumDetailTexts as texts } from '../../album-detail.labels';
-import type { AlbumCard } from '../../album-detail.types';
+import type { AlbumCard, AlbumCardActions } from '../../album-detail.types';
 import { CardDetailsLink } from '../CardDetailsLink/CardDetailsLink';
 import { CardQuantityControl } from '../CardQuantityControl/CardQuantityControl';
 import { CardStatusBadge } from '../CardStatusBadge/CardStatusBadge';
@@ -38,14 +38,19 @@ function TileMedia({ card }: { card: AlbumCard }) {
   );
 }
 
-export function AlbumCardTile({ card }: { card: AlbumCard }) {
+interface AlbumCardTileProps {
+  card: AlbumCard;
+  actions: AlbumCardActions;
+}
+
+export function AlbumCardTile({ card, actions }: AlbumCardTileProps) {
   return (
     <article className={styles.tile} aria-label={card.name}>
       <TileHeader card={card} />
       <TileMedia card={card} />
       <h3 className={styles.name}>{card.name}</h3>
       {card.description && <p className={styles.subtitle}>{card.description}</p>}
-      <CardStatusMarkers status={card.status} />
+      <CardStatusMarkers status={card.status} onMark={(status) => actions.mark(card, status)} />
       <div className={styles.footer}>
         <CardQuantityControl quantity={card.quantity} />
         <CardDetailsLink cardId={card.cardId} name={card.name} />

@@ -3,11 +3,18 @@ import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { Icon } from '@/components/Icon/Icon';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
+import { Toast } from '@/components/Toast/Toast';
 import { cn } from '@/utils/cn';
 
 import { albumDetailTexts as texts, markerLabels } from '../../album-detail.labels';
 import { useAlbumCards } from '../../album-detail.queries';
-import type { AlbumCard, CardsLayout, CardStatusTab } from '../../album-detail.types';
+import type {
+  AlbumCard,
+  AlbumCardActions,
+  CardsLayout,
+  CardStatusTab,
+} from '../../album-detail.types';
+import { useCardMarking } from '../../hooks/useCardMarking';
 import { AlbumCardRow } from '../AlbumCardRow/AlbumCardRow';
 import { AlbumCardTile } from '../AlbumCardTile/AlbumCardTile';
 import styles from './AlbumCardsSection.module.css';
@@ -41,13 +48,18 @@ function EmptyAlbum() {
   );
 }
 
-function CardsList({ cards, layout }: { cards: AlbumCard[]; layout: CardsLayout }) {
-  const Item = layout === 'grid' ? AlbumCardTile : AlbumCardRow;
+interface CardsView {
+  layout: CardsLayout;
+  actions: AlbumCardActions;
+}
+
+function CardsList({ cards, view }: { cards: AlbumCard[]; view: CardsView }) {
+  const Item = view.layout === 'grid' ? AlbumCardTile : AlbumCardRow;
   return (
-    <ul className={cn(styles.cards, styles[layout])} aria-label={texts.cardsTitle}>
+    <ul className={cn(styles.cards, styles[view.layout])} aria-label={texts.cardsTitle}>
       {cards.map((card) => (
         <li key={card.cardId}>
-          <Item card={card} />
+          <Item card={card} actions={view.actions} />
         </li>
       ))}
     </ul>
@@ -68,12 +80,12 @@ function LoadMore({ query }: { query: CardsQuery }) {
   );
 }
 
-function CardsContent({ query, layout }: { query: CardsQuery; layout: CardsLayout }) {
+function CardsContent({ query, view }: { query: CardsQuery; view: CardsView }) {
   if (query.isPending) return <LoadingState />;
   if (query.isError) return <ErrorState message={query.error.message} />;
   return (
     <>
-      <CardsList cards={query.data.pages.flatMap((page) => page.data)} layout={layout} />
+      <CardsList cards={query.data.pages.flatMap((page) => page.data)} view={view} />
       <LoadMore query={query} />
     </>
   );
@@ -89,6 +101,7 @@ function ShowingCount({ query }: { query: CardsQuery }) {
 
 export function AlbumCardsSection({ albumId, tab, layout, hasCards }: AlbumCardsSectionProps) {
   const query = useAlbumCards(albumId, tab);
+  const { actions, notice, dismissNotice } = useCardMarking(albumId);
   return (
     <section className={styles.section} aria-labelledby="album-cards-title">
       <div className={styles.heading}>
@@ -98,7 +111,8 @@ export function AlbumCardsSection({ albumId, tab, layout, hasCards }: AlbumCards
         <ShowingCount query={query} />
         <MarkersHint />
       </div>
-      {hasCards ? <CardsContent query={query} layout={layout} /> : <EmptyAlbum />}
+      {hasCards ? <CardsContent query={query} view={{ layout, actions }} /> : <EmptyAlbum />}
+      <Toast message={notice} tone="danger" onDismiss={dismissNotice} />
     </section>
   );
 }
