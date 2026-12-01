@@ -24,7 +24,7 @@ interface RequestPhotoFieldProps {
 
 const allowDrop = (event: DragEvent) => event.preventDefault();
 
-const fileNameOfUrl = (url: string) => url.split('/').pop() ?? url;
+const fileNameOfUrl = (url: string) => url.slice(url.lastIndexOf('/') + 1);
 
 interface PhotoContentProps {
   field: RequestPhotoFieldProps;

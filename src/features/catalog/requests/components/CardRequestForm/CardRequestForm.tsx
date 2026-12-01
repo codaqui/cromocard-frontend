@@ -130,7 +130,7 @@ function FranchiseField({ form, options }: FormProps) {
     <FranchisePicker
       label={labels.franchise}
       categories={options.categories}
-      value={form.values.categoryId ?? ''}
+      value={form.values.categoryId}
       locked={form.lockedFranchise}
       onChoose={form.chooseFranchise}
       error={form.errors.categoryId?.message}
@@ -226,7 +226,7 @@ function PhotosSection({ form }: Pick<FormProps, 'form'>) {
           label={labels.front}
           side="foto da frente"
           required
-          value={form.values.frontImageUrl ?? ''}
+          value={form.values.frontImageUrl}
           onChange={(url) => form.setPhoto('frontImageUrl', url)}
           error={form.errors.frontImageUrl?.message}
         />
@@ -234,7 +234,7 @@ function PhotosSection({ form }: Pick<FormProps, 'form'>) {
           label={labels.back}
           side="foto do verso"
           optionalLabel={labels.optional}
-          value={form.values.backImageUrl ?? ''}
+          value={form.values.backImageUrl}
           onChange={(url) => form.setPhoto('backImageUrl', url)}
         />
       </div>

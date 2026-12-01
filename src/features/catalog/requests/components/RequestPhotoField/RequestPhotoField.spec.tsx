@@ -16,13 +16,20 @@ vi.mock('../../customer-requests.api', () => ({
 
 const MEGABYTE = 1024 * 1024;
 
-function Field({ error }: { error?: string }) {
-  const [value, setValue] = useState('');
+interface FieldProps {
+  error?: string;
+  initialValue?: string;
+  optionalLabel?: string;
+}
+
+function Field({ error, initialValue = '', optionalLabel }: FieldProps) {
+  const [value, setValue] = useState(initialValue);
   return (
     <RequestPhotoField
       label="Foto da frente da carta"
       side="foto da frente"
-      required
+      required={!optionalLabel}
+      optionalLabel={optionalLabel}
       value={value}
       onChange={setValue}
       error={error}
@@ -30,15 +37,17 @@ function Field({ error }: { error?: string }) {
   );
 }
 
-function renderField(error?: string) {
+function renderField(error?: string, props: Omit<FieldProps, 'error'> = {}) {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   render(
     <QueryClientProvider client={queryClient}>
-      <Field error={error} />
+      <Field error={error} {...props} />
     </QueryClientProvider>,
   );
   return userEvent.setup({ applyAccept: false });
 }
+
+const neverResolves = () => new Promise<never>(() => undefined);
 
 const input = () => screen.getByLabelText('Foto da frente da carta');
 
@@ -98,6 +107,33 @@ describe('RequestPhotoField', () => {
     await user.upload(input(), imageFile());
 
     expect(await screen.findByRole('alert')).toHaveTextContent('O arquivo passa de 4 MB');
+  });
+
+  it('R6: a foto já anexada mostra o nome do arquivo da URL e o rótulo "Opcional"', () => {
+    renderField(undefined, { initialValue: FRONT_URL, optionalLabel: 'Opcional' });
+
+    expect(screen.getByText('frente.png')).toBeInTheDocument();
+    expect(screen.getByText('Opcional')).toBeInTheDocument();
+    expect(fireEvent.dragOver(screen.getByRole('img').parentElement as HTMLElement)).toBe(false);
+  });
+
+  it('R6: enquanto envia, mostra "Enviando…" e trava o campo', async () => {
+    vi.mocked(customerRequestsApi.uploadImage).mockImplementation(neverResolves);
+    const user = renderField();
+
+    await user.upload(input(), imageFile());
+
+    expect(await screen.findByText('Enviando…')).toBeInTheDocument();
+    expect(input()).toBeDisabled();
+  });
+
+  it('R6: ao trocar a foto, mostra "Enviando…" no lugar de "Alterar Foto"', async () => {
+    vi.mocked(customerRequestsApi.uploadImage).mockImplementation(neverResolves);
+    const user = renderField(undefined, { initialValue: FRONT_URL });
+
+    await user.upload(screen.getByLabelText('Alterar Foto: Foto da frente da carta'), imageFile());
+
+    expect(await screen.findByText('Enviando…')).toBeInTheDocument();
   });
 
   it('L12: aceita a foto arrastada e solta na área', async () => {

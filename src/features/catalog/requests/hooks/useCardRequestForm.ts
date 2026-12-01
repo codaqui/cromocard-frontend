@@ -17,8 +17,11 @@ const franchiseOfAlbum = (options: CardRequestOptions, albumId: string) =>
 
 /** O álbum com franquia preenche e trava a franquia da carta (CCD023, R12; ADR-064). */
 function useAlbumFranchise(form: CardRequestFormApi, options: CardRequestOptions) {
-  const values = useWatch({ control: form.control });
-  const lockedFranchise = franchiseOfAlbum(options, values.albumId ?? '');
+  const values: CardRequestFormValues = {
+    ...emptyCardRequest,
+    ...useWatch({ control: form.control }),
+  };
+  const lockedFranchise = franchiseOfAlbum(options, values.albumId);
   const validateAfterSubmit = () => ({ shouldValidate: form.formState.isSubmitted });
 
   const registerAlbum = () =>
