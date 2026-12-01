@@ -158,11 +158,15 @@ describe('EditListingModal', () => {
     expect(await screen.findByText('Status inválido')).toBeInTheDocument();
   });
 
-  it('mostra o erro quando o anúncio não carrega', async () => {
+  it('mostra o erro quando o anúncio não carrega e tenta de novo', async () => {
     vi.mocked(listingsApi.getMine).mockRejectedValue(new Error('falhou'));
     renderModal();
 
     expect(await screen.findByText('Não foi possível carregar o anúncio')).toBeInTheDocument();
+    vi.mocked(listingsApi.getMine).mockResolvedValue(sellerListingDetail());
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    expect(await priceField()).toHaveValue('1.850,00');
   });
 
   it('anúncio sem álbum, sem condição e sem descrição abre com os campos vazios', async () => {

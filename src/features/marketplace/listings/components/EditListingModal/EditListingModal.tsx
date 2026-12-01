@@ -181,12 +181,23 @@ function EditForm({ formId, listing, update, focusQuantity, onSaved }: EditFormP
 
 type ListingDetailQuery = ReturnType<typeof useSellerListingDetail>;
 
+function DetailError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className={styles.error}>
+      <ErrorState title="Não foi possível carregar o anúncio" />
+      <Button variant="secondary" onClick={onRetry}>
+        Tentar de novo
+      </Button>
+    </div>
+  );
+}
+
 function EditBody({
   detail,
   ...props
 }: Omit<EditFormProps, 'listing'> & { detail: ListingDetailQuery }) {
   if (detail.isPending) return <LoadingState message="Carregando o anúncio…" />;
-  if (detail.isError) return <ErrorState title="Não foi possível carregar o anúncio" />;
+  if (detail.isError) return <DetailError onRetry={() => void detail.refetch()} />;
   return <EditForm {...props} listing={detail.data} />;
 }
 
