@@ -97,6 +97,21 @@ describe('SiteShell', () => {
     );
   });
 
+  it('CCD002 CA8: o cliente logado vê "Pesquisar" destacado na busca', () => {
+    renderWithProviders({
+      routes,
+      initialPath: `${paths.search}?q=charizard`,
+      user: { id: '1', role: 'CUSTOMER' },
+    });
+
+    const menu = screen.getByRole('navigation', { name: 'Menu principal' });
+    expect(within(menu).getByRole('link', { name: 'Pesquisar' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(menu).getByRole('link', { name: 'Início' })).not.toHaveAttribute('aria-current');
+  });
+
   it('CCD001 CA11: o visitante vê o rodapé com os três links', () => {
     renderShell();
 
@@ -297,14 +312,13 @@ describe('SiteShell', () => {
     );
   });
 
-  it('a busca leva para Pesquisar com o termo e o tipo escolhido', async () => {
+  it('CCD002 CA1: a busca leva para Pesquisar com o termo, na aba Tudo', async () => {
     const router = renderShell();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Grupos' }));
     await userEvent.type(screen.getByRole('searchbox'), 'pokemon{Enter}');
 
     expect(await screen.findByRole('heading', { name: 'Pesquisar' })).toBeInTheDocument();
-    expect(router.state.location.search).toBe('?q=pokemon&tipo=grupos');
+    expect(router.state.location.search).toBe('?q=pokemon&tipo=tudo');
   });
 
   it('para quem entrou, o menu da conta tem o Sair', async () => {
