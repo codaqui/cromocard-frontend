@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { cardProfilePathFor, listingDetailPathFor, marketplacePathFor } from './paths';
+import {
+  albumBuyMissingPathFor,
+  albumDetailPathFor,
+  cardProfilePathFor,
+  listingDetailPathFor,
+  marketplacePathFor,
+} from './paths';
 
 describe('paths', () => {
   it('CCD001 R19: o marketplace na ordem Mais recentes', () => {
@@ -13,5 +19,10 @@ describe('paths', () => {
 
   it('CA3: monta o endereço do detalhe do anúncio', () => {
     expect(listingDetailPathFor('l1')).toBe('/anuncios/l1');
+  });
+
+  it('CCD013 R2: monta o endereço do detalhe do álbum da coleção e do comprar faltantes', () => {
+    expect(albumDetailPathFor('copa')).toBe('/albuns/copa');
+    expect(albumBuyMissingPathFor('copa')).toBe('/albuns/copa/comprar-faltantes');
   });
 });
