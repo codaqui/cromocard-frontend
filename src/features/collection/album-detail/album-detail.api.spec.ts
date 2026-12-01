@@ -4,7 +4,9 @@ import { api } from '@/lib/http';
 
 import { albumDetailApi } from './album-detail.api';
 
-vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), getPage: vi.fn(), patch: vi.fn() } }));
+vi.mock('@/lib/http', () => ({
+  api: { get: vi.fn(), getPage: vi.fn(), patch: vi.fn(), post: vi.fn() },
+}));
 
 describe('albumDetailApi', () => {
   beforeEach(() => {
@@ -40,6 +42,16 @@ describe('albumDetailApi', () => {
 
     expect(vi.mocked(api).patch.mock.calls).toEqual([
       ['/collections/me/cards/carta-9', { quantity: 3 }],
+    ]);
+  });
+
+  it('CCD018 R3: o "−" e a lixeira são ações da carta na coleção', () => {
+    void albumDetailApi.decrement('carta-9');
+    void albumDetailApi.remove('carta-9');
+
+    expect(vi.mocked(api).post.mock.calls).toEqual([
+      ['/collections/me/cards/carta-9/decrement'],
+      ['/collections/me/cards/carta-9/remove'],
     ]);
   });
 });

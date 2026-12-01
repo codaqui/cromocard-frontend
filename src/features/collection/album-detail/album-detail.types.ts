@@ -53,6 +53,8 @@ export interface CardMarking {
 export interface AlbumCardActions {
   mark: (card: AlbumCard, status: CollectionCardStatus) => void;
   setQuantity: (card: AlbumCard, quantity: number) => void;
+  decrement: (card: AlbumCard) => void;
+  askRemove: (card: AlbumCard) => void;
   isSaving: (cardId: string) => boolean;
 }
 

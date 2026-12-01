@@ -53,11 +53,6 @@ export interface MarkCardInput {
   status: CollectionCardStatus;
 }
 
-export interface CardQuantityInput {
-  card: AlbumCard;
-  quantity: number;
-}
-
 /**
  * As ações das cartas do álbum vão para a API uma de cada vez, na ordem dos cliques; só a última grava a resposta e
  * recarrega as listas das abas (L14), para uma resposta antiga não desfazer um clique mais novo.
@@ -104,13 +99,19 @@ export function useMarkCard(albumId: string, onFailed: () => void) {
   });
 }
 
-/** A quantidade só muda com a resposta (CCD017, R4 e R6): um valor recusado nunca aparece como salvo. */
-export function useSetCardQuantity(albumId: string, onFailed: (error: Error) => void) {
+/**
+ * Quantidade, "−" e lixeira só mudam a carta com a resposta (CCD017 R4 e R6; CCD018 R5 e R7): um valor recusado nunca
+ * aparece como salvo.
+ */
+export function useCardRequest<TInput extends { card: AlbumCard }>(
+  albumId: string,
+  request: (input: TInput) => Promise<CardMarking>,
+  onFailed: (error: Error) => void,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     ...albumQueue(queryClient, albumId),
-    mutationFn: ({ card, quantity }: CardQuantityInput) =>
-      albumDetailApi.setQuantity(card.cardId, quantity),
+    mutationFn: request,
     onError: onFailed,
   });
 }
