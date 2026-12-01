@@ -46,3 +46,10 @@
   align-items: flex-end;
   gap: var(--space-3);
 }
+
+.summary {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
