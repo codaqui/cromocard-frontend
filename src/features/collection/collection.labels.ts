@@ -101,6 +101,7 @@ export const albumsLabels = {
   albumsHint: 'na sua coleção',
   owned: 'Cartas que possuo',
   ownedUnit: (total: number) => `de ${total}`,
+  cardsUnit: 'cartas',
   ownedHint: (count: number) => `+${count} esta semana`,
   missing: 'Cartas faltantes',
   missingUnit: 'para fechar',

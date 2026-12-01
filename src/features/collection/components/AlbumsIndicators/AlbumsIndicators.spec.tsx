@@ -24,4 +24,20 @@ describe('AlbumsIndicators', () => {
     );
     expect(screen.getByRole('region', { name: 'Repetidas' })).toHaveTextContent('28 unidades');
   });
+
+  it('CA9: sem álbuns, "Cartas que possuo" mostra "0 cartas", sem a contagem da semana, como no frame 1160-29088', () => {
+    render(
+      <AlbumsIndicators
+        summary={{
+          activeAlbums: 0,
+          cards: { total: 0, owned: 0, missing: 0, extraCopies: 0 },
+          ownedLast7Days: 0,
+        }}
+      />,
+    );
+
+    const owned = screen.getByRole('region', { name: 'Cartas que possuo' });
+    expect(owned).toHaveTextContent('Cartas que possuo0 cartas');
+    expect(owned).not.toHaveTextContent('esta semana');
+  });
 });
