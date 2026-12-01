@@ -78,7 +78,7 @@ export function useMarkCard(albumId: string, onFailed: () => void) {
     mutationFn: ({ card, status }: MarkCardInput) => albumDetailApi.mark(card.cardId, status),
     onMutate: (input) => markOptimistically(queryClient, albumId, input),
     onError: (_error, _input, snapshot) => {
-      if (snapshot) restoreAlbum(queryClient, snapshot);
+      restoreAlbum(queryClient, snapshot);
       onFailed();
     },
     onSuccess: (marking) => {

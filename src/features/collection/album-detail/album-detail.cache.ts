@@ -28,8 +28,11 @@ export function snapshotAlbum(queryClient: QueryClient, albumId: string): AlbumC
   return queryClient.getQueriesData({ queryKey: albumDetailKeys.detail(albumId) });
 }
 
-export function restoreAlbum(queryClient: QueryClient, snapshot: AlbumCacheSnapshot): void {
-  snapshot.forEach(([queryKey, data]) => queryClient.setQueryData(queryKey, data));
+export function restoreAlbum(
+  queryClient: QueryClient,
+  snapshot: AlbumCacheSnapshot | undefined,
+): void {
+  snapshot?.forEach(([queryKey, data]) => queryClient.setQueryData(queryKey, data));
 }
 
 /** A carta aparece em mais de uma aba (Todas e a do status): todas as listas em cache mudam juntas. */
