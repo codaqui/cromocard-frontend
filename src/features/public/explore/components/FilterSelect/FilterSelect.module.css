@@ -28,7 +28,7 @@
 .label {
   flex-shrink: 0;
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-label);
   font-weight: 700;
 }
 
@@ -40,7 +40,7 @@
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-caption);
   appearance: none;
   cursor: pointer;
 }

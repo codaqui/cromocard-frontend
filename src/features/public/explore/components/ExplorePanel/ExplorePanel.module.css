@@ -25,7 +25,7 @@
 
 .total {
   margin: 0;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-caption);
   font-weight: 700;
   white-space: nowrap;
 }

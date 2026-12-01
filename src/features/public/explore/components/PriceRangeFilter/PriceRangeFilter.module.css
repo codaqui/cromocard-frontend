@@ -16,7 +16,7 @@
   background: var(--color-surface-sunken);
   color: var(--color-text);
   font: inherit;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-caption);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -35,6 +35,7 @@
 }
 
 .label {
+  font-size: var(--font-size-label);
   color: var(--color-text-muted);
   font-weight: 700;
 }
