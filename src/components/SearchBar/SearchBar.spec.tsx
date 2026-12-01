@@ -11,14 +11,14 @@ const renderBar = () => {
 };
 
 describe('SearchBar', () => {
-  it('R2: mostra o texto de exemplo do Figma, sem os escopos', () => {
+  it('CCD002 R2: mostra o texto de exemplo do Figma, sem os escopos', () => {
     const { field } = renderBar();
 
     expect(field).toHaveAttribute('placeholder', 'Buscar cartas, álbuns, usuários e grupos');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('CA1: envia o termo sem os espaços das pontas', async () => {
+  it('CCD002 CA1: envia o termo sem os espaços das pontas', async () => {
     const { onSearch, field } = renderBar();
 
     await userEvent.type(field, '  charizard {Enter}');
@@ -26,7 +26,7 @@ describe('SearchBar', () => {
     expect(onSearch).toHaveBeenCalledWith('charizard');
   });
 
-  it('CA9: com 1 caractere não envia e pede pelo menos 2', async () => {
+  it('CCD002 CA9: com 1 caractere não envia e pede pelo menos 2', async () => {
     const { onSearch, field } = renderBar();
 
     await userEvent.type(field, ' c {Enter}');

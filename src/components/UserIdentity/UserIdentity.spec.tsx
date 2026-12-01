@@ -20,7 +20,7 @@ describe('UserIdentity', () => {
     expect(container.querySelectorAll('span span span')).toHaveLength(1);
   });
 
-  it('R9: com foto, mostra a imagem no lugar das iniciais', () => {
+  it('CCD002 R9: com foto, mostra a imagem no lugar das iniciais', () => {
     const { container } = render(
       <UserIdentity name="charizard_king" avatarUrl="https://cdn/avatar.png" />,
     );
