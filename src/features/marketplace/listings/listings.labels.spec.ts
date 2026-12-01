@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  cardOptionLabel,
-  catalogHelpOf,
-  lastEditLabelOf,
-  sellerListingErrorOf,
-} from './listings.labels';
+import { cardOptionLabel, catalogHelpOf, lastEditLabelOf } from './listings.labels';
 import { charizard } from './test/listingsFixtures';
 
 const looseCard = { ...charizard, number: null, album: null, category: null };
@@ -30,25 +25,19 @@ describe('listings.labels', () => {
 });
 
 describe('textos da gestão de anúncios', () => {
-  it.each([
-    [
-      'LISTING_HAS_PENDING_ORDER',
-      'Este anúncio tem uma compra em andamento e não pode ser pausado agora',
-    ],
-    ['LISTING_HAS_OPEN_ORDERS', 'Este anúncio tem pedidos em andamento e não pode ser excluído'],
-    ['STRIPE_ACCOUNT_NOT_READY', 'Não foi possível reativar: sua conta está com restrição'],
-  ])('L11: o erro %s mostra o texto aprovado', (code, text) => {
-    expect(sellerListingErrorOf({ code, message: 'da API' })).toBe(text);
+  const NOW = new Date(2026, 10, 30, 15, 0);
+  const editedAt = (day: number, hour: number, minute: number) =>
+    new Date(2026, 10, day, hour, minute).toISOString();
+
+  it('L17: editado hoje mostra "hoje às HH:mm", como no Figma', () => {
+    expect(lastEditLabelOf(editedAt(30, 9, 42), NOW)).toBe('Última edição: hoje às 09:42');
   });
 
-  it('usa a mensagem da API para os outros erros', () => {
-    expect(sellerListingErrorOf({ code: 'X', message: 'Falhou' })).toBe('Falhou');
-    expect(sellerListingErrorOf({ message: 'Sem código' })).toBe('Sem código');
+  it('L17: editado na véspera mostra "ontem às HH:mm", mesmo com menos de 24 horas', () => {
+    expect(lastEditLabelOf(editedAt(29, 23, 5), NOW)).toBe('Última edição: ontem às 23:05');
   });
 
-  it('R3: mostra a última edição com data e hora', () => {
-    expect(lastEditLabelOf('2026-11-30T12:42:00.000Z')).toMatch(
-      /^Última edição: \d{2}\/\d{2}\/\d{4} às \d{2}:\d{2}$/,
-    );
+  it('L17: editado antes de ontem mostra a data', () => {
+    expect(lastEditLabelOf(editedAt(27, 8, 0), NOW)).toBe('Última edição: 27/11/2026 às 08:00');
   });
 });

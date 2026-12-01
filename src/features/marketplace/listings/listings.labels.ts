@@ -89,22 +89,22 @@ export const SELLER_LISTING_NOTICES = {
   reactivated: 'Anúncio reativado',
 } as const;
 
-const SELLER_LISTING_ERRORS: Record<string, string> = {
-  LISTING_HAS_PENDING_ORDER:
-    'Este anúncio tem uma compra em andamento e não pode ser pausado agora',
-  LISTING_HAS_OPEN_ORDERS: 'Este anúncio tem pedidos em andamento e não pode ser excluído',
-  STRIPE_ACCOUNT_NOT_READY: 'Não foi possível reativar: sua conta está com restrição',
-};
+const lastEditDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' });
+const lastEditTime = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short' });
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function sellerListingErrorOf(error: { code?: string; message: string }): string {
-  return (error.code && SELLER_LISTING_ERRORS[error.code]) ?? error.message;
+function startOfDay(date: Date): number {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
-const lastEditFormatter = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-});
+function lastEditDayOf(edited: Date, now: Date): string {
+  const daysAgo = Math.round((startOfDay(now) - startOfDay(edited)) / DAY_MS);
+  if (daysAgo === 0) return 'hoje';
+  if (daysAgo === 1) return 'ontem';
+  return lastEditDate.format(edited);
+}
 
-export function lastEditLabelOf(updatedAt: string): string {
-  return `Última edição: ${lastEditFormatter.format(new Date(updatedAt)).replace(', ', ' às ')}`;
+export function lastEditLabelOf(updatedAt: string, now = new Date()): string {
+  const edited = new Date(updatedAt);
+  return `Última edição: ${lastEditDayOf(edited, now)} às ${lastEditTime.format(edited)}`;
 }
