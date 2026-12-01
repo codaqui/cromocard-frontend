@@ -49,10 +49,11 @@ const dayMonth = new Intl.DateTimeFormat('pt-BR', {
 });
 
 export function dayMonthOf(date: string): string {
-  const parts = dayMonth.formatToParts(new Date(`${date}T12:00:00Z`));
-  const day = parts.find(({ type }) => type === 'day')?.value ?? '';
-  const month = parts.find(({ type }) => type === 'month')?.value ?? '';
-  return `${day} ${capitalized(month.replace('.', ''))}`;
+  return dayMonth
+    .format(new Date(`${date}T12:00:00Z`))
+    .replace(' de ', ' ')
+    .replace('.', '')
+    .replace(/ \p{L}/u, (initial) => initial.toUpperCase());
 }
 
 export const todayKey = (now = new Date()) =>
@@ -63,8 +64,8 @@ const MAX_TICKS = 7;
 export function axisTicksOf(dates: string[], today = todayKey()): string[] {
   const count = Math.min(MAX_TICKS, dates.length);
   const step = count > 1 ? (dates.length - 1) / (count - 1) : 0;
-  return Array.from({ length: count }, (_, index) => {
-    const date = dates[Math.round(index * step)] ?? '';
-    return date === today ? `Hoje (${dayMonthOf(date)})` : dayMonthOf(date);
-  });
+  const picked = new Set(Array.from({ length: count }, (_, index) => Math.round(index * step)));
+  return dates
+    .filter((_, index) => picked.has(index))
+    .map((date) => (date === today ? `Hoje (${dayMonthOf(date)})` : dayMonthOf(date)));
 }
