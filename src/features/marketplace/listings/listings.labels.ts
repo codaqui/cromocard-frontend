@@ -89,11 +89,18 @@ export const SELLER_LISTING_NOTICES = {
   reactivated: 'Anúncio reativado',
 } as const;
 
-const lastEditFormatter = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-});
+const lastEditDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' });
+const lastEditTime = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short' });
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
-export function lastEditLabelOf(updatedAt: string): string {
-  return `Última edição: ${lastEditFormatter.format(new Date(updatedAt)).replace(', ', ' às ')}`;
+function lastEditDayOf(edited: Date, now: Date): string {
+  const day = lastEditDate.format(edited);
+  if (day === lastEditDate.format(now)) return 'hoje';
+  if (day === lastEditDate.format(new Date(now.getTime() - ONE_DAY_MS))) return 'ontem';
+  return day;
+}
+
+export function lastEditLabelOf(updatedAt: string, now = new Date()): string {
+  const edited = new Date(updatedAt);
+  return `Última edição: ${lastEditDayOf(edited, now)} às ${lastEditTime.format(edited)}`;
 }

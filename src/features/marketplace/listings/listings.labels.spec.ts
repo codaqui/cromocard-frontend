@@ -24,10 +24,24 @@ describe('listings.labels', () => {
   });
 });
 
-describe('textos da gestão de anúncios', () => {
-  it('R3: mostra a última edição com data e hora', () => {
-    expect(lastEditLabelOf('2026-11-30T12:42:00.000Z')).toMatch(
-      /^Última edição: \d{2}\/\d{2}\/\d{4} às \d{2}:\d{2}$/,
+describe('última edição do anúncio (R3)', () => {
+  const now = new Date(2026, 10, 30, 18, 0);
+
+  it('R3: editado hoje mostra "hoje às" e a hora, como no frame', () => {
+    expect(lastEditLabelOf(new Date(2026, 10, 30, 9, 42).toISOString(), now)).toBe(
+      'Última edição: hoje às 09:42',
+    );
+  });
+
+  it('R3: editado ontem mostra "ontem às" e a hora', () => {
+    expect(lastEditLabelOf(new Date(2026, 10, 29, 23, 5).toISOString(), now)).toBe(
+      'Última edição: ontem às 23:05',
+    );
+  });
+
+  it('R3: editado antes de ontem mostra a data e a hora', () => {
+    expect(lastEditLabelOf(new Date(2026, 10, 2, 8, 0).toISOString(), now)).toBe(
+      'Última edição: 02/11/2026 às 08:00',
     );
   });
 });
