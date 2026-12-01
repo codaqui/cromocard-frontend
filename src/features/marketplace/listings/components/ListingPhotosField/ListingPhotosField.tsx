@@ -1,6 +1,7 @@
 import { type ChangeEvent, type DragEvent, useId, useState } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
+import type { IconName } from '@/components/Icon/icon-paths';
 import { cn } from '@/utils/cn';
 
 import { PHOTO_REJECTED_MESSAGE, photoSlotLabelOf } from '../../listings.labels';
@@ -25,12 +26,19 @@ interface PhotoSlotProps {
   index: number;
   url?: string;
   kept: boolean;
+  editing: boolean;
   onUpload: (index: number, url: string) => void;
   onRemove: (index: number) => void;
   onReject: (message: string | null) => void;
 }
 
 const allowDrop = (event: DragEvent) => event.preventDefault();
+
+const EDIT_SLOT_ICONS: IconName[] = ['addPhoto', 'flip'];
+
+function slotIconOf({ index, editing }: Pick<PhotoSlotProps, 'index' | 'editing'>): IconName {
+  return editing ? (EDIT_SLOT_ICONS[index] ?? 'addPhoto') : 'cloudUpload';
+}
 
 function usePhotoUpload({ index, onUpload, onReject }: PhotoSlotProps) {
   const upload = useUploadListingPhoto();
@@ -97,7 +105,7 @@ function SlotPicker({ slot, upload }: { slot: PhotoSlotProps; upload: PhotoUploa
 
   return (
     <label className={styles.picker}>
-      <Icon name="cloudUpload" size={22} />
+      <Icon name={slotIconOf(slot)} size={22} />
       <strong className={styles.title}>{label}</strong>
       <SlotStatus index={slot.index} url={slot.url} kept={slot.kept} isPending={upload.isPending} />
       <input
@@ -141,7 +149,7 @@ function PhotoSlots({
   currentPhotos,
   onChange,
   onReject,
-  keptPhotos = [],
+  keptPhotos,
 }: ListingPhotosFieldProps & Pick<PhotoSlotProps, 'onReject'>) {
   const slots = Array.from({ length: photoSlotCount(value.length) }, (_, index) => index);
 
@@ -152,7 +160,8 @@ function PhotoSlots({
           key={index}
           index={index}
           url={value[index]}
-          kept={keptPhotos.includes(value[index] ?? '')}
+          kept={keptPhotos?.includes(value[index] ?? '') ?? false}
+          editing={keptPhotos !== undefined}
           onUpload={(position, url) => onChange(withPhotoAt(currentPhotos(), position, url))}
           onRemove={(position) => onChange(withoutPhotoAt(currentPhotos(), position))}
           onReject={onReject}

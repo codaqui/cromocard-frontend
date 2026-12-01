@@ -27,8 +27,16 @@
 }
 
 .lastEdit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+}
+
+.verified {
+  display: inline-flex;
+  color: var(--color-highlight);
 }
 
 .actions {

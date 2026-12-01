@@ -51,7 +51,7 @@ function columnsOf(actions?: SellerListingActionHandlers): DataTableColumn<Selle
   if (!actions) return baseColumns;
   const actionsColumn: DataTableColumn<SellerListing> = {
     key: 'actions',
-    header: 'Ações',
+    header: <span className={styles.actionsHeader}>Ações</span>,
     render: (listing) => <SellerListingActions listing={listing} {...actions} />,
   };
   return [...baseColumns, actionsColumn];

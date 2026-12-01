@@ -36,3 +36,8 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+.actionsHeader {
+  display: block;
+  text-align: right;
+}
