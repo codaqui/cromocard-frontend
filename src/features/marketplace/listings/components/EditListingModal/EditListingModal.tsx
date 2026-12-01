@@ -139,7 +139,7 @@ function EditFooter({ formId, updatedAt, isSaving, onClose }: EditFooterProps) {
           Descartar
         </Button>
         <Button type="submit" form={formId} disabled={!updatedAt || isSaving} aria-busy={isSaving}>
-          {!isSaving && <Icon name="upload" size={16} />}
+          {!isSaving && <Icon name="publish" size={16} />}
           {isSaving ? 'Salvando…' : 'Salvar Alterações'}
         </Button>
       </div>
