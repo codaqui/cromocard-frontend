@@ -88,16 +88,13 @@ describe('listingsApi', () => {
     };
 
     void listingsApi.getMine('l1');
-    void listingsApi.update('l1', { ...update, description: undefined });
+    void listingsApi.update('l1', { ...update, description: '' });
     void listingsApi.remove('l1');
     void listingsApi.pause('l1');
     void listingsApi.reactivate('l1');
 
     expect(calls('get')).toContainEqual(['/me/listings/l1']);
-    expect(calls('patch')).toContainEqual([
-      '/me/listings/l1',
-      { ...update, description: undefined },
-    ]);
+    expect(calls('patch')).toContainEqual(['/me/listings/l1', { ...update, description: '' }]);
     expect(calls('delete')).toContainEqual(['/me/listings/l1']);
     expect(calls('post')).toContainEqual(['/me/listings/l1/pause']);
     expect(calls('post')).toContainEqual(['/me/listings/l1/reactivate']);
