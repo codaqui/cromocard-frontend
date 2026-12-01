@@ -16,6 +16,19 @@ export const collectionRoutes: RouteObject[] = [
     title: 'Compartilhar coleção',
     story: 'CCD012',
   }),
-  underConstructionRoute({ path: paths.albums, title: 'Álbuns', story: 'CCD008' }),
+  {
+    path: paths.albums,
+    lazy: async () => {
+      const { MyAlbumsPage } = await import('./pages/MyAlbumsPage/MyAlbumsPage');
+      return { Component: MyAlbumsPage };
+    },
+  },
+  underConstructionRoute({ path: paths.albumRequest, title: 'Solicitar álbum', story: 'CCD010' }),
+  underConstructionRoute({ path: paths.albumReset, title: 'Resetar progresso', story: 'CCD035' }),
+  underConstructionRoute({
+    path: paths.albumRemove,
+    title: 'Remover da minha coleção',
+    story: 'CCD011',
+  }),
   underConstructionRoute({ path: paths.albumDetail, title: 'Álbum', story: 'CCD013' }),
 ];
