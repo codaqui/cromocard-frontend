@@ -1,15 +1,16 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/lib/api-error';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import type { AuthenticatedUser } from '@/types/authenticated-user';
 import type { PublicListing } from '@/types/public-listing';
 
 import type { PublicProfile } from '../../public-profile.types';
 import { PublicProfilePage } from './PublicProfilePage';
 
-const api = vi.hoisted(() => ({ get: vi.fn(), getPage: vi.fn() }));
+const api = vi.hoisted(() => ({ get: vi.fn(), getPage: vi.fn(), post: vi.fn() }));
 
 vi.mock('@/lib/http', () => ({ api }));
 
@@ -45,13 +46,11 @@ function withProfile(profile: PublicProfile, listings: PublicListing[] = [messi]
   });
 }
 
-function renderPage() {
+function renderPage(user: AuthenticatedUser | null = null) {
   return renderWithProviders({
     initialPath: `/usuarios/${SELLER_ID}`,
-    routes: [
-      { path: '/usuarios/:id', element: <PublicProfilePage /> },
-      { path: '/usuarios/:id/denunciar', element: <p>Denúncia em construção</p> },
-    ],
+    routes: [{ path: '/usuarios/:id', element: <PublicProfilePage /> }],
+    user,
   });
 }
 
@@ -140,13 +139,64 @@ describe('PublicProfilePage', () => {
     ).toBeVisible();
   });
 
-  it('L9: "Denunciar perfil" leva à tela em construção', async () => {
+  it('CCD050 L1: o visitante que seleciona "Denunciar perfil" vê o "Entre para continuar"', async () => {
     withProfile(tiago);
     renderPage();
 
-    await userEvent.click(await screen.findByRole('link', { name: /Denunciar perfil/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /Denunciar perfil/ }));
 
-    expect(await screen.findByText('Denúncia em construção')).toBeVisible();
+    expect(await screen.findByRole('dialog', { name: 'Entre para continuar' })).toBeVisible();
+  });
+
+  it('CCD050 L2: o dono não vê "Denunciar perfil" no próprio perfil', async () => {
+    withProfile(tiago);
+    renderPage({ id: SELLER_ID, role: 'SELLER' });
+
+    expect(await screen.findByRole('heading', { name: 'tiago_trocas' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Denunciar perfil/ })).not.toBeInTheDocument();
+  });
+
+  it('CCD050 CA1: o aviso "Denúncia enviada" some sozinho', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      withProfile(tiago);
+      api.post.mockResolvedValue({ id: 'r1', status: 'PENDING' });
+      renderPage({ id: 'gabriel', role: 'CUSTOMER' });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+      await user.click(await screen.findByRole('button', { name: /Denunciar perfil/ }));
+      const dialog = await screen.findByRole('dialog', { name: 'Denunciar @tiago_trocas' });
+      await user.click(within(dialog).getByRole('radio', { name: 'Outro motivo' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Enviar denúncia' }));
+      expect(await screen.findByText('Denúncia enviada')).toBeVisible();
+
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+
+      await waitFor(() => expect(screen.queryByText('Denúncia enviada')).not.toBeInTheDocument());
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('CCD050 CA1: o cliente logado denuncia e vê a confirmação', async () => {
+    withProfile(tiago);
+    api.post.mockResolvedValue({ id: 'r1', status: 'PENDING' });
+    renderPage({ id: 'gabriel', role: 'CUSTOMER' });
+
+    await userEvent.click(await screen.findByRole('button', { name: /Denunciar perfil/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Denunciar @tiago_trocas' });
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'Tentativa de golpe' }));
+    await userEvent.type(within(dialog).getByLabelText('DETALHES (OPCIONAL)'), 'Pediu Pix');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Enviar denúncia' }));
+
+    expect(await screen.findByText('Denúncia enviada')).toBeVisible();
+    expect(screen.queryByRole('dialog', { name: /Denunciar @/ })).not.toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith(`/profiles/${SELLER_ID}/reports`, {
+      reason: 'Tentativa de golpe',
+      description: 'Pediu Pix',
+    });
   });
 
   it('CA7: enquanto carrega, mostra o carregando', () => {

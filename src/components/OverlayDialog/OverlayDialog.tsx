@@ -32,7 +32,8 @@ export interface OverlayDialogProps {
   /**
    * `framed`: cabeçalho e rodapé em faixas separadas, como os formulários do catálogo no Figma;
    * `compact`: modal pequeno, com borda e sem o botão de fechar, como os avisos do catálogo;
-   * `dense`: faixas de cabeçalho e rodapé mais baixas e título de 18 px, como os modais do chat.
+   * `dense`: faixas de cabeçalho e rodapé mais baixas e título de 18 px, como os modais do chat;
+   * `outlined`: painel escuro com borda azul fina e sem faixas, como o de denunciar perfil (1160-17495).
    */
   variant?: DialogVariant;
 }
@@ -43,7 +44,7 @@ interface OverlayDialogWithPlacementProps extends OverlayDialogProps {
 
 type DialogSize = 'default' | 'narrow' | 'medium' | 'form' | 'wide' | 'large';
 
-type DialogVariant = 'default' | 'framed' | 'compact' | 'dense';
+type DialogVariant = 'default' | 'framed' | 'compact' | 'dense' | 'outlined';
 
 const keepOpen = () => undefined;
 
@@ -146,6 +147,7 @@ const variantClassName: Record<DialogVariant, string | undefined> = {
   framed: styles.framedDialog,
   compact: styles.compactDialog,
   dense: cn(styles.framedDialog, styles.denseDialog),
+  outlined: styles.outlinedDialog,
 };
 
 interface DialogLook {
