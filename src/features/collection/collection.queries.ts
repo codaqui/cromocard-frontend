@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { collectionApi } from './collection.api';
 import type { AlbumsSort, CollectionCardsParams } from './collection.types';
@@ -27,5 +27,16 @@ export function useCollectionCards(params: CollectionCardsParams) {
     queryKey: collectionKeys.cards(params),
     queryFn: () => collectionApi.listCards(params),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useRemoveAlbum(onRemoved: () => void) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: collectionApi.removeAlbum,
+    onSuccess: () => {
+      onRemoved();
+      return queryClient.invalidateQueries({ queryKey: collectionKeys.all });
+    },
   });
 }
