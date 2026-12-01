@@ -3,7 +3,12 @@ import { type ReactNode, useId, useState } from 'react';
 import { cn } from '@/utils/cn';
 import { formatReaisWithCents } from '@/utils/formatReais';
 
-import { SALES_TEXT, unitsAndRevenueLabel, weekdayOf } from '../../seller-metrics.labels';
+import {
+  bestDayLabel,
+  SALES_TEXT,
+  unitsAndRevenueLabel,
+  weekdayOf,
+} from '../../seller-metrics.labels';
 import { axisTicksOf } from '../../seller-metrics.period';
 import type { SalesSummary } from '../../seller-metrics.types';
 import styles from './SalesChart.module.css';
@@ -46,13 +51,13 @@ function ModeToggle({ mode, onChange }: { mode: ChartMode; onChange: (mode: Char
 
 function Highlights({ highlights: { bestDay, today } }: Pick<SalesSummary, 'highlights'>) {
   const best = bestDay
-    ? `${weekdayOf(bestDay.date)}, ${formatReaisWithCents(bestDay.revenue)}`
+    ? bestDayLabel(weekdayOf(bestDay.date), formatReaisWithCents(bestDay.revenue))
     : NO_VALUE;
   return (
     <dl className={styles.highlights}>
       <div>
         <dt>{SALES_TEXT.bestDay}</dt>
-        <dd>{best}</dd>
+        <dd className={styles.bestDay}>{best}</dd>
       </div>
       <div>
         <dt>{SALES_TEXT.today}</dt>

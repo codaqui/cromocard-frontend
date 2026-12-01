@@ -16,9 +16,9 @@ describe('SalesChart', () => {
   it('CA13: mostra o melhor dia com o dia da semana e as vendas de hoje', () => {
     render(<SalesChart summary={salesSummaryOf()} empty={empty} />);
 
-    expect(valueAfter('Melhor Dia do Mês')).toHaveTextContent('Domingo, R$ 300,00');
+    expect(valueAfter('Melhor Dia do Mês')).toHaveTextContent('Domingo (R$ 300,00)');
     expect(valueAfter('Vendas Realizadas Hoje')).toHaveTextContent('1 unidade (R$ 200,00)');
-    expect(valueAfter('Melhor dia')).toHaveTextContent('R$ 300,00');
+    expect(valueAfter('Melhor dia')).toHaveTextContent('R$ 300,00 • 1 un.');
   });
 
   it('CA4: alterna entre faturamento e unidades sem recarregar', async () => {
@@ -32,7 +32,7 @@ describe('SalesChart', () => {
       'true',
     );
     expect(screen.getByRole('img', { name: 'Unidades Vendidas' })).toBeInTheDocument();
-    expect(valueAfter('Melhor dia')).toHaveTextContent('1 un.');
+    expect(valueAfter('Melhor dia')).toHaveTextContent('R$ 300,00 • 1 un.');
   });
 
   it('CA3, CA14: quem nunca vendeu vê o incentivo e a ação', () => {

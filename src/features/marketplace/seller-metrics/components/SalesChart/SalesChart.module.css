@@ -21,7 +21,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-card-title);
   font-weight: 700;
 }
 
@@ -79,6 +79,10 @@
   font-weight: 700;
 }
 
+.highlights .bestDay {
+  color: var(--color-primary);
+}
+
 .plot {
   position: relative;
 }
@@ -90,9 +94,20 @@
   overflow: visible;
 }
 
+.grid {
+  stroke: var(--color-chart-grid);
+  stroke-dasharray: 4 6;
+}
+
 .line {
   fill: none;
   stroke: var(--color-chart-primary);
+  stroke-width: 3;
+}
+
+.marker {
+  fill: var(--color-chart-primary);
+  stroke: var(--color-surface);
   stroke-width: 3;
 }
 
@@ -110,13 +125,26 @@
   position: absolute;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-card-border);
   border-radius: var(--radius-sm);
-  background: var(--color-primary);
+  background: var(--color-surface-raised);
   font-size: var(--font-size-xs);
   white-space: nowrap;
-  transform: translate(-50%, calc(-100% - var(--space-2)));
+  transform: translate(0, calc(-100% - var(--space-2)));
+}
+
+.balloonLeft {
+  transform: translate(-100%, calc(-100% - var(--space-2)));
+}
+
+.balloon span {
+  color: var(--color-primary);
+}
+
+.balloon strong {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
 }
 
 .empty {
@@ -132,6 +160,8 @@
 
 .axis {
   display: flex;
+  margin: 0;
+  padding: 0;
   justify-content: space-between;
   gap: var(--space-2);
   color: var(--color-text-muted);

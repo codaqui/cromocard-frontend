@@ -43,6 +43,10 @@ export function variationLabel(percent: number): string {
   return `${sign}${percent.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 }
 
+export const bestDayLabel = (weekday: string, revenue: string) => `${weekday} (${revenue})`;
+
+export const balloonValueLabel = (revenue: string, units: number) => `${revenue} • ${units} un.`;
+
 export const unitsAndRevenueLabel = (units: number, revenue: string) =>
   `${units} ${units === 1 ? 'unidade' : 'unidades'} (${revenue})`;
 

@@ -1,15 +1,17 @@
 import { useId } from 'react';
 
+import { cn } from '@/utils/cn';
 import {
   areaUnder,
   CHART_HEIGHT,
   CHART_WIDTH,
+  type ChartPoint,
   smoothLine,
   toChartPoints,
 } from '@/utils/chart-geometry';
 import { formatReaisWithCents } from '@/utils/formatReais';
 
-import { SALES_TEXT } from '../../seller-metrics.labels';
+import { balloonValueLabel, SALES_TEXT } from '../../seller-metrics.labels';
 import type { DayPoint } from '../../seller-metrics.types';
 import styles from './SalesChart.module.css';
 
@@ -23,36 +25,48 @@ interface SalesPlotProps {
 
 const HEADROOM = 1.25;
 const PERCENT = 100;
+const GRID_LINES = [0.25, 0.5, 0.75];
 
 const valueOf = (day: DayPoint, mode: ChartMode) =>
   mode === 'revenue' ? Number(day.revenue) : day.units;
 
-const valueLabel = (day: DayPoint, mode: ChartMode) =>
-  mode === 'revenue' ? formatReaisWithCents(day.revenue) : `${day.units} un.`;
+function pointsOf(daily: DayPoint[], mode: ChartMode): ChartPoint[] {
+  const values = daily.map((day) => valueOf(day, mode));
+  return toChartPoints(values, Math.max(1, ...values) * HEADROOM);
+}
 
-function BestDayBalloon({ daily, mode, bestDate }: SalesPlotProps) {
-  const index = daily.findIndex(({ date }) => date === bestDate);
-  const day = daily[index];
-  if (!day) return null;
-  const values = daily.map((item) => valueOf(item, mode));
-  const point = toChartPoints(values, Math.max(1, ...values) * HEADROOM)[index];
-  if (!point) return null;
+function BestDayBalloon({ day, point }: { day: DayPoint; point: ChartPoint }) {
   const style = {
     left: `${(point.x / CHART_WIDTH) * PERCENT}%`,
     top: `${(point.y / CHART_HEIGHT) * PERCENT}%`,
   };
+  const opensToLeft = point.x > CHART_WIDTH / 2;
   return (
-    <p className={styles.balloon} style={style}>
+    <p className={cn(styles.balloon, opensToLeft && styles.balloonLeft)} style={style}>
       <span>{SALES_TEXT.bestDayBalloon}</span>
-      <strong>{valueLabel(day, mode)}</strong>
+      <strong>{balloonValueLabel(formatReaisWithCents(day.revenue), day.units)}</strong>
     </p>
   );
 }
 
+function GridLines() {
+  return GRID_LINES.map((ratio) => (
+    <line
+      key={ratio}
+      x1={0}
+      x2={CHART_WIDTH}
+      y1={CHART_HEIGHT * ratio}
+      y2={CHART_HEIGHT * ratio}
+      className={styles.grid}
+    />
+  ));
+}
+
 export function SalesPlot({ daily, mode, bestDate }: SalesPlotProps) {
   const fillId = useId();
-  const values = daily.map((day) => valueOf(day, mode));
-  const points = toChartPoints(values, Math.max(1, ...values) * HEADROOM);
+  const points = pointsOf(daily, mode);
+  const bestIndex = daily.findIndex(({ date }) => date === bestDate);
+  const [bestDay, bestPoint] = [daily[bestIndex], points[bestIndex]];
   const label = mode === 'revenue' ? SALES_TEXT.revenueMode : SALES_TEXT.unitsMode;
 
   return (
@@ -64,10 +78,12 @@ export function SalesPlot({ daily, mode, bestDate }: SalesPlotProps) {
             <stop offset="1" className={styles.fillEnd} />
           </linearGradient>
         </defs>
+        <GridLines />
         <path d={areaUnder(points)} fill={`url(#${fillId})`} />
         <path d={smoothLine(points)} className={styles.line} />
+        {bestPoint && <circle cx={bestPoint.x} cy={bestPoint.y} r={6} className={styles.marker} />}
       </svg>
-      <BestDayBalloon daily={daily} mode={mode} bestDate={bestDate} />
+      {bestDay && bestPoint && <BestDayBalloon day={bestDay} point={bestPoint} />}
     </div>
   );
 }
