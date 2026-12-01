@@ -1,0 +1,250 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ApiError } from '@/lib/api-error';
+import { api } from '@/lib/http';
+import { paths } from '@/routes/paths';
+import { renderWithProviders } from '@/test/renderWithProviders';
+
+import { albumDetailApi } from '../../album-detail.api';
+import type {
+  AlbumCard,
+  AlbumCardsPage,
+  CardStatusTab,
+  CollectionAlbum,
+} from '../../album-detail.types';
+import { AlbumDetailPage } from './AlbumDetailPage';
+
+vi.mock('../../album-detail.api', () => ({ albumDetailApi: { get: vi.fn(), cards: vi.fn() } }));
+vi.mock('@/lib/http', () => ({ api: { get: vi.fn() } }));
+
+const COPA: CollectionAlbum = {
+  albumId: 'copa',
+  title: 'Copa do Mundo 2026',
+  publisher: 'Panini',
+  coverUrl: null,
+  totalCards: 54,
+  category: { id: 'futebol', name: 'Futebol' },
+  counts: { all: 54, owned: 44, missing: 10, duplicateCards: 7 },
+  collectionAlbums: [
+    { albumId: 'copa', title: 'Copa do Mundo 2026' },
+    { albumId: 'destinos', title: 'Destinos Brilhantes' },
+  ],
+};
+
+const DESTINOS: CollectionAlbum = {
+  ...COPA,
+  albumId: 'destinos',
+  title: 'Destinos Brilhantes',
+  totalCards: 1,
+  counts: { all: 1, owned: 1, missing: 0, duplicateCards: 0 },
+};
+
+const card = (number: number, overrides: Partial<AlbumCard> = {}): AlbumCard => ({
+  cardId: `carta-${String(number)}`,
+  number: String(number),
+  name: `Carta ${String(number)}`,
+  description: null,
+  variant: null,
+  frontImageUrl: null,
+  status: number > 44 ? 'MISSING' : 'OWNED',
+  quantity: number > 44 ? 0 : 1,
+  averagePrice: null,
+  ...overrides,
+});
+
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, index) => from + index);
+
+function pageOf(numbers: number[], current: number, total: number): AlbumCardsPage {
+  return {
+    data: numbers.map((number) => card(number)),
+    meta: { page: current, pageSize: 24, total, totalPages: Math.ceil(total / 24) },
+  };
+}
+
+function cardsFor(albumId: string, tab: CardStatusTab, current: number) {
+  if (albumId === 'destinos') {
+    return { ...pageOf([], 1, 1), data: [card(1, { name: 'Pikachu' })] };
+  }
+  if (tab === 'MISSING') return pageOf(range(45, 54), 1, 10);
+  const first = (current - 1) * 24 + 1;
+  return pageOf(range(first, Math.min(first + 23, 54)), current, 54);
+}
+
+const mocked = vi.mocked(albumDetailApi);
+
+function renderPage(initialPath = '/albuns/copa') {
+  return renderWithProviders({
+    routes: [
+      { path: paths.albumDetail, element: <AlbumDetailPage /> },
+      { path: paths.cardProfile, element: <h1>Perfil da carta</h1> },
+    ],
+    initialPath,
+    user: { id: 'elisa', role: 'SELLER' },
+  });
+}
+
+const cardsList = () => screen.getByRole('list', { name: 'Catálogo de Cartas' });
+
+describe('AlbumDetailPage', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocked.get.mockImplementation((albumId) =>
+      Promise.resolve(albumId === 'copa' ? COPA : DESTINOS),
+    );
+    mocked.cards.mockImplementation((albumId, tab, current) =>
+      Promise.resolve(cardsFor(albumId, tab, current)),
+    );
+  });
+
+  it('CA1: mostra o cabeçalho e as cartas do álbum em grade, cada uma com o status do cliente', async () => {
+    renderPage();
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Copa do Mundo 2026' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Panini • Futebol •', { exact: false })).toHaveTextContent(
+      'Panini • Futebol • 54 cartas catalogadas',
+    );
+    const tile = await screen.findByRole('article', { name: 'Carta 1' });
+    expect(within(tile).getByText('NO ÁLBUM')).toBeInTheDocument();
+    expect(within(tile).getByText('#01')).toBeInTheDocument();
+    expect(mocked.cards).toHaveBeenCalledWith('copa', 'ALL', 1);
+  });
+
+  it('CA11: mostra as 24 primeiras e "Carregar mais" leva a 48', async () => {
+    renderPage();
+
+    expect(await screen.findByText('Exibindo 24 de 54 itens')).toBeInTheDocument();
+    expect(within(cardsList()).getAllByRole('article')).toHaveLength(24);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Carregar mais' }));
+
+    expect(await screen.findByText('Exibindo 48 de 54 itens')).toBeInTheDocument();
+    expect(within(cardsList()).getAllByRole('article')).toHaveLength(48);
+  });
+
+  it('CA3: o ícone de lista mostra as mesmas cartas em lista, com o status de cada uma', async () => {
+    renderPage();
+    await screen.findByRole('article', { name: 'Carta 1' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exibir em lista' }));
+
+    expect(screen.getByRole('button', { name: 'Exibir em lista' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const row = screen.getByRole('article', { name: 'Carta 1' });
+    expect(within(row).getByText('NO ÁLBUM')).toBeInTheDocument();
+    expect(within(cardsList()).getAllByRole('article')).toHaveLength(24);
+  });
+
+  it('CA10: a aba Faltantes mostra as 10 cartas com "FALTANDO" e "Qtd: 0"', async () => {
+    renderPage();
+    await screen.findByRole('article', { name: 'Carta 1' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Faltantes 10' }));
+
+    expect(await screen.findByText('Exibindo 10 de 10 itens')).toBeInTheDocument();
+    const tiles = within(cardsList()).getAllByRole('article');
+    expect(tiles).toHaveLength(10);
+    expect(within(tiles[0]!).getByText('FALTANDO')).toBeInTheDocument();
+    expect(within(tiles[0]!).getByLabelText('Qtd: 0')).toHaveTextContent('0');
+    expect(mocked.cards).toHaveBeenLastCalledWith('copa', 'MISSING', 1);
+  });
+
+  it('CA12: trocar o álbum no seletor "COLEÇÃO:" mostra as cartas do outro álbum', async () => {
+    renderPage();
+    await screen.findByRole('article', { name: 'Carta 1' });
+
+    await userEvent.selectOptions(screen.getByLabelText('COLEÇÃO:'), 'Destinos Brilhantes');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Destinos Brilhantes' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('article', { name: 'Pikachu' })).toBeInTheDocument();
+    expect(screen.getByLabelText('COLEÇÃO:')).toHaveValue('destinos');
+  });
+
+  it('CA5: álbum sem cartas mostra "Nenhuma carta cadastrada para este álbum ainda"', async () => {
+    mocked.get.mockResolvedValue({
+      ...COPA,
+      counts: { all: 0, owned: 0, missing: 0, duplicateCards: 0 },
+    });
+    mocked.cards.mockResolvedValue(pageOf([], 1, 0));
+    renderPage();
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Nenhuma carta cadastrada para este álbum ainda',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Catálogo de Cartas' })).not.toBeInTheDocument();
+  });
+
+  it('CA7: mostra carregando enquanto a resposta não chega e depois o erro com a mensagem da API', async () => {
+    let fail: (error: unknown) => void = () => undefined;
+    mocked.get.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+    renderPage();
+
+    expect(screen.getByText('Carregando…')).toBeInTheDocument();
+    fail(new ApiError({ status: 503, code: 'SERVICE_UNAVAILABLE', message: 'API fora do ar' }));
+
+    expect(await screen.findByText('API fora do ar')).toBeInTheDocument();
+  });
+
+  it('CA7: o erro ao buscar as cartas aparece no lugar da grade, com a mensagem da API', async () => {
+    mocked.cards.mockRejectedValue(
+      new ApiError({ status: 500, code: 'INTERNAL', message: 'Falha ao listar as cartas' }),
+    );
+    renderPage();
+
+    expect(await screen.findByText('Falha ao listar as cartas')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Copa do Mundo 2026' }),
+    ).toBeInTheDocument();
+  });
+
+  it('CA9: álbum fora da coleção informa que o álbum não foi encontrado', async () => {
+    mocked.get.mockRejectedValue(
+      new ApiError({ status: 404, code: 'COLLECTION_ALBUM_NOT_FOUND', message: 'Não encontrado' }),
+    );
+    renderPage('/albuns/pokemon');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Álbum não encontrado' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Este álbum não está na sua coleção.')).toBeInTheDocument();
+  });
+
+  it('CA13: "+ Adicionar carta" abre o modal e a busca procura só nas cartas do álbum', async () => {
+    vi.mocked(api).get.mockResolvedValue([]);
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Copa do Mundo 2026' });
+
+    await userEvent.click(screen.getByRole('button', { name: '+ Adicionar carta' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Adicionar carta' });
+    await userEvent.type(
+      within(dialog).getByLabelText('Buscar carta pelo nome ou pelo número'),
+      'mbappé',
+    );
+
+    await waitFor(() =>
+      expect(vi.mocked(api).get.mock.calls).toContainEqual([
+        '/cards/search',
+        { q: 'mbappé', albumId: 'copa' },
+      ]),
+    );
+  });
+
+  it('L12: "Ver Detalhes" leva ao perfil da carta', async () => {
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 1' });
+
+    await userEvent.click(within(tile).getByRole('link', { name: 'Ver Detalhes de Carta 1' }));
+
+    expect(await screen.findByRole('heading', { name: 'Perfil da carta' })).toBeInTheDocument();
+  });
+});
