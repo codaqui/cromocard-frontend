@@ -11,6 +11,8 @@ export interface TabItem<TId extends string = string> {
 }
 
 /** `TId` deixa a tela receber o id já com o tipo das abas dela, sem conferir nem converter. */
+type TabsVariant = 'underline' | 'pills' | 'chips';
+
 interface TabsProps<TId extends string> {
   label: string;
   items: TabItem<TId>[];
@@ -18,7 +20,7 @@ interface TabsProps<TId extends string> {
   onChange: (id: TId) => void;
   children: ReactNode;
   actions?: ReactNode;
-  variant?: 'underline' | 'pills' | 'chips';
+  variant?: TabsVariant;
 }
 
 const stepByKey: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
@@ -142,6 +144,9 @@ function TabList<TId extends string>({
   );
 }
 
+const tabsClassName = (variant: TabsVariant) =>
+  cn(styles.tabs, variant !== 'underline' && styles.pills, variant === 'chips' && styles.chips);
+
 export function Tabs<TId extends string>({
   children,
   actions,
@@ -153,13 +158,7 @@ export function Tabs<TId extends string>({
   const tabIdOf = (id: string) => `${baseId}-tab-${id}`;
 
   return (
-    <div
-      className={cn(
-        styles.tabs,
-        variant !== 'underline' && styles.pills,
-        variant === 'chips' && styles.chips,
-      )}
-    >
+    <div className={tabsClassName(variant)}>
       <div className={styles.bar}>
         <TabList {...listProps} panelId={panelId} tabIdOf={tabIdOf} />
         {actions && <div className={styles.actions}>{actions}</div>}
