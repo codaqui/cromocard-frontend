@@ -84,6 +84,8 @@
   --size-vote-button-min: 6.5rem;
 
   --size-control: 2.5rem;
+  --size-filter-control: 2.375rem;
+  --size-price-panel: 18rem;
   --size-topbar: 4rem;
   --size-brand-logo: 2.25rem;
   --size-user-menu: 12rem;
@@ -244,6 +246,7 @@
 
 [data-theme='site'] {
   --size-sidebar: 10rem;
+  --size-sidebar-visitor: 18rem;
   --size-chat-list: 21rem;
   --size-chat-avatar: 3rem;
   --size-chat-avatar-small: 1.75rem;

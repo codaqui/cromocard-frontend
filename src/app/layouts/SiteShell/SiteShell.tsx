@@ -92,7 +92,7 @@ function MenuItemsList({ items }: { items: MenuItems }) {
 
 function VisitorMenu() {
   return (
-    <nav className={styles.sidebar} aria-label="Menu principal">
+    <nav className={cn(styles.sidebar, styles.visitorSidebar)} aria-label="Menu principal">
       <MenuItemsList items={visitorMainMenu} />
       <hr className={styles.divider} />
       <MenuItemsList items={visitorSecondaryMenu} />
@@ -195,7 +195,7 @@ function SiteTopbar() {
   const search = ({ term, scope }: SearchQuery) => void navigate(searchPathFor(term, scope));
 
   return (
-    <Header homePath={paths.home}>
+    <Header homePath={paths.home} wrapOnTablet>
       <SearchBar
         scopes={searchScopes}
         label="Buscar cartas, álbuns, usuários e grupos"
