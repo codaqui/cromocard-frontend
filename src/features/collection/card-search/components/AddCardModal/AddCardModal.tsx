@@ -69,7 +69,7 @@ interface SearchFieldProps {
 function SearchField({ value, onChange }: SearchFieldProps) {
   return (
     <label className={styles.field}>
-      <Icon name="search" size={16} />
+      <Icon name="search" size={10} />
       <input
         type="search"
         className={styles.input}

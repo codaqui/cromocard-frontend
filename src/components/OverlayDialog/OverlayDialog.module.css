@@ -314,12 +314,18 @@
 .searchDialog .title {
   font-size: var(--font-size-card-title);
   font-weight: 600;
-  line-height: var(--line-height-tight);
+  line-height: var(--line-height-title);
 }
 
 .searchDialog .subtitle {
   color: var(--color-text-notice);
   font-size: var(--font-size-caption);
+}
+
+.searchDialog .close {
+  padding: 0;
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-icon);
 }
 
 .searchDialog .body {
@@ -339,7 +345,7 @@
   }
 }
 
-@media (max-width: 64rem) {
+@media (max-width: 48rem) {
   .searchDialog .close {
     min-width: var(--size-control);
     min-height: var(--size-control);
