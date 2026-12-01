@@ -1,7 +1,7 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
   min-width: 0;
   height: 100%;
   padding: var(--space-4);
@@ -12,6 +12,7 @@
 
 .row {
   flex-direction: row;
+  padding-block: var(--space-3);
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
@@ -19,6 +20,7 @@
 
 .title {
   margin: 0;
+  line-height: var(--line-height-tight);
   color: var(--color-text);
   font-size: var(--font-size-md);
   font-weight: 600;
@@ -38,14 +40,14 @@
   gap: var(--space-2);
 }
 
-.action {
+.card .action {
   min-height: auto;
   padding: var(--space-1) var(--space-3);
   font-size: var(--font-size-caption);
 }
 
 @media (max-width: 64rem) {
-  .action {
+  .card .action {
     min-height: var(--size-control);
   }
 }

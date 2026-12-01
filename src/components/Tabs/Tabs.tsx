@@ -18,7 +18,7 @@ interface TabsProps<TId extends string> {
   onChange: (id: TId) => void;
   children: ReactNode;
   actions?: ReactNode;
-  variant?: 'underline' | 'pills';
+  variant?: 'underline' | 'pills' | 'chips';
 }
 
 const stepByKey: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
@@ -153,7 +153,13 @@ export function Tabs<TId extends string>({
   const tabIdOf = (id: string) => `${baseId}-tab-${id}`;
 
   return (
-    <div className={cn(styles.tabs, variant === 'pills' && styles.pills)}>
+    <div
+      className={cn(
+        styles.tabs,
+        variant !== 'underline' && styles.pills,
+        variant === 'chips' && styles.chips,
+      )}
+    >
       <div className={styles.bar}>
         <TabList {...listProps} panelId={panelId} tabIdOf={tabIdOf} />
         {actions && <div className={styles.actions}>{actions}</div>}

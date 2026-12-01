@@ -41,6 +41,7 @@
 
 .input {
   flex: 1;
+  align-self: stretch;
   min-width: 0;
   border: none;
   background: transparent;
@@ -92,7 +93,7 @@
   overflow-wrap: break-word;
 }
 
-.see {
+.card .see {
   width: 100%;
   margin-top: auto;
   min-height: auto;
@@ -111,7 +112,7 @@
     flex-basis: 100%;
   }
 
-  .see {
+  .card .see {
     min-height: var(--size-control);
   }
 }

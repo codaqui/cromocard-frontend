@@ -119,7 +119,7 @@ function Results({ state, summary, update }: ResultsProps) {
         items={items}
         activeId={state.tab}
         onChange={(tab) => update({ tab })}
-        variant="pills"
+        variant="chips"
       >
         <TabContent state={state} summary={summary} update={update} />
       </Tabs>
