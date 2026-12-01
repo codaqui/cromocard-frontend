@@ -33,7 +33,7 @@ interface ConfirmDialogProps {
   eyebrow?: ReactNode;
   cancelLabel?: string;
   actionsLayout?: 'end' | 'spread';
-  variant?: 'default' | 'compact';
+  variant?: 'default' | 'compact' | 'alert';
   plainReasonLabel?: boolean;
 }
 
