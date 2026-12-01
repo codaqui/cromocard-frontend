@@ -1,0 +1,38 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: var(--size-card-min);
+}
+
+.image {
+  flex: none;
+  width: var(--size-listing-thumbnail-width);
+  height: var(--size-listing-thumbnail-height);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  object-fit: cover;
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.album {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.price {
+  font-weight: 700;
+  white-space: nowrap;
+}

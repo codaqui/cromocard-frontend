@@ -40,6 +40,7 @@ export const paths = {
     stripeReturn: '/vendedor/stripe/retorno',
     stripeRefresh: '/vendedor/stripe/renovar',
     store: '/vendedor/loja',
+    listings: '/vendedor/anuncios',
   },
   backoffice: {
     root: '/backoffice',
@@ -80,6 +81,11 @@ export function searchPathFor(term: string, scope: string): string {
 
 export function userDetailPathFor(id: string): string {
   return `${paths.backoffice.users}/${id}`;
+}
+
+export function catalogDraftsPathFor(name: string): string {
+  const query = new URLSearchParams({ status: 'DRAFT', q: name });
+  return `${paths.backoffice.catalog}?${query.toString()}`;
 }
 
 export type MarketplaceSort = 'recentes';

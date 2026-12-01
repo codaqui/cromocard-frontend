@@ -1,0 +1,36 @@
+import { useAllCategories, useDefaultCategoryBacks } from '../catalog.queries';
+import type { Category, DefaultCategoryBack } from '../catalog.types';
+import type { DefaultImage } from '../components/ImageUploadField/ImageUploadField';
+
+interface DefaultBackSource {
+  categoryId: string;
+  categories: Pick<Category, 'id' | 'parentCategoryId'>[];
+  defaults: DefaultCategoryBack[];
+}
+
+function selfAndAncestorsOf({ categoryId, categories }: DefaultBackSource): string[] {
+  const chain: string[] = [];
+  let currentId: string | null | undefined = categoryId;
+  while (currentId && !chain.includes(currentId)) {
+    chain.push(currentId);
+    currentId = categories.find(({ id }) => id === currentId)?.parentCategoryId;
+  }
+  return chain;
+}
+
+export function defaultBackOf(source: DefaultBackSource): DefaultImage | undefined {
+  const withBack = selfAndAncestorsOf(source)
+    .map((id) => source.defaults.find((category) => category.id === id))
+    .find((category) => category?.backImageUrl);
+  if (!withBack?.backImageUrl) return undefined;
+  return {
+    url: withBack.backImageUrl,
+    description: `Verso padrão da franquia ${withBack.name}, usado quando nenhum verso é enviado.`,
+  };
+}
+
+export function useDefaultBack(categoryId: string): DefaultImage | undefined {
+  const categories = useAllCategories().data ?? [];
+  const defaults = useDefaultCategoryBacks().data ?? [];
+  return defaultBackOf({ categoryId, categories, defaults });
+}
