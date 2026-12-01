@@ -16,15 +16,15 @@ interface ListingResultsProps {
   listings: PublicListing[];
   loadMore: LoadMore;
   onClearFilters: () => void;
+  emptyMessage?: string;
 }
 
-function NoListings({ onClearFilters }: Pick<ListingResultsProps, 'onClearFilters'>) {
+function NoListings({
+  onClearFilters,
+  emptyMessage = exploreLabels.emptyMessage,
+}: Pick<ListingResultsProps, 'onClearFilters' | 'emptyMessage'>) {
   return (
-    <EmptyState
-      className={styles.empty}
-      title={exploreLabels.emptyTitle}
-      message={exploreLabels.emptyMessage}
-    >
+    <EmptyState className={styles.empty} title={exploreLabels.emptyTitle} message={emptyMessage}>
       <Button variant="secondary" onClick={onClearFilters}>
         {exploreLabels.clearFilters}
       </Button>
@@ -41,8 +41,8 @@ function LoadMoreButton({ hasMore, isLoading, onLoadMore }: LoadMore) {
   );
 }
 
-export function ListingResults({ listings, loadMore, onClearFilters }: ListingResultsProps) {
-  if (listings.length === 0) return <NoListings onClearFilters={onClearFilters} />;
+export function ListingResults({ listings, loadMore, ...empty }: ListingResultsProps) {
+  if (listings.length === 0) return <NoListings {...empty} />;
   return (
     <>
       <ul className={styles.grid}>

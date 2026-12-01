@@ -30,6 +30,7 @@ function Results({ filters, query, onChange }: ResultsProps) {
         onLoadMore: () => void fetchNextPage(),
       }}
       onClearFilters={() => onChange(clearedFilters(filters))}
+      emptyMessage={filters.sellerId ? exploreLabels.sellerWithoutListings : undefined}
     />
   );
 }

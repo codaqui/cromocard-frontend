@@ -13,7 +13,12 @@ import { ExploreMarketplacePage } from './ExploreMarketplacePage';
 
 vi.mock('../../explore.api', () => ({
   EXPLORE_PAGE_SIZE: 8,
-  exploreApi: { listings: vi.fn(), defaultCategories: vi.fn(), cardConditions: vi.fn() },
+  exploreApi: {
+    listings: vi.fn(),
+    defaultCategories: vi.fn(),
+    cardConditions: vi.fn(),
+    sellers: vi.fn(),
+  },
 }));
 
 const POKEMON = { id: '0193a1b2-0000-7000-8000-000000000001', name: 'Pokémon' };
@@ -157,5 +162,46 @@ describe('ExploreMarketplacePage', () => {
     renderExplore();
 
     expect(await screen.findByText('Não foi possível carregar os anúncios.')).toBeInTheDocument();
+  });
+
+  it('CA1, CA9: escolher o vendedor filtra os anúncios e mostra o chip que desfaz o filtro', async () => {
+    const tiago = {
+      id: '0193a1b2-0000-7000-8000-0000000000aa',
+      username: 'tiago_trocas',
+      avatarUrl: null,
+      location: null,
+      activeListingsCount: 1,
+    };
+    vi.mocked(exploreApi.sellers).mockResolvedValue({
+      data: [tiago],
+      meta: { page: 1, pageSize: 8, total: 1, totalPages: 1 },
+    });
+    renderExplore();
+    await screen.findAllByRole('link');
+
+    await userEvent.click(screen.getByRole('button', { name: /Vendedor:\s*Todos/ }));
+    await userEvent.type(screen.getByLabelText('Buscar vendedor'), 'tiago');
+    await userEvent.click(await screen.findByRole('button', { name: /tiago_trocas/ }));
+
+    expect(
+      await screen.findByRole('button', { name: /^Vendedor:\s*tiago_trocas$/ }),
+    ).toBeInTheDocument();
+    expect(lastFilters()).toMatchObject({ sellerId: tiago.id, sellerName: 'tiago_trocas' });
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Remover filtro Vendedor: tiago_trocas' }),
+    );
+    expect(await screen.findByRole('button', { name: /Vendedor:\s*Todos/ })).toBeInTheDocument();
+  });
+
+  it('CA3: vendedor sem anúncio ativo mostra o aviso do vendedor', async () => {
+    vi.mocked(exploreApi.listings).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 8, total: 0, totalPages: 0 },
+    });
+    renderExplore('?vendedorId=0193a1b2-0000-7000-8000-0000000000aa&vendedor=tiago_novo');
+
+    expect(
+      await screen.findByText('Este vendedor não possui anúncios ativos.'),
+    ).toBeInTheDocument();
   });
 });
