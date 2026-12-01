@@ -82,3 +82,15 @@ export function cardStatusLabel({ status, quantity }: Pick<AlbumCard, 'status' |
   if (status === 'DUPLICATE') return extraCopiesLabel(quantity - 1);
   return status === 'OWNED' ? 'NO ÁLBUM' : 'FALTANDO';
 }
+
+export const albumActionsTexts = {
+  reset: 'Resetar progresso',
+  remove: 'Remover da minha coleção',
+  resetTitle: 'Resetar o progresso do álbum?',
+  resetMessage: (title: string) =>
+    `Todas as marcações do álbum ${title} (possuo, faltante, repetida e quantidades) serão apagadas e o progresso volta a 0%. Isso não pode ser desfeito.`,
+  cancel: 'Cancelar',
+  resetConfirm: 'Resetar progresso',
+  resetting: 'Resetando…',
+  resetDone: 'Progresso do álbum resetado',
+};

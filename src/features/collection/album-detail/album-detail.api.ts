@@ -2,6 +2,7 @@ import { api } from '@/lib/http';
 
 import type {
   AlbumCard,
+  AlbumReset,
   CardMarking,
   CardStatusTab,
   CollectionAlbum,
@@ -22,4 +23,5 @@ export const albumDetailApi = {
     }),
   mark: (cardId: string, status: CollectionCardStatus) =>
     api.patch<CardMarking>(`/collections/me/cards/${cardId}`, { status }),
+  reset: (albumId: string) => api.post<AlbumReset>(`/collections/me/albums/${albumId}/reset`),
 };

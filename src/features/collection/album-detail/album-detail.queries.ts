@@ -93,3 +93,15 @@ export function useMarkCard(albumId: string, onFailed: () => void) {
     },
   });
 }
+
+/** Reseta o progresso do álbum (CCD035) e recarrega o cabeçalho e as listas das abas, que voltam em 0% (R4, R7). */
+export function useResetAlbumProgress(albumId: string, onReset: () => void) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => albumDetailApi.reset(albumId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: albumDetailKeys.detail(albumId) });
+      onReset();
+    },
+  });
+}
