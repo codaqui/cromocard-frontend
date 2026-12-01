@@ -20,4 +20,4 @@ export const profileReportTexts = {
     'Obrigado por avisar. Nossa equipe vai analisar o perfil, e a pessoa não sabe quem denunciou.',
   alreadyReported: 'Você já denunciou este perfil. A moderação está analisando.',
   failure: 'Não foi possível enviar a denúncia. Tente de novo.',
-};
+} as const;

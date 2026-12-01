@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -154,6 +154,30 @@ describe('PublicProfilePage', () => {
 
     expect(await screen.findByRole('heading', { name: 'tiago_trocas' })).toBeVisible();
     expect(screen.queryByRole('button', { name: /Denunciar perfil/ })).not.toBeInTheDocument();
+  });
+
+  it('CCD050 CA1: o aviso "Denúncia enviada" some sozinho', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      withProfile(tiago);
+      api.post.mockResolvedValue({ id: 'r1', status: 'PENDING' });
+      renderPage({ id: 'gabriel', role: 'CUSTOMER' });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+      await user.click(await screen.findByRole('button', { name: /Denunciar perfil/ }));
+      const dialog = await screen.findByRole('dialog', { name: 'Denunciar @tiago_trocas' });
+      await user.click(within(dialog).getByRole('radio', { name: 'Outro motivo' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Enviar denúncia' }));
+      expect(await screen.findByText('Denúncia enviada')).toBeVisible();
+
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+
+      await waitFor(() => expect(screen.queryByText('Denúncia enviada')).not.toBeInTheDocument());
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('CCD050 CA1: o cliente logado denuncia e vê a confirmação', async () => {

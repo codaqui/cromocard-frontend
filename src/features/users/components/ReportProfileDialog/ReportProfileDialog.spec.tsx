@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -68,6 +68,42 @@ describe('ReportProfileDialog', () => {
 
     expect(onClose).toHaveBeenCalled();
     expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('CA4: o "✕" fecha sem registrar', async () => {
+    renderDialog();
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Tentativa de golpe' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Fechar' }));
+
+    expect(onClose).toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('CA1: "Enviar denúncia" é o botão de envio do formulário, então o Enter no campo envia', async () => {
+    api.post.mockResolvedValue({ id: 'r1', status: 'PENDING' });
+    renderDialog();
+
+    const send = screen.getByRole('button', { name: 'Enviar denúncia' });
+    const form = screen.getByLabelText('DETALHES (OPCIONAL)').closest('form');
+    expect(send).toHaveAttribute('type', 'submit');
+    expect(send).toHaveAttribute('form', form?.id);
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Tentativa de golpe' }));
+    await userEvent.type(screen.getByLabelText('DETALHES (OPCIONAL)'), 'Pediu Pix');
+    await userEvent.click(send);
+
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(api.post).toHaveBeenCalledWith('/profiles/tiago/reports', {
+      reason: 'Tentativa de golpe',
+      description: 'Pediu Pix',
+    });
+  });
+
+  it('CA3: o campo de detalhes não aceita mais de 500 caracteres', () => {
+    renderDialog();
+
+    expect(screen.getByLabelText('DETALHES (OPCIONAL)')).toHaveAttribute('maxlength', '500');
   });
 
   it('CA1: envia o motivo sem detalhe e avisa quem chamou', async () => {

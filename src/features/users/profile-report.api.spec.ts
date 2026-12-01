@@ -37,6 +37,6 @@ describe('profileReportSchema', () => {
       reason: 'Outro motivo',
       description: 'a'.repeat(501),
     });
-    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe('Escreva os detalhes em até 500 caracteres.');
   });
 });

@@ -1,6 +1,10 @@
+import { useId } from 'react';
+
 import { Button } from '@/components/Button/Button';
 import { FormError } from '@/components/FormError/FormError';
 import { Modal } from '@/components/Modal/Modal';
+import { TextField } from '@/components/TextField/TextField';
+import { VisuallyHidden } from '@/components/VisuallyHidden/VisuallyHidden';
 import { cn } from '@/utils/cn';
 
 import { type ProfileReportForm, useProfileReportForm } from '../../hooks/useProfileReportForm';
@@ -17,24 +21,15 @@ interface ReportProfileDialogProps {
   onDone: () => void;
 }
 
-function FieldAlert({ message }: { message?: string }) {
-  if (!message) return null;
-  return (
-    <p className={styles.fieldError} role="alert">
-      {message}
-    </p>
-  );
-}
-
 function ReasonOptions({ report }: { report: ProfileReportForm }) {
   const { form } = report;
-  const selected = form.watch('reason');
-  const error = form.formState.errors.reason?.message;
   return (
     <fieldset className={styles.reasons}>
-      <legend className={styles.hidden}>{texts.reasons}</legend>
+      <legend>
+        <VisuallyHidden>{texts.reasons}</VisuallyHidden>
+      </legend>
       {PROFILE_REPORT_REASONS.map((reason) => (
-        <label key={reason} className={cn(styles.option, selected === reason && styles.checked)}>
+        <label key={reason} className={styles.option}>
           <input
             type="radio"
             value={reason}
@@ -44,55 +39,68 @@ function ReasonOptions({ report }: { report: ProfileReportForm }) {
           <span className={styles.optionLabel}>{reason}</span>
         </label>
       ))}
-      <FieldAlert message={error} />
+      <FormError message={form.formState.errors.reason?.message} />
     </fieldset>
   );
 }
 
-function DescriptionField({ report }: { report: ProfileReportForm }) {
-  const error = report.form.formState.errors.description?.message;
-  return (
-    <label className={styles.field}>
-      <span className={styles.label}>{texts.description}</span>
-      <input
-        className={styles.input}
-        maxLength={PROFILE_REPORT_DESCRIPTION_MAX_LENGTH}
-        {...report.form.register('description')}
-      />
-      {error && <span className={styles.fieldError}>{error}</span>}
-    </label>
-  );
+interface FormParts {
+  report: ProfileReportForm;
+  formId: string;
 }
 
-function Footer({ report, onClose }: { report: ProfileReportForm; onClose: () => void }) {
+function Footer({ report, formId, onClose }: FormParts & { onClose: () => void }) {
   return (
     <>
-      <Button variant="secondary" onClick={onClose}>
+      <Button variant="secondary" className={styles.action} onClick={onClose}>
         {texts.cancel}
       </Button>
-      <Button variant="danger" disabled={report.pending} onClick={() => void report.submit()}>
+      <Button
+        type="submit"
+        form={formId}
+        variant="danger"
+        className={cn(styles.action, styles.send)}
+        disabled={report.pending}
+      >
         {texts.submit}
       </Button>
     </>
   );
 }
 
+function ReportForm({ report, formId }: FormParts) {
+  return (
+    <form
+      id={formId}
+      className={styles.body}
+      noValidate
+      onSubmit={(event) => void report.submit(event)}
+    >
+      <ReasonOptions report={report} />
+      <TextField
+        label={texts.description}
+        maxLength={PROFILE_REPORT_DESCRIPTION_MAX_LENGTH}
+        className={styles.details}
+        {...report.form.register('description')}
+      />
+      <FormError message={report.failure} />
+    </form>
+  );
+}
+
 export function ReportProfileDialog({ profile, onClose, onDone }: ReportProfileDialogProps) {
   const report = useProfileReportForm(profile.id, onDone);
+  const formId = useId();
   return (
     <Modal
       open
-      size="narrow"
+      variant="outlined"
       title={texts.title(profile.username)}
       subtitle={texts.subtitle}
       onClose={onClose}
-      footer={<Footer report={report} onClose={onClose} />}
+      footer={<Footer report={report} formId={formId} onClose={onClose} />}
     >
-      <div className={styles.body}>
-        <ReasonOptions report={report} />
-        <DescriptionField report={report} />
-        <FormError message={report.failure} />
-      </div>
+      <ReportForm report={report} formId={formId} />
     </Modal>
   );
 }
