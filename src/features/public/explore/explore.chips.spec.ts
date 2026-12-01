@@ -57,4 +57,15 @@ describe('explore.chips', () => {
       sort: 'price',
     });
   });
+
+  it('CA9: mostra o chip "Vendedor: <nome>" e desfaz o filtro do vendedor', () => {
+    const filters = {
+      sellerId: '0190a000-0000-7000-8000-000000000001',
+      sellerName: 'tiago_trocas',
+      sort: '-createdAt' as const,
+    };
+
+    expect(chipsOf(filters, options)).toEqual([{ key: 'seller', label: 'Vendedor: tiago_trocas' }]);
+    expect(withoutChip(filters, 'seller')).toEqual({ sort: '-createdAt' });
+  });
 });

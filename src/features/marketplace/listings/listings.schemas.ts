@@ -23,18 +23,19 @@ const quantitySchema = z
       .max(MAX_AVAILABLE_QUANTITY, { error: QUANTITY_MESSAGE }),
   );
 
+const descriptionText = z
+  .string()
+  .trim()
+  .max(MAX_DESCRIPTION_LENGTH, {
+    error: `A descrição pode ter no máximo ${MAX_DESCRIPTION_LENGTH} caracteres`,
+  });
+
 export const createListingSchema = z.object({
   cardId: z.string().min(1, { error: 'Escolha a carta no catálogo' }),
   conditionId: z.string().min(1, { error: 'Escolha a condição da carta' }),
   price: z.string().transform(toApiPrice).refine(isValidApiPrice, { error: INVALID_PRICE_MESSAGE }),
   availableQuantity: quantitySchema,
-  description: z
-    .string()
-    .trim()
-    .max(MAX_DESCRIPTION_LENGTH, {
-      error: `A descrição pode ter no máximo ${MAX_DESCRIPTION_LENGTH} caracteres`,
-    })
-    .transform((description) => description || undefined),
+  description: descriptionText.transform((description) => description || undefined),
   photoUrls: z.array(z.url()).max(MAX_LISTING_PHOTOS),
 });
 
@@ -51,3 +52,18 @@ export function emptyListingForm(cardId = ''): CreateListingFormValues {
     photoUrls: [],
   };
 }
+
+export const REQUIRED_FIELD_MESSAGE = 'Preencha este campo';
+
+const required = <T extends z.ZodType<unknown, string>>(schema: T) =>
+  z.string().trim().min(1, { error: REQUIRED_FIELD_MESSAGE }).pipe(schema);
+
+export const updateListingSchema = createListingSchema.omit({ cardId: true }).extend({
+  conditionId: z.string().min(1, { error: REQUIRED_FIELD_MESSAGE }),
+  price: required(createListingSchema.shape.price),
+  availableQuantity: required(createListingSchema.shape.availableQuantity),
+  description: descriptionText,
+});
+
+export type UpdateListingFormValues = z.input<typeof updateListingSchema>;
+export type UpdateListingInput = z.output<typeof updateListingSchema>;

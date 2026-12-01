@@ -146,7 +146,7 @@ describe('MyListingsPage', () => {
     vi.mocked(listingsApi.listMine).mockReturnValue(new Promise(() => {}));
     renderPage('/vendedor/anuncios?aba=ativos');
 
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando os seus anúncios…');
+    expect(screen.getByText('Carregando os seus anúncios…')).toHaveAttribute('role', 'status');
     expect(screen.queryByText('Não existem anúncios ativos no momento.')).not.toBeInTheDocument();
   });
 
