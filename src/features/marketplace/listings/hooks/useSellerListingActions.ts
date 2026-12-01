@@ -23,7 +23,7 @@ function useNotice() {
     notice,
     dismissNotice: () => setNotice(null),
     succeed: (message: string) => setNotice({ message, tone: 'success' }),
-    fail: (error: Error) => setNotice({ message: error.message, tone: 'danger' }),
+    toastError: (error: Error) => setNotice({ message: error.message, tone: 'danger' }),
   };
 }
 
@@ -55,16 +55,18 @@ function useHandlers(
 }
 
 function useRunners(mutations: Mutations, dialogs: ReturnType<typeof useDialogs>) {
-  const { notice, dismissNotice, succeed, fail } = useNotice();
+  const { notice, dismissNotice, succeed, toastError } = useNotice();
   const finish = (message: string) => () => {
     dialogs.close();
     succeed(message);
   };
-  const reactivate = (listing: SellerListing) =>
+  const reactivate = (listing: SellerListing) => {
+    if (mutations.reactivate.isPending) return;
     mutations.reactivate.mutate(listing.id, {
       onSuccess: () => succeed(SELLER_LISTING_NOTICES.reactivated),
-      onError: fail,
+      onError: toastError,
     });
+  };
   const confirm = (kind: 'remove' | 'pause', message: string) => (listing: SellerListing) =>
     mutations[kind].mutate(listing.id, { onSuccess: finish(message) });
   return { notice, dismissNotice, finish, reactivate, confirm };

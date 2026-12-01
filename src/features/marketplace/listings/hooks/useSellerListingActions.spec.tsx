@@ -108,6 +108,16 @@ describe('ações de "Meus anúncios"', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
+  it('R13: dois cliques em "Reativar" durante o envio fazem uma requisição só', async () => {
+    vi.mocked(listingsApi.reactivate).mockReturnValue(new Promise(() => undefined));
+    await renderPage();
+
+    await click('Reativar Lionel Messi');
+    await click('Reativar Lionel Messi');
+
+    expect(listingsApi.reactivate).toHaveBeenCalledTimes(1);
+  });
+
   it('CA9: a conta com restrição mostra o erro da reativação', async () => {
     vi.mocked(listingsApi.reactivate).mockRejectedValue(apiError('ACCOUNT_RESTRICTED'));
     await renderPage();
