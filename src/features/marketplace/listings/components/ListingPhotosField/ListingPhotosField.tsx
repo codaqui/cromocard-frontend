@@ -1,6 +1,7 @@
 import { type ChangeEvent, type DragEvent, useId, useState } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
+import type { IconName } from '@/components/Icon/icon-paths';
 import { cn } from '@/utils/cn';
 
 import { PHOTO_REJECTED_MESSAGE, photoSlotLabelOf } from '../../listings.labels';
@@ -92,12 +93,14 @@ function SlotStatus({
   );
 }
 
+const SLOT_ICONS: IconName[] = ['addPhotoAlternate', 'flip'];
+
 function SlotPicker({ slot, upload }: { slot: PhotoSlotProps; upload: PhotoUpload }) {
   const label = photoSlotLabelOf(slot.index);
 
   return (
     <label className={styles.picker}>
-      <Icon name="cloudUpload" size={22} />
+      <Icon name={SLOT_ICONS[slot.index] ?? 'cloudUpload'} size={22} />
       <strong className={styles.title}>{label}</strong>
       <SlotStatus index={slot.index} url={slot.url} kept={slot.kept} isPending={upload.isPending} />
       <input

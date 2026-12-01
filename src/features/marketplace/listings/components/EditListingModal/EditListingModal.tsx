@@ -4,6 +4,7 @@ import { Controller, useWatch } from 'react-hook-form';
 import { Button } from '@/components/Button/Button';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { FormError } from '@/components/FormError/FormError';
+import { Icon } from '@/components/Icon/Icon';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Modal } from '@/components/Modal/Modal';
 import { Textarea } from '@/components/Textarea/Textarea';
@@ -44,6 +45,11 @@ function CatalogCard({ listing }: { listing: SellerListingDetail }) {
       icon="search"
       value={album ? `${name} - ${album.title}` : name}
       readOnly
+      endAdornment={
+        <span className={styles.verified} aria-label="Carta identificada no catálogo">
+          <Icon name="checkCircle" size={20} />
+        </span>
+      }
       hint={album ? `Identificada no catálogo oficial • ${album.title}` : undefined}
     />
   );
@@ -120,12 +126,20 @@ interface EditFooterProps {
 function EditFooter({ formId, updatedAt, isSaving, onClose }: EditFooterProps) {
   return (
     <div className={styles.footer}>
-      <span className={styles.lastEdit}>{updatedAt && lastEditLabelOf(updatedAt)}</span>
+      <span className={styles.lastEdit}>
+        {updatedAt && (
+          <>
+            <Icon name="shield" size={14} />
+            {lastEditLabelOf(updatedAt)}
+          </>
+        )}
+      </span>
       <div className={styles.actions}>
         <Button variant="secondary" disabled={isSaving} onClick={onClose}>
           Descartar
         </Button>
         <Button type="submit" form={formId} disabled={!updatedAt || isSaving} aria-busy={isSaving}>
+          <Icon name="upload" size={18} />
           {isSaving ? 'Salvando…' : 'Salvar Alterações'}
         </Button>
       </div>
@@ -165,8 +179,11 @@ function EditForm({ formId, listing, update, focusQuantity, onSaved }: EditFormP
   );
 }
 
-function EditBody(props: Omit<EditFormProps, 'listing'> & { listingId: string }) {
-  const detail = useSellerListingDetail(props.listingId);
+type EditBodyProps = Omit<EditFormProps, 'listing'> & {
+  detail: ReturnType<typeof useSellerListingDetail>;
+};
+
+function EditBody({ detail, ...props }: EditBodyProps) {
   if (detail.isPending) return <LoadingState message="Carregando o anúncio…" />;
   if (detail.isError) return <ErrorState title="Não foi possível carregar o anúncio" />;
   return <EditForm {...props} listing={detail.data} />;
@@ -191,7 +208,7 @@ export function EditListingModal(props: EditListingModalProps) {
         />
       }
     >
-      <EditBody {...props} formId={formId} update={update} />
+      <EditBody {...props} formId={formId} update={update} detail={detail} />
     </Modal>
   );
 }
