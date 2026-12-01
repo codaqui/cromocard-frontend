@@ -60,7 +60,7 @@ function QuantityValue({ quantity, editable, editor }: QuantityValueProps) {
 
 interface StepButtonProps {
   label: string;
-  icon: 'add' | 'remove';
+  icon: 'addBold' | 'removeBold';
   onClick?: () => void;
 }
 
@@ -102,13 +102,13 @@ export function CardQuantityControl({ quantity, isSaving, ...on }: CardQuantityC
         <span className={styles.label}>{texts.quantity}</span>
         <StepButton
           label={texts.decrease}
-          icon="remove"
+          icon="removeBold"
           onClick={canChange ? on.onDecrement : undefined}
         />
         <QuantityValue quantity={quantity} editable={canChange} editor={editor} />
         <StepButton
           label={texts.increase}
-          icon="add"
+          icon="addBold"
           onClick={canIncrease ? () => on.onChange(quantity + 1) : undefined}
         />
       </div>
