@@ -27,7 +27,6 @@ export const homeLabels = {
   recent: {
     title: 'Cartas recém-anunciadas',
     seeAll: 'Ver todas',
-    price: 'Preço',
     empty: 'Ainda não há anúncios',
     emptyMessage: 'Quando alguém anunciar uma carta, ela aparece aqui.',
     error: 'Não foi possível carregar os anúncios.',

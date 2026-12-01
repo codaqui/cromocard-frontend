@@ -32,3 +32,15 @@
 .link:focus-visible {
   text-decoration: underline;
 }
+
+@media (max-width: 64rem) {
+  .links {
+    gap: 0 var(--space-5);
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-control);
+  }
+}

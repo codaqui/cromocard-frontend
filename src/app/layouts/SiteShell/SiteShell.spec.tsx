@@ -41,6 +41,7 @@ const routes = [
     children: [
       { path: paths.home, element: <h1>Início</h1> },
       { path: paths.search, element: <h1>Pesquisar</h1> },
+      { path: paths.marketplace, element: <h1>Explorar marketplace</h1> },
       { path: paths.profile, element: <h1>Meu perfil</h1> },
       { path: paths.seller.listings, element: <h1>Meus Anúncios</h1> },
       { path: paths.backoffice.root, element: <h1>Painel administrativo</h1> },
@@ -82,6 +83,20 @@ describe('SiteShell', () => {
     );
   });
 
+  it('CCD078 CA9: o cliente logado vê "Marketplace" destacado no Explorar', () => {
+    renderWithProviders({
+      routes,
+      initialPath: paths.marketplace,
+      user: { id: '1', role: 'CUSTOMER' },
+    });
+
+    const menu = screen.getByRole('navigation', { name: 'Menu principal' });
+    expect(within(menu).getByRole('link', { name: 'Marketplace' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
   it('CCD001 CA11: o visitante vê o rodapé com os três links', () => {
     renderShell();
 
@@ -109,6 +124,7 @@ describe('SiteShell', () => {
         .map((link) => link.textContent),
     ).toEqual([
       'Início',
+      'Marketplace',
       'Pesquisar',
       'Categorias',
       'Álbuns',
