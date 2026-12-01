@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 
@@ -10,6 +11,7 @@ import { AlbumResultCard } from '../AlbumResultCard/AlbumResultCard';
 import { GroupResultCard } from '../GroupResultCard/GroupResultCard';
 import { ResultsGrid } from '../ResultsGrid/ResultsGrid';
 import { UserResultCard } from '../UserResultCard/UserResultCard';
+import styles from './GroupTabResults.module.css';
 
 interface GroupTabResultsProps {
   tab: GroupTab;
@@ -25,15 +27,18 @@ interface TabGridProps<T extends GroupTab> {
 }
 
 function TabGrid<T extends GroupTab>({ tab, term, columns, render }: TabGridProps<T>) {
-  const query = useSearchGroup(tab, term, true);
+  const query = useSearchGroup(tab, term);
   const { data, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = query;
   if (isPending) return <LoadingState message={searchLabels.loading} />;
   if (isError) return <ErrorState message={searchLabels.error} />;
+  const items = data.pages.flatMap((page) => page.data);
+  if (items.length === 0)
+    return <EmptyState className={styles.empty} title={searchLabels.emptyTitle} />;
   return (
     <ResultsGrid
       label={searchLabels.tabName(tab)}
       columns={columns}
-      items={data.pages.flatMap((page) => page.data)}
+      items={items}
       keyOf={(item) => item.id}
       renderItem={render}
       loadMore={{

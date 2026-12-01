@@ -25,13 +25,13 @@ export function useSearchSummary(q: string) {
   });
 }
 
-export function useSearchGroup<T extends GroupTab>(tab: T, q: string, enabled: boolean) {
+export function useSearchGroup<T extends GroupTab>(tab: T, q: string) {
   return useInfiniteQuery({
     queryKey: searchKeys.group(tab, q),
     queryFn: ({ pageParam }) => searchApi.group(tab, q, pageParam),
     initialPageParam: 1,
     getNextPageParam: nextPage,
-    enabled: enabled && isSearchTerm(q),
+    enabled: isSearchTerm(q),
   });
 }
 

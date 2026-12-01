@@ -212,6 +212,18 @@ describe('SearchPage', () => {
     expect(screen.queryByText('Clube do Charizard')).not.toBeInTheDocument();
   });
 
+  it('L10: a aba de um grupo sem resultado mostra o vazio da busca', async () => {
+    mocked.group.mockResolvedValue(page([]));
+    renderSearch('?q=charizard&tipo=usuarios');
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Nenhum resultado encontrado para o termo pesquisado',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument();
+  });
+
   it('mostra o erro quando a aba de um grupo falha', async () => {
     mocked.group.mockRejectedValue(new Error('falhou'));
     renderSearch('?q=charizard&tipo=usuarios');
