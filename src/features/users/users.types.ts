@@ -79,3 +79,42 @@ export interface UserDetail extends UserSummary {
 
 /** O modal de edição abre pela lista (resumo) ou pelo detalhe (com CPF e situação da ativação). */
 export type EditableUser = UserSummary | UserDetail;
+
+export interface ProfileDetails {
+  bio: string | null;
+  avatarUrl: string | null;
+}
+
+export interface MyProfile {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  status: UserStatus;
+  emailVerified: boolean;
+  createdAt: string;
+  username: string | null;
+  phone: string | null;
+  profile: ProfileDetails;
+}
+
+export interface UpdateMeInput {
+  name?: string;
+  username?: string;
+  phone?: string | null;
+  bio?: string | null;
+}
+
+export type AddressInput = Omit<UserAddress, 'id' | 'isPrimary'> & { isPrimary?: boolean };
+
+export type AddressChanges = Partial<Omit<UserAddress, 'id' | 'isPrimary'>> & {
+  isPrimary?: true;
+};
+
+export interface ZipCodeLookup {
+  zipCode: string;
+  street: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+}
