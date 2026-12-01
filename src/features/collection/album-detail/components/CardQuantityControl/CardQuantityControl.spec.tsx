@@ -6,11 +6,23 @@ import { CardQuantityControl } from './CardQuantityControl';
 
 const ALERT = 'Informe um número inteiro de 1 a 999.';
 
+const onDecrement = vi.fn();
+
 function renderControl(quantity: number, isSaving = false) {
   const onChange = vi.fn();
-  render(<CardQuantityControl quantity={quantity} isSaving={isSaving} onChange={onChange} />);
+  onDecrement.mockClear();
+  render(
+    <CardQuantityControl
+      quantity={quantity}
+      isSaving={isSaving}
+      onChange={onChange}
+      onDecrement={onDecrement}
+    />,
+  );
   return onChange;
 }
+
+const decrease = () => screen.getByRole('button', { name: 'Diminuir a quantidade' });
 
 const increase = () => screen.getByRole('button', { name: 'Aumentar a quantidade' });
 
@@ -31,9 +43,18 @@ describe('CardQuantityControl', () => {
     expect(onChange).toHaveBeenCalledWith(2);
   });
 
-  it('CA7: na carta faltante o "+" fica desabilitado e o número não é editável', () => {
+  it('CCD018 CA1: o "−" tira uma unidade', async () => {
+    renderControl(3);
+
+    await userEvent.click(decrease());
+
+    expect(onDecrement).toHaveBeenCalledOnce();
+  });
+
+  it('CA7 e CCD018 CA4: na carta faltante o "−" e o "+" ficam desabilitados e o número não é editável', () => {
     renderControl(0);
 
+    expect(decrease()).toBeDisabled();
     expect(increase()).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Qtd: 0' })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Qtd: 0')).toHaveTextContent('0');
@@ -48,6 +69,7 @@ describe('CardQuantityControl', () => {
   it('R4: enquanto a resposta não chega, o controle espera', () => {
     renderControl(2, true);
 
+    expect(decrease()).toBeDisabled();
     expect(increase()).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Qtd: 2' })).not.toBeInTheDocument();
   });
