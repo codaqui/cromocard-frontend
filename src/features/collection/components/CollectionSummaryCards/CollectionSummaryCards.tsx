@@ -25,7 +25,7 @@ export function CollectionSummaryCards({ summary }: CollectionSummaryCardsProps)
         hint={variationHint(estimatedValue.variationPercent)}
         hintTone="positive"
         variant="inset"
-        highlighted
+        valueTone="highlight"
       />
       <KpiCard label="Total de cartas" value={cards.total} variant="inset" />
       <KpiCard label="Possuo" value={cards.owned} variant="inset" />

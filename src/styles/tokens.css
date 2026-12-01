@@ -88,6 +88,9 @@
   --size-summary-stat-min: 9rem;
   --size-featured-body-min: 20rem;
   --size-progress-max: 37.5rem;
+  --size-album-cover: 11rem;
+  --size-album-card-min: 26rem;
+  --size-albums-sort: 13.5rem;
   --ratio-card-image: 202 / 166;
   --size-topbar: 4rem;
   --size-brand-logo: 2.25rem;
