@@ -99,7 +99,6 @@
   background: transparent;
 }
 
-/* Abas da busca no Figma (1112-3970): pílulas arredondadas, a inativa com fundo escuro. */
 .chips .bar {
   padding-bottom: var(--space-6);
 }
@@ -109,10 +108,11 @@
 }
 
 .chips .tab {
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1-5) calc(var(--space-3) + var(--space-0-5));
   border-radius: var(--radius-pill);
   background: var(--color-surface-high);
-  font-size: var(--font-size-caption);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-tight);
 }
 
 .chips .active {
