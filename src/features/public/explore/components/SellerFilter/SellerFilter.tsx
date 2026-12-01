@@ -67,7 +67,7 @@ function SellerPanel({ onSelect }: { onSelect: (seller: ChosenSeller) => void })
   return (
     <div className={styles.panel}>
       <label className={styles.search}>
-        <Icon name="search" size={16} />
+        <Icon name="search" size={12} />
         <input
           className={styles.input}
           aria-label={exploreLabels.sellerSearch}
