@@ -239,6 +239,20 @@ describe('AlbumDetailPage', () => {
     );
   });
 
+  it('CA13: "Fechar" fecha o modal e volta ao detalhe do álbum', async () => {
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Copa do Mundo 2026' });
+    await userEvent.click(screen.getByRole('button', { name: '+ Adicionar carta' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Adicionar carta' });
+
+    const [closeButton] = within(dialog).getAllByRole('button', { name: 'Fechar' });
+    await userEvent.click(closeButton!);
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Adicionar carta' })).not.toBeInTheDocument(),
+    );
+  });
+
   it('L12: "Ver Detalhes" leva ao perfil da carta', async () => {
     renderPage();
     const tile = await screen.findByRole('article', { name: 'Carta 1' });
