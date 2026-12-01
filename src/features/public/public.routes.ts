@@ -10,7 +10,13 @@ export const publicRoutes: RouteObject[] = [
       Component: (await import('./home/pages/HomeIndex/HomeIndex')).HomeIndex,
     }),
   },
-  underConstructionRoute({ path: paths.marketplace, title: 'Marketplace', story: 'CCD078' }),
+  {
+    path: paths.marketplace,
+    lazy: async () => ({
+      Component: (await import('./explore/pages/ExploreMarketplacePage/ExploreMarketplacePage'))
+        .ExploreMarketplacePage,
+    }),
+  },
   underConstructionRoute({
     path: paths.terms,
     title: 'Termos de Uso e Privacidade',

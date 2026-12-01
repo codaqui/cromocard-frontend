@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router';
 import { paths } from '@/routes/paths';
 
 import { type CreateListingFlowState, stepForError } from '../../hooks/useCreateListingFlow';
-import { useCardConditions, useCreateListing } from '../../listings.queries';
+import { useConditionOptions } from '../../hooks/useConditionOptions';
+import { useCreateListing } from '../../listings.queries';
 import type { CreateListingInput } from '../../listings.schemas';
-import type { ConditionOptions, CreatedListing } from '../../listings.types';
+import type { CreatedListing } from '../../listings.types';
 import { CreateListingModal } from '../CreateListingModal/CreateListingModal';
 import { ListingBlockedDialog } from '../ListingBlockedDialog/ListingBlockedDialog';
 import { ListingNoticeDialog } from '../ListingNoticeDialog/ListingNoticeDialog';
@@ -19,13 +20,8 @@ export interface CreateListingFlowProps {
   onCreated?: (listing: CreatedListing) => void;
 }
 
-function conditionOptionsOf(query: ReturnType<typeof useCardConditions>): ConditionOptions {
-  const status = query.isError ? 'error' : query.data ? 'ready' : 'loading';
-  return { items: query.data ?? [], status, retry: () => void query.refetch() };
-}
-
 function ListingFormStep({ flow, onCreated }: Omit<CreateListingFlowProps, 'onConnectAccount'>) {
-  const conditions = useCardConditions();
+  const conditions = useConditionOptions();
   const createListing = useCreateListing();
 
   const submit = (input: CreateListingInput) =>
@@ -43,7 +39,7 @@ function ListingFormStep({ flow, onCreated }: Omit<CreateListingFlowProps, 'onCo
   return (
     <CreateListingModal
       initialCard={flow.card}
-      conditions={conditionOptionsOf(conditions)}
+      conditions={conditions}
       isSubmitting={createListing.isPending}
       apiError={createListing.error}
       onClose={flow.close}

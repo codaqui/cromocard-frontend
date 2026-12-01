@@ -6,7 +6,7 @@ import { marketplacePathFor } from '@/routes/paths';
 import { homeLabels } from '../../home.labels';
 import { useRecentListings } from '../../home.queries';
 import type { RecentListing } from '../../home.types';
-import { ListingCard } from '../ListingCard/ListingCard';
+import { ListingCard } from '@/components/ListingCard/ListingCard';
 import { SectionHeader } from '../SectionHeader/SectionHeader';
 import styles from './RecentListingsSection.module.css';
 

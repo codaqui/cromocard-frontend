@@ -56,7 +56,30 @@
 
 @media (max-width: 48rem) {
   .form {
+    flex-wrap: wrap;
+  }
+
+  .input {
+    font-size: var(--font-size-md);
+  }
+
+  .scopes {
+    flex-basis: 100%;
+  }
+
+  .scope {
+    flex: 1;
+  }
+}
+
+@media (max-width: 64rem) {
+  .form {
     flex-basis: 100%;
     order: 1;
+  }
+
+  .input,
+  .scope {
+    min-height: var(--size-control);
   }
 }

@@ -85,6 +85,9 @@
   --size-vote-button-min: 6.5rem;
 
   --size-control: 2.5rem;
+  --size-filter-control: 2.375rem;
+  --size-price-panel: 18rem;
+  --size-seller-panel: 17.5rem;
   --size-topbar: 4rem;
   --size-brand-logo: 2.25rem;
   --size-user-menu: 12rem;
@@ -118,8 +121,11 @@
   --size-catalog-thumbnail-height: 4.75rem;
   --size-listing-thumbnail-width: 2.5rem;
   --size-listing-thumbnail-height: 3.5rem;
+  --size-ranking-thumbnail-width: 3rem;
+  --size-ranking-thumbnail-height: 4rem;
   --size-listing-search: 18rem;
   --size-status-dot: 0.5rem;
+  --size-avatar-xs: 1.75rem;
   --size-avatar-sm: 2rem;
   --size-avatar-md: 2.5rem;
   --size-avatar-lg: 3.5rem;
@@ -183,6 +189,8 @@
   --color-glow-primary: rgb(50 145 255 / 0.12);
   --color-glow-accent: rgb(0 210 255 / 0.14);
   --color-highlight: #00d2ff;
+  --color-highlight-contrast: #001f28;
+  --color-highlight-soft: #a5e7ff;
   --color-glow-warning: rgb(201 129 0 / 0.12);
   --color-danger-strong: #d32f2f;
   --color-alert: #93000a;
@@ -246,6 +254,7 @@
 
 [data-theme='site'] {
   --size-sidebar: 10rem;
+  --size-sidebar-visitor: 18rem;
   --size-chat-list: 21rem;
   --size-chat-avatar: 3rem;
   --size-chat-avatar-small: 1.75rem;
@@ -269,6 +278,7 @@
   --color-text-notice: #8b97a8;
   --color-danger-action: #e5484d;
   --color-danger-tint: rgb(255 107 107 / 0.15);
+  --color-danger-outline: rgb(255 107 107 / 0.22);
   --color-danger-icon: #ff9b9b;
   --color-info-tint: rgb(167 200 255 / 0.25);
   --color-white: #ffffff;

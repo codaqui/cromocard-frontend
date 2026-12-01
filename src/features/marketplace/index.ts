@@ -8,3 +8,4 @@ export {
 export type { CardOption, ListingSummary } from './listings/listings.types';
 export { marketplaceCustomerRoutes, marketplaceRoutes, sellerRoutes } from './marketplace.routes';
 export { NOT_READY_REASON, useCanPublishListing, useStripeOnboarding } from './seller-account';
+export { TopCardsTable } from './seller-metrics';
