@@ -12,7 +12,7 @@
   gap: var(--space-1);
   min-height: 6.25rem;
   padding: var(--space-3);
-  border: 1px dashed var(--color-input-border);
+  border: 2px dashed var(--color-text-muted);
   border-radius: var(--radius-sm);
   color: var(--color-primary);
   text-align: center;
