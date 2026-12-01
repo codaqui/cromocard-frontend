@@ -24,7 +24,9 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 describe('useCardSearch', () => {
-  beforeEach(() => vi.mocked(api).get.mockReset().mockResolvedValue([MBAPPE]));
+  beforeEach(() => {
+    vi.mocked(api).get.mockReset().mockResolvedValue([MBAPPE]);
+  });
 
   it('CA10: com 1 caractere a busca não roda', () => {
     const { result } = renderHook(() => useCardSearch(' m '), { wrapper });

@@ -53,6 +53,7 @@
   --space-4: 1rem;
   --space-5: 1.25rem;
   --space-6: 1.5rem;
+  --space-7: 1.75rem;
   --space-8: 2rem;
 
   --radius-xs: 0.25rem;
@@ -96,6 +97,10 @@
   --size-dialog-compact: 35rem;
   --size-dialog-medium: 38.75rem;
   --size-dialog-form: 42rem;
+  --size-dialog-search: 37.5rem;
+  --size-card-search-result: 5.375rem;
+  --size-card-search-thumb-width: 2.75rem;
+  --size-card-search-thumb-height: 3.625rem;
   --size-dialog-icon: 3rem;
   --size-dialog-close: 2rem;
   --size-drawer: 28rem;
