@@ -7,6 +7,7 @@ import { ListingTag } from '../ListingTag/ListingTag';
 import {
   type SellerListingActionHandlers,
   SellerListingActions,
+  SellerListingActionsHeader,
 } from '../SellerListingActions/SellerListingActions';
 import styles from './SellerListingsTable.module.css';
 
@@ -51,7 +52,7 @@ function columnsOf(actions?: SellerListingActionHandlers): DataTableColumn<Selle
   if (!actions) return baseColumns;
   const actionsColumn: DataTableColumn<SellerListing> = {
     key: 'actions',
-    header: 'Ações',
+    header: <SellerListingActionsHeader />,
     render: (listing) => <SellerListingActions listing={listing} {...actions} />,
   };
   return [...baseColumns, actionsColumn];

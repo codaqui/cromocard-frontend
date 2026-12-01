@@ -178,6 +178,7 @@
   --color-glow-primary: rgb(50 145 255 / 0.12);
   --color-glow-accent: rgb(0 210 255 / 0.14);
   --color-highlight: #00d2ff;
+  --color-highlight-contrast: #001f28;
   --color-glow-warning: rgb(201 129 0 / 0.12);
   --color-danger-strong: #d32f2f;
   --color-alert: #93000a;
@@ -264,6 +265,7 @@
   --color-text-notice: #8b97a8;
   --color-danger-action: #e5484d;
   --color-danger-tint: rgb(255 107 107 / 0.15);
+  --color-danger-outline: rgb(255 107 107 / 0.22);
   --color-danger-icon: #ff9b9b;
   --color-info-tint: rgb(167 200 255 / 0.25);
   --color-white: #ffffff;

@@ -13,17 +13,21 @@ export interface SellerListingActionHandlers {
 
 interface ActionButton {
   label: string;
-  tone: 'neutral' | 'accent' | 'danger';
+  tone: 'filled' | 'outline' | 'accent' | 'danger';
   run: keyof SellerListingActionHandlers;
 }
 
-const EDIT: ActionButton = { label: 'Editar', tone: 'neutral', run: 'onEdit' };
+const EDIT: ActionButton = { label: 'Editar', tone: 'filled', run: 'onEdit' };
 const DELETE: ActionButton = { label: 'Excluir', tone: 'danger', run: 'onDelete' };
 
 function middleActionOf({ status, soldOut }: SellerListing): ActionButton {
   if (status === 'PAUSED') return { label: 'Reativar', tone: 'accent', run: 'onReactivate' };
-  if (soldOut) return { label: 'Repor estoque', tone: 'neutral', run: 'onRestock' };
-  return { label: 'Pausar', tone: 'neutral', run: 'onPause' };
+  if (soldOut) return { label: 'Repor estoque', tone: 'outline', run: 'onRestock' };
+  return { label: 'Pausar', tone: 'outline', run: 'onPause' };
+}
+
+export function SellerListingActionsHeader() {
+  return <span className={styles.header}>Ações</span>;
 }
 
 interface SellerListingActionsProps extends SellerListingActionHandlers {
