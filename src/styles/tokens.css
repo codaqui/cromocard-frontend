@@ -319,6 +319,7 @@
   --size-album-detail-tip-text: 35rem;
   --size-album-detail-quantity-input: 3rem;
   --size-album-detail-quantity-alert: 11rem;
+  --opacity-album-detail-missing: 0.5;
   --font-size-album-detail-title: 2.5rem;
   --line-height-album-detail-title: 1.1;
   --ratio-album-detail-card: 3 / 4;

@@ -10,7 +10,7 @@
   gap: var(--space-1);
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-raised);
+  background: var(--color-neutral-soft);
 }
 
 .label {
@@ -28,7 +28,7 @@
   padding: 0;
   border: none;
   border-radius: var(--radius-xs);
-  background: var(--color-neutral-soft);
+  background: var(--color-surface-raised);
   color: var(--color-text);
   cursor: default;
 }
@@ -81,9 +81,8 @@
   font-size: var(--font-size-label);
 }
 
-.empty .label,
-.empty .value {
-  opacity: var(--opacity-disabled-cta);
+.empty {
+  opacity: var(--opacity-album-detail-missing);
 }
 
 @media (max-width: 64rem) {
