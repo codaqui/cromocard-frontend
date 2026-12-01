@@ -22,6 +22,13 @@ export const catalogRoutes: RouteObject[] = [
       Component: (await import('./pages/CardProfilePage/CardProfilePage')).CardProfilePage,
     }),
   },
+  {
+    path: paths.catalogAlbum,
+    lazy: async () => ({
+      Component: (await import('./public-album/pages/CatalogAlbumPage/CatalogAlbumPage'))
+        .CatalogAlbumPage,
+    }),
+  },
   underConstructionRoute({ path: paths.categories, title: 'Categorias', story: 'CCD027' }),
 ];
 
