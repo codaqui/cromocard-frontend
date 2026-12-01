@@ -77,6 +77,15 @@ describe('album-detail.cache', () => {
     expect(queryClient.getQueryData(albumDetailKeys.detail('copa'))).toEqual(COPA);
   });
 
+  it('R11: sem nada guardado (a previsão nem chegou a rodar), desfazer não muda o cache', () => {
+    const queryClient = cacheWithAlbum();
+
+    restoreAlbum(queryClient, undefined);
+
+    expect(statusIn(queryClient, 'copa', 'ALL')).toEqual(['9:MISSING', '10:MISSING']);
+    expect(queryClient.getQueryData(albumDetailKeys.detail('copa'))).toEqual(COPA);
+  });
+
   it('R9: a resposta da API grava a carta e as contagens do cabeçalho', () => {
     const queryClient = cacheWithAlbum();
     const counts = { all: 54, owned: 44, missing: 10, duplicateCards: 7 };
