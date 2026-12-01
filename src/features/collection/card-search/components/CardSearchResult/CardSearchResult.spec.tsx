@@ -11,6 +11,7 @@ const MBAPPE: CardSearchResultData = {
   variant: 'Refractor',
   frontImageUrl: 'https://cdn/mbappe.png',
   album: { id: 'album-2026', title: 'Copa do Mundo 2026' },
+  inCollection: null,
 };
 
 describe('CardSearchResult', () => {

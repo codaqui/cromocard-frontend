@@ -16,6 +16,7 @@ const MBAPPE = {
   variant: 'Refractor',
   frontImageUrl: null,
   album: { id: 'album-2026', title: 'Copa do Mundo 2026' },
+  inCollection: null,
 };
 
 function wrapper({ children }: { children: ReactNode }) {
