@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ALL_CATEGORIES,
   albumsInCategory,
+  albumsMatching,
   categoryTabsOf,
   hasFewMissing,
   isNearlyComplete,
@@ -79,5 +80,55 @@ describe('hasFewMissing', () => {
     [0, false],
   ])('CA14: com %s faltantes, "Apenas" = %s', (missingCards, expected) => {
     expect(hasFewMissing({ missingCards })).toBe(expected);
+  });
+});
+
+describe('albumsMatching (CCD009)', () => {
+  const titled = (albumId: string, title: string, year: number | null): CollectionAlbum => ({
+    ...album(albumId, null),
+    title,
+    year,
+  });
+  const COLLECTION = [
+    titled('copa', 'Copa do Mundo 2026', 2026),
+    titled('destinos', 'Destinos Brilhantes', 2024),
+    titled('pokemon', 'Pokémon Espada', 2026),
+    titled('legend', 'Legend of Blue Eyes', 2002),
+    titled('sem-ano', 'Álbum Avulso', null),
+  ];
+  const idsMatching = (text: string) => albumsMatching(COLLECTION, text).map((a) => a.albumId);
+
+  it('CA1: um trecho do nome, sem diferenciar maiúsculas, acha só o álbum que o contém', () => {
+    expect(idsMatching('cop')).toEqual(['copa']);
+    expect(idsMatching('BRILH')).toEqual(['destinos']);
+  });
+
+  it('CA9: sem diferenciar acentos, nos dois sentidos', () => {
+    expect(idsMatching('pokemon')).toEqual(['pokemon']);
+    expect(idsMatching('álbum')).toEqual(['sem-ano']);
+    expect(idsMatching('album')).toEqual(['sem-ano']);
+  });
+
+  it('CA2 e CA9: o ano de 4 dígitos acha os álbuns daquele ano', () => {
+    expect(idsMatching('2002')).toEqual(['legend']);
+    expect(idsMatching('2026')).toEqual(['copa', 'pokemon']);
+  });
+
+  it('R3: o ano precisa ser exato; um trecho do ano não acha pelo ano', () => {
+    expect(idsMatching('202')).toEqual(['copa']);
+    expect(idsMatching('2024')).toEqual(['destinos']);
+  });
+
+  it('CA3: texto vazio ou só com espaços devolve a lista inteira', () => {
+    expect(albumsMatching(COLLECTION, '')).toBe(COLLECTION);
+    expect(albumsMatching(COLLECTION, '   ')).toBe(COLLECTION);
+  });
+
+  it('R3: ignora os espaços nas pontas do texto', () => {
+    expect(idsMatching('  espada ')).toEqual(['pokemon']);
+  });
+
+  it('CA10: texto que não combina com nenhum álbum devolve a lista vazia', () => {
+    expect(idsMatching('xyz')).toEqual([]);
   });
 });

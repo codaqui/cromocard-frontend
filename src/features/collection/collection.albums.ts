@@ -27,6 +27,27 @@ export function albumsInCategory(albums: CollectionAlbum[], categoryId: string) 
   return albums.filter(({ category }) => category?.id === categoryId);
 }
 
+const YEAR_PATTERN = /^\d{4}$/;
+
+const foldText = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+
+function matcherOf(term: string) {
+  const folded = foldText(term);
+  const year = YEAR_PATTERN.test(term) ? Number(term) : null;
+  return (album: CollectionAlbum) =>
+    foldText(album.title).includes(folded) || (year !== null && album.year === year);
+}
+
+export function albumsMatching(albums: CollectionAlbum[], text: string) {
+  const term = text.trim();
+  if (!term) return albums;
+  return albums.filter(matcherOf(term));
+}
+
 export function isNearlyComplete({
   progressPercentage,
 }: Pick<CollectionAlbum, 'progressPercentage'>) {
