@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  pendingLabel,
   salesCountLabel,
   unitsAndRevenueLabel,
   variationLabel,
@@ -56,10 +55,9 @@ describe('textos das vendas', () => {
     expect(variationLabel(0)).toBe('0%');
   });
 
-  it('mostra unidades, valor a liberar e o dia da semana', () => {
+  it('mostra unidades e o dia da semana', () => {
     expect(unitsAndRevenueLabel(1, 'R$ 10,00')).toBe('1 unidade (R$ 10,00)');
     expect(unitsAndRevenueLabel(2, 'R$ 20,00')).toBe('2 unidades (R$ 20,00)');
-    expect(pendingLabel('R$ 5,00')).toBe('A liberar: R$ 5,00');
     expect(weekdayOf('2026-11-28')).toBe('Sábado');
     expect(weekdayOf('2026-11-30')).toBe('Segunda');
   });

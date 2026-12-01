@@ -2,18 +2,23 @@ import type { ReactNode } from 'react';
 
 import { formatReaisWithCents } from '@/utils/formatReais';
 
-import {
-  pendingLabel,
-  SALES_TEXT,
-  salesCountLabel,
-  variationLabel,
-} from '../../seller-metrics.labels';
+import { SALES_TEXT, salesCountLabel, variationLabel } from '../../seller-metrics.labels';
 import type { SalesSummary } from '../../seller-metrics.types';
-import { MetricCard } from '../MetricCard/MetricCard';
+import { MetricCard, type MetricTrend } from '../MetricCard/MetricCard';
 import styles from './SalesSummaryCards.module.css';
 
-const variationOf = (percent: number | null) =>
-  percent === null ? undefined : variationLabel(percent);
+const trendOf = (percent: number | null): MetricTrend | undefined =>
+  percent === null
+    ? undefined
+    : { label: variationLabel(percent), direction: percent < 0 ? 'down' : 'up' };
+
+function PendingHint({ amount }: { amount: string }) {
+  return (
+    <span>
+      {SALES_TEXT.pending} <strong>{formatReaisWithCents(amount)}</strong>
+    </span>
+  );
+}
 
 interface SalesSummaryCardsProps {
   summary: Pick<SalesSummary, 'sales' | 'payouts'>;
@@ -31,7 +36,7 @@ export function SalesSummaryCards({
         title={SALES_TEXT.totalTitle}
         icon="receiptLong"
         value={formatReaisWithCents(sales.revenue)}
-        trend={variationOf(sales.variationPercent)}
+        trend={trendOf(sales.variationPercent)}
         hint={salesCountLabel(sales.count)}
       />
       <MetricCard
@@ -39,7 +44,7 @@ export function SalesSummaryCards({
         title={SALES_TEXT.releasedTitle}
         icon="accountBalance"
         value={formatReaisWithCents(payouts.released)}
-        hint={pendingLabel(formatReaisWithCents(payouts.pending))}
+        hint={<PendingHint amount={payouts.pending} />}
       />
       {inventory}
     </div>

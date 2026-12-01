@@ -1,18 +1,38 @@
 import { type ReactNode, useId } from 'react';
 
-import { Badge } from '@/components/Badge/Badge';
+import { Badge, type BadgeTone } from '@/components/Badge/Badge';
 import { Icon } from '@/components/Icon/Icon';
 import type { IconName } from '@/components/Icon/icon-paths';
 
 import styles from './MetricCard.module.css';
+
+export interface MetricTrend {
+  label: string;
+  direction: 'up' | 'down';
+}
 
 export interface MetricCardProps {
   eyebrow: string;
   title: string;
   icon: IconName;
   value: ReactNode;
-  hint: string;
-  trend?: string;
+  hint: ReactNode;
+  trend?: MetricTrend;
+}
+
+const trendStyles: Record<MetricTrend['direction'], { tone: BadgeTone; icon: IconName }> = {
+  up: { tone: 'success', icon: 'trendingUp' },
+  down: { tone: 'danger', icon: 'trendingDown' },
+};
+
+function TrendBadge({ trend }: { trend: MetricTrend }) {
+  const { tone, icon } = trendStyles[trend.direction];
+  return (
+    <Badge tone={tone} shape="tag">
+      <Icon name={icon} size={12} />
+      {trend.label}
+    </Badge>
+  );
 }
 
 export function MetricCard({ eyebrow, title, icon, value, hint, trend }: MetricCardProps) {
@@ -31,11 +51,11 @@ export function MetricCard({ eyebrow, title, icon, value, hint, trend }: MetricC
           <Icon name={icon} size={20} />
         </span>
       </header>
-      <p className={styles.value}>
-        {value}
-        {trend && <Badge tone="success">{trend}</Badge>}
+      <p className={styles.value}>{value}</p>
+      <p className={styles.hint}>
+        {trend && <TrendBadge trend={trend} />}
+        {hint}
       </p>
-      <p className={styles.hint}>{hint}</p>
     </section>
   );
 }

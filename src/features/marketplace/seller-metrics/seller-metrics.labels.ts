@@ -20,6 +20,7 @@ export const SALES_TEXT = {
   totalTitle: 'Total de Vendas',
   releasedEyebrow: 'Liquidação',
   releasedTitle: 'Liberado no mês',
+  pending: 'A liberar:',
   chartTitle: 'Vendas e faturamento por dia',
   chartDescription: 'Vendas concluídas no período.',
   revenueMode: 'Faturamento (R$)',
@@ -35,8 +36,6 @@ export const SALES_TEXT = {
 
 export const salesCountLabel = (count: number) =>
   count === 1 ? '1 venda concluída' : `${count} vendas concluídas`;
-
-export const pendingLabel = (amount: string) => `A liberar: ${amount}`;
 
 export function variationLabel(percent: number): string {
   const sign = percent > 0 ? '+' : '';

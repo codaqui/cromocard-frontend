@@ -13,6 +13,14 @@ describe('SalesSummaryCards', () => {
     expect(card('Total de Vendas')).toHaveTextContent(
       'Volume financeiroTotal de VendasR$ 600,00+20%3 vendas concluídas',
     );
+    expect(screen.getByText('+20%')).toHaveAttribute('data-tone', 'success');
+  });
+
+  it('CA13: a queda contra o período anterior aparece em vermelho', () => {
+    const sales = { revenue: '400.00', count: 2, units: 2, variationPercent: -20 };
+    render(<SalesSummaryCards summary={salesSummaryOf({ sales })} />);
+
+    expect(screen.getByText('-20%')).toHaveAttribute('data-tone', 'danger');
   });
 
   it('CA12: mostra o liberado no mês e o valor a liberar', () => {
