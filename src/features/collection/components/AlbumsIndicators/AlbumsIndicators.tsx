@@ -14,27 +14,22 @@ interface AlbumsIndicatorsProps {
 
 type Indicator = ComponentProps<typeof KpiCard>;
 
-function ownedIndicatorOf({ cards, ownedLast7Days }: IndicatorsSummary) {
-  const hasCards = cards.total > 0;
-  return {
-    label: albumsLabels.owned,
-    value: cards.owned,
-    unit: hasCards ? albumsLabels.ownedUnit(cards.total) : albumsLabels.cardsUnit,
-    hint: hasCards ? albumsLabels.ownedHint(ownedLast7Days) : undefined,
-    icon: 'cards',
-  } satisfies Indicator;
-}
-
-function collectionIndicatorsOf(summary: IndicatorsSummary) {
+function collectionIndicatorsOf({ activeAlbums, cards, ownedLast7Days }: IndicatorsSummary) {
   return [
     {
       label: albumsLabels.albums,
-      value: summary.activeAlbums,
+      value: activeAlbums,
       unit: albumsLabels.albumsUnit,
       hint: albumsLabels.albumsHint,
       icon: 'libraryBooks',
     },
-    ownedIndicatorOf(summary),
+    {
+      label: albumsLabels.owned,
+      value: cards.owned,
+      unit: albumsLabels.ownedUnit(cards.total),
+      hint: albumsLabels.ownedHint(ownedLast7Days),
+      icon: 'cards',
+    },
   ] satisfies Indicator[];
 }
 
