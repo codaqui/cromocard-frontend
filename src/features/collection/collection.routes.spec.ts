@@ -2,9 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { paths } from '@/routes/paths';
 
-import { collectionRoutes } from './collection.routes';
+import { collectionPublicRoutes, collectionRoutes } from './collection.routes';
 import { CollectionHomePage } from './pages/CollectionHomePage/CollectionHomePage';
 import { MyAlbumsPage } from './pages/MyAlbumsPage/MyAlbumsPage';
+import { SharedCollectionPage } from './sharing/pages/SharedCollectionPage/SharedCollectionPage';
 
 vi.mock('./pages/CollectionHomePage/CollectionHomePage', () => ({
   CollectionHomePage: () => null,
@@ -14,14 +15,17 @@ vi.mock('./pages/MyAlbumsPage/MyAlbumsPage', () => ({
   MyAlbumsPage: () => null,
 }));
 
+vi.mock('./sharing/pages/SharedCollectionPage/SharedCollectionPage', () => ({
+  SharedCollectionPage: () => null,
+}));
+
 describe('collection.routes', () => {
-  it('R2: o Início carrega sob demanda; Compartilhar coleção (R15), solicitar, resetar, remover, a solicitação de carta e o detalhe do álbum ficam em construção', async () => {
+  it('R2: o Início carrega sob demanda; solicitar, resetar, remover, a solicitação de carta e o detalhe do álbum ficam em construção', async () => {
     const [home] = collectionRoutes;
     if (typeof home?.lazy !== 'function') throw new Error('o Início precisa de lazy');
 
     expect(collectionRoutes.map((route) => route.path)).toEqual([
       paths.dashboard,
-      paths.collectionShare,
       paths.albums,
       paths.albumRequest,
       paths.albumReset,
@@ -37,5 +41,13 @@ describe('collection.routes', () => {
     if (typeof albums?.lazy !== 'function') throw new Error('Meus álbuns precisa de lazy');
 
     expect(await albums.lazy()).toEqual({ Component: MyAlbumsPage });
+  });
+
+  it('CCD012 R9: a página pública /u/:username carrega sob demanda', async () => {
+    const [shared] = collectionPublicRoutes;
+    if (typeof shared?.lazy !== 'function') throw new Error('a página pública precisa de lazy');
+
+    expect(shared.path).toBe(paths.sharedCollection);
+    expect(await shared.lazy()).toEqual({ Component: SharedCollectionPage });
   });
 });

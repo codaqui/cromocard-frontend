@@ -325,6 +325,9 @@
   --size-profile-avatar: 1.375rem;
   --size-share-avatar: 4rem;
   --size-share-hint: 23.75rem;
+  --size-shared-album-min: 13rem;
+  --size-shared-card-min: 10rem;
+  --size-shared-card-min-phone: 7.5rem;
 }
 
 [data-theme='auth'] {

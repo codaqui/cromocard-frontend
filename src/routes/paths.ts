@@ -3,7 +3,6 @@ import type { UserRole } from '@/types/authenticated-user';
 export const paths = {
   home: '/',
   dashboard: '/inicio',
-  collectionShare: '/colecao/compartilhar',
   login: '/login',
   googleLogin: '/login/google',
   register: '/cadastro',
@@ -32,6 +31,7 @@ export const paths = {
   suggestions: '/sugestoes',
   messages: '/mensagens',
   publicProfile: '/usuarios/:id',
+  sharedCollection: '/u/:username',
   catalogAlbum: '/catalogo/albuns/:id',
   cardRequest: '/cartas/solicitar',
   cardProfile: '/cartas/:id',
@@ -130,6 +130,11 @@ export function listingDetailPathFor(id: string): string {
 
 export function publicProfilePathFor(userId: string): string {
   return paths.publicProfile.replace(':id', userId);
+}
+
+/** Página pública do colecionador, o link de compartilhamento da coleção (CCD012, L2). */
+export function sharedCollectionPathFor(username: string): string {
+  return paths.sharedCollection.replace(':username', encodeURIComponent(username));
 }
 
 export function catalogAlbumPathFor(albumId: string): string {

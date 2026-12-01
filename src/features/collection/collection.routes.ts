@@ -11,11 +11,6 @@ export const collectionRoutes: RouteObject[] = [
       return { Component: CollectionHomePage };
     },
   },
-  underConstructionRoute({
-    path: paths.collectionShare,
-    title: 'Compartilhar coleção',
-    story: 'CCD012',
-  }),
   {
     path: paths.albums,
     lazy: async () => {
@@ -36,4 +31,15 @@ export const collectionRoutes: RouteObject[] = [
     story: 'CCD023',
   }),
   underConstructionRoute({ path: paths.albumDetail, title: 'Álbum', story: 'CCD013' }),
+];
+
+export const collectionPublicRoutes: RouteObject[] = [
+  {
+    path: paths.sharedCollection,
+    lazy: async () => {
+      const { SharedCollectionPage } =
+        await import('./sharing/pages/SharedCollectionPage/SharedCollectionPage');
+      return { Component: SharedCollectionPage };
+    },
+  },
 ];
