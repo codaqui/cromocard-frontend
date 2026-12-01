@@ -168,7 +168,7 @@ describe('CardProfilePage', () => {
     expect(screen.queryByText(GUEST_NOTICE)).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Entre para continuar' })).not.toBeInTheDocument();
     expect(vi.mocked(api).post.mock.calls).toEqual([
-      ['/collections/me/cards', { cardId: CARD_ID }],
+      ['/collections/me/cards', { cardId: CARD_ID, quantity: 1 }],
     ]);
     expect(await screen.findByRole('button', { name: 'Na coleção' })).toBeDisabled();
     expect(screen.getByText('Carta adicionada à sua coleção')).toBeVisible();

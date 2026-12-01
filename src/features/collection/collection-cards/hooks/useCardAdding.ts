@@ -1,22 +1,33 @@
 import { useState } from 'react';
 
 import { collectionCardsTexts as texts } from '../collection-cards.labels';
-import { useAddCardToCollection } from '../collection-cards.queries';
-import type { AddCardNotice } from '../collection-cards.types';
+import { useAddCardToCollection, useUpdateCardQuantity } from '../collection-cards.queries';
+import type { AddCardNotice, CardQuantityChange } from '../collection-cards.types';
 
-/** Adicionar uma carta à coleção e o aviso de sucesso (L6) ou de erro (L12). */
+type CardMutation = ReturnType<typeof useAddCardToCollection>;
+
+const savingCardOf = (mutation: CardMutation) =>
+  mutation.isPending ? mutation.variables.cardId : undefined;
+
+/**
+ * Adicionar uma carta à coleção ou atualizar a quantidade dela, com o aviso de sucesso (CCD022 L6, CCD036 L5) ou de
+ * erro (CCD022 L12, CCD036 L10).
+ */
 export function useCardAdding() {
   const [notice, setNotice] = useState<AddCardNotice | null>(null);
-  const mutation = useAddCardToCollection();
-  const add = (cardId: string) =>
-    mutation.mutate(cardId, {
-      onSuccess: () => setNotice({ message: texts.added, tone: 'success' }),
-      onError: () => setNotice({ message: texts.failed, tone: 'danger' }),
+  const adding = useAddCardToCollection();
+  const updating = useUpdateCardQuantity();
+  const notify = (message: string, tone: AddCardNotice['tone']) => setNotice({ message, tone });
+  const add = (change: CardQuantityChange) =>
+    adding.mutate(change, {
+      onSuccess: () => notify(texts.added, 'success'),
+      onError: () => notify(texts.failed, 'danger'),
     });
-  return {
-    add,
-    addingCardId: mutation.isPending ? mutation.variables : undefined,
-    notice,
-    dismissNotice: () => setNotice(null),
-  };
+  const updateQuantity = (change: CardQuantityChange) =>
+    updating.mutate(change, {
+      onSuccess: ({ card }) => notify(texts.quantityUpdated(card.quantity), 'success'),
+      onError: () => notify(texts.updateFailed, 'danger'),
+    });
+  const savingCardId = savingCardOf(adding) ?? savingCardOf(updating);
+  return { add, updateQuantity, savingCardId, notice, dismissNotice: () => setNotice(null) };
 }

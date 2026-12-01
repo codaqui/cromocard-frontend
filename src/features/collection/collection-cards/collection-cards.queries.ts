@@ -5,7 +5,7 @@ import { albumDetailKeys } from '../album-detail/album-detail.keys';
 import { cardSearchKeys } from '../card-search/card-search.queries';
 import type { CardSearchResult } from '../card-search/card-search.types';
 import { collectionCardsApi } from './collection-cards.api';
-import type { AddedCard, CollectionCard } from './collection-cards.types';
+import type { AddedCard, CardQuantityChange, CollectionCard } from './collection-cards.types';
 
 export const collectionCardsKeys = {
   all: ['collection-cards'] as const,
@@ -42,11 +42,19 @@ function refreshCard(queryClient: QueryClient, cardId: string) {
   void queryClient.invalidateQueries({ queryKey: collectionCardsKeys.holding(cardId) });
 }
 
-export function useAddCardToCollection() {
+type CardRequest = (change: CardQuantityChange) => Promise<AddedCard>;
+
+function useCollectionCardMutation(request: CardRequest) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (cardId: string) => collectionCardsApi.add(cardId),
+    mutationFn: (change: CardQuantityChange) => request(change),
     onSuccess: (added) => writeAddedCard(queryClient, added),
-    onError: (_error, cardId) => refreshCard(queryClient, cardId),
+    onError: (_error, { cardId }) => refreshCard(queryClient, cardId),
   });
 }
+
+export const useAddCardToCollection = () => useCollectionCardMutation(collectionCardsApi.add);
+
+/** "Atualizar quantidade" grava pelo `PATCH` da CCD017 e atualiza a carta do mesmo jeito que adicionar (CCD036, R8). */
+export const useUpdateCardQuantity = () =>
+  useCollectionCardMutation(collectionCardsApi.updateQuantity);
