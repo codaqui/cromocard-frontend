@@ -2,16 +2,29 @@ import { useId } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
 
-import { formatCount, formatDailyAverage } from '../../audit-logs.format';
+import { formatAverage, formatCount, formatVariation } from '../../audit-logs.format';
+import type { AuditLogSummary } from '../../audit-logs.types';
 import styles from './AuditLogsKpi.module.css';
 
 const SEGMENTS = Array.from({ length: 6 }, (_, index) => index);
 
-interface AuditLogsKpiProps {
-  last30Days?: number;
+function SummaryHint({ summary }: { summary: AuditLogSummary }) {
+  const variation = formatVariation(summary.variation);
+
+  return (
+    <p className={styles.hint}>
+      {variation && <strong>{variation} em relação aos 30 dias anteriores. </strong>}
+      Média de {formatAverage(summary.dailyAverage)} intervenções moderadas/dia no ecossistema
+      CromoCard.
+    </p>
+  );
 }
 
-export function AuditLogsKpi({ last30Days }: AuditLogsKpiProps) {
+interface AuditLogsKpiProps {
+  summary?: AuditLogSummary;
+}
+
+export function AuditLogsKpi({ summary }: AuditLogsKpiProps) {
   const labelId = useId();
 
   return (
@@ -22,13 +35,8 @@ export function AuditLogsKpi({ last30Days }: AuditLogsKpiProps) {
       <h2 id={labelId} className={styles.label}>
         Ações registradas (30 dias)
       </h2>
-      <p className={styles.value}>{last30Days === undefined ? '—' : formatCount(last30Days)}</p>
-      {last30Days !== undefined && (
-        <p className={styles.hint}>
-          Média de {formatDailyAverage(last30Days)} intervenções moderadas/dia no ecossistema
-          CromoCard.
-        </p>
-      )}
+      <p className={styles.value}>{summary ? formatCount(summary.total30d) : '—'}</p>
+      {summary && <SummaryHint summary={summary} />}
       <div className={styles.segments} aria-hidden="true">
         {SEGMENTS.map((segment) => (
           <span key={segment} className={styles.segment} />

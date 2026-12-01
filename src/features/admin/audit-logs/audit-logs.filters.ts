@@ -1,7 +1,12 @@
 import { z } from '@/lib/zod';
 
 import { type AuditPeriodPreset, DEFAULT_AUDIT_PERIOD, presetRange } from './audit-logs.period';
-import type { AuditAction, AuditLogFilters, ListAuditLogsParams } from './audit-logs.types';
+import type {
+  AuditAction,
+  AuditLogFilters,
+  AuditQuickFilter,
+  ListAuditLogsParams,
+} from './audit-logs.types';
 
 export const AUDIT_LOGS_PAGE_SIZE = 10;
 export const INVALID_UUID_MESSAGE = 'Informe o ID completo (UUID)';
@@ -82,4 +87,11 @@ export function uuidDraftError(draft: string): string | undefined {
 
 export function rangeError({ from, to }: AuditLogFilters): string | undefined {
   return from && to && from > to ? INVERTED_RANGE_MESSAGE : undefined;
+}
+
+export function withToggledQuickFilter(
+  state: AuditLogFiltersState,
+  preset: AuditQuickFilter,
+): AuditLogFiltersState {
+  return withFilters(state, { preset: state.filters.preset === preset ? undefined : preset });
 }

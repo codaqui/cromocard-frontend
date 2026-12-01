@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { reasonOf, shortId } from './audit-logs.format';
+import { formatVariation, reasonOf, shortId } from './audit-logs.format';
+import { exportedNotice } from './hooks/useAuditLogsExport';
 import { auditActionMeta, auditEntityTypeLabel, toAuditAction } from './audit-logs.labels';
 import { DEFAULT_AUDIT_PERIOD, toAuditPeriodPreset } from './audit-logs.period';
 
@@ -40,5 +41,18 @@ describe('audit-logs.period', () => {
   it('volta ao período padrão quando o valor não é conhecido', () => {
     expect(toAuditPeriodPreset('CUSTOM')).toBe('CUSTOM');
     expect(toAuditPeriodPreset('YESTERDAY')).toBe(DEFAULT_AUDIT_PERIOD);
+  });
+});
+
+describe('CCD102 — formatos da exportação e do resumo', () => {
+  it('formata a variação com sinal e sem variação quando não há base', () => {
+    expect(formatVariation(12.5)).toBe('+12,5%');
+    expect(formatVariation(-3)).toBe('-3%');
+    expect(formatVariation(0)).toBe('0%');
+    expect(formatVariation(null)).toBeNull();
+  });
+
+  it('usa o singular com um registro exportado', () => {
+    expect(exportedNotice(1).detail).toBe('Arquivo CSV gerado com 1 registro');
   });
 });

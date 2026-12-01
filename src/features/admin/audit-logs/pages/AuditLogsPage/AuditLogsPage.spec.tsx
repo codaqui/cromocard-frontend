@@ -3,12 +3,17 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ApiError } from '@/lib/api-error';
+import { downloadFile } from '@/lib/download-file';
+
 import { auditLogsApi } from '../../audit-logs.api';
 import type { AuditLogDetail, AuditLogPage } from '../../audit-logs.types';
 import { AuditLogsPage } from './AuditLogsPage';
 
+vi.mock('@/lib/download-file', () => ({ downloadFile: vi.fn() }));
+
 vi.mock('../../audit-logs.api', () => ({
-  auditLogsApi: { list: vi.fn(), getById: vi.fn() },
+  auditLogsApi: { list: vi.fn(), getById: vi.fn(), summary: vi.fn(), export: vi.fn() },
 }));
 
 const ADMIN_ID = '0193a0c4-7b2e-7c11-9a55-1f2e3d4c5b6a';
@@ -23,6 +28,7 @@ const page: AuditLogPage = {
       entityType: 'GROUP',
       entityId: GROUP_ID,
       reason: 'Grupo criado para burlar a custódia',
+      ipAddress: '189.45.12.7',
       admin: { id: ADMIN_ID, name: 'Carla Mendes' },
       createdAt: '2026-11-08T14:22:45.110Z',
     },
@@ -32,6 +38,7 @@ const page: AuditLogPage = {
       entityType: 'USER',
       entityId: null,
       reason: null,
+      ipAddress: null,
       admin: { id: OTHER_ADMIN_ID, name: 'Moderador Excluído' },
       createdAt: '2026-11-07T17:48:12.892Z',
     },
@@ -52,6 +59,7 @@ const detail: AuditLogDetail = {
   entityType: 'GROUP',
   entityId: GROUP_ID,
   details: { reason: 'Grupo criado para burlar a custódia', members: 418 },
+  ipAddress: '189.45.12.7',
   createdAt: '2026-11-08T14:22:45.110Z',
 };
 
@@ -70,6 +78,11 @@ describe('AuditLogsPage', () => {
   beforeEach(() => {
     vi.mocked(auditLogsApi.list).mockReset().mockResolvedValue(page);
     vi.mocked(auditLogsApi.getById).mockReset().mockResolvedValue(detail);
+    vi.mocked(auditLogsApi.summary)
+      .mockReset()
+      .mockResolvedValue({ total30d: 1284, variation: 12.5, dailyAverage: 42.8 });
+    vi.mocked(auditLogsApi.export).mockReset();
+    vi.mocked(downloadFile).mockReset();
   });
 
   it('mostra o carregando enquanto busca os registros', () => {
@@ -77,7 +90,7 @@ describe('AuditLogsPage', () => {
 
     renderPage();
 
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando a trilha de auditoria…');
+    expect(screen.getByText('Carregando a trilha de auditoria…')).toBeInTheDocument();
   });
 
   it('CA1, CA5: lista quem fez, a ação, o alvo, o motivo e a data, inclusive de admin excluído', async () => {
@@ -139,15 +152,77 @@ describe('AuditLogsPage', () => {
     expect(lastListCall()?.adminId).toBe(ADMIN_ID);
   });
 
-  it('CA2: o filtro rápido de alterações de papel filtra por USER_ROLE_UPDATED', async () => {
+  it('CCD102 CA4: o filtro rápido Banimentos filtra pelas ações de banimento', async () => {
     renderPage();
     await screen.findByRole('row', { name: /Carla Mendes/ });
 
-    const chip = screen.getByRole('button', { name: 'Alterações de Papel' });
+    const chip = screen.getByRole('button', { name: 'Banimentos' });
     await userEvent.click(chip);
 
     expect(chip).toHaveAttribute('aria-pressed', 'true');
-    expect(lastListCall()?.action).toBe('USER_ROLE_UPDATED');
+    expect(lastListCall()?.preset).toBe('BANS');
+
+    await userEvent.click(chip);
+    expect(lastListCall()?.preset).toBeUndefined();
+  });
+
+  it('CCD102 CA5: busca pelo IP e mostra o IP embaixo do responsável', async () => {
+    renderPage();
+    const row = await screen.findByRole('row', { name: /Carla Mendes/ });
+
+    expect(within(row).getByText('IP: 189.45.12.7')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('IP'), '189.45.12.7');
+
+    expect(lastListCall()?.ip).toBe('189.45.12.7');
+  });
+
+  it('CCD102 CA3: mostra o total, a variação e a média diária dos 30 dias', async () => {
+    renderPage();
+
+    expect(
+      await screen.findByText(/\+12,5% em relação aos 30 dias anteriores/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Média de 42,8 intervenções/)).toBeInTheDocument();
+  });
+
+  it('CCD102 CA1: extrai os logs filtrados, baixa o CSV e avisa quantos registros saíram', async () => {
+    vi.mocked(auditLogsApi.export).mockResolvedValue({ blob: new Blob(['x']), total: 2 });
+    renderPage();
+    await screen.findByRole('row', { name: /Carla Mendes/ });
+    await userEvent.selectOptions(
+      screen.getByLabelText('Tipo de ação executada'),
+      'USER_SUSPENDED',
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Extrair Logs' }));
+
+    expect(await screen.findByText('Arquivo CSV gerado com 2 registros')).toBeInTheDocument();
+    expect(vi.mocked(auditLogsApi.export).mock.lastCall?.[0]).toMatchObject({
+      action: 'USER_SUSPENDED',
+    });
+    expect(downloadFile).toHaveBeenCalledWith(
+      expect.any(Blob),
+      expect.stringMatching(/^log-de-auditoria-\d{4}-\d{2}-\d{2}\.csv$/),
+    );
+  });
+
+  it('CCD102 CA2: sem registros, avisa e não baixa nada', async () => {
+    vi.mocked(auditLogsApi.export).mockRejectedValue(
+      new ApiError({
+        status: 404,
+        code: 'NO_RECORDS',
+        message: 'Nenhum registro encontrado para os filtros selecionados',
+      }),
+    );
+    renderPage();
+    await screen.findByRole('row', { name: /Carla Mendes/ });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Extrair Logs' }));
+
+    expect(
+      await screen.findByText('Nenhum registro encontrado para os filtros selecionados'),
+    ).toBeInTheDocument();
+    expect(downloadFile).not.toHaveBeenCalled();
   });
 
   it('CA3: abre os detalhes completos do registro', async () => {
@@ -168,12 +243,6 @@ describe('AuditLogsPage', () => {
     renderPage();
 
     expect(await screen.findByText('Nenhum registro encontrado')).toBeInTheDocument();
-  });
-
-  it('mostra o Extrair Logs desabilitado até a CCD102 (L2)', async () => {
-    renderPage();
-
-    expect(await screen.findByRole('button', { name: 'Extrair Logs' })).toBeDisabled();
   });
 
   it('mostra o erro e tenta de novo', async () => {

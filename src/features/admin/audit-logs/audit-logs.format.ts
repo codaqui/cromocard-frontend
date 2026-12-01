@@ -1,5 +1,4 @@
 const BRASILIA_TIME_ZONE = 'America/Sao_Paulo';
-const DAYS_IN_KPI_WINDOW = 30;
 const SHORT_ID_LENGTH = 8;
 
 const dateTimeFormatter = new Intl.DateTimeFormat('sv-SE', {
@@ -37,10 +36,6 @@ export function formatCount(value: number): string {
   return countFormatter.format(value);
 }
 
-export function formatDailyAverage(last30Days: number): string {
-  return averageFormatter.format(last30Days / DAYS_IN_KPI_WINDOW);
-}
-
 export function initialsOf(name: string): string {
   return name
     .trim()
@@ -57,4 +52,21 @@ export function shortId(id: string): string {
 export function reasonOf(details: Record<string, unknown> | null): string | null {
   const reason = details?.reason;
   return typeof reason === 'string' ? reason : null;
+}
+
+const variationFormatter = new Intl.NumberFormat('pt-BR', {
+  maximumFractionDigits: 1,
+  signDisplay: 'exceptZero',
+});
+
+export function formatAverage(value: number): string {
+  return averageFormatter.format(value);
+}
+
+export function formatVariation(variation: number | null): string | null {
+  return variation === null ? null : `${variationFormatter.format(variation)}%`;
+}
+
+export function auditLogsFileName(now: Date): string {
+  return `log-de-auditoria-${dateTimeFormatter.format(now).slice(0, 10)}.csv`;
 }
