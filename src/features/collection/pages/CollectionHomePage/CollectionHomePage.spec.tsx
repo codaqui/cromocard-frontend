@@ -21,6 +21,7 @@ function summary(overrides: Partial<CollectionSummary> = {}): CollectionSummary 
     activeAlbums: 4,
     averageProgress: 70.58,
     cards: { total: 264, owned: 184, missing: 80, extraCopies: 28 },
+    ownedLast7Days: 18,
     estimatedValue: { amount: '34250.00', variationPercent: 14.2 },
     featuredAlbum: {
       albumId: 'album-1',

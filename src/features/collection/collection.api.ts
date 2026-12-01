@@ -1,6 +1,8 @@
 import { api } from '@/lib/http';
 
 import type {
+  AlbumsSort,
+  CollectionAlbum,
   CollectionCardItem,
   CollectionCardsMeta,
   CollectionCardsParams,
@@ -11,4 +13,6 @@ export const collectionApi = {
   getSummary: () => api.get<CollectionSummary>('/collections/me/summary'),
   listCards: (params: CollectionCardsParams) =>
     api.getPage<CollectionCardItem, CollectionCardsMeta>('/collections/me/cards', params),
+  listMyAlbums: (sort: AlbumsSort) =>
+    api.get<CollectionAlbum[]>('/collections/me/albums', { sort }),
 };
