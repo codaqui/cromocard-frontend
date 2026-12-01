@@ -26,6 +26,8 @@ export const paths = {
   suggestions: '/sugestoes',
   messages: '/mensagens',
   publicProfile: '/usuarios/:id',
+  catalogAlbum: '/catalogo/albuns/:id',
+  cardRequest: '/cartas/solicitar',
   cardProfile: '/cartas/:id',
   listingDetail: '/anuncios/:id',
   checkout: '/anuncios/:id/checkout',
@@ -111,6 +113,10 @@ export function listingDetailPathFor(id: string): string {
 
 export function publicProfilePathFor(userId: string): string {
   return paths.publicProfile.replace(':id', userId);
+}
+
+export function catalogAlbumPathFor(albumId: string): string {
+  return paths.catalogAlbum.replace(':id', albumId);
 }
 
 export function listingActionPathFor(
