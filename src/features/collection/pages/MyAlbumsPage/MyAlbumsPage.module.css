@@ -68,6 +68,16 @@
   gap: var(--space-2);
 }
 
+/* "Compartilhar coleção" do frame 1160-23080: fundo mais escuro, texto médio e ícone de contorno em ciano. */
+.actions .share {
+  background: var(--color-surface-raised);
+  font-weight: 500;
+}
+
+.share svg {
+  color: var(--color-highlight-soft);
+}
+
 .albums {
   display: flex;
   flex-direction: column;

@@ -14,6 +14,12 @@ vi.mock('../../collection.api', () => ({
   collectionApi: { getSummary: vi.fn(), listMyAlbums: vi.fn() },
 }));
 
+vi.mock('../../sharing/sharing.api', () => ({
+  sharingApi: {
+    getSharing: vi.fn().mockResolvedValue({ isPublic: false, shareLink: null, username: 'elisa' }),
+  },
+}));
+
 const getSummary = vi.mocked(collectionApi.getSummary);
 const listMyAlbums = vi.mocked(collectionApi.listMyAlbums);
 
@@ -110,20 +116,19 @@ describe('MyAlbumsPage', () => {
     expect(albumTitles()).toEqual(['Copa do Mundo 2026', 'Pokémon Escarlate']);
   });
 
-  it('CA16: o topo e o fim da lista levam às páginas em construção', async () => {
+  it('CA16: "Compartilhar coleção" abre o modal da CCD012 e "Solicitar álbum" leva à página em construção', async () => {
     renderPage();
     await screen.findByRole('article', { name: 'Copa do Mundo 2026' });
 
-    expect(screen.getByRole('link', { name: 'Compartilhar coleção' })).toHaveAttribute(
-      'href',
-      paths.collectionShare,
-    );
     expect(
       screen.getByRole('region', { name: 'Não encontrou a coleção que você coleciona?' }),
     ).toBeInTheDocument();
     const requestLinks = screen.getAllByRole('link', { name: 'Solicitar álbum' });
     expect(requestLinks).toHaveLength(2);
     requestLinks.forEach((link) => expect(link).toHaveAttribute('href', paths.albumRequest));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Compartilhar coleção' }));
+    expect(await screen.findByRole('dialog', { name: 'Compartilhar coleção' })).toBeInTheDocument();
   });
 
   it('CA5: sem álbuns mostra a mensagem, "Ver catálogo" e "Solicitar álbum"', async () => {
