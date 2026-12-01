@@ -4,6 +4,7 @@ import type { ExploreFilters as Filters, FilterOption } from '../../explore.type
 import { FilterSelect } from '../FilterSelect/FilterSelect';
 import { PriceRangeFilter } from '../PriceRangeFilter/PriceRangeFilter';
 import { SearchFilter } from '../SearchFilter/SearchFilter';
+import { SellerFilter } from '../SellerFilter/SellerFilter';
 import styles from './ExploreFilters.module.css';
 
 interface ExploreFiltersProps {
@@ -19,10 +20,9 @@ const withAll = (options: FilterOption[]) => [
 
 const orUndefined = (value: string) => value || undefined;
 
-export function ExploreFilters({ filters, options, onChange }: ExploreFiltersProps) {
+function OptionFilters({ filters, options, onChange }: ExploreFiltersProps) {
   return (
-    <div className={styles.filters}>
-      <SearchFilter value={filters.q} onSearch={(q) => onChange({ ...filters, q })} />
+    <>
       <FilterSelect
         label={exploreLabels.category}
         value={filters.categoryId ?? ''}
@@ -35,10 +35,24 @@ export function ExploreFilters({ filters, options, onChange }: ExploreFiltersPro
         options={withAll(options.conditions)}
         onChange={(id) => onChange({ ...filters, conditionId: orUndefined(id) })}
       />
+    </>
+  );
+}
+
+export function ExploreFilters(props: ExploreFiltersProps) {
+  const { filters, onChange } = props;
+  return (
+    <div className={styles.filters}>
+      <SearchFilter value={filters.q} onSearch={(q) => onChange({ ...filters, q })} />
+      <OptionFilters {...props} />
       <PriceRangeFilter
         value={filters}
         summary={priceRangeLabel(filters)}
         onApply={(range) => onChange({ ...filters, ...range })}
+      />
+      <SellerFilter
+        sellerName={filters.sellerId ? filters.sellerName : undefined}
+        onSelect={(seller) => onChange({ ...filters, ...seller })}
       />
     </div>
   );
