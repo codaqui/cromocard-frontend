@@ -156,8 +156,9 @@
 
 @media (max-width: 48rem) {
   .panel {
+    right: 0;
     left: 0;
-    right: auto;
+    width: auto;
   }
 
   .input {
