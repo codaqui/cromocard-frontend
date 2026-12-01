@@ -6,6 +6,7 @@ import {
   cardProfilePathFor,
   listingDetailPathFor,
   marketplacePathFor,
+  sharedAlbumPathFor,
 } from './paths';
 
 describe('paths', () => {
@@ -24,5 +25,10 @@ describe('paths', () => {
   it('CCD013 R2: monta o endereço do detalhe do álbum da coleção e do comprar faltantes', () => {
     expect(albumDetailPathFor('copa')).toBe('/albuns/copa');
     expect(albumBuyMissingPathFor('copa')).toBe('/albuns/copa/comprar-faltantes');
+  });
+
+  it('CCD020 R4: monta o link público do álbum com o nome de usuário e o id do álbum', () => {
+    expect(sharedAlbumPathFor('elisa.raras', 'copa')).toBe('/u/elisa.raras/albuns/copa');
+    expect(sharedAlbumPathFor('a b', 'copa')).toBe('/u/a%20b/albuns/copa');
   });
 });
