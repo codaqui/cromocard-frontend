@@ -5,9 +5,4 @@ import { paths } from '@/routes/paths';
 
 export const collectionRoutes: RouteObject[] = [
   underConstructionRoute({ path: paths.albums, title: 'Álbuns', story: 'CCD008' }),
-  underConstructionRoute({
-    path: paths.cardRequest,
-    title: 'Solicitar cadastro da carta',
-    story: 'CCD023',
-  }),
 ];

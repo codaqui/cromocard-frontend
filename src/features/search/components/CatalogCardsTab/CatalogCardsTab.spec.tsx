@@ -114,7 +114,7 @@ describe('CatalogCardsTab', () => {
     expect(mocked.cards).toHaveBeenLastCalledWith({ q: '10' }, 1);
   });
 
-  it('CA8: sem correspondência mostra a mensagem e o link de solicitar', async () => {
+  it('CA8 e CCD023 CA14: sem correspondência mostra a mensagem e o link de solicitar', async () => {
     mocked.cards.mockResolvedValue(page([]));
     renderTab();
 

@@ -13,6 +13,23 @@ describe('catalogCustomerRoutes', () => {
 
     expect(loaded?.Component.name).toBe('CommunitySuggestionsPage');
   });
+
+  it('CCD023 R3: carrega a página Solicitar cadastro da carta em /cartas/solicitar', async () => {
+    const route = catalogCustomerRoutes.find(({ path }) => path === paths.cardRequest);
+    const lazy = route?.lazy as (() => Promise<{ Component: { name: string } }>) | undefined;
+
+    const loaded = await lazy?.();
+
+    expect(loaded?.Component.name).toBe('CardRequestPage');
+  });
+
+  it('CCD023 L17 e L18: Solicitar álbum e Minhas solicitações ficam em construção', () => {
+    const routePaths = catalogCustomerRoutes.map(({ path }) => path);
+
+    expect(routePaths).toEqual(
+      expect.arrayContaining([paths.albumRequest, paths.myCatalogRequests]),
+    );
+  });
 });
 
 describe('catalogRoutes', () => {
