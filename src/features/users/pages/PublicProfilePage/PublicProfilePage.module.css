@@ -92,20 +92,6 @@
   font-weight: 700;
 }
 
-.report {
-  align-self: flex-end;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.report:hover,
-.report:focus-visible {
-  color: var(--color-text);
-  text-decoration: underline;
-}
-
 .listings {
   display: flex;
   flex-direction: column;

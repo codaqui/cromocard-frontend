@@ -1,6 +1,5 @@
 import type { RouteObject } from 'react-router';
 
-import { underConstructionRoute } from '@/components/UnderConstructionPage/underConstructionRoute';
 import { paths } from '@/routes/paths';
 
 export const usersRoutes: RouteObject[] = [
@@ -19,11 +18,6 @@ export const usersPublicRoutes: RouteObject[] = [
       Component: (await import('./pages/PublicProfilePage/PublicProfilePage')).PublicProfilePage,
     }),
   },
-  underConstructionRoute({
-    path: paths.profileReport,
-    title: 'Denunciar perfil',
-    story: 'CCD050',
-  }),
 ];
 
 export const usersBackofficeRoutes: RouteObject[] = [

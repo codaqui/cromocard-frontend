@@ -6,8 +6,9 @@ import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { ListingCard } from '@/components/ListingCard/ListingCard';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { ApiError, HTTP_NOT_FOUND } from '@/lib/api-error';
-import { paths, profileReportPathFor } from '@/routes/paths';
+import { paths } from '@/routes/paths';
 
+import { ReportProfileAction } from '../../components/ReportProfileAction/ReportProfileAction';
 import {
   profileSubtitle,
   publicProfileLabels as labels,
@@ -92,9 +93,7 @@ function PublicProfileContent({ profile }: { profile: PublicProfile }) {
   return (
     <article className={styles.page}>
       <ProfileHeader profile={profile} />
-      <Link to={profileReportPathFor(profile.id)} className={styles.report}>
-        <span aria-hidden="true">⚑</span> {labels.report}
-      </Link>
+      <ReportProfileAction profile={profile} />
       <SellerListings profile={profile} />
       <p className={styles.notice}>{labels.privacyNotice}</p>
     </article>
