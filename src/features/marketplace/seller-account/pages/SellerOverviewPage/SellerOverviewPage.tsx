@@ -8,7 +8,11 @@ import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Toast } from '@/components/Toast/Toast';
 import { paths } from '@/routes/paths';
 
-import { ActiveListingsIndicator, CreateListingTrigger } from '@/features/marketplace';
+import {
+  ActiveListingsIndicator,
+  CreateListingTrigger,
+  TopCardsTable,
+} from '@/features/marketplace';
 import { StripeAccountNotice } from '../../components/StripeAccountNotice/StripeAccountNotice';
 import { NOT_READY_REASON, noticeFor, ONBOARDING_ERROR } from '../../seller-account.labels';
 import { useStripeAccount, useStripeOnboarding } from '../../seller-account.queries';
@@ -99,6 +103,7 @@ function AccountOverview({ account }: { account: StripeAccount }) {
         />
       )}
       <ActiveListingsIndicator />
+      <TopCardsTable />
       <Toast message={error} tone="danger" placement="top" onDismiss={() => setError(null)} />
     </>
   );
