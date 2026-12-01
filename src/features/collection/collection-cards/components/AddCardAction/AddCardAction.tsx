@@ -76,11 +76,16 @@ function InCollectionBadge({ card, isSaving, onEdit }: InCollectionBadgeProps) {
   );
 }
 
+interface AlreadyInCollectionProps extends Omit<AddCardActionProps, 'onAdd'> {
+  quantity: number;
+}
+
 function AlreadyInCollection({
   card,
+  quantity,
   isSaving,
   onUpdateQuantity,
-}: Omit<AddCardActionProps, 'onAdd'>) {
+}: AlreadyInCollectionProps) {
   const [isEditing, setEditing] = useState(false);
   if (!isEditing) {
     return <InCollectionBadge card={card} isSaving={isSaving} onEdit={() => setEditing(true)} />;
@@ -92,7 +97,7 @@ function AlreadyInCollection({
   return (
     <QuantityForm
       card={card}
-      initial={card.inCollection?.quantity ?? 1}
+      initial={quantity}
       isSaving={isSaving}
       onSave={save}
       onCancel={() => setEditing(false)}
@@ -103,7 +108,12 @@ function AlreadyInCollection({
 export function AddCardAction({ card, isSaving, onAdd, onUpdateQuantity }: AddCardActionProps) {
   if (card.inCollection) {
     return (
-      <AlreadyInCollection card={card} isSaving={isSaving} onUpdateQuantity={onUpdateQuantity} />
+      <AlreadyInCollection
+        card={card}
+        quantity={card.inCollection.quantity}
+        isSaving={isSaving}
+        onUpdateQuantity={onUpdateQuantity}
+      />
     );
   }
   return (
