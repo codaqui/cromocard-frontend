@@ -115,6 +115,8 @@
   --size-catalog-thumbnail-height: 4.75rem;
   --size-listing-thumbnail-width: 2.5rem;
   --size-listing-thumbnail-height: 3.5rem;
+  --size-ranking-thumbnail-width: 3rem;
+  --size-ranking-thumbnail-height: 4rem;
   --size-listing-search: 18rem;
   --size-status-dot: 0.5rem;
   --size-avatar-sm: 2rem;
@@ -180,6 +182,7 @@
   --color-glow-primary: rgb(50 145 255 / 0.12);
   --color-glow-accent: rgb(0 210 255 / 0.14);
   --color-highlight: #00d2ff;
+  --color-highlight-soft: #a5e7ff;
   --color-glow-warning: rgb(201 129 0 / 0.12);
   --color-danger-strong: #d32f2f;
   --color-alert: #93000a;
