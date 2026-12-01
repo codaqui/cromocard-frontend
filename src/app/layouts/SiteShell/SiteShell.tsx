@@ -1,6 +1,7 @@
 import { useId } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { NavLink, Outlet, useNavigate } from 'react-router';
 
+import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
 import { Header } from '@/components/Header/Header';
 import { Icon } from '@/components/Icon/Icon';
 import { NavItem } from '@/components/NavItem/NavItem';
@@ -21,7 +22,15 @@ import type { UserRole } from '@/types/authenticated-user';
 import { cn } from '@/utils/cn';
 
 import styles from './SiteShell.module.css';
-import { mainMenuFor, menuGroupsFor, searchScopes, siteLinks, siteSecondaryMenu } from './siteMenu';
+import {
+  mainMenuFor,
+  menuGroupsFor,
+  searchScopes,
+  siteSecondaryMenu,
+  visitorMainMenu,
+  visitorSecondaryMenu,
+} from './siteMenu';
+import { SiteFooter } from './SiteFooter/SiteFooter';
 
 function useAccountName(role: UserRole) {
   const { data } = useMe();
@@ -71,24 +80,37 @@ function MenuGroups({ role }: { role?: UserRole }) {
   ));
 }
 
+type MenuItems = typeof visitorMainMenu;
+
+function MenuItemsList({ items }: { items: MenuItems }) {
+  return items.map((item) => (
+    <NavItem key={item.to} to={item.to} icon={item.icon} end={item.end}>
+      {item.label}
+    </NavItem>
+  ));
+}
+
+function VisitorMenu() {
+  return (
+    <nav className={styles.sidebar} aria-label="Menu principal">
+      <MenuItemsList items={visitorMainMenu} />
+      <hr className={styles.divider} />
+      <MenuItemsList items={visitorSecondaryMenu} />
+    </nav>
+  );
+}
+
 function SiteMenu() {
   const { user } = useAuth();
 
+  if (!user) return <VisitorMenu />;
   return (
     <nav className={styles.sidebar} aria-label="Menu principal">
-      {mainMenuFor(user?.role).map((item) => (
-        <NavItem key={item.to} to={item.to} icon={item.icon} end={item.end}>
-          {item.label}
-        </NavItem>
-      ))}
-      <MenuGroups role={user?.role} />
+      <MenuItemsList items={mainMenuFor(user.role)} />
+      <MenuGroups role={user.role} />
       <ProfileItem />
       <hr className={styles.divider} />
-      {siteSecondaryMenu.map((item) => (
-        <NavItem key={item.to} to={item.to} icon={item.icon}>
-          {item.label}
-        </NavItem>
-      ))}
+      <MenuItemsList items={siteSecondaryMenu} />
     </nav>
   );
 }
@@ -96,12 +118,10 @@ function SiteMenu() {
 function GuestActions() {
   return (
     <div className={styles.guest}>
-      <Link to={paths.login} className={styles.login}>
-        Login
-      </Link>
-      <Link to={paths.register} className={styles.register}>
-        Cadastrar
-      </Link>
+      <ButtonLink to={paths.login} variant="secondary">
+        Entrar
+      </ButtonLink>
+      <ButtonLink to={paths.register}>Criar conta grátis</ButtonLink>
     </div>
   );
 }
@@ -169,18 +189,6 @@ function AccountArea({ role }: { role: UserRole }) {
   );
 }
 
-function SiteLinks() {
-  return (
-    <nav className={styles.links} aria-label="Atalhos">
-      {siteLinks.map((link) => (
-        <Link key={link.label} to={link.to} className={styles.link}>
-          {link.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
 function SiteTopbar() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -188,11 +196,19 @@ function SiteTopbar() {
 
   return (
     <Header homePath={paths.home}>
-      <SearchBar scopes={searchScopes} label="Buscar cartas, álbuns e usuários" onSearch={search} />
-      {user ? <AccountArea role={user.role} /> : <SiteLinks />}
-      {!user && <GuestActions />}
+      <SearchBar
+        scopes={searchScopes}
+        label="Buscar cartas, álbuns, usuários e grupos"
+        onSearch={search}
+      />
+      {user ? <AccountArea role={user.role} /> : <GuestActions />}
     </Header>
   );
+}
+
+function VisitorFooter() {
+  const { user } = useAuth();
+  return user ? null : <SiteFooter />;
 }
 
 function RealtimeNotifications() {
@@ -208,6 +224,7 @@ export function SiteShell() {
         <SiteMenu />
         <main className={styles.content}>
           <Outlet />
+          <VisitorFooter />
         </main>
       </div>
       <RealtimeNotifications />
