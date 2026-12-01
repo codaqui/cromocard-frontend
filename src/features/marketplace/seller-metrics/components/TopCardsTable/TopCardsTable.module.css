@@ -47,6 +47,11 @@
   gap: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.sort select {
+  font-size: var(--font-size-xs);
 }
 
 .card {
@@ -105,8 +110,8 @@
   display: inline-flex;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-xs);
-  background: var(--color-primary-tint);
-  color: var(--color-link);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
   font-size: var(--font-size-xs);
   font-weight: 600;
   white-space: nowrap;
@@ -118,7 +123,7 @@
 }
 
 .revenue {
-  color: var(--color-link);
+  color: var(--color-highlight);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -133,5 +138,14 @@
 @media (max-width: 48rem) {
   .panel {
     padding: var(--space-4);
+  }
+
+  .sort {
+    width: 100%;
+  }
+
+  .sort > :last-child {
+    flex: 1;
+    min-width: 0;
   }
 }
