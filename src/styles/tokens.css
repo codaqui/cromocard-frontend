@@ -86,6 +86,7 @@
   --size-control: 2.5rem;
   --size-filter-control: 2.375rem;
   --size-price-panel: 18rem;
+  --size-seller-panel: 17.5rem;
   --size-topbar: 4rem;
   --size-brand-logo: 2.25rem;
   --size-user-menu: 12rem;
@@ -119,6 +120,7 @@
   --size-ranking-thumbnail-height: 4rem;
   --size-listing-search: 18rem;
   --size-status-dot: 0.5rem;
+  --size-avatar-xs: 1.75rem;
   --size-avatar-sm: 2rem;
   --size-avatar-md: 2.5rem;
   --size-avatar-lg: 3.5rem;

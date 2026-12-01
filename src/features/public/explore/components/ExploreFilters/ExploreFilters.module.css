@@ -1,6 +1,8 @@
 .filters {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns:
+    minmax(0, 49fr) minmax(0, 40fr) minmax(0, 40fr) minmax(0, 45fr)
+    minmax(0, 47.5fr);
   gap: var(--space-2);
 }
 
