@@ -10,12 +10,14 @@ export const paths = {
   checkEmail: '/confirme-seu-email',
   verifyEmail: '/confirmar-email',
   profile: '/profile',
-  highlights: '/destaques',
+  marketplace: '/marketplace',
+  terms: '/termos',
   search: '/pesquisar',
   categories: '/categorias',
   albums: '/albuns',
   communities: '/comunidades',
   help: '/ajuda',
+  howItWorks: '/como-funciona',
   settings: '/configuracoes',
   notifications: '/notificacoes',
   favorites: '/favoritos',
@@ -79,6 +81,17 @@ export function searchPathFor(term: string, scope: string): string {
 
 export function userDetailPathFor(id: string): string {
   return `${paths.backoffice.users}/${id}`;
+}
+
+export function catalogDraftsPathFor(name: string): string {
+  const query = new URLSearchParams({ status: 'DRAFT', q: name });
+  return `${paths.backoffice.catalog}?${query.toString()}`;
+}
+
+export type MarketplaceSort = 'recentes';
+
+export function marketplacePathFor({ sort }: { sort: MarketplaceSort }): string {
+  return `${paths.marketplace}?${new URLSearchParams({ ordem: sort }).toString()}`;
 }
 
 export function cardProfilePathFor(id: string): string {

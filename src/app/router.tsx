@@ -11,12 +11,12 @@ import { marketplaceCustomerRoutes, marketplaceRoutes } from '@/features/marketp
 import { communityBackofficeRoutes, communityRoutes } from '@/features/community';
 import { sellerRoutes } from '@/features/marketplace';
 import { notificationsRoutes } from '@/features/notifications';
+import { publicRoutes } from '@/features/public';
 import { usersBackofficeRoutes, usersPublicRoutes, usersRoutes } from '@/features/users';
 import { RedirectIfAuthenticated } from '@/routes/guards/RedirectIfAuthenticated';
 import { RequireAuth } from '@/routes/guards/RequireAuth';
 import { RequireRole } from '@/routes/guards/RequireRole';
 import { paths } from '@/routes/paths';
-import { RoleHomeRedirect } from '@/routes/RoleHomeRedirect';
 
 import { AdminLayout } from './layouts/AdminLayout/AdminLayout';
 import { CustomerLayout } from './layouts/CustomerLayout/CustomerLayout';
@@ -31,11 +31,11 @@ export const router = createBrowserRouter([
       {
         element: <PublicLayout />,
         children: [
-          { index: true, element: <RoleHomeRedirect /> },
           ...catalogRoutes,
           ...marketplaceRoutes,
           ...communityRoutes,
           ...usersPublicRoutes,
+          ...publicRoutes,
           { path: '*', element: <NotFoundPage /> },
         ],
       },

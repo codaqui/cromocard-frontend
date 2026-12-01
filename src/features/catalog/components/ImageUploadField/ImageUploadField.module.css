@@ -217,3 +217,26 @@
     min-height: var(--size-control);
   }
 }
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nameRow .name {
+  min-width: 0;
+}
+
+.nameRow > :last-child {
+  flex-shrink: 0;
+}
+
+@media (max-width: 64rem) {
+  .upload {
+    min-width: var(--size-control);
+    min-height: var(--size-control);
+  }
+}
