@@ -115,11 +115,13 @@ export function AlbumCardsToolbar(props: AlbumCardsToolbarProps) {
       <PendingFilters range={range} />
       <div className={styles.row}>
         <StatusTabs counts={props.counts} tab={props.tab} onTabChange={props.onTabChange} />
-        <p className={styles.sort}>
-          <Icon name="sort" size={16} />
-          {texts.sortLabel} <strong>{texts.sortValue(range)}</strong>
-        </p>
-        <LayoutToggle layout={props.layout} onLayoutChange={props.onLayoutChange} />
+        <div className={styles.view}>
+          <p className={styles.sort}>
+            <Icon name="sort" size={16} />
+            {texts.sortLabel} <strong>{texts.sortValue(range)}</strong>
+          </p>
+          <LayoutToggle layout={props.layout} onLayoutChange={props.onLayoutChange} />
+        </div>
       </div>
     </section>
   );

@@ -36,12 +36,8 @@
 }
 
 .empty .label,
-.empty .step:first-of-type {
+.empty .value {
   opacity: var(--opacity-disabled-cta);
-}
-
-.empty .step {
-  background: transparent;
 }
 
 @media (max-width: 64rem) {

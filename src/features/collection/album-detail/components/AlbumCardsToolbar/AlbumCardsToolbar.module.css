@@ -140,11 +140,18 @@
   color: var(--color-white);
 }
 
+.view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
 .sort {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  margin-left: auto;
   padding: var(--space-1-5) var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-surface-raised);
@@ -214,7 +221,15 @@
     font-size: var(--font-size-md);
   }
 
+  .view {
+    margin-left: 0;
+  }
+
   .sort {
+    flex-wrap: wrap;
+  }
+
+  .sort strong {
     margin-left: 0;
   }
 }

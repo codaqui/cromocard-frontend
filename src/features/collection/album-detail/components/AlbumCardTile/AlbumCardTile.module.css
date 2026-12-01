@@ -63,7 +63,7 @@
   border-radius: 0;
 }
 
-.missing > :first-child {
+.missing img {
   filter: grayscale(1) brightness(0.45);
 }
 
