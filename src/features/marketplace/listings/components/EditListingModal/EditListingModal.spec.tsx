@@ -63,7 +63,9 @@ describe('EditListingModal', () => {
     );
     expect(screen.getByLabelText('Quantidade Disponível')).toHaveValue('2');
     expect(screen.getByLabelText('Descrição do Anúncio')).toHaveValue('Carta perfeita');
-    expect(screen.getByText(/^Última edição: \d{2}\/\d{2}\/\d{4} às/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Última edição: (hoje|ontem|\d{2}\/\d{2}\/\d{4}) às \d{2}:\d{2}$/),
+    ).toBeInTheDocument();
   });
 
   it('CA2: muda o preço, mostra taxa e líquido e salva sem a carta', async () => {
@@ -87,7 +89,7 @@ describe('EditListingModal', () => {
     ]);
   });
 
-  it('R4: apagar a descrição envia o campo vazio para a API limpar o texto', async () => {
+  it('R4: apagar a descrição envia o campo vazio, que a API grava como sem descrição', async () => {
     renderModal();
     await userEvent.clear(await screen.findByLabelText('Descrição do Anúncio'));
     await save();

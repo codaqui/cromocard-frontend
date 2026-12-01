@@ -93,7 +93,7 @@ function SlotStatus({
   );
 }
 
-const SLOT_ICONS: IconName[] = ['addPhotoAlternate', 'flip'];
+const SLOT_ICONS: IconName[] = ['addPhoto', 'flip'];
 
 function SlotPicker({ slot, upload }: { slot: PhotoSlotProps; upload: PhotoUpload }) {
   const label = photoSlotLabelOf(slot.index);

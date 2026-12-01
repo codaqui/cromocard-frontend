@@ -24,24 +24,20 @@ describe('listings.labels', () => {
   });
 });
 
-describe('última edição do anúncio (R3)', () => {
-  const now = new Date(2026, 10, 30, 18, 0);
+describe('textos da gestão de anúncios', () => {
+  const NOW = new Date(2026, 10, 30, 15, 0);
+  const editedAt = (day: number, hour: number, minute: number) =>
+    new Date(2026, 10, day, hour, minute).toISOString();
 
-  it('R3: editado hoje mostra "hoje às" e a hora, como no frame', () => {
-    expect(lastEditLabelOf(new Date(2026, 10, 30, 9, 42).toISOString(), now)).toBe(
-      'Última edição: hoje às 09:42',
-    );
+  it('L17: editado hoje mostra "hoje às HH:mm", como no Figma', () => {
+    expect(lastEditLabelOf(editedAt(30, 9, 42), NOW)).toBe('Última edição: hoje às 09:42');
   });
 
-  it('R3: editado ontem mostra "ontem às" e a hora', () => {
-    expect(lastEditLabelOf(new Date(2026, 10, 29, 23, 5).toISOString(), now)).toBe(
-      'Última edição: ontem às 23:05',
-    );
+  it('L17: editado na véspera mostra "ontem às HH:mm", mesmo com menos de 24 horas', () => {
+    expect(lastEditLabelOf(editedAt(29, 23, 5), NOW)).toBe('Última edição: ontem às 23:05');
   });
 
-  it('R3: editado antes de ontem mostra a data e a hora', () => {
-    expect(lastEditLabelOf(new Date(2026, 10, 2, 8, 0).toISOString(), now)).toBe(
-      'Última edição: 02/11/2026 às 08:00',
-    );
+  it('L17: editado antes de ontem mostra a data', () => {
+    expect(lastEditLabelOf(editedAt(27, 8, 0), NOW)).toBe('Última edição: 27/11/2026 às 08:00');
   });
 });

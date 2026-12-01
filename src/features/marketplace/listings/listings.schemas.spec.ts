@@ -82,7 +82,7 @@ describe('updateListingSchema', () => {
   const messageOf = (overrides: object) =>
     updateListingSchema.safeParse({ ...values, ...overrides }).error?.issues[0]?.message;
 
-  it('R5: aceita a edição sem a carta e converte preço e quantidade', () => {
+  it('R5, R4: aceita a edição sem a carta, converte preço e quantidade e mantém a descrição vazia', () => {
     expect(updateListingSchema.parse(values)).toEqual({
       conditionId: 'condition-1',
       price: '1790.00',

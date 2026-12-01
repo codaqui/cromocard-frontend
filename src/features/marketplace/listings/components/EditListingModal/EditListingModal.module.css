@@ -30,14 +30,18 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);
-  color: var(--color-text-muted);
+  color: var(--color-label);
   font-size: var(--font-size-xs);
   font-weight: 600;
 }
 
+.lastEdit svg,
+.verified {
+  color: var(--color-highlight-soft);
+}
+
 .verified {
   display: inline-flex;
-  color: var(--color-info);
 }
 
 .actions {

@@ -84,18 +84,17 @@ describe('listingsApi', () => {
       conditionId: 'condition-1',
       price: '1790.00',
       availableQuantity: 2,
-      description: '',
       photoUrls: [],
     };
 
     void listingsApi.getMine('l1');
-    void listingsApi.update('l1', update);
+    void listingsApi.update('l1', { ...update, description: '' });
     void listingsApi.remove('l1');
     void listingsApi.pause('l1');
     void listingsApi.reactivate('l1');
 
     expect(calls('get')).toContainEqual(['/me/listings/l1']);
-    expect(calls('patch')).toContainEqual(['/me/listings/l1', update]);
+    expect(calls('patch')).toContainEqual(['/me/listings/l1', { ...update, description: '' }]);
     expect(calls('delete')).toContainEqual(['/me/listings/l1']);
     expect(calls('post')).toContainEqual(['/me/listings/l1/pause']);
     expect(calls('post')).toContainEqual(['/me/listings/l1/reactivate']);

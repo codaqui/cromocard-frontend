@@ -37,7 +37,14 @@ const pageOf = (items: SellerListing[]) => ({
   meta: { page: 1, pageSize: 20, total: items.length, totalPages: 1, counts },
 });
 
-const apiError = (code: string, message: string) => new ApiError({ status: 422, code, message });
+const API_ERRORS = {
+  LISTING_HAS_PENDING_ORDER:
+    'Este anúncio tem uma compra em andamento e não pode ser pausado agora',
+  LISTING_HAS_OPEN_ORDERS: 'Este anúncio tem pedidos em andamento e não pode ser excluído',
+  ACCOUNT_RESTRICTED: 'Não foi possível reativar: sua conta está com restrição',
+} as const;
+const apiError = (code: keyof typeof API_ERRORS) =>
+  new ApiError({ status: 422, code, message: API_ERRORS[code] });
 
 async function renderPage() {
   renderWithProviders({
@@ -106,8 +113,8 @@ describe('ações de "Meus anúncios"', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
-  it('CA8: clicar duas vezes em Reativar chama a API uma vez só', async () => {
-    vi.mocked(listingsApi.reactivate).mockReturnValue(new Promise(() => {}));
+  it('R13: dois cliques em "Reativar" durante o envio fazem uma requisição só', async () => {
+    vi.mocked(listingsApi.reactivate).mockReturnValue(new Promise(() => undefined));
     await renderPage();
 
     await click('Reativar Lionel Messi');
@@ -117,12 +124,7 @@ describe('ações de "Meus anúncios"', () => {
   });
 
   it('CA9: a conta com restrição mostra o erro da reativação', async () => {
-    vi.mocked(listingsApi.reactivate).mockRejectedValue(
-      apiError(
-        'STRIPE_ACCOUNT_NOT_READY',
-        'Não foi possível reativar: sua conta está com restrição',
-      ),
-    );
+    vi.mocked(listingsApi.reactivate).mockRejectedValue(apiError('ACCOUNT_RESTRICTED'));
     await renderPage();
 
     await click('Reativar Lionel Messi');

@@ -44,12 +44,12 @@ function CatalogCard({ listing }: { listing: SellerListingDetail }) {
       plainLabel
       icon="search"
       value={album ? `${name} - ${album.title}` : name}
-      readOnly
       endAdornment={
-        <span className={styles.verified} aria-label="Carta identificada no catálogo">
-          <Icon name="checkCircle" size={20} />
+        <span className={styles.verified}>
+          <Icon name="checkCircleOutline" size={18} />
         </span>
       }
+      readOnly
       hint={album ? `Identificada no catálogo oficial • ${album.title}` : undefined}
     />
   );
@@ -139,7 +139,7 @@ function EditFooter({ formId, updatedAt, isSaving, onClose }: EditFooterProps) {
           Descartar
         </Button>
         <Button type="submit" form={formId} disabled={!updatedAt || isSaving} aria-busy={isSaving}>
-          <Icon name="upload" size={18} />
+          {!isSaving && <Icon name="publish" size={16} />}
           {isSaving ? 'Salvando…' : 'Salvar Alterações'}
         </Button>
       </div>
@@ -179,11 +179,12 @@ function EditForm({ formId, listing, update, focusQuantity, onSaved }: EditFormP
   );
 }
 
-type EditBodyProps = Omit<EditFormProps, 'listing'> & {
-  detail: ReturnType<typeof useSellerListingDetail>;
-};
+type ListingDetailQuery = ReturnType<typeof useSellerListingDetail>;
 
-function EditBody({ detail, ...props }: EditBodyProps) {
+function EditBody({
+  detail,
+  ...props
+}: Omit<EditFormProps, 'listing'> & { detail: ListingDetailQuery }) {
   if (detail.isPending) return <LoadingState message="Carregando o anúncio…" />;
   if (detail.isError) return <ErrorState title="Não foi possível carregar o anúncio" />;
   return <EditForm {...props} listing={detail.data} />;
@@ -208,7 +209,7 @@ export function EditListingModal(props: EditListingModalProps) {
         />
       }
     >
-      <EditBody {...props} formId={formId} update={update} detail={detail} />
+      <EditBody {...props} detail={detail} formId={formId} update={update} />
     </Modal>
   );
 }
