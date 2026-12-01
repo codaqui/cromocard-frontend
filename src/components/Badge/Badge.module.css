@@ -16,6 +16,11 @@
   text-transform: uppercase;
 }
 
+.sm {
+  padding-block: var(--space-0-5);
+  line-height: var(--line-height-tight);
+}
+
 .positive {
   background: var(--color-positive-soft);
   color: var(--color-positive);
