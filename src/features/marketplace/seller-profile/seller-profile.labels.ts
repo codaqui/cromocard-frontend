@@ -12,7 +12,6 @@ export const SELLER_PROFILE_TEXT = {
   cancel: 'Cancelar',
   save: 'Salvar Perfil',
   saved: 'Perfil da loja atualizado',
-  saveError: 'Não foi possível salvar o perfil da loja. Tente de novo.',
   loading: 'Carregando o perfil da loja…',
   loadError: 'Não foi possível carregar o perfil da loja',
   storeNameLocked: 'O nome da loja muda depois do credenciamento de vendedor.',
