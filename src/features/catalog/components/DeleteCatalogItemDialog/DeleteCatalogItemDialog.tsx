@@ -3,7 +3,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { Modal } from '@/components/Modal/Modal';
 import { ApiError } from '@/lib/api-error';
 
-import { catalogItemTexts } from '../../catalog.labels';
+import { catalogItemTexts, draftDeletionTexts } from '../../catalog.labels';
 import { useDeleteCatalogItem } from '../../catalog.queries';
 import type { CatalogItemRef, CatalogNotice } from '../../catalog.types';
 import styles from './DeleteCatalogItemDialog.module.css';
@@ -39,28 +39,45 @@ function BlockedDeletionDialog({ item, onClose }: Omit<DeleteCatalogItemDialogPr
   );
 }
 
+function confirmTextsOf(item: CatalogItemRef) {
+  if (item.isDraft) {
+    const { title, message, confirmLabel, cancelLabel, deleted } = draftDeletionTexts;
+    return {
+      title: title(item.name),
+      message,
+      confirmLabel,
+      cancelLabel,
+      notice: deleted(item.name),
+    };
+  }
+  const texts = catalogItemTexts[item.kind];
+  return {
+    title: texts.deleteTitle,
+    message: `Excluir "${item.name}" do catálogo?`,
+    confirmLabel: 'Excluir',
+    cancelLabel: 'Cancelar',
+    notice: texts.deleted(item.name),
+  };
+}
+
 export function DeleteCatalogItemDialog({
   item,
   onClose,
   onDeleted,
 }: DeleteCatalogItemDialogProps) {
   const removal = useDeleteCatalogItem();
-  const texts = catalogItemTexts[item.kind];
+  const { notice, ...texts } = confirmTextsOf(item);
 
   if (isBlocked(removal.error)) return <BlockedDeletionDialog item={item} onClose={onClose} />;
 
   return (
     <ConfirmDialog
       open
-      title={texts.deleteTitle}
-      message={`Excluir "${item.name}" do catálogo?`}
-      confirmLabel="Excluir"
+      {...texts}
       tone="danger"
       isConfirming={removal.isPending}
       errorMessage={removal.error?.message}
-      onConfirm={() =>
-        removal.mutate(item, { onSuccess: () => onDeleted(texts.deleted(item.name)) })
-      }
+      onConfirm={() => removal.mutate(item, { onSuccess: () => onDeleted(notice) })}
       onCancel={onClose}
     />
   );

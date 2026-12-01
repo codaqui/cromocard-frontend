@@ -73,7 +73,7 @@ type AlbumFilters = typeof initialFilters;
 const albumsFound = { one: 'álbum encontrado', many: 'álbuns encontrados' };
 
 function albumsTableWith(dialogs: CatalogItemDialogs<Album>): CatalogTable<Album> {
-  const actions = catalogActionsColumn<Album>('album', (album) => album.title, dialogs);
+  const actions = catalogActionsColumn<Album>('album', { nameOf: (album) => album.title, dialogs });
   return { ...albumsTable, columns: [...albumsTable.columns, actions] };
 }
 
