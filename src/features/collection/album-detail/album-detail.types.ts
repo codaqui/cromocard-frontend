@@ -52,6 +52,8 @@ export interface CardMarking {
 /** O que cada carta do detalhe faz; a CCD017 e a CCD018 acrescentam a quantidade e a lixeira. */
 export interface AlbumCardActions {
   mark: (card: AlbumCard, status: CollectionCardStatus) => void;
+  setQuantity: (card: AlbumCard, quantity: number) => void;
+  isSaving: (cardId: string) => boolean;
 }
 
 export type CardsLayout = 'grid' | 'list';

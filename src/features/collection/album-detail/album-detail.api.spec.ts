@@ -34,4 +34,12 @@ describe('albumDetailApi', () => {
       ['/collections/me/cards/carta-9', { status: 'OWNED' }],
     ]);
   });
+
+  it('CCD017 R3: grava a quantidade da carta no mesmo recurso', () => {
+    void albumDetailApi.setQuantity('carta-9', 3);
+
+    expect(vi.mocked(api).patch.mock.calls).toEqual([
+      ['/collections/me/cards/carta-9', { quantity: 3 }],
+    ]);
+  });
 });

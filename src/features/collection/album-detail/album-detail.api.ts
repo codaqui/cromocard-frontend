@@ -22,4 +22,6 @@ export const albumDetailApi = {
     }),
   mark: (cardId: string, status: CollectionCardStatus) =>
     api.patch<CardMarking>(`/collections/me/cards/${cardId}`, { status }),
+  setQuantity: (cardId: string, quantity: number) =>
+    api.patch<CardMarking>(`/collections/me/cards/${cardId}`, { quantity }),
 };

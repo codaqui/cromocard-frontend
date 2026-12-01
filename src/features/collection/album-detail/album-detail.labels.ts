@@ -25,6 +25,8 @@ export const albumDetailTexts = {
   markersHintEnd: 'para atualizar instantaneamente.',
   averagePrice: 'Preço médio:',
   quantity: 'Qtd:',
+  quantityInput: 'Quantidade da carta',
+  editQuantity: 'Clique para digitar a quantidade',
   decrease: 'Diminuir a quantidade',
   increase: 'Aumentar a quantidade',
   remove: 'Remover da coleção',
