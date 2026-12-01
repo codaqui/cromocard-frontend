@@ -20,7 +20,7 @@ import type {
 import { AlbumDetailPage } from './AlbumDetailPage';
 
 vi.mock('../../album-detail.api', () => ({
-  albumDetailApi: { get: vi.fn(), cards: vi.fn(), mark: vi.fn() },
+  albumDetailApi: { get: vi.fn(), cards: vi.fn(), mark: vi.fn(), setQuantity: vi.fn() },
 }));
 vi.mock('@/lib/http', () => ({ api: { get: vi.fn() } }));
 
@@ -417,5 +417,62 @@ describe('AlbumDetailPage — marcar a carta (CCD014)', () => {
 
     await waitFor(() => expect(statuses).toEqual(['OWNED', 'DUPLICATE']));
     expect(await within(tile).findByText('1 REPETIDA')).toBeInTheDocument();
+  });
+});
+
+describe('AlbumDetailPage — quantidade da carta (CCD017)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    savedHoldings.clear();
+    mocked.get.mockResolvedValue(COPA);
+    mocked.cards.mockImplementation((albumId, tab, current) =>
+      Promise.resolve(cardsFor(albumId, tab, current)),
+    );
+  });
+
+  it('CA1 e CA6: "+" em "Qtd: 1" grava 2 e a carta fica com "Qtd: 2" e o selo de repetida (L6)', async () => {
+    let respond: (marking: Awaited<ReturnType<typeof albumDetailApi.setQuantity>>) => void = () =>
+      undefined;
+    mocked.setQuantity.mockReturnValue(new Promise((resolve) => (respond = resolve)));
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 1' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Aumentar a quantidade' }));
+
+    expect(mocked.setQuantity).toHaveBeenCalledWith('carta-1', 2);
+    expect(within(tile).getByLabelText('Qtd: 1')).toHaveTextContent('1');
+    expect(within(tile).getByRole('button', { name: 'Aumentar a quantidade' })).toBeDisabled();
+    savedHoldings.set('carta-1', { status: 'DUPLICATE', quantity: 2 });
+    respond({
+      card: { cardId: 'carta-1', status: 'DUPLICATE', quantity: 2 },
+      album: {
+        albumId: 'copa',
+        progressPercentage: 81.48,
+        counts: { ...COPA.counts, duplicateCards: 8 },
+      },
+    });
+    expect(await within(tile).findByLabelText('Qtd: 2')).toHaveTextContent('2');
+    expect(within(tile).getByText('1 REPETIDA')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Repetidas 8' })).toBeInTheDocument();
+  });
+
+  it('CA4: com a API fora do ar, mostra a mensagem de erro e a quantidade anterior continua', async () => {
+    mocked.setQuantity.mockRejectedValue(
+      new ApiError({
+        status: 0,
+        code: 'NETWORK_ERROR',
+        message: 'Não foi possível conectar ao servidor. Tente novamente.',
+      }),
+    );
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 1' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Aumentar a quantidade' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível conectar ao servidor. Tente novamente.',
+    );
+    expect(within(tile).getByLabelText('Qtd: 1')).toHaveTextContent('1');
+    expect(within(tile).getByText('NO ÁLBUM')).toBeInTheDocument();
   });
 });

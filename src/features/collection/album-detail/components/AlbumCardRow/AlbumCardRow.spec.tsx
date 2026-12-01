@@ -20,7 +20,7 @@ const MBAPPE: AlbumCard = {
   averagePrice: '2400.00',
 };
 
-const actions = { mark: vi.fn() };
+const actions = { mark: vi.fn(), setQuantity: vi.fn(), isSaving: () => false };
 
 function renderRow(card: AlbumCard) {
   renderWithProviders({
@@ -63,5 +63,20 @@ describe('AlbumCardRow', () => {
     await userEvent.click(within(row).getByRole('button', { name: 'Possuo' }));
 
     expect(actions.mark).toHaveBeenCalledWith(MBAPPE, 'OWNED');
+  });
+
+  it('CCD017 R2: na lista, o número editado muda a quantidade da carta', async () => {
+    const row = renderRow({ ...MBAPPE, status: 'OWNED', quantity: 1 });
+
+    await userEvent.click(within(row).getByRole('button', { name: 'Qtd: 1' }));
+    await userEvent.type(
+      within(row).getByRole('textbox', { name: 'Quantidade da carta' }),
+      '{Backspace}4{Enter}',
+    );
+
+    expect(actions.setQuantity).toHaveBeenCalledWith(
+      { ...MBAPPE, status: 'OWNED', quantity: 1 },
+      4,
+    );
   });
 });
