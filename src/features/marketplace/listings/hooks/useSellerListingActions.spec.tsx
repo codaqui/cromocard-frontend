@@ -86,12 +86,7 @@ describe('ações de "Meus anúncios"', () => {
   });
 
   it('CA7: a pausa bloqueada mantém a caixa aberta com o alerta', async () => {
-    vi.mocked(listingsApi.pause).mockRejectedValue(
-      apiError(
-        'LISTING_HAS_PENDING_ORDER',
-        'Este anúncio tem uma compra em andamento e não pode ser pausado agora',
-      ),
-    );
+    vi.mocked(listingsApi.pause).mockRejectedValue(apiError('LISTING_HAS_PENDING_ORDER'));
     await renderPage();
 
     await click('Pausar Charizard VMAX Shiny');
@@ -147,12 +142,7 @@ describe('ações de "Meus anúncios"', () => {
   });
 
   it('CA19: a exclusão bloqueada mostra o texto de pedidos em andamento', async () => {
-    vi.mocked(listingsApi.remove).mockRejectedValue(
-      apiError(
-        'LISTING_HAS_OPEN_ORDERS',
-        'Este anúncio tem pedidos em andamento e não pode ser excluído',
-      ),
-    );
+    vi.mocked(listingsApi.remove).mockRejectedValue(apiError('LISTING_HAS_OPEN_ORDERS'));
     await renderPage();
 
     await click('Excluir Lionel Messi');
