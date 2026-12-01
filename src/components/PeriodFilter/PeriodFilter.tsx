@@ -37,6 +37,8 @@ const presetOptions: PeriodOption[] = [
   { value: '1y', label: '1 ano' },
 ];
 
+const CUSTOM_LABEL = { label: 'Personalizado' };
+
 const isDateRange = <P extends string>(period: Period<P>): period is DateRange => 'from' in period;
 
 interface PresetButtonProps {
@@ -101,22 +103,18 @@ function CustomRange({ initial, onApply }: CustomRangeProps) {
   );
 }
 
-const customButton = { label: 'Personalizado', withCalendar: true };
-
 interface PresetGroupProps<P extends string> {
   options: PeriodOption<P>[];
   activePreset?: P;
-  isCustomOpen: boolean;
   onSelectPreset: (preset: P) => void;
-  onOpenCustom: () => void;
+  custom: PresetButtonProps;
 }
 
 function PresetGroup<P extends string>({
   options,
   activePreset,
-  isCustomOpen,
   onSelectPreset,
-  onOpenCustom,
+  custom,
 }: PresetGroupProps<P>) {
   return (
     <div role="group" aria-label="Período" className={styles.presets}>
@@ -129,7 +127,7 @@ function PresetGroup<P extends string>({
           onClick={() => onSelectPreset(option.value)}
         />
       ))}
-      <PresetButton {...customButton} pressed={isCustomOpen} onClick={onOpenCustom} />
+      <PresetButton {...custom} />
     </div>
   );
 }
@@ -137,6 +135,7 @@ function PresetGroup<P extends string>({
 function usePeriodFilter<P extends string>(
   value: Period<P>,
   onChange: (period: Period<P>) => void,
+  withCalendar: boolean,
 ) {
   const [isCustomRequested, setIsCustomRequested] = useState(false);
   const isCustomOpen = isCustomRequested || isDateRange(value);
@@ -145,7 +144,9 @@ function usePeriodFilter<P extends string>(
     setIsCustomRequested(false);
     onChange({ preset });
   };
-  return { isCustomOpen, activePreset, selectPreset, openCustom: () => setIsCustomRequested(true) };
+  const openCustom = () => setIsCustomRequested(true);
+  const custom = { ...CUSTOM_LABEL, withCalendar, pressed: isCustomOpen, onClick: openCustom };
+  return { activePreset, selectPreset, custom };
 }
 
 export function PeriodFilter<P extends string = PeriodPreset>({
@@ -155,19 +156,18 @@ export function PeriodFilter<P extends string = PeriodPreset>({
   summary,
   size = 'md',
 }: PeriodFilterProps<P>) {
-  const { isCustomOpen, activePreset, selectPreset, openCustom } = usePeriodFilter(value, onChange);
+  const { activePreset, selectPreset, custom } = usePeriodFilter(value, onChange, size === 'sm');
 
   return (
     <div className={cn(styles.filter, size === 'sm' && styles.small)}>
       <PresetGroup
         options={options}
         activePreset={activePreset}
-        isCustomOpen={isCustomOpen}
         onSelectPreset={selectPreset}
-        onOpenCustom={openCustom}
+        custom={custom}
       />
       {summary && <span className={styles.summary}>{summary}</span>}
-      {isCustomOpen && (
+      {custom.pressed && (
         <CustomRange initial={isDateRange(value) ? value : undefined} onApply={onChange} />
       )}
     </div>

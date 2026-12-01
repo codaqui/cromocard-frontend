@@ -15,6 +15,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
+  margin-bottom: calc(var(--space-8) + var(--space-2));
 }
 
 .title {
@@ -72,11 +73,13 @@
 .highlights dt {
   color: var(--color-label);
   font-size: var(--font-size-xs);
+  line-height: 1.3;
 }
 
 .highlights dd {
   font-size: var(--font-size-md);
   font-weight: 700;
+  line-height: var(--line-height-tight);
 }
 
 .highlights .bestDay {
