@@ -61,6 +61,7 @@ function DialogActions(props: ListingActionDialogProps) {
       </Button>
       <Button
         variant={confirm.variant}
+        className={cn(confirm.variant === 'danger' && styles.dangerAction)}
         disabled={isConfirming || !canConfirm}
         aria-busy={isConfirming}
         onClick={props.onConfirm}
@@ -72,7 +73,7 @@ function DialogActions(props: ListingActionDialogProps) {
   );
 }
 
-const DIALOG_LOOK = { role: 'alertdialog', size: 'narrow', variant: 'framed' } as const;
+const DIALOG_LOOK = { role: 'alertdialog', size: 'narrow', variant: 'dense' } as const;
 
 export function ListingActionDialog(props: ListingActionDialogProps) {
   return (

@@ -54,12 +54,12 @@
 
 .name {
   color: var(--color-text);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-section-description);
 }
 
 .details {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  color: var(--color-label);
+  font-size: var(--font-size-caption);
 }
 
 .error {
@@ -69,6 +69,15 @@
   background: var(--color-danger-soft);
   color: var(--color-danger);
   font-size: var(--font-size-sm);
+}
+
+.dangerAction {
+  background: var(--color-danger-action);
+  color: var(--color-white);
+}
+
+.dangerAction:hover:not(:disabled) {
+  background: var(--color-danger-strong);
 }
 
 .footer {

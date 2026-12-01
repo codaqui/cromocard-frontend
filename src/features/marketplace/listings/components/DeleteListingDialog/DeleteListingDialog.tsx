@@ -46,11 +46,13 @@ export function DeleteListingDialog({ isDeleting, ...props }: DeleteListingDialo
       isConfirming={isDeleting}
     >
       <DeleteConsequences />
-      <Checkbox
-        label="Entendo que esta ação não pode ser desfeita"
-        checked={understood}
-        onChange={(event) => setUnderstood(event.target.checked)}
-      />
+      <div className={styles.understood}>
+        <Checkbox
+          label="Entendo que esta ação não pode ser desfeita"
+          checked={understood}
+          onChange={(event) => setUnderstood(event.target.checked)}
+        />
+      </div>
     </ListingActionDialog>
   );
 }
