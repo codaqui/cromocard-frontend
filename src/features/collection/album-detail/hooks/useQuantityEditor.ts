@@ -2,25 +2,26 @@ import { type KeyboardEvent, useRef, useState } from 'react';
 
 import { cardQuantitySchema } from '../album-detail.schemas';
 
-const parseQuantity = (draft: string | null) => cardQuantitySchema.safeParse(draft ?? '');
-
-/** O rascunho do campo; a ref diz se ele ainda está aberto, para o campo que sai da tela não confirmar de novo. */
+/**
+ * O rascunho do campo; a ref guarda o valor aberto (ou `null` com o campo fechado), para o campo que sai da tela não
+ * confirmar de novo.
+ */
 function useQuantityDraft(quantity: number) {
-  const [draft, setDraft] = useState<string | null>(null);
+  const [draft, setDraftState] = useState<string | null>(null);
   const [error, setError] = useState<string>();
-  const open = useRef(false);
+  const openDraft = useRef<string | null>(null);
+  const setDraft = (value: string | null) => {
+    openDraft.current = value;
+    setDraftState(value);
+  };
   return {
     draft,
-    setDraft,
     error,
     setError,
-    isOpen: () => open.current,
-    start: () => {
-      open.current = true;
-      setDraft(String(quantity));
-    },
+    openDraft: () => openDraft.current,
+    change: (value: string) => setDraft(value),
+    start: () => setDraft(String(quantity)),
     close: () => {
-      open.current = false;
       setDraft(null);
       setError(undefined);
     },
@@ -34,8 +35,9 @@ function useQuantityDraft(quantity: number) {
 export function useQuantityEditor(quantity: number, onSave: (quantity: number) => void) {
   const field = useQuantityDraft(quantity);
   const confirm = () => {
-    if (!field.isOpen()) return;
-    const parsed = parseQuantity(field.draft);
+    const draft = field.openDraft();
+    if (draft === null) return;
+    const parsed = cardQuantitySchema.safeParse(draft);
     if (!parsed.success) return field.setError(parsed.error.issues[0]?.message);
     field.close();
     if (parsed.data !== quantity) onSave(parsed.data);
@@ -46,7 +48,7 @@ export function useQuantityEditor(quantity: number, onSave: (quantity: number) =
     draft: field.draft ?? '',
     error: field.error,
     start: field.start,
-    change: field.setDraft,
+    change: field.change,
     confirm,
     onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => keys[event.key]?.(),
   };
