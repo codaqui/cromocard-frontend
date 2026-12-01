@@ -145,9 +145,7 @@ describe('SellerOverviewPage', () => {
     const button = await createListing();
     expect(button).toBeEnabled();
     expect(button).not.toHaveAccessibleDescription();
-    expect(
-      screen.getAllByRole('region').map((region) => region.getAttribute('aria-labelledby')),
-    ).toHaveLength(1);
+    expect(screen.queryByRole('heading', { name: /Stripe|recebimento/ })).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Cartas mais vendidas' })).toBeInTheDocument();
   });
 
