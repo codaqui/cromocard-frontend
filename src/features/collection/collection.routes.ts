@@ -24,3 +24,15 @@ export const collectionRoutes: RouteObject[] = [
     story: 'CCD023',
   }),
 ];
+
+/** Páginas da coleção abertas sem login, no layout público (CCD020, R9). */
+export const collectionPublicRoutes: RouteObject[] = [
+  {
+    path: paths.sharedAlbum,
+    lazy: async () => {
+      const { SharedAlbumPage } =
+        await import('./album-share/pages/SharedAlbumPage/SharedAlbumPage');
+      return { Component: SharedAlbumPage };
+    },
+  },
+];

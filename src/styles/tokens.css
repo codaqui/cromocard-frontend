@@ -358,6 +358,7 @@
   --size-share-cta: 2rem;
   --color-share-copy: #2267e5;
   --color-share-input-border: #293951;
+  --size-share-missing-card: 8.5rem;
 }
 
 [data-theme='auth'] {

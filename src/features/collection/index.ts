@@ -1,4 +1,4 @@
-export { collectionRoutes } from './collection.routes';
+export { collectionPublicRoutes, collectionRoutes } from './collection.routes';
 export {
   AddCardModal,
   type AddCardModalProps,
