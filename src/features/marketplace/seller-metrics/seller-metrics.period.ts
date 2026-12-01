@@ -61,11 +61,20 @@ export const todayKey = (now = new Date()) =>
 
 const MAX_TICKS = 7;
 
-export function axisTicksOf(dates: string[], today = todayKey()): string[] {
+export interface AxisTick {
+  date: string;
+  label: string;
+  isToday: boolean;
+}
+
+export function axisTicksOf(dates: string[], today = todayKey()): AxisTick[] {
   const count = Math.min(MAX_TICKS, dates.length);
   const step = count > 1 ? (dates.length - 1) / (count - 1) : 0;
   const picked = new Set(Array.from({ length: count }, (_, index) => Math.round(index * step)));
   return dates
     .filter((_, index) => picked.has(index))
-    .map((date) => (date === today ? `Hoje (${dayMonthOf(date)})` : dayMonthOf(date)));
+    .map((date) => {
+      const isToday = date === today;
+      return { date, isToday, label: isToday ? `Hoje (${dayMonthOf(date)})` : dayMonthOf(date) };
+    });
 }

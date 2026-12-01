@@ -68,8 +68,8 @@ describe('eixo do gráfico', () => {
     expect(dayMonthOf('2026-11-01')).toBe('01 Nov');
     expect(todayKey(new Date('2026-12-01T02:00:00.000Z'))).toBe('2026-11-30');
     expect(axisTicksOf(['2026-11-20', '2026-11-21'], '2026-11-21')).toEqual([
-      '20 Nov',
-      'Hoje (21 Nov)',
+      { date: '2026-11-20', label: '20 Nov', isToday: false },
+      { date: '2026-11-21', label: 'Hoje (21 Nov)', isToday: true },
     ]);
   });
 
@@ -78,11 +78,18 @@ describe('eixo do gráfico', () => {
       { length: 30 },
       (_, index) => `2026-11-${String(index + 1).padStart(2, '0')}`,
     );
-    const ticks = axisTicksOf(dates, '2026-12-25');
+    const ticks = axisTicksOf(dates, '2026-12-25').map(({ label }) => label);
 
     expect(ticks).toHaveLength(7);
     expect(ticks[0]).toBe('01 Nov');
     expect(ticks.at(-1)).toBe('30 Nov');
     expect(axisTicksOf([], '2026-12-25')).toEqual([]);
+  });
+
+  it('não repete a chave quando o mesmo dia e mês aparecem em anos diferentes', () => {
+    const ticks = axisTicksOf(['2025-01-01', '2025-07-01', '2026-01-01'], '2026-12-25');
+
+    expect(ticks.map(({ label }) => label)).toEqual(['01 Jan', '01 Jul', '01 Jan']);
+    expect(new Set(ticks.map(({ date }) => date)).size).toBe(3);
   });
 });

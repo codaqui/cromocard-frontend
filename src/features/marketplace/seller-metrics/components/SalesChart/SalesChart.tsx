@@ -79,9 +79,9 @@ function EmptyPlot({ hasSalesEver, empty }: { hasSalesEver: boolean; empty: Sale
 function Axis({ dates }: { dates: string[] }) {
   return (
     <ol className={styles.axis} aria-hidden="true">
-      {axisTicksOf(dates).map((tick) => (
-        <li key={tick} className={cn(tick.startsWith('Hoje') && styles.today)}>
-          {tick}
+      {axisTicksOf(dates).map(({ date, label, isToday }) => (
+        <li key={date} className={cn(isToday && styles.today)}>
+          {label}
         </li>
       ))}
     </ol>
