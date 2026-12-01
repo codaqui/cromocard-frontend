@@ -1,0 +1,29 @@
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.empty {
+  padding: var(--space-8) var(--space-4);
+  border: 1px solid var(--color-primary-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.request {
+  margin: 0;
+  color: var(--color-text-notice);
+  font-size: var(--font-size-caption);
+}
+
+.requestLink {
+  color: var(--color-eyebrow);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.requestLink:hover {
+  text-decoration: underline;
+}
