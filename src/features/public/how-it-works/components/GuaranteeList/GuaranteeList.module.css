@@ -39,7 +39,8 @@
 .text {
   margin: 0;
   color: var(--color-label);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-tight);
 }
 
 @media (max-width: 47.99rem) {
