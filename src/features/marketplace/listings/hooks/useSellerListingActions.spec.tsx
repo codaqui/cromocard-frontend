@@ -101,6 +101,16 @@ describe('ações de "Meus anúncios"', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
+  it('CA8: clicar duas vezes em Reativar chama a API uma vez só', async () => {
+    vi.mocked(listingsApi.reactivate).mockReturnValue(new Promise(() => {}));
+    await renderPage();
+
+    await click('Reativar Lionel Messi');
+    await click('Reativar Lionel Messi');
+
+    expect(listingsApi.reactivate).toHaveBeenCalledTimes(1);
+  });
+
   it('CA9: a conta com restrição mostra o erro da reativação', async () => {
     vi.mocked(listingsApi.reactivate).mockRejectedValue(apiError('STRIPE_ACCOUNT_NOT_READY'));
     await renderPage();
@@ -147,6 +157,20 @@ describe('ações de "Meus anúncios"', () => {
 
     expect(await screen.findByText('Anúncio atualizado')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('R3: reabrir o editar carrega de novo os dados atuais do anúncio', async () => {
+    await renderPage();
+    await click('Editar Charizard VMAX Shiny');
+    await screen.findByLabelText('Preço de Venda (R$)');
+    await click('Descartar');
+    vi.mocked(listingsApi.getMine).mockResolvedValue(
+      sellerListingDetail({ id: 'a1', availableQuantity: 7 }),
+    );
+
+    await click('Editar Charizard VMAX Shiny');
+
+    expect(await screen.findByLabelText('Quantidade Disponível')).toHaveValue('7');
   });
 
   it('CA24: cancelar a pausa fecha a caixa sem chamar a API', async () => {

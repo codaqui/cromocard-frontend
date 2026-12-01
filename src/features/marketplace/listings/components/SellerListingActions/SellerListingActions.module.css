@@ -18,18 +18,13 @@
   cursor: pointer;
 }
 
-.action:hover:not(:disabled) {
+.action:hover {
   background: var(--color-surface-high);
 }
 
 .action:focus-visible {
   outline: 2px solid var(--color-primary-outline);
   outline-offset: 2px;
-}
-
-.action:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
 }
 
 .accent {

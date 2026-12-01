@@ -28,14 +28,9 @@ function middleActionOf({ status, soldOut }: SellerListing): ActionButton {
 
 interface SellerListingActionsProps extends SellerListingActionHandlers {
   listing: SellerListing;
-  disabled?: boolean;
 }
 
-export function SellerListingActions({
-  listing,
-  disabled,
-  ...handlers
-}: SellerListingActionsProps) {
+export function SellerListingActions({ listing, ...handlers }: SellerListingActionsProps) {
   const actions = [EDIT, middleActionOf(listing), DELETE];
   return (
     <span className={styles.actions}>
@@ -45,7 +40,6 @@ export function SellerListingActions({
           type="button"
           className={cn(styles.action, styles[tone])}
           aria-label={`${label} ${listing.card.name}`}
-          disabled={disabled}
           onClick={() => handlers[run](listing)}
         >
           {label}

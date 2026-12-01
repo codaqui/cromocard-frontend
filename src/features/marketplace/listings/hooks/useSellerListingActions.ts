@@ -60,11 +60,13 @@ function useRunners(mutations: Mutations, dialogs: ReturnType<typeof useDialogs>
     dialogs.close();
     succeed(message);
   };
-  const reactivate = (listing: SellerListing) =>
+  const reactivate = (listing: SellerListing) => {
+    if (mutations.reactivate.isPending) return;
     mutations.reactivate.mutate(listing.id, {
       onSuccess: () => succeed(SELLER_LISTING_NOTICES.reactivated),
       onError: fail,
     });
+  };
   const confirm = (kind: 'remove' | 'pause', message: string) => (listing: SellerListing) =>
     mutations[kind].mutate(listing.id, { onSuccess: finish(message) });
   return { notice, dismissNotice, finish, reactivate, confirm };

@@ -89,6 +89,7 @@ export function useSellerListingDetail(id: string) {
     queryKey: listingsKeys.mineDetail(id),
     queryFn: () => listingsApi.getMine(id),
     staleTime: 0,
+    gcTime: 0,
   });
 }
 
