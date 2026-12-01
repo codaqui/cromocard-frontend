@@ -12,19 +12,29 @@ interface LoadMore {
   onLoadMore: () => void;
 }
 
+export interface EmptyResults {
+  title: string;
+  message: string;
+}
+
+const NO_LISTINGS: EmptyResults = {
+  title: exploreLabels.emptyTitle,
+  message: exploreLabels.emptyMessage,
+};
+
 interface ListingResultsProps {
   listings: PublicListing[];
   loadMore: LoadMore;
   onClearFilters: () => void;
-  emptyMessage?: string;
+  empty?: EmptyResults;
 }
 
 function NoListings({
   onClearFilters,
-  emptyMessage = exploreLabels.emptyMessage,
-}: Pick<ListingResultsProps, 'onClearFilters' | 'emptyMessage'>) {
+  empty = NO_LISTINGS,
+}: Pick<ListingResultsProps, 'onClearFilters' | 'empty'>) {
   return (
-    <EmptyState className={styles.empty} title={exploreLabels.emptyTitle} message={emptyMessage}>
+    <EmptyState className={styles.empty} title={empty.title} message={empty.message}>
       <Button variant="secondary" onClick={onClearFilters}>
         {exploreLabels.clearFilters}
       </Button>

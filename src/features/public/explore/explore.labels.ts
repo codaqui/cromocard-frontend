@@ -15,6 +15,8 @@ export const exploreLabels = {
       .filter(Boolean)
       .join(' • '),
   sellerWithoutListings: 'Este vendedor não possui anúncios ativos.',
+  sellerWithoutListingsHint:
+    'Escolha outro vendedor ou limpe os filtros para ver todos os anúncios.',
   sort: 'Ordenar:',
   all: 'Todas',
   anyPrice: 'Qualquer valor',

@@ -3,13 +3,18 @@ import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { PageIntro } from '@/components/PageIntro/PageIntro';
 
 import { ExplorePanel } from '../../components/ExplorePanel/ExplorePanel';
-import { ListingResults } from '../../components/ListingResults/ListingResults';
+import { type EmptyResults, ListingResults } from '../../components/ListingResults/ListingResults';
 import { clearedFilters } from '../../explore.chips';
 import { exploreLabels } from '../../explore.labels';
 import { useCardConditions, useDefaultCategories, useExploreListings } from '../../explore.queries';
 import type { ExploreFilters } from '../../explore.types';
 import { useExploreFilters } from '../../hooks/useExploreFilters';
 import styles from './ExploreMarketplacePage.module.css';
+
+const SELLER_WITHOUT_LISTINGS: EmptyResults = {
+  title: exploreLabels.sellerWithoutListings,
+  message: exploreLabels.sellerWithoutListingsHint,
+};
 
 interface ResultsProps {
   filters: ExploreFilters;
@@ -30,7 +35,7 @@ function Results({ filters, query, onChange }: ResultsProps) {
         onLoadMore: () => void fetchNextPage(),
       }}
       onClearFilters={() => onChange(clearedFilters(filters))}
-      emptyMessage={filters.sellerId ? exploreLabels.sellerWithoutListings : undefined}
+      empty={filters.sellerId ? SELLER_WITHOUT_LISTINGS : undefined}
     />
   );
 }

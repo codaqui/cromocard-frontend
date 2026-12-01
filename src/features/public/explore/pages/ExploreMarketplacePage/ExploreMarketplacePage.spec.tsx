@@ -193,7 +193,7 @@ describe('ExploreMarketplacePage', () => {
     expect(await screen.findByRole('button', { name: /Vendedor:\s*Todos/ })).toBeInTheDocument();
   });
 
-  it('CA3: vendedor sem anúncio ativo mostra o aviso do vendedor', async () => {
+  it('CA3: vendedor sem anúncio ativo mostra o aviso do vendedor, como no frame 1226-2142', async () => {
     vi.mocked(exploreApi.listings).mockResolvedValue({
       data: [],
       meta: { page: 1, pageSize: 8, total: 0, totalPages: 0 },
@@ -201,7 +201,10 @@ describe('ExploreMarketplacePage', () => {
     renderExplore('?vendedorId=0193a1b2-0000-7000-8000-0000000000aa&vendedor=tiago_novo');
 
     expect(
-      await screen.findByText('Este vendedor não possui anúncios ativos.'),
+      await screen.findByRole('heading', { name: 'Este vendedor não possui anúncios ativos.' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Escolha outro vendedor ou limpe os filtros para ver todos os anúncios.'),
     ).toBeInTheDocument();
   });
 });
