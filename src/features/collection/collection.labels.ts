@@ -125,6 +125,8 @@ export const albumsLabels = {
   removeMessage: (title: string) =>
     `${title} sai da sua lista de álbuns e as marcações das cartas são apagadas. O álbum continua no catálogo: você pode adicioná-lo de novo quando quiser.`,
   removeConfirm: 'Remover álbum',
+  removing: 'Aguarde…',
+  cancel: 'Cancelar',
   removed: 'Álbum removido da sua coleção',
   emptyTitle: 'Você ainda não tem álbuns',
   emptyMessage:

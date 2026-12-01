@@ -101,6 +101,7 @@
   --size-album-card-min: 26rem;
   --size-albums-sort: 14rem;
   --size-albums-search: 18.5rem;
+  --size-album-menu: 14.375rem;
   --size-album-cover-height: 17.5rem;
   --size-album-prompt-icon: 4rem;
   --ratio-card-image: 202 / 166;
@@ -117,6 +118,7 @@
   --size-dialog-medium: 38.75rem;
   --size-dialog-form: 42rem;
   --size-dialog-search: 37.5rem;
+  --size-dialog-confirm: 31.25rem;
   --size-card-search-result: 5.375rem;
   --size-card-search-thumb-width: 2.75rem;
   --size-card-search-thumb-height: 3.625rem;
@@ -295,6 +297,8 @@
   --color-text-hint: #8a919f;
   --color-text-notice: #8b97a8;
   --color-danger-action: #e5484d;
+  --color-warning-action: #fbbf24;
+  --color-danger-link: #ff8a80;
   --color-danger-tint: rgb(255 107 107 / 0.15);
   --color-danger-outline: rgb(255 107 107 / 0.22);
   --color-danger-icon: #ff9b9b;
