@@ -26,7 +26,9 @@ const pageOf = (data: PublicSeller[]) => ({
 function renderFilter(sellerName?: string) {
   const onSelect = vi.fn();
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <SellerFilter sellerName={sellerName} onSelect={onSelect} />
     </QueryClientProvider>,
   );
@@ -41,12 +43,12 @@ async function openAndSearch(term: string) {
 describe('SellerFilter', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('CA6: mostra "Vendedor: Todos" sem vendedor escolhido e o nome quando há', () => {
+  it('CA6: mostra "Vendedor: Todos" sem vendedor escolhido', () => {
     renderFilter();
     expect(screen.getByRole('button', { name: /Vendedor:\s*Todos/ })).toBeInTheDocument();
   });
 
-  it('mostra o nome do vendedor escolhido no botão', () => {
+  it('CA9: mostra o nome do vendedor escolhido no botão', () => {
     renderFilter('tiago_trocas');
     expect(screen.getByRole('button', { name: /Vendedor:\s*tiago_trocas/ })).toBeInTheDocument();
   });
@@ -70,6 +72,31 @@ describe('SellerFilter', () => {
       sellerName: 'tiago_trocas',
     });
     expect(screen.queryByLabelText('Buscar vendedor')).not.toBeInTheDocument();
+  });
+
+  it('CA5: mostra a foto do vendedor quando ele tem uma e as iniciais quando não tem', async () => {
+    vi.mocked(exploreApi.sellers).mockResolvedValue(
+      pageOf([
+        seller('tiago_trocas', { avatarUrl: 'https://cdn/tiago.png' }),
+        seller('tiagocards'),
+      ]),
+    );
+    renderFilter();
+
+    await openAndSearch('tiago');
+
+    const withPhoto = await screen.findByRole('button', { name: /tiago_trocas/ });
+    expect(withPhoto.querySelector('img')).toHaveAttribute('src', 'https://cdn/tiago.png');
+    expect(screen.getByRole('button', { name: /tiagocards/ })).toHaveTextContent(/^TI/);
+  });
+
+  it('R3: avisa quando a busca de vendedores falha', async () => {
+    vi.mocked(exploreApi.sellers).mockRejectedValue(new Error('falha de rede'));
+    renderFilter();
+
+    await openAndSearch('tiago');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Algo deu errado');
   });
 
   it('CA10: com um vendedor só, o filtro espera o clique para aplicar', async () => {
@@ -99,7 +126,7 @@ describe('SellerFilter', () => {
     expect(exploreApi.sellers).not.toHaveBeenCalled();
   });
 
-  it('Esc fecha a busca', async () => {
+  it('R2: Esc fecha a busca', async () => {
     renderFilter();
     await userEvent.click(screen.getByRole('button', { name: /Vendedor:/ }));
 

@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useDeferredValue, useState } from 'react';
 
+import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { Icon } from '@/components/Icon/Icon';
 
 import { exploreLabels } from '../../explore.labels';
@@ -23,14 +24,20 @@ const initialsOf = (username: string) => username.slice(0, 2).toUpperCase();
 const locationOf = ({ location }: PublicSeller) =>
   location ? `${location.city} - ${location.state}` : null;
 
+function SellerAvatar({ username, avatarUrl }: PublicSeller) {
+  return (
+    <span className={styles.avatar} aria-hidden="true">
+      {avatarUrl ? <img src={avatarUrl} alt="" className={styles.photo} /> : initialsOf(username)}
+    </span>
+  );
+}
+
 function SellerOption({ seller, onSelect }: { seller: PublicSeller; onSelect: () => void }) {
   const { username } = seller;
   return (
     <li>
       <button type="button" className={styles.option} onClick={onSelect}>
-        <span className={styles.avatar} aria-hidden="true">
-          {initialsOf(username)}
-        </span>
+        <SellerAvatar {...seller} />
         <span className={styles.text}>
           <span className={styles.name}>{username}</span>
           <span className={styles.summary}>
@@ -44,7 +51,9 @@ function SellerOption({ seller, onSelect }: { seller: PublicSeller; onSelect: ()
 
 function SellerResults({ term, onSelect }: { term: string; onSelect: (s: ChosenSeller) => void }) {
   const query = useSellerSearch(term);
-  if (term.trim().length < MIN_SEARCH_LENGTH || !query.data) return null;
+  if (term.trim().length < MIN_SEARCH_LENGTH) return null;
+  if (query.isError) return <ErrorState className={styles.error} />;
+  if (!query.data) return null;
   if (query.data.data.length === 0) {
     return <p className={styles.empty}>{exploreLabels.noSellers}</p>;
   }
