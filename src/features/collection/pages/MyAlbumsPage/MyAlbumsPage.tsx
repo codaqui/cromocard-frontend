@@ -8,6 +8,7 @@ import { Icon } from '@/components/Icon/Icon';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Select } from '@/components/Select/Select';
 import { TextField } from '@/components/TextField/TextField';
+import { Toast } from '@/components/Toast/Toast';
 import { paths } from '@/routes/paths';
 
 import {
@@ -22,6 +23,7 @@ import { ALBUMS_SORTS, type AlbumsSort, type CollectionAlbum } from '../../colle
 import { AlbumsIndicators } from '../../components/AlbumsIndicators/AlbumsIndicators';
 import { AlbumsPrompt } from '../../components/AlbumsPrompt/AlbumsPrompt';
 import { CollectionAlbumCard } from '../../components/CollectionAlbumCard/CollectionAlbumCard';
+import { useAlbumRemovedNotice } from '../../hooks/useAlbumRemovedNotice';
 import styles from './MyAlbumsPage.module.css';
 
 const SORT_OPTIONS = ALBUMS_SORTS.map((sort) => ({ value: sort, label: albumsSortLabels[sort] }));
@@ -222,6 +224,11 @@ function AlbumsContent({ sort, onSortChange }: SortProps) {
   return <AlbumsList albums={data} sort={sort} onSortChange={onSortChange} />;
 }
 
+function AlbumRemovedToast() {
+  const notice = useAlbumRemovedNotice();
+  return <Toast message={notice.message} onDismiss={notice.dismiss} />;
+}
+
 export function MyAlbumsPage() {
   const [sort, setSort] = useState<AlbumsSort>('recent');
 
@@ -230,6 +237,7 @@ export function MyAlbumsPage() {
       <PageHeader />
       <SummaryIndicators />
       <AlbumsContent sort={sort} onSortChange={setSort} />
+      <AlbumRemovedToast />
     </div>
   );
 }

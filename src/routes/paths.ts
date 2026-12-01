@@ -20,7 +20,6 @@ export const paths = {
   albumDetail: '/albuns/:id',
   albumRequest: '/albuns/solicitar',
   albumReset: '/albuns/:id/resetar',
-  albumRemove: '/albuns/:id/remover',
   communities: '/comunidades',
   help: '/ajuda',
   howItWorks: '/como-funciona',
@@ -106,10 +105,7 @@ export function albumDetailPathFor(id: string): string {
   return paths.albumDetail.replace(':id', id);
 }
 
-export function albumActionPathFor(
-  path: typeof paths.albumReset | typeof paths.albumRemove,
-  id: string,
-): string {
+export function albumActionPathFor(path: typeof paths.albumReset, id: string): string {
   return path.replace(':id', id);
 }
 

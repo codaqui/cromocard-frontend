@@ -18,11 +18,8 @@ describe('paths', () => {
     expect(albumDetailPathFor('a1')).toBe('/albuns/a1');
   });
 
-  it('CCD008 R13: monta os endereços das ações do menu do álbum', () => {
-    expect([
-      albumActionPathFor(paths.albumReset, 'a1'),
-      albumActionPathFor(paths.albumRemove, 'a1'),
-    ]).toEqual(['/albuns/a1/resetar', '/albuns/a1/remover']);
+  it('CCD008 R13: monta o endereço de Resetar progresso do menu do álbum', () => {
+    expect(albumActionPathFor(paths.albumReset, 'a1')).toBe('/albuns/a1/resetar');
   });
 
   it('R2: monta o endereço do perfil da carta', () => {
