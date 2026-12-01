@@ -51,10 +51,17 @@ function GridToolbar({ search, onSearch }: { search: string; onSearch: (term: st
         type="search"
         maxLength={SEARCH_MAX_LENGTH}
         placeholder={collectionLabels.searchPlaceholder}
+        className={styles.field}
         value={search}
         onChange={(event) => onSearch(event.target.value)}
       />
-      <Select label="Ordenar" hideLabel options={SORT_OPTIONS} defaultValue={SORT_BY_VALUE} />
+      <Select
+        label="Ordenar"
+        hideLabel
+        options={SORT_OPTIONS}
+        defaultValue={SORT_BY_VALUE}
+        className={styles.field}
+      />
     </div>
   );
 }

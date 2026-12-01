@@ -31,7 +31,7 @@
   font-weight: 600;
   letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
-  color: var(--color-primary);
+  color: var(--color-eyebrow);
 }
 
 .title {
@@ -43,6 +43,6 @@
 
 .subtitle {
   margin: 0;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-section-description);
   color: var(--color-text-muted);
 }
