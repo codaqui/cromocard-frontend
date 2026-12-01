@@ -26,6 +26,7 @@ export const paths = {
   suggestions: '/sugestoes',
   messages: '/mensagens',
   publicProfile: '/usuarios/:id',
+  cardRequest: '/cartas/solicitar',
   cardProfile: '/cartas/:id',
   listingDetail: '/anuncios/:id',
   checkout: '/anuncios/:id/checkout',
