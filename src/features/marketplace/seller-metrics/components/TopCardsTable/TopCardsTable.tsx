@@ -48,7 +48,7 @@ const columns: DataTableColumn<TopCard>[] = [
   {
     key: 'units',
     header: 'Vendas realizadas',
-    render: ({ unitsSold }) => unitsSoldLabel(unitsSold),
+    render: ({ unitsSold }) => <span className={styles.units}>{unitsSoldLabel(unitsSold)}</span>,
   },
   {
     key: 'average',
