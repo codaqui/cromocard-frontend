@@ -17,4 +17,8 @@ describe('collectionRoutes', () => {
   it('CCD013 R12: "Comprar Faltantes" fica em construção até a CCD078', () => {
     expect(collectionRoutes.some(({ path }) => path === paths.albumBuyMissing)).toBe(true);
   });
+
+  it('CCD035 L5: "Remover da minha coleção" do menu do álbum fica em construção até a CCD011', () => {
+    expect(collectionRoutes.some(({ path }) => path === paths.albumRemove)).toBe(true);
+  });
 });

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   albumBuyMissingPathFor,
   albumDetailPathFor,
+  albumRemovePathFor,
   cardProfilePathFor,
   listingDetailPathFor,
   marketplacePathFor,
@@ -24,5 +25,9 @@ describe('paths', () => {
   it('CCD013 R2: monta o endereço do detalhe do álbum da coleção e do comprar faltantes', () => {
     expect(albumDetailPathFor('copa')).toBe('/albuns/copa');
     expect(albumBuyMissingPathFor('copa')).toBe('/albuns/copa/comprar-faltantes');
+  });
+
+  it('CCD035 L5: monta o endereço do remover álbum do menu do detalhe', () => {
+    expect(albumRemovePathFor('copa')).toBe('/albuns/copa/remover');
   });
 });

@@ -146,7 +146,8 @@
   gap: var(--space-2);
 }
 
-.actions button:disabled {
+/* Só o "Compartilhar progresso" fica sem ação (L12 da CCD013); a confirmação do reset, dentro do menu, mantém o desabilitado. */
+.secondary:disabled {
   opacity: 1;
   cursor: default;
 }

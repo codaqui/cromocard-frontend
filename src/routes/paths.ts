@@ -17,6 +17,7 @@ export const paths = {
   albums: '/albuns',
   albumDetail: '/albuns/:id',
   albumBuyMissing: '/albuns/:id/comprar-faltantes',
+  albumRemove: '/albuns/:id/remover',
   communities: '/comunidades',
   help: '/ajuda',
   howItWorks: '/como-funciona',
@@ -104,6 +105,10 @@ export function albumDetailPathFor(id: string): string {
 
 export function albumBuyMissingPathFor(id: string): string {
   return paths.albumBuyMissing.replace(':id', id);
+}
+
+export function albumRemovePathFor(id: string): string {
+  return paths.albumRemove.replace(':id', id);
 }
 
 export function cardProfilePathFor(id: string): string {

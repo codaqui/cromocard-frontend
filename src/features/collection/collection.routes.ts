@@ -19,6 +19,11 @@ export const collectionRoutes: RouteObject[] = [
     story: 'CCD078',
   }),
   underConstructionRoute({
+    path: paths.albumRemove,
+    title: 'Remover da minha coleção',
+    story: 'CCD011',
+  }),
+  underConstructionRoute({
     path: paths.cardRequest,
     title: 'Solicitar cadastro da carta',
     story: 'CCD023',

@@ -20,7 +20,7 @@ import type {
 import { AlbumDetailPage } from './AlbumDetailPage';
 
 vi.mock('../../album-detail.api', () => ({
-  albumDetailApi: { get: vi.fn(), cards: vi.fn(), mark: vi.fn() },
+  albumDetailApi: { get: vi.fn(), cards: vi.fn(), mark: vi.fn(), reset: vi.fn() },
 }));
 vi.mock('@/lib/http', () => ({ api: { get: vi.fn() } }));
 
@@ -510,5 +510,57 @@ describe('AlbumDetailPage — progresso do álbum (CCD019)', () => {
     await screen.findByRole('heading', { level: 1, name: 'Copa do Mundo 2026' });
     expect(progressPanel()).toHaveTextContent('Progresso indisponível');
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+});
+
+describe('AlbumDetailPage — resetar o progresso do álbum (CCD035)', () => {
+  const progressPanel = () => screen.getByRole('region', { name: 'Progresso do álbum' });
+  const RESET_COUNTS = { all: 54, owned: 0, missing: 54, duplicateCards: 0, extraCopies: 0 };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    savedHoldings.clear();
+    mocked.get.mockResolvedValue(COPA);
+    mocked.cards.mockImplementation((albumId, tab, current) =>
+      Promise.resolve(cardsFor(albumId, tab, current)),
+    );
+    mocked.reset.mockImplementation((albumId) => {
+      range(1, 54).forEach((number) =>
+        savedHoldings.set(`carta-${String(number)}`, { status: 'MISSING', quantity: 0 }),
+      );
+      mocked.get.mockResolvedValue({ ...COPA, counts: RESET_COUNTS });
+      return Promise.resolve({ albumId, resetCards: 44, counts: RESET_COUNTS });
+    });
+  });
+
+  it('CA1: confirmar o reset mostra o aviso, o cabeçalho em 0% e todas as cartas faltando', async () => {
+    renderPage();
+    await screen.findByRole('article', { name: 'Carta 1' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mais ações do álbum' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Resetar progresso' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Resetar o progresso do álbum?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Resetar progresso' }));
+
+    expect(await screen.findByText('Progresso do álbum resetado')).toBeInTheDocument();
+    await waitFor(() => expect(progressPanel()).toHaveTextContent('0% Concluído'));
+    expect(progressPanel()).toHaveTextContent('0 de 54 cartas colecionadas');
+    await waitFor(() =>
+      expect(screen.getByRole('article', { name: 'Carta 1' })).toHaveTextContent('FALTANDO'),
+    );
+    expect(mocked.reset).toHaveBeenCalledWith('copa');
+  });
+
+  it('CA8: depois do reset, o menu deixa "Resetar progresso" desabilitado', async () => {
+    mocked.get.mockResolvedValue({ ...COPA, counts: RESET_COUNTS });
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Copa do Mundo 2026' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mais ações do álbum' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Resetar progresso' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 });
