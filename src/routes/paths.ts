@@ -17,6 +17,9 @@ export const paths = {
   categories: '/categorias',
   albums: '/albuns',
   albumDetail: '/albuns/:id',
+  albumRequest: '/albuns/solicitar',
+  albumReset: '/albuns/:id/resetar',
+  albumRemove: '/albuns/:id/remover',
   communities: '/comunidades',
   help: '/ajuda',
   settings: '/configuracoes',
@@ -85,6 +88,13 @@ export function userDetailPathFor(id: string): string {
 
 export function albumDetailPathFor(id: string): string {
   return paths.albumDetail.replace(':id', id);
+}
+
+export function albumActionPathFor(
+  path: typeof paths.albumReset | typeof paths.albumRemove,
+  id: string,
+): string {
+  return path.replace(':id', id);
 }
 
 export function cardProfilePathFor(id: string): string {
