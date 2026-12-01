@@ -11,8 +11,7 @@
 
 .cover {
   position: relative;
-  min-height: 100%;
-  aspect-ratio: 3 / 4;
+  height: var(--size-album-cover-height);
   border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--color-surface-sunken);
@@ -95,8 +94,9 @@
 .title {
   margin: 0;
   overflow: hidden;
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-card-title);
   font-weight: 700;
+  line-height: var(--line-height-tight);
   color: var(--color-text);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -132,26 +132,26 @@
 
 .progress {
   width: 100%;
-  height: var(--space-2);
+  height: var(--space-2-5);
   border: 0;
   border-radius: var(--radius-pill);
   overflow: hidden;
   appearance: none;
-  background: var(--color-surface-high);
+  background: var(--color-neutral-soft);
 }
 
 .progress::-webkit-progress-bar {
-  background: var(--color-surface-high);
+  background: var(--color-neutral-soft);
 }
 
 .progress::-webkit-progress-value {
   border-radius: var(--radius-pill);
-  background: var(--gradient-primary);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-eyebrow));
 }
 
 .progress::-moz-progress-bar {
   border-radius: var(--radius-pill);
-  background: var(--gradient-primary);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-eyebrow));
 }
 
 .stats {

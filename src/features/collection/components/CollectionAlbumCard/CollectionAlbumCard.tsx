@@ -7,7 +7,7 @@ import { albumDetailPathFor } from '@/routes/paths';
 import { cn } from '@/utils/cn';
 
 import { hasFewMissing, isNearlyComplete } from '../../collection.albums';
-import { formatPercent, formatPrice } from '../../collection.format';
+import { formatPercent, formatPriceWithCents } from '../../collection.format';
 import { albumsLabels } from '../../collection.labels';
 import type { CollectionAlbum } from '../../collection.types';
 import { AlbumOptionsMenu } from '../AlbumOptionsMenu/AlbumOptionsMenu';
@@ -30,7 +30,7 @@ function AlbumCover({ album }: AlbumProps) {
       )}
       <p className={styles.coverFooter}>
         {album.year !== null && <span>{albumsLabels.year(album.year)}</span>}
-        <span className={styles.value}>{formatPrice(album.estimatedValue)}</span>
+        <span className={styles.value}>{formatPriceWithCents(album.estimatedValue)}</span>
       </p>
     </div>
   );
@@ -78,13 +78,14 @@ interface AlbumStatProps {
   icon: IconName;
   title: string;
   text: string;
+  warningIcon?: boolean;
   warning?: boolean;
 }
 
-function AlbumStat({ icon, title, text, warning = false }: AlbumStatProps) {
+function AlbumStat({ icon, title, text, warningIcon = false, warning = false }: AlbumStatProps) {
   return (
     <div className={styles.stat}>
-      <span className={cn(styles.statIcon, warning && styles.warningIcon)}>
+      <span className={cn(styles.statIcon, warningIcon && styles.warningIcon)}>
         <Icon name={icon} size={18} />
       </span>
       <p className={styles.statText}>
@@ -107,6 +108,7 @@ function AlbumStats({ album }: AlbumProps) {
         icon="hourglass"
         title={albumsLabels.missingTitle}
         text={missingText}
+        warningIcon
         warning={fewMissing}
       />
       <AlbumStat
@@ -128,7 +130,7 @@ export function CollectionAlbumCard({ album }: AlbumProps) {
         <AlbumHeading album={album} titleId={titleId} />
         <AlbumProgress album={album} titleId={titleId} />
         <AlbumStats album={album} />
-        <ButtonLink to={albumDetailPathFor(album.albumId)} className={styles.open}>
+        <ButtonLink to={albumDetailPathFor(album.albumId)} size="sm" className={styles.open}>
           <Icon name="checklist" size={18} />
           {albumsLabels.open}
         </ButtonLink>

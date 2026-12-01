@@ -4,6 +4,7 @@ import {
   formatMemberSince,
   formatPercent,
   formatPrice,
+  formatPriceWithCents,
   formatVariation,
 } from './collection.format';
 
@@ -19,6 +20,10 @@ describe('formatPrice', () => {
       'R$ 12,50',
       'R$ 1.234,05',
     ]);
+  });
+
+  it('CCD008 R11: o valor do álbum mostra sempre os centavos, como no frame 1160-23080', () => {
+    expect(normalizeSpaces(formatPriceWithCents('12785.00'))).toBe('R$ 12.785,00');
   });
 
   it('sem preço mostra o traço', () => {
