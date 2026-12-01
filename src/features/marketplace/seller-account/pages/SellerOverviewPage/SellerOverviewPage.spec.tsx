@@ -16,6 +16,15 @@ vi.mock('../../seller-account.api', () => ({
   sellerAccountApi: { get: vi.fn(), createOnboardingLink: vi.fn(), refresh: vi.fn() },
 }));
 
+vi.mock('@/features/marketplace/seller-metrics/seller-metrics.api', () => ({
+  sellerMetricsApi: {
+    topCards: vi.fn().mockResolvedValue({
+      data: [],
+      meta: { limit: 5, sort: 'revenue', hasSalesEver: false },
+    }),
+  },
+}));
+
 vi.mock('@/features/marketplace/listings/listings.api', () => ({
   listingsApi: {
     getEligibility,
@@ -136,7 +145,10 @@ describe('SellerOverviewPage', () => {
     const button = await createListing();
     expect(button).toBeEnabled();
     expect(button).not.toHaveAccessibleDescription();
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole('region').map((region) => region.getAttribute('aria-labelledby')),
+    ).toHaveLength(1);
+    expect(screen.getByRole('region', { name: 'Cartas mais vendidas' })).toBeInTheDocument();
   });
 
   it('CCD084 T12: Criar Novo Anúncio abre o formulário de anúncio', async () => {
