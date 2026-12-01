@@ -351,3 +351,109 @@
     min-height: var(--size-control);
   }
 }
+
+/* Compartilhar progresso do Figma (1160-25301): 768 px, borda azul, título pequeno em caixa alta com as
+   duas linhas de apoio em 16 px, e faixas no cabeçalho e no rodapé. */
+.shareDialog {
+  width: min(var(--size-dialog-wide), 100%);
+  border: 1px solid var(--color-primary-border);
+}
+
+.shareDialog .header {
+  padding: var(--space-7) var(--space-6) var(--space-4);
+  border-bottom: 1px solid var(--color-share-box-border);
+}
+
+.shareDialog .titles {
+  gap: var(--space-1-5);
+}
+
+.shareDialog .title {
+  color: var(--color-text);
+  font-size: var(--font-size-hint);
+  font-weight: 700;
+  line-height: var(--line-height-icon);
+  letter-spacing: var(--letter-spacing-caps);
+}
+
+.shareDialog .subtitle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-share-subtitle);
+}
+
+.shareDialog .close {
+  padding: var(--space-1);
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-icon);
+}
+
+.shareDialog .body {
+  padding: var(--space-6);
+}
+
+.shareDialog .footer {
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-share-box-border);
+}
+
+/* Aviso do álbum vazio do Figma (1160-26693): 480 px, respiro de 28 px, título de 20 px e texto de 13 px. */
+.alertDialog {
+  width: min(var(--size-share-alert), 100%);
+  border: 1px solid var(--color-primary-border);
+}
+
+.alertDialog .header {
+  align-items: center;
+  padding: var(--space-7) var(--space-7) 0;
+}
+
+.alertDialog .title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+}
+
+.alertDialog .close {
+  padding: 0;
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-icon);
+}
+
+.alertDialog .body {
+  padding: var(--space-1) var(--space-7) var(--space-5);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-icon);
+}
+
+.alertDialog .footer {
+  gap: var(--space-2);
+  padding: 0 var(--space-7) var(--space-7);
+}
+
+@media (max-width: 48rem) {
+  .shareDialog .header,
+  .shareDialog .body,
+  .shareDialog .footer,
+  .alertDialog .header,
+  .alertDialog .body,
+  .alertDialog .footer {
+    padding-right: var(--space-4);
+    padding-left: var(--space-4);
+  }
+
+  .shareDialog .close,
+  .alertDialog .close {
+    min-width: var(--size-control);
+    min-height: var(--size-control);
+  }
+
+  .alertDialog .footer {
+    flex-wrap: wrap;
+  }
+}

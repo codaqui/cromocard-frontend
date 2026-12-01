@@ -1,8 +1,8 @@
 import { formatReais, formatReaisWithCents } from '@/utils/formatReais';
 
-import { type AlbumProgress, albumProgressOf } from '../album-detail/album-detail.progress';
 import { formatHighlightNumber, formatUpdatedAt } from './album-share.format';
 import { shareCardTexts as texts } from './album-share.labels';
+import { type AlbumProgress, albumProgressOf } from './album-share.progress';
 import type { AlbumHighlight, AlbumShareCard } from './album-share.types';
 
 /** Os textos do cartão, na ordem em que a imagem PNG os desenha (R3, R12, R14, R15). */
