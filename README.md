@@ -68,9 +68,11 @@ feature, use o alias `@/`; `import.meta.env` só em `src/config/env.ts`.
 | `VITE_API_URL` | `.env` (dev) | URL da API sem `/api/v1` |
 | `VITE_WS_URL` | `.env` (dev) | URL do serviço de tempo real (Socket.IO), local `http://localhost:3001` |
 | `VITE_GOOGLE_CLIENT_ID` | `.env` (dev) | Client ID do Google Identity Services; vazio esconde o botão do Google |
+| `VITE_SUPPORT_EMAIL` | `.env` (dev) | E-mail do suporte no "Enviar e-mail" da Central de ajuda; vazio usa `suporte@cromocard.dev` |
 | `API_URL` | Container | Gravada em `/env.js` na subida do container; tem prioridade sobre `VITE_API_URL` |
 | `WS_URL` | Container | Gravada em `/env.js`; tem prioridade sobre `VITE_WS_URL` (em hml, `wss://hml-ws.cromocard.com.br`) |
 | `GOOGLE_CLIENT_ID` | Container | Gravada em `/env.js`; tem prioridade sobre `VITE_GOOGLE_CLIENT_ID`. Não é segredo (ADR-048) |
+| `SUPPORT_EMAIL` | Container | Gravada em `/env.js`; tem prioridade sobre `VITE_SUPPORT_EMAIL`. Sem ela, o app usa `suporte@cromocard.dev` |
 
 A mesma imagem roda em homologação e produção: as URLs da API e do tempo real e o client ID do Google não entram no build, vêm do container.
 
