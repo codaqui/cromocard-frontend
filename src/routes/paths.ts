@@ -26,6 +26,7 @@ export const paths = {
   suggestions: '/sugestoes',
   messages: '/mensagens',
   publicProfile: '/usuarios/:id',
+  profileReport: '/usuarios/:id/denunciar',
   cardProfile: '/cartas/:id',
   listingDetail: '/anuncios/:id',
   checkout: '/anuncios/:id/checkout',
@@ -125,4 +126,8 @@ export function orderPathFor(
   id: string,
 ): string {
   return path.replace(':id', id);
+}
+
+export function profileReportPathFor(userId: string): string {
+  return paths.profileReport.replace(':id', userId);
 }

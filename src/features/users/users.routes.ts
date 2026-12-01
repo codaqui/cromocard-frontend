@@ -13,10 +13,16 @@ export const usersRoutes: RouteObject[] = [
 ];
 
 export const usersPublicRoutes: RouteObject[] = [
-  underConstructionRoute({
+  {
     path: paths.publicProfile,
-    title: 'Perfil do colecionador',
-    story: 'CCD080',
+    lazy: async () => ({
+      Component: (await import('./pages/PublicProfilePage/PublicProfilePage')).PublicProfilePage,
+    }),
+  },
+  underConstructionRoute({
+    path: paths.profileReport,
+    title: 'Denunciar perfil',
+    story: 'CCD050',
   }),
 ];
 
