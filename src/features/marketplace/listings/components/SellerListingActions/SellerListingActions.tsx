@@ -1,15 +1,7 @@
 import { cn } from '@/utils/cn';
 
-import type { SellerListing } from '../../listings.types';
+import type { SellerListing, SellerListingActionHandlers } from '../../listings.types';
 import styles from './SellerListingActions.module.css';
-
-export interface SellerListingActionHandlers {
-  onEdit: (listing: SellerListing) => void;
-  onRestock: (listing: SellerListing) => void;
-  onPause: (listing: SellerListing) => void;
-  onReactivate: (listing: SellerListing) => void;
-  onDelete: (listing: SellerListing) => void;
-}
 
 interface ActionButton {
   label: string;

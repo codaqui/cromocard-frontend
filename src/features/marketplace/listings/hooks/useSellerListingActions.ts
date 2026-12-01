@@ -1,9 +1,8 @@
 import { useState } from 'react';
 
-import type { SellerListingActionHandlers } from '../components/SellerListingActions/SellerListingActions';
 import { SELLER_LISTING_NOTICES } from '../listings.labels';
 import { useSellerListingMutations } from '../listings.queries';
-import type { SellerListing } from '../listings.types';
+import type { SellerListing, SellerListingActionHandlers } from '../listings.types';
 
 export type SellerListingDialog =
   | { kind: 'edit'; listing: SellerListing; focusQuantity: boolean }

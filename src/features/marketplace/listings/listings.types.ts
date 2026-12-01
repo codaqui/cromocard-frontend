@@ -79,6 +79,14 @@ export interface SellerListing {
   condition: { id: string; name: string } | null;
 }
 
+export interface SellerListingActionHandlers {
+  onEdit: (listing: SellerListing) => void;
+  onRestock: (listing: SellerListing) => void;
+  onPause: (listing: SellerListing) => void;
+  onReactivate: (listing: SellerListing) => void;
+  onDelete: (listing: SellerListing) => void;
+}
+
 export interface SellerListingDetail extends SellerListing {
   description: string | null;
   platformFee: string;

@@ -2,10 +2,9 @@ import { DataTable, type DataTableColumn } from '@/components/DataTable/DataTabl
 
 import { formatReaisWithCents } from '@/utils/formatReais';
 import { sellerListingStatusOf } from '../../listings.labels';
-import type { SellerListing } from '../../listings.types';
+import type { SellerListing, SellerListingActionHandlers } from '../../listings.types';
 import { ListingTag } from '../ListingTag/ListingTag';
 import {
-  type SellerListingActionHandlers,
   SellerListingActions,
   SellerListingActionsHeader,
 } from '../SellerListingActions/SellerListingActions';
