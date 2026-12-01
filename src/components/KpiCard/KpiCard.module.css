@@ -106,3 +106,9 @@
 .inset .hint {
   font-size: var(--font-size-hint);
 }
+
+.inset .unit {
+  font-size: var(--font-size-hint);
+  font-weight: 600;
+  color: var(--color-text);
+}

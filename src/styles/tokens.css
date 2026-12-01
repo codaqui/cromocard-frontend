@@ -99,7 +99,9 @@
   --size-progress-max: 37.5rem;
   --size-album-cover: 11rem;
   --size-album-card-min: 26rem;
-  --size-albums-sort: 13.5rem;
+  --size-albums-sort: 14rem;
+  --size-album-cover-height: 17.5rem;
+  --size-album-prompt-icon: 4rem;
   --ratio-card-image: 202 / 166;
   --size-topbar: 4rem;
   --size-brand-logo: 2.25rem;

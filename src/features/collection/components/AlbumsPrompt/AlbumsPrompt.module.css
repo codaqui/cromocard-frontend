@@ -3,7 +3,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-8) var(--space-5);
+  padding: calc(var(--space-5) * 2) var(--space-5);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   text-align: center;
@@ -13,9 +13,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--size-control);
-  height: var(--size-control);
-  border-radius: var(--radius-sm);
+  width: var(--size-album-prompt-icon);
+  height: var(--size-album-prompt-icon);
+  border-radius: var(--radius-md);
   background: var(--color-surface-high);
   color: var(--color-success);
 }
@@ -29,7 +29,7 @@
 
 .message {
   margin: 0;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-section-description);
   color: var(--color-text-muted);
 }
 

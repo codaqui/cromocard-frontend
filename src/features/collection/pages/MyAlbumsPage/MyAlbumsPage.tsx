@@ -49,9 +49,9 @@ function PageHeader() {
           {albumsLabels.eyebrow}
         </p>
         <h1 className={styles.title}>{albumsLabels.title}</h1>
-        <p className={styles.subtitle}>{albumsLabels.subtitle}</p>
       </div>
       <HeaderActions />
+      <p className={styles.subtitle}>{albumsLabels.subtitle}</p>
     </header>
   );
 }
@@ -101,6 +101,15 @@ function SortSelect({ sort, onChange }: { sort: AlbumsSort; onChange: SortProps[
   );
 }
 
+function RequestAlbumLink() {
+  return (
+    <ButtonLink to={paths.albumRequest} variant="secondary" className={styles.withIcon}>
+      <Icon name="addBox" size={18} />
+      {albumsLabels.request}
+    </ButtonLink>
+  );
+}
+
 function RequestPrompt() {
   return (
     <AlbumsPrompt
@@ -108,10 +117,7 @@ function RequestPrompt() {
       title={albumsLabels.requestTitle}
       message={albumsLabels.requestMessage}
     >
-      <ButtonLink to={paths.albumRequest} variant="secondary" className={styles.withIcon}>
-        <Icon name="addBox" size={18} />
-        {albumsLabels.request}
-      </ButtonLink>
+      <RequestAlbumLink />
     </AlbumsPrompt>
   );
 }
@@ -119,14 +125,12 @@ function RequestPrompt() {
 function EmptyAlbums() {
   return (
     <AlbumsPrompt
-      icon="libraryBooks"
+      icon="editNote"
       title={albumsLabels.emptyTitle}
       message={albumsLabels.emptyMessage}
     >
       <ButtonLink to={paths.search}>{albumsLabels.browseCatalog}</ButtonLink>
-      <ButtonLink to={paths.albumRequest} variant="secondary">
-        {albumsLabels.request}
-      </ButtonLink>
+      <RequestAlbumLink />
     </AlbumsPrompt>
   );
 }

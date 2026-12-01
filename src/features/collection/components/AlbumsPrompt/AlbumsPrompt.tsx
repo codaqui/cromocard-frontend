@@ -19,7 +19,7 @@ export function AlbumsPrompt({ icon, title, message, children }: AlbumsPromptPro
   return (
     <section className={styles.prompt} aria-labelledby={titleId}>
       <span className={styles.icon}>
-        <Icon name={icon} size={24} />
+        <Icon name={icon} size={28} />
       </span>
       <h2 id={titleId} className={styles.title}>
         {title}
