@@ -62,7 +62,7 @@ export function RequestPageHeader({ crumb, title, intro, total }: RequestPageHea
         <h1 className={styles.title}>
           {title}
           <span className={styles.titleIcon}>
-            <Icon name="verifiedUser" size={26} />
+            <Icon name="verifiedUserOutline" size={26} />
           </span>
         </h1>
         <p className={styles.text}>{intro}</p>
