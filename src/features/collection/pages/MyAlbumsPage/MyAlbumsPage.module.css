@@ -94,7 +94,8 @@
 }
 
 .search {
-  flex: 0 1 var(--size-search-field);
+  flex: 0 1 auto;
+  width: var(--size-albums-search);
   min-width: 0;
 }
 
@@ -156,6 +157,10 @@
 
   .controls {
     flex-wrap: wrap;
+  }
+
+  .search {
+    width: 100%;
   }
 
   .searchInput {
