@@ -21,7 +21,7 @@ export function RemoveCardButton({ disabled, onClick, className }: RemoveCardBut
       title={texts.remove}
       onClick={onClick}
     >
-      <Icon name="delete" size={16} />
+      <Icon name="deleteOutline" size={16} />
     </button>
   );
 }
