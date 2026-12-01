@@ -253,7 +253,7 @@ describe('AlbumDetailPage', () => {
     );
   });
 
-  it('L12: "Ver Detalhes" leva ao perfil da carta', async () => {
+  it('L17: "Ver Detalhes" leva ao perfil da carta', async () => {
     renderPage();
     const tile = await screen.findByRole('article', { name: 'Carta 1' });
 

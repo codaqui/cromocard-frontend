@@ -5,7 +5,7 @@ import { cardProfilePathFor } from '@/routes/paths';
 import { albumDetailTexts as texts } from '../../album-detail.labels';
 import styles from './CardDetailsLink.module.css';
 
-/** "Ver Detalhes" leva ao perfil da carta, que já existe (CCD030, L12). */
+/** "Ver Detalhes" leva ao perfil da carta, que já existe (CCD030, L17). */
 export function CardDetailsLink({ cardId, name }: { cardId: string; name: string }) {
   return (
     <ButtonLink
