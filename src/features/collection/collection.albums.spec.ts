@@ -119,6 +119,11 @@ describe('albumsMatching (CCD009)', () => {
     expect(idsMatching('2024')).toEqual(['destinos']);
   });
 
+  it('R3: só o texto com exatamente 4 dígitos vale como ano', () => {
+    expect(idsMatching('02026')).toEqual([]);
+    expect(idsMatching('2026.0')).toEqual([]);
+  });
+
   it('CA3: texto vazio ou só com espaços devolve a lista inteira', () => {
     expect(albumsMatching(COLLECTION, '')).toBe(COLLECTION);
     expect(albumsMatching(COLLECTION, '   ')).toBe(COLLECTION);
