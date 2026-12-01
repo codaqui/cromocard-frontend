@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  albumsLabels,
   collectionCardsTabs,
   collectionLabels,
   priceLabelOf,
@@ -65,6 +66,19 @@ describe('collectionLabels', () => {
       '+14,2% em 30 dias',
       'Álbum em destaque: Copa do Mundo 2026',
       '44 de 54 cartas • 81% completo',
+    ]);
+  });
+});
+
+describe('albumsLabels', () => {
+  it('CCD008 R11: as faltantes e o aviso de poucas cartas concordam com o número', () => {
+    expect([albumsLabels.missingCards(1), albumsLabels.missingCards(10)]).toEqual([
+      '1 carta restante',
+      '10 cartas restantes',
+    ]);
+    expect([albumsLabels.fewMissing(1), albumsLabels.fewMissing(5)]).toEqual([
+      'Apenas 1 carta!',
+      'Apenas 5 cartas!',
     ]);
   });
 });
