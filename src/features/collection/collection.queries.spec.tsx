@@ -109,7 +109,7 @@ describe('useRemoveAlbum (CCD011)', () => {
 
     await act(() => result.current.mutateAsync('a1').catch(() => undefined));
 
+    await waitFor(() => expect(result.current.isError).toBe(true));
     expect(onRemoved).not.toHaveBeenCalled();
-    expect(result.current.isError).toBe(true);
   });
 });

@@ -74,6 +74,17 @@ describe('RemoveAlbumDialog', () => {
     expect(router.state.historyAction).toBe('REPLACE');
   });
 
+  it('enquanto remove, os botões ficam desabilitados e o modal não fecha', async () => {
+    removeAlbum.mockReturnValue(new Promise(() => undefined));
+    renderDialog();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remover álbum' }));
+
+    expect(await screen.findByRole('button', { name: 'Aguarde…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Fechar' })).toBeDisabled();
+  });
+
   it('CA6: com a API fora do ar, mostra a mensagem de erro e continua aberto', async () => {
     removeAlbum.mockRejectedValue(
       new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'Falha ao remover o álbum.' }),
