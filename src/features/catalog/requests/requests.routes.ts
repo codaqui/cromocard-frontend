@@ -13,7 +13,7 @@ export const requestsRoutes: RouteObject[] = [
   },
 ];
 
-/** Páginas do cliente: solicitar carta (CCD023) e as que ainda não têm tela (CCD023, L17 e L18). */
+/** Páginas do cliente: solicitar carta (CCD023) e álbum (CCD010); "Minhas solicitações" ainda não tem tela (CCD023, L18). */
 export const requestsCustomerRoutes: RouteObject[] = [
   {
     path: paths.cardRequest,
@@ -21,7 +21,12 @@ export const requestsCustomerRoutes: RouteObject[] = [
       Component: (await import('./pages/CardRequestPage/CardRequestPage')).CardRequestPage,
     }),
   },
-  underConstructionRoute({ path: paths.albumRequest, title: 'Solicitar álbum', story: 'CCD010' }),
+  {
+    path: paths.albumRequest,
+    lazy: async () => ({
+      Component: (await import('./pages/AlbumRequestPage/AlbumRequestPage')).AlbumRequestPage,
+    }),
+  },
   underConstructionRoute({
     path: paths.myCatalogRequests,
     title: 'Minhas solicitações',
