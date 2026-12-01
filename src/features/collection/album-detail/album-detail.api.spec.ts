@@ -4,7 +4,9 @@ import { api } from '@/lib/http';
 
 import { albumDetailApi } from './album-detail.api';
 
-vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), getPage: vi.fn(), patch: vi.fn() } }));
+vi.mock('@/lib/http', () => ({
+  api: { get: vi.fn(), getPage: vi.fn(), patch: vi.fn(), post: vi.fn() },
+}));
 
 describe('albumDetailApi', () => {
   beforeEach(() => {
@@ -33,5 +35,11 @@ describe('albumDetailApi', () => {
     expect(vi.mocked(api).patch.mock.calls).toEqual([
       ['/collections/me/cards/carta-9', { status: 'OWNED' }],
     ]);
+  });
+
+  it('CCD035 R4: reseta o progresso do álbum na coleção do cliente', () => {
+    void albumDetailApi.reset('copa');
+
+    expect(vi.mocked(api).post.mock.calls).toEqual([['/collections/me/albums/copa/reset']]);
   });
 });

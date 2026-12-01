@@ -89,6 +89,10 @@ describe('AlbumActionsMenu', () => {
 
     expect(await screen.findByText('Progresso do álbum resetado')).toBeInTheDocument();
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }));
+
+    expect(screen.queryByText('Progresso do álbum resetado')).not.toBeInTheDocument();
   });
 
   it('CA3: "Cancelar" fecha a confirmação sem resetar', async () => {
