@@ -18,6 +18,14 @@ vi.mock('../../seller-account.api', () => ({
 
 vi.mock('@/features/marketplace/seller-metrics/seller-metrics.api', () => ({
   sellerMetricsApi: {
+    salesSummary: vi.fn().mockResolvedValue({
+      range: { from: '2026-11-01T03:00:00.000Z', to: '2026-12-01T15:00:00.000Z' },
+      sales: { revenue: '0.00', count: 0, units: 0, variationPercent: null },
+      payouts: { released: '0.00', pending: '0.00' },
+      daily: [],
+      highlights: { bestDay: null, today: { revenue: '0.00', units: 0 } },
+      hasSalesEver: true,
+    }),
     topCards: vi.fn().mockResolvedValue({
       data: [],
       meta: { limit: 5, sort: 'revenue', hasSalesEver: false },

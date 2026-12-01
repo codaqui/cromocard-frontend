@@ -11,10 +11,15 @@ import { paths } from '@/routes/paths';
 import {
   ActiveListingsIndicator,
   CreateListingTrigger,
-  TopCardsTable,
+  SellerDashboard,
 } from '@/features/marketplace';
 import { StripeAccountNotice } from '../../components/StripeAccountNotice/StripeAccountNotice';
-import { NOT_READY_REASON, noticeFor, ONBOARDING_ERROR } from '../../seller-account.labels';
+import {
+  NOT_READY_REASON,
+  noticeFor,
+  ONBOARDING_ERROR,
+  salesEmptyMessageFor,
+} from '../../seller-account.labels';
 import { useStripeAccount, useStripeOnboarding } from '../../seller-account.queries';
 import { isStripeAccountReady } from '../../seller-account.status';
 import type { StripeAccount } from '../../seller-account.types';
@@ -82,6 +87,19 @@ function useInitialOnboardingError() {
   return state?.onboardingError ? ONBOARDING_ERROR : null;
 }
 
+function AccountDashboard({ account, helpId }: { account: StripeAccount; helpId: string }) {
+  const isReady = isStripeAccountReady(account.status);
+  return (
+    <SellerDashboard
+      inventory={<ActiveListingsIndicator />}
+      empty={{
+        message: salesEmptyMessageFor(account.status),
+        action: isReady && <CreateListingAction isReady reasonId={helpId} />,
+      }}
+    />
+  );
+}
+
 function AccountOverview({ account }: { account: StripeAccount }) {
   const helpId = useId();
   const initialError = useInitialOnboardingError();
@@ -102,8 +120,7 @@ function AccountOverview({ account }: { account: StripeAccount }) {
           onAction={start}
         />
       )}
-      <ActiveListingsIndicator />
-      <TopCardsTable />
+      <AccountDashboard account={account} helpId={helpId} />
       <Toast message={error} tone="danger" placement="top" onDismiss={() => setError(null)} />
     </>
   );

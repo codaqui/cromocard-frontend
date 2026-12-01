@@ -1,6 +1,6 @@
 import { useSignupsEvolution } from '../../dashboard.queries';
 import type { DashboardPeriodParams } from '../../dashboard.types';
-import { smoothLine } from '../SignupsEvolutionChart/chart-geometry';
+import { smoothLine } from '@/utils/chart-geometry';
 import styles from './DashboardKpis.module.css';
 
 const WIDTH = 96;
