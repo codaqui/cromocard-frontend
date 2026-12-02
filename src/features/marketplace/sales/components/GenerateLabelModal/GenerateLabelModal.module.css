@@ -1,0 +1,24 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.alert {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
+  font-size: var(--font-size-label);
+}
+
+/* Botões do rodapé no tamanho do frame 675-7788: 12 px em negrito, 10 px × 16 px. */
+.footerButton {
+  min-height: 0;
+  gap: var(--space-1-5);
+  padding: var(--space-2-5) var(--space-4);
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+}
