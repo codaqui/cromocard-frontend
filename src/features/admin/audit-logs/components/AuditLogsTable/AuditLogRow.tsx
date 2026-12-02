@@ -25,10 +25,11 @@ function DateCell({ createdAt }: { createdAt: string }) {
 
 interface StaffCellProps {
   admin: AuditLogAdmin;
+  ipAddress: string | null;
   onFilterAdmin: (adminId: string) => void;
 }
 
-function StaffCell({ admin, onFilterAdmin }: StaffCellProps) {
+function StaffCell({ admin, ipAddress, onFilterAdmin }: StaffCellProps) {
   return (
     <div className={styles.staff}>
       <span className={styles.avatar} aria-hidden="true">
@@ -46,6 +47,7 @@ function StaffCell({ admin, onFilterAdmin }: StaffCellProps) {
         <span className={styles.staffId} title={admin.id}>
           ID: {shortId(admin.id)}
         </span>
+        <span className={styles.staffId}>IP: {ipAddress ?? '—'}</span>
       </div>
     </div>
   );
@@ -98,7 +100,7 @@ export function AuditLogRow({ log, onOpenDetail, onFilterAdmin }: AuditLogRowPro
         <DateCell createdAt={log.createdAt} />
       </td>
       <td>
-        <StaffCell admin={log.admin} onFilterAdmin={onFilterAdmin} />
+        <StaffCell admin={log.admin} ipAddress={log.ipAddress} onFilterAdmin={onFilterAdmin} />
       </td>
       <td>
         <AuditActionBadge action={log.action} />
