@@ -16,8 +16,8 @@ import type {
 import type { CardElementOptions, ElementOption } from '../../card-elements/card-elements.types';
 import styles from './AlbumCardsToolbar.module.css';
 
-/** A API recusa busca ou Nº com mais de 60 caracteres (CCD037 R3). */
-const ELEMENT_TEXT_MAX_LENGTH = 60;
+const SEARCH_MAX_LENGTH = 60;
+const CARD_NUMBER_MAX_LENGTH = 20;
 
 interface AlbumCardsToolbarProps {
   counts: AlbumCardCounts;
@@ -41,31 +41,44 @@ interface TextFiltersProps {
   elements: ElementsControls;
 }
 
-/** Props comuns da busca e do Nº: valor, limite da API e aviso de cada mudança. */
-function elementTextProps(
-  { values, onChange }: ElementsControls,
-  key: 'q' | 'number',
-  label: string,
-) {
+interface TextField {
+  key: 'q' | 'number';
+  label: string;
+  maxLength: number;
+}
+
+function elementTextProps({ values, onChange }: ElementsControls, field: TextField) {
   return {
-    value: values[key] ?? '',
-    maxLength: ELEMENT_TEXT_MAX_LENGTH,
-    onChange: (event: ChangeEvent<HTMLInputElement>) => onChange(key, event.target.value),
-    placeholder: label,
-    'aria-label': label,
+    value: values[field.key] ?? '',
+    maxLength: field.maxLength,
+    onChange: (event: ChangeEvent<HTMLInputElement>) => onChange(field.key, event.target.value),
+    placeholder: field.label,
+    'aria-label': field.label,
   };
 }
+
+const searchField: TextField = {
+  key: 'q',
+  label: texts.searchPlaceholder,
+  maxLength: SEARCH_MAX_LENGTH,
+};
+
+const numberField = (range: string): TextField => ({
+  key: 'number',
+  label: texts.numberFilter(range),
+  maxLength: CARD_NUMBER_MAX_LENGTH,
+});
 
 function TextFilters({ range, elements }: TextFiltersProps) {
   return (
     <>
       <label className={cn(styles.field, styles.search)}>
         <Icon name="search" size={16} />
-        <input type="search" {...elementTextProps(elements, 'q', texts.searchPlaceholder)} />
+        <input type="search" {...elementTextProps(elements, searchField)} />
       </label>
       <label className={styles.field}>
         <span aria-hidden="true">#</span>
-        <input {...elementTextProps(elements, 'number', texts.numberFilter(range))} />
+        <input {...elementTextProps(elements, numberField(range))} />
       </label>
     </>
   );
