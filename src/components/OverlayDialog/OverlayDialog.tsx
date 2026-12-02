@@ -33,7 +33,8 @@ export interface OverlayDialogProps {
   /**
    * `framed`: cabeçalho e rodapé em faixas separadas, como os formulários do catálogo no Figma;
    * `compact`: modal pequeno, com borda e sem o botão de fechar, como os avisos do catálogo;
-   * `dense`: faixas de cabeçalho e rodapé mais baixas e título de 18 px, como os modais do chat.
+   * `dense`: faixas de cabeçalho e rodapé mais baixas e título de 18 px, como os modais do chat;
+   * `search`: modal de busca de 600 px, borda azul e respiro de 28 px, como o Adicionar carta (1160-28449).
    */
   variant?: DialogVariant;
 }
@@ -44,7 +45,7 @@ interface OverlayDialogWithPlacementProps extends OverlayDialogProps {
 
 type DialogSize = 'default' | 'narrow' | 'label' | 'medium' | 'form' | 'wide' | 'large';
 
-type DialogVariant = 'default' | 'framed' | 'compact' | 'dense';
+type DialogVariant = 'default' | 'framed' | 'compact' | 'dense' | 'search';
 
 const keepOpen = () => undefined;
 
@@ -148,6 +149,7 @@ const variantClassName: Record<DialogVariant, string | undefined> = {
   framed: styles.framedDialog,
   compact: styles.compactDialog,
   dense: cn(styles.framedDialog, styles.denseDialog),
+  search: styles.searchDialog,
 };
 
 interface DialogLook {

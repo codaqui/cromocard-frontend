@@ -1,0 +1,18 @@
+.page {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.page::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--space-8) * -2) 0 auto 30%;
+  height: calc(var(--space-8) * 12);
+  background: radial-gradient(ellipse at center, var(--color-primary-tint), transparent 65%);
+  content: '';
+  pointer-events: none;
+}

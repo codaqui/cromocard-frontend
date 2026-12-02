@@ -12,15 +12,16 @@ const componentOf = async ({ lazy }: LazyRoute) => {
 };
 
 describe('sellerRoutes', () => {
-  it('junta as rotas da conta de recebimento, Pedidos e envios (CCD109) e a loja pública em construção (CCD080)', async () => {
+  it('junta as rotas da conta de recebimento, Meus Anúncios (CCD076), Pedidos e envios (CCD109) e a loja pública em construção (CCD080)', async () => {
     expect(sellerRoutes.map(({ path }) => path)).toEqual([
       paths.seller.overview,
       paths.seller.stripeReturn,
       paths.seller.stripeRefresh,
+      paths.seller.listings,
       paths.seller.sales,
       paths.seller.store,
     ]);
-    expect(await componentOf(sellerRoutes[3] ?? {})).toBe('SalesPage');
+    expect(await componentOf(sellerRoutes[4] ?? {})).toBe('SalesPage');
   });
 });
 

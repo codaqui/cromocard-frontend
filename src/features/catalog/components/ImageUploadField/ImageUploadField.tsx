@@ -1,5 +1,7 @@
 import { type ChangeEvent, type DragEvent, useEffect, useId, useState } from 'react';
 
+import { Badge } from '@/components/Badge/Badge';
+
 import {
   belowMinMetaOf,
   fileNameOfUrl,
@@ -34,6 +36,12 @@ export interface ImageUploadFieldProps {
   minSize?: ImageSize;
   /** Linha compacta, como a imagem do verso no Figma. */
   compact?: boolean;
+  defaultImage?: DefaultImage;
+}
+
+export interface DefaultImage {
+  url: string;
+  description: string;
 }
 
 interface SelectedImage {
@@ -255,7 +263,32 @@ function CompactPicker({ field, selection }: ImageContentProps) {
   );
 }
 
+function CompactDefaultImage({ field, selection }: ImageContentProps) {
+  const defaultImage = field.defaultImage;
+  if (!defaultImage) return null;
+
+  return (
+    <div className={styles.row} onDragOver={allowDrop} onDrop={selection.dropFile}>
+      <img className={styles.thumb} src={defaultImage.url} alt={`Padrão: ${field.label}`} />
+      <span className={styles.caption}>
+        <span className={styles.nameRow}>
+          <strong className={styles.name}>{fileNameOfUrl(defaultImage.url)}</strong>
+          <Badge tone="info" shape="tag">
+            Padrão
+          </Badge>
+        </span>
+        <span className={styles.meta}>{defaultImage.description}</span>
+      </span>
+      <label className={styles.upload}>
+        <CatalogIcon name="cloudUpload" size={18} />
+        <HiddenFileInput label={`Escolher ${lowerFirst(field.label)}`} selection={selection} />
+      </label>
+    </div>
+  );
+}
+
 const imageContents = {
+  compactDefaultImage: CompactDefaultImage,
   preview: ImagePreview,
   picker: ImagePicker,
   compactPreview: CompactPreview,
@@ -264,7 +297,8 @@ const imageContents = {
 
 function contentKindOf(field: ImageUploadFieldProps, selection: ImageSelection) {
   const hasImage = Boolean(field.value || selection.selected?.previewUrl);
-  if (field.compact) return hasImage ? 'compactPreview' : 'compactPicker';
+  if (field.compact && hasImage) return 'compactPreview';
+  if (field.compact) return field.defaultImage ? 'compactDefaultImage' : 'compactPicker';
   return hasImage ? 'preview' : 'picker';
 }
 
