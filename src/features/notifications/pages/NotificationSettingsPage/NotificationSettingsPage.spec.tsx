@@ -16,6 +16,12 @@ vi.mock('../../notifications.api', () => ({
     restorePreferences: vi.fn(),
   },
 }));
+vi.mock('@/features/auth/auth.api', () => ({
+  authApi: { getPasswordStatus: vi.fn().mockResolvedValue({ hasPassword: true }) },
+}));
+vi.mock('@/features/collection/collection.api', () => ({
+  collectionApi: { getPrivacy: vi.fn().mockResolvedValue({ isPublic: false }) },
+}));
 vi.mock('@/features/users/users.api', () => ({
   usersApi: { getMe: vi.fn().mockResolvedValue({ name: 'Ana', email: 'ana@cromocard.dev' }) },
 }));
@@ -35,6 +41,16 @@ function renderPage() {
 }
 
 describe('NotificationSettingsPage', () => {
+  it('CCD051 R2: mostra "Conta e segurança" e "Privacidade" na página', async () => {
+    renderPage();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Conta e segurança' }, { timeout: 10_000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Privacidade' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Alterar senha' })).toBeInTheDocument();
+  });
+
   beforeEach(() => {
     api.getPreferences.mockResolvedValue(allOn());
     api.savePreferences.mockImplementation((preferences) => Promise.resolve(preferences));
@@ -46,7 +62,7 @@ describe('NotificationSettingsPage', () => {
 
     expect(await screen.findByRole('switch', { name: 'In-App (Central & Sino)' })).toBeChecked();
     expect(screen.getByRole('switch', { name: 'E-mail' })).toBeChecked();
-    expect(screen.getAllByRole('switch')).toHaveLength(2 + 6 * 2);
+    expect(screen.getAllByRole('switch')).toHaveLength(1 + 2 + 6 * 2);
     expect(screen.getByText('Canais ativos: 2')).toBeInTheDocument();
     expect(await screen.findByText('ana@cromocard.dev')).toBeInTheDocument();
     for (const group of ['Pedidos e marketplace', 'Comunidades', 'Plataforma e coleção']) {
