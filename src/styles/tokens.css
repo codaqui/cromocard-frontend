@@ -299,7 +299,6 @@
   --size-kpi-footer: 4.5rem;
   --size-side-card: 19rem;
   --size-seller-row: 5.5rem;
-  --size-kpi-segment: 0.25rem;
   --size-overview-tile: 12.25rem;
   --size-overview-tile-height: 10rem;
   --size-group-icon: 2.25rem;
@@ -337,6 +336,12 @@
   --color-danger-action: #e5484d;
   --color-warning-action: #fbbf24;
   --color-danger-link: #ff8a80;
+  --color-danger-solid: #ef4444;
+  --color-dialog-surface: #0b1a26;
+  --color-dialog-border: #14375c;
+  --color-field-border-blue: rgb(50 145 255 / 0.18);
+  --size-dialog-outlined: 33.75rem;
+  --size-choice-row: 2.875rem;
   --color-danger-tint: rgb(255 107 107 / 0.15);
   --color-danger-outline: rgb(255 107 107 / 0.22);
   --color-danger-icon: #ff9b9b;
