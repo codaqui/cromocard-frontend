@@ -34,6 +34,11 @@ describe('router', () => {
     expect(rolesAllowedAt('/configuracoes')).toEqual(['CUSTOMER', 'SELLER']);
   });
 
+  it('CCD007 R1: o Início aceita só cliente e vendedor; o ADMIN vai ao BackOffice', () => {
+    expect(leafPath('/inicio')).toBe('/inicio');
+    expect(rolesAllowedAt('/inicio')).toEqual(['CUSTOMER', 'SELLER']);
+  });
+
   it('R1: o perfil da carta é público', () => {
     expect(leafPath('/cartas/c1')).toBe('/cartas/:id');
     expect(requiresLogin('/cartas/c1')).toBe(false);

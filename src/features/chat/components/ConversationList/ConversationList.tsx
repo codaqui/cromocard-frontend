@@ -6,7 +6,7 @@ import { activeLabel, listedLabel } from '../../chat.format';
 import { chatTexts, filterLabels } from '../../chat.labels';
 import type { ConversationFilter, ConversationSummary } from '../../chat.types';
 import { ConversationListItem } from '../ConversationListItem/ConversationListItem';
-import { FilterPills } from '../FilterPills/FilterPills';
+import { FilterPills } from '@/components/FilterPills/FilterPills';
 import { SearchField } from '../SearchField/SearchField';
 import styles from './ConversationList.module.css';
 
