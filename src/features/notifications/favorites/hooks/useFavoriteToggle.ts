@@ -3,46 +3,54 @@ import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { ApiError, HTTP_NOT_FOUND } from '@/lib/api-error';
 
-import { favoritesTexts as t } from '../favorites.labels';
-import { useCardFavorite, useToggleCardFavorite } from '../favorites.queries';
-import type { FavoriteNotice } from '../favorites.types';
+import { failedNotice, favoritesTexts as t } from '../favorites.labels';
+import { useFavoriteStatus, useSetFavorite } from '../favorites.queries';
+import type { FavoriteNotice, FavoriteTarget } from '../favorites.types';
+import { useFavoriteNotice } from './useFavoriteNotice';
 
-const failureNotice = (error: unknown): FavoriteNotice =>
+const failureNotice = (target: FavoriteTarget, error: unknown): FavoriteNotice =>
   error instanceof ApiError && error.status === HTTP_NOT_FOUND
-    ? { message: t.unavailable, tone: 'warning' }
-    : { message: t.failed, tone: 'danger' };
+    ? { message: t.byTarget[target].unavailable, tone: 'warning' }
+    : failedNotice;
 
-/** O estado do favorito da carta para quem está logado; o administrador não favorita. */
-function useCardFavoriteState(cardId: string) {
-  const { user } = useAuth();
-  const hidden = user?.role === 'ADMIN';
-  const favorite = useCardFavorite(cardId, Boolean(user) && !hidden);
-  return { user, hidden, favorited: Boolean(user) && favorite.data?.favorited === true };
+function useChangeWithNotice(target: FavoriteTarget, id: string) {
+  const { setNotice, ...feedback } = useFavoriteNotice();
+  const mutation = useSetFavorite(target);
+  const texts = t.byTarget[target];
+
+  const change = (favorited: boolean) =>
+    mutation.mutate(
+      { id, favorited },
+      {
+        onSuccess: () =>
+          setNotice({ message: favorited ? texts.added : texts.removed, tone: 'success' }),
+        onError: (error) => setNotice(failureNotice(target, error)),
+      },
+    );
+
+  return { change, isPending: mutation.isPending, ...feedback };
 }
 
-export function useFavoriteToggle(cardId: string) {
-  const { user, hidden, favorited } = useCardFavoriteState(cardId);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [notice, setNotice] = useState<FavoriteNotice | null>(null);
-  const mutation = useToggleCardFavorite(cardId);
+/** O estado do favorito para quem está logado; o administrador não favorita. */
+function useFavoriteState(target: FavoriteTarget, id: string) {
+  const { user } = useAuth();
+  const hidden = user?.role === 'ADMIN';
+  const status = useFavoriteStatus(target, id, Boolean(user) && !hidden);
+  return { user, hidden, favorited: Boolean(user) && status.data?.favorited === true };
+}
 
-  const toggle = () => {
-    const want = !favorited;
-    if (!user) return setLoginOpen(true);
-    return mutation.mutate(want, {
-      onSuccess: () => setNotice({ message: want ? t.added : t.removed, tone: 'success' }),
-      onError: (error) => setNotice(failureNotice(error)),
-    });
-  };
+export function useFavoriteToggle(target: FavoriteTarget, id: string) {
+  const { user, hidden, favorited } = useFavoriteState(target, id);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const { change, ...feedback } = useChangeWithNotice(target, id);
 
   return {
     hidden,
     favorited,
-    isPending: mutation.isPending,
-    toggle,
+    label: favorited ? t.byTarget[target].favorited : t.favorite,
+    toggle: () => (user ? change(!favorited) : setLoginOpen(true)),
     loginOpen,
     closeLogin: () => setLoginOpen(false),
-    notice,
-    dismissNotice: () => setNotice(null),
+    ...feedback,
   };
 }

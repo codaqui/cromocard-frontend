@@ -1,34 +1,21 @@
-import { useState } from 'react';
-
-import { useDebounce } from '@/hooks/useDebounce';
-
-import { favoritesTexts as t } from '../favorites.labels';
-import { useFavoriteCards, useRemoveFavoriteCard } from '../favorites.queries';
-import type { FavoriteCard, FavoriteNotice } from '../favorites.types';
-
-const SEARCH_DELAY_MS = 300;
+import { failedNotice, favoritesTexts as t } from '../favorites.labels';
+import { useFavoriteList, useSetFavorite } from '../favorites.queries';
+import type { FavoriteCard } from '../favorites.types';
+import { pendingId, useFavoritesTab } from './useFavoritesTab';
 
 export function useFavoriteCardsPage() {
-  const [search, setSearch] = useState('');
-  const [notice, setNotice] = useState<FavoriteNotice | null>(null);
-  const term = useDebounce(search.trim(), SEARCH_DELAY_MS);
-  const list = useFavoriteCards(term);
-  const removal = useRemoveFavoriteCard();
+  const tab = useFavoritesTab();
+  const list = useFavoriteList('cards', tab.term);
+  const removal = useSetFavorite('cards');
 
   const remove = ({ card }: FavoriteCard) =>
-    removal.mutate(card.id, {
-      onSuccess: () => setNotice({ message: t.removed, tone: 'success' }),
-      onError: () => setNotice({ message: t.failed, tone: 'danger' }),
-    });
+    removal.mutate(
+      { id: card.id, favorited: false },
+      {
+        onSuccess: () => tab.setNotice({ message: t.byTarget.cards.removed, tone: 'success' }),
+        onError: () => tab.setNotice(failedNotice),
+      },
+    );
 
-  return {
-    search,
-    setSearch,
-    isSearching: term !== '',
-    list,
-    remove,
-    removingId: removal.isPending ? removal.variables : undefined,
-    notice,
-    dismissNotice: () => setNotice(null),
-  };
+  return { ...tab, list, remove, removingId: pendingId(removal) };
 }

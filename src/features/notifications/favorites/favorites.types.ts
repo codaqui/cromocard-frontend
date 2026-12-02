@@ -1,6 +1,14 @@
+import type { ToastAction } from '@/components/Toast/Toast';
 import type { PaginatedResponse } from '@/types/api';
 
+export type FavoriteTarget = 'cards' | 'albums';
+
 export interface FavoriteState {
+  favorited: boolean;
+}
+
+export interface FavoriteChange {
+  id: string;
   favorited: boolean;
 }
 
@@ -17,7 +25,31 @@ export interface FavoriteCard {
   lowestListingPrice: string | null;
 }
 
-export type FavoriteCardsPage = PaginatedResponse<FavoriteCard>;
+export interface FavoriteAlbumProgress {
+  ownedCards: number;
+  totalCards: number;
+  percentage: number;
+}
+
+export interface FavoriteAlbum {
+  id: string;
+  favoritedAt: string;
+  album: {
+    id: string;
+    title: string;
+    publisher: string | null;
+    totalCards: number;
+    coverUrl: string | null;
+  };
+  progress: FavoriteAlbumProgress | null;
+}
+
+export interface FavoriteItems {
+  cards: FavoriteCard;
+  albums: FavoriteAlbum;
+}
+
+export type FavoritesListPage<T extends FavoriteTarget> = PaginatedResponse<FavoriteItems[T]>;
 
 export interface FavoritesSummary {
   cards: number;
@@ -29,4 +61,5 @@ export interface FavoritesSummary {
 export interface FavoriteNotice {
   message: string;
   tone: 'success' | 'warning' | 'danger';
+  action?: ToastAction;
 }

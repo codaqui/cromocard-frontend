@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  albumDetailPathFor,
   cardProfilePathFor,
+  catalogAlbumPathFor,
   groupPathFor,
   groupShareUrlFor,
   listingDetailPathFor,
@@ -19,6 +21,11 @@ describe('paths', () => {
 
   it('CA3: monta o endereço do detalhe do anúncio', () => {
     expect(listingDetailPathFor('l1')).toBe('/anuncios/l1');
+  });
+
+  it('CCD055: monta o endereço da página pública do álbum e o do álbum na coleção', () => {
+    expect(catalogAlbumPathFor('a1')).toBe('/catalogo/albuns/a1');
+    expect(albumDetailPathFor('a1')).toBe('/albuns/a1');
   });
 
   it('CCD039 R11: monta o endereço e o link fixo do grupo', () => {
