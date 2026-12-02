@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { countsAfterMarking, markedCard } from './album-detail.marking';
 import type { AlbumCardCounts } from './album-detail.types';
 
-const COUNTS: AlbumCardCounts = { all: 54, owned: 43, missing: 11, duplicateCards: 7 };
+const COUNTS: AlbumCardCounts = {
+  all: 54,
+  owned: 43,
+  missing: 11,
+  duplicateCards: 7,
+  extraCopies: 7,
+};
 
 describe('markedCard', () => {
   it('CA1: Possuo deixa a carta com 1 unidade', () => {
@@ -41,6 +47,7 @@ describe('countsAfterMarking', () => {
       owned: 44,
       missing: 10,
       duplicateCards: 7,
+      extraCopies: 7,
     });
   });
 
@@ -50,6 +57,7 @@ describe('countsAfterMarking', () => {
       owned: 44,
       missing: 10,
       duplicateCards: 8,
+      extraCopies: 7,
     });
   });
 
@@ -73,6 +81,7 @@ describe('countsAfterMarking', () => {
       owned: 42,
       missing: 12,
       duplicateCards: 6,
+      extraCopies: 7,
     });
   });
 });

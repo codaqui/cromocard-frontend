@@ -11,7 +11,7 @@ import type { FavoriteCard } from '../../favorites/favorites.types';
 import { FavoritesPage } from './FavoritesPage';
 
 vi.mock('../../favorites/favorites.api', () => ({
-  favoritesApi: { listCards: vi.fn(), summary: vi.fn(), removeCard: vi.fn() },
+  favoritesApi: { list: vi.fn(), summary: vi.fn(), remove: vi.fn() },
 }));
 vi.mock('../../notifications.api', () => ({ notificationsApi: { list: vi.fn() } }));
 
@@ -37,7 +37,7 @@ const messi = favorite('messi', 'Lionel Messi', null);
 const PAGE_SIZE = 20;
 
 function withFavorites(items: FavoriteCard[]) {
-  api.listCards.mockImplementation((q, page) => {
+  api.list.mockImplementation((_target, q, page) => {
     const found = items.filter(({ card }) => card.name.toLowerCase().includes(q.toLowerCase()));
     return Promise.resolve({
       data: found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
@@ -58,7 +58,7 @@ function renderPage() {
     initialPath: '/favoritos',
     routes: [
       { path: '/favoritos', element: <FavoritesPage /> },
-      { path: '/favoritos/albuns', element: <p>Álbuns em construção</p> },
+      { path: '/favoritos/albuns', element: <p>Aba Álbuns</p> },
       { path: '/cartas/:id', element: <p>Perfil da carta</p> },
       { path: '/pesquisar', element: <p>Marketplace</p> },
     ],
@@ -75,7 +75,7 @@ describe('FavoritesPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     withFavorites([charizard, neymar, messi]);
-    api.removeCard.mockResolvedValue();
+    api.remove.mockResolvedValue();
     vi.mocked(notificationsApi.list).mockResolvedValue(pageOf([], countsOf({ UNREAD: 5 })));
   });
 
@@ -109,7 +109,7 @@ describe('FavoritesPage', () => {
 
     expect(await screen.findByRole('link', { name: 'Carta 21' })).toBeVisible();
     expect(await namesIn()).toHaveLength(21);
-    expect(api.listCards).toHaveBeenLastCalledWith('', 2);
+    expect(api.list).toHaveBeenLastCalledWith('cards', '', 2);
     expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument();
   });
 
@@ -123,7 +123,7 @@ describe('FavoritesPage', () => {
 
   it('CA2: o ♥ remove a carta dos favoritos e confirma', async () => {
     let finishRemoval = () => undefined as void;
-    api.removeCard.mockReturnValue(new Promise<void>((resolve) => (finishRemoval = resolve)));
+    api.remove.mockReturnValue(new Promise<void>((resolve) => (finishRemoval = resolve)));
     renderPage();
     await grid();
     withFavorites([charizard, messi]);
@@ -132,7 +132,7 @@ describe('FavoritesPage', () => {
 
     expect(screen.getByRole('button', { name: 'Remover Neymar Jr dos favoritos' })).toBeDisabled();
     finishRemoval();
-    expect(api.removeCard).toHaveBeenCalledWith('neymar');
+    expect(api.remove).toHaveBeenCalledWith('cards', 'neymar');
     expect(await screen.findByText('Carta removida dos favoritos.')).toBeVisible();
     expect(await screen.findByText('Cartas (2)')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Neymar Jr' })).not.toBeInTheDocument();
@@ -141,7 +141,7 @@ describe('FavoritesPage', () => {
   });
 
   it('avisa quando a remoção falha', async () => {
-    api.removeCard.mockRejectedValue(new Error('falhou'));
+    api.remove.mockRejectedValue(new Error('falhou'));
     renderPage();
 
     await userEvent.click(
@@ -153,12 +153,17 @@ describe('FavoritesPage', () => {
     ).toBeVisible();
   });
 
-  it('CA12: mostra a contagem das abas, os Itens Salvos e leva Álbuns ao "Em construção"', async () => {
+  it('CA12: mostra a contagem das abas com Cartas ativa, os Itens Salvos e leva à aba Álbuns', async () => {
     const router = renderPage();
 
     expect(await screen.findByText('Cartas (3)')).toBeVisible();
     expect(screen.getByText('Álbuns (0)')).toBeVisible();
     expect(screen.getByText('Grupos (0)')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Cartas (3)' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: 'Álbuns (0)' })).not.toHaveAttribute('aria-current');
     expect(await screen.findByText('3 Itens Salvos')).toBeVisible();
     expect(await screen.findByText('5 Não Lidas')).toBeVisible();
     expect(screen.getByRole('link', { name: /Meus Favoritos/ })).toHaveAttribute(
@@ -181,7 +186,7 @@ describe('FavoritesPage', () => {
     );
 
     await waitFor(async () => expect(await namesIn()).toEqual(['Lionel Messi']));
-    expect(api.listCards).toHaveBeenLastCalledWith('messi', 1);
+    expect(api.list).toHaveBeenLastCalledWith('cards', 'messi', 1);
     await userEvent.clear(screen.getByRole('searchbox'));
     await userEvent.type(screen.getByRole('searchbox'), 'pelé');
 
@@ -191,11 +196,11 @@ describe('FavoritesPage', () => {
   it('enquanto a busca carrega, mantém as cartas na tela em vez do carregamento', async () => {
     renderPage();
     expect(await namesIn()).toEqual(['Charizard VMAX', 'Neymar Jr', 'Lionel Messi']);
-    api.listCards.mockReturnValue(new Promise(() => undefined));
+    api.list.mockReturnValue(new Promise(() => undefined));
 
     await userEvent.type(screen.getByRole('searchbox'), 'messi');
 
-    await waitFor(() => expect(api.listCards).toHaveBeenLastCalledWith('messi', 1));
+    await waitFor(() => expect(api.list).toHaveBeenLastCalledWith('cards', 'messi', 1));
     expect(await namesIn()).toEqual(['Charizard VMAX', 'Neymar Jr', 'Lionel Messi']);
     expect(screen.queryByText('Carregando seus favoritos…')).not.toBeInTheDocument();
   });
@@ -211,13 +216,13 @@ describe('FavoritesPage', () => {
   });
 
   it('CA7: mostra o carregamento e, se a busca falhar, o aviso de erro', async () => {
-    api.listCards.mockReturnValueOnce(new Promise(() => undefined));
+    api.list.mockReturnValueOnce(new Promise(() => undefined));
     renderPage();
     expect(await screen.findByText('Carregando seus favoritos…')).toBeVisible();
   });
 
   it('CA7: avisa quando a lista não carrega', async () => {
-    api.listCards.mockRejectedValue(new Error('fora do ar'));
+    api.list.mockRejectedValue(new Error('fora do ar'));
     renderPage();
 
     expect(await screen.findByText('Não foi possível carregar seus favoritos.')).toBeVisible();

@@ -1,0 +1,22 @@
+.message {
+  margin: 0;
+  color: var(--color-label);
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+/* O vermelho do botão do frame 1160-27304, um tom mais vivo que o do Remover álbum (1160-27915). */
+.reset {
+  background: var(--color-reset-action);
+  color: var(--color-white);
+}
+
+.reset:hover:not(:disabled) {
+  background: var(--color-danger-strong);
+}

@@ -8,7 +8,7 @@ export const reasonSchema = z
   .string()
   .trim()
   .min(REASON_MIN_LENGTH, {
-    error: `O motivo precisa ter pelo menos ${REASON_MIN_LENGTH} caracteres`,
+    error: `O motivo precisa ter pelo menos ${REASON_MIN_LENGTH} caracteres.`,
   })
   .max(REASON_MAX_LENGTH, { error: `O motivo pode ter no máximo ${REASON_MAX_LENGTH} caracteres` });
 

@@ -31,7 +31,7 @@ const listOf = (...cards: AlbumCard[]): InfiniteData<AlbumCardsPage> => ({
 
 const COPA = {
   albumId: 'copa',
-  counts: { all: 54, owned: 43, missing: 11, duplicateCards: 7 },
+  counts: { all: 54, owned: 43, missing: 11, duplicateCards: 7, extraCopies: 7 },
 } as CollectionAlbum;
 
 function cacheWithAlbum() {
@@ -69,7 +69,11 @@ describe('album-detail.cache', () => {
       ...cached,
       status: 'DUPLICATE',
     }));
-    changeCounts(queryClient, 'copa', (counts) => ({ ...counts, duplicateCards: 8 }));
+    changeCounts(queryClient, 'copa', (counts) => ({
+      ...counts,
+      duplicateCards: 8,
+      extraCopies: 8,
+    }));
 
     restoreAlbum(queryClient, snapshot);
 
@@ -88,7 +92,7 @@ describe('album-detail.cache', () => {
 
   it('R9: a resposta da API grava a carta e as contagens do cabeçalho', () => {
     const queryClient = cacheWithAlbum();
-    const counts = { all: 54, owned: 44, missing: 10, duplicateCards: 7 };
+    const counts = { all: 54, owned: 44, missing: 10, duplicateCards: 7, extraCopies: 7 };
 
     writeMarking(queryClient, {
       card: { cardId: '9', status: 'OWNED', quantity: 1 },

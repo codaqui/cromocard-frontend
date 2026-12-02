@@ -12,6 +12,19 @@
   top: calc(var(--size-topbar) + var(--space-4));
 }
 
+.bottomCenter {
+  right: auto;
+  bottom: var(--space-4);
+  left: calc(50vw + var(--size-sidebar) / 2);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 48rem) {
+  .bottomCenter {
+    left: 50%;
+  }
+}
+
 .card {
   align-items: flex-start;
   border: 1px solid currentcolor;
