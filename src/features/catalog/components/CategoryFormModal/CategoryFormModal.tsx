@@ -24,7 +24,7 @@ export function CategoryFormModal({ category, onClose, onSaved }: CategoryFormMo
       save={save}
       onClose={onClose}
     >
-      {(formId, reportInvalid) => (
+      {(formId, { reportInvalid }) => (
         <CategoryForm
           formId={formId}
           category={category}

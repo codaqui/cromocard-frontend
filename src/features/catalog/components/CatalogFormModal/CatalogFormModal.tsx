@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon/Icon';
 import { Modal } from '@/components/Modal/Modal';
 
 import { catalogKeys } from '../../catalog.queries';
+import type { DuplicateCheck } from '../../catalog.types';
 import type { ConfirmedSaveControls } from '../../hooks/useConfirmedSave';
 import styles from './CatalogFormModal.module.css';
 
@@ -18,12 +19,26 @@ export interface CatalogFormModalTexts {
   submitLabel: string;
   note?: string;
   draftLabel?: string;
+  warningNote?: string;
+  noDuplicateNote?: string;
   invalidNote: (count: number) => string;
   confirmMessage: string;
 }
 
 /** O formulário avisa quantos campos estão com erro, para o rodapé contar como no Figma. */
 export type ReportInvalid = (count: number) => void;
+
+export type ReportDuplicateCheck = (check: DuplicateCheck) => void;
+
+export type SubmitDraft = () => void;
+
+export type BindDraft = (submitDraft: SubmitDraft) => void;
+
+export interface FormReports {
+  reportInvalid: ReportInvalid;
+  reportDuplicateCheck: ReportDuplicateCheck;
+  bindDraft: BindDraft;
+}
 
 type ModalSize = 'default' | 'large';
 
@@ -32,7 +47,7 @@ interface CatalogFormModalProps {
   size?: ModalSize;
   save: SaveControls;
   onClose: () => void;
-  children: (formId: string, reportInvalid: ReportInvalid) => ReactNode;
+  children: (formId: string, reports: FormReports) => ReactNode;
 }
 
 interface CatalogFormIds {
@@ -48,6 +63,7 @@ interface CatalogFormActionsProps {
   submitLabel: string;
   draftLabel?: string;
   onClose: () => void;
+  onDraft: SubmitDraft;
 }
 
 function useCatalogFormIds(isReviewing: boolean): CatalogFormIds {
@@ -63,20 +79,39 @@ function useCatalogFormIds(isReviewing: boolean): CatalogFormIds {
   return ids;
 }
 
-function EditStepActions({ ids, submitLabel, draftLabel, onClose }: CatalogFormActionsProps) {
-  const isUploading = useIsMutating({ mutationKey: catalogKeys.uploads() }) > 0;
+interface DraftButtonProps {
+  label?: string;
+  disabled: boolean;
+  onDraft: SubmitDraft;
+}
+
+function DraftButton({ label, disabled, onDraft }: DraftButtonProps) {
+  if (!label) return null;
+
+  return (
+    <Button variant="secondary" disabled={disabled} onClick={onDraft}>
+      {label}
+    </Button>
+  );
+}
+
+function EditStepActions(props: CatalogFormActionsProps) {
+  const { ids, save, submitLabel, draftLabel, onClose, onDraft } = props;
+  const isBusy = useIsMutating({ mutationKey: catalogKeys.uploads() }) > 0 || save.isSaving;
 
   return (
     <>
       <Button variant="secondary" onClick={onClose}>
         Cancelar
       </Button>
-      {draftLabel && (
-        <Button variant="secondary" disabled>
-          {draftLabel}
-        </Button>
-      )}
-      <Button id={ids.saveId} type="submit" form={ids.formId} disabled={isUploading}>
+      <DraftButton label={draftLabel} disabled={isBusy} onDraft={onDraft} />
+      <Button
+        id={ids.saveId}
+        type="submit"
+        form={ids.formId}
+        className={draftLabel ? styles.primaryAction : undefined}
+        disabled={isBusy}
+      >
         <Icon name="checkCircle" size={18} />
         {submitLabel}
       </Button>
@@ -104,20 +139,30 @@ function ReviewStepActions({ ids, save }: CatalogFormActionsProps) {
 
 interface FooterNote {
   note?: string;
+  warningNote?: string;
+  noDuplicateNote?: string;
   invalidNote?: string;
+}
+
+function noteOf({ note, warningNote, noDuplicateNote, invalidNote }: FooterNote) {
+  if (invalidNote) return { text: invalidNote, className: styles.invalidNote };
+  if (warningNote) return { text: warningNote, className: styles.warningNote };
+  return { text: noDuplicateNote ?? note, className: styles.note };
 }
 
 function CatalogFormFooter({
   note,
+  warningNote,
+  noDuplicateNote,
   invalidNote,
   ...actions
 }: CatalogFormActionsProps & FooterNote) {
   const Actions = actions.save.isReviewing ? ReviewStepActions : EditStepActions;
-  const text = invalidNote ?? note;
+  const { text, className } = noteOf({ note, warningNote, noDuplicateNote, invalidNote });
 
   return (
     <div className={styles.footer}>
-      {text && <p className={invalidNote ? styles.invalidNote : styles.note}>{text}</p>}
+      {text && <p className={className}>{text}</p>}
       <div className={styles.actions}>
         <Actions {...actions} />
       </div>
@@ -125,11 +170,24 @@ function CatalogFormFooter({
   );
 }
 
-/** "Corrija os N campos destacados…" no lugar da nota, enquanto houver erro. */
-function useInvalidNote(texts: CatalogFormModalTexts) {
+function useFooterNotes(texts: CatalogFormModalTexts) {
   const [invalidCount, setInvalidCount] = useState(0);
-  const invalidNote = invalidCount > 0 ? texts.invalidNote(invalidCount) : undefined;
-  return { invalidNote, reportInvalid: setInvalidCount };
+  const [check, setCheck] = useState<DuplicateCheck>('unchecked');
+  const notes = {
+    invalidNote: invalidCount > 0 ? texts.invalidNote(invalidCount) : undefined,
+    warningNote: check === 'found' ? texts.warningNote : undefined,
+    noDuplicateNote: check === 'none' ? texts.noDuplicateNote : undefined,
+  };
+  const reports = { reportInvalid: setInvalidCount, reportDuplicateCheck: setCheck };
+  return { notes, reports };
+}
+
+function useDraftBinding() {
+  const submitDraftRef = useRef<SubmitDraft>(() => undefined);
+  const bindDraft: BindDraft = (submitDraft) => {
+    submitDraftRef.current = submitDraft;
+  };
+  return { bindDraft, onDraft: () => submitDraftRef.current() };
 }
 
 function dialogPropsOf({ title, subtitle }: CatalogFormModalTexts, size: ModalSize) {
@@ -137,13 +195,16 @@ function dialogPropsOf({ title, subtitle }: CatalogFormModalTexts, size: ModalSi
   return { title, subtitle, size, variant: 'framed' as const, icon: 'cube' as const };
 }
 
-interface FooterSource extends Pick<CatalogFormActionsProps, 'ids' | 'save' | 'onClose'> {
+interface FooterSource extends Pick<
+  CatalogFormActionsProps,
+  'ids' | 'save' | 'onClose' | 'onDraft'
+> {
   texts: CatalogFormModalTexts;
-  invalidNote?: string;
+  notes: Omit<FooterNote, 'note'>;
 }
 
-function footerOf({ texts: { submitLabel, draftLabel, note }, ...rest }: FooterSource) {
-  return <CatalogFormFooter {...rest} {...{ submitLabel, draftLabel, note }} />;
+function footerOf({ texts: { submitLabel, draftLabel, note }, notes, ...rest }: FooterSource) {
+  return <CatalogFormFooter {...rest} {...notes} {...{ submitLabel, draftLabel, note }} />;
 }
 
 export function CatalogFormModal({
@@ -154,7 +215,8 @@ export function CatalogFormModal({
   children,
 }: CatalogFormModalProps) {
   const ids = useCatalogFormIds(save.isReviewing);
-  const { invalidNote, reportInvalid } = useInvalidNote(texts);
+  const { notes, reports } = useFooterNotes(texts);
+  const { bindDraft, onDraft } = useDraftBinding();
 
   return (
     <Modal
@@ -162,9 +224,9 @@ export function CatalogFormModal({
       {...dialogPropsOf(texts, size)}
       dismissible={!save.isSaving}
       onClose={onClose}
-      footer={footerOf({ texts, ids, save, invalidNote, onClose })}
+      footer={footerOf({ texts, ids, save, notes, onClose, onDraft })}
     >
-      <div hidden={save.isReviewing}>{children(ids.formId, reportInvalid)}</div>
+      <div hidden={save.isReviewing}>{children(ids.formId, { ...reports, bindDraft })}</div>
       <p id={ids.messageId} className={styles.confirm} hidden={!save.isReviewing}>
         {texts.confirmMessage}
       </p>

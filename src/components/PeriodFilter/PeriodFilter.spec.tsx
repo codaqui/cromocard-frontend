@@ -65,4 +65,29 @@ describe('PeriodFilter', () => {
     expect(screen.getByRole('button', { name: '7 dias' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByLabelText('De')).not.toBeInTheDocument();
   });
+
+  it('usa as opções de quem chama e mostra o resumo do intervalo', async () => {
+    const onChange = vi.fn();
+    render(
+      <PeriodFilter
+        value={{ preset: 'month' }}
+        onChange={onChange}
+        options={[
+          { value: 'month', label: 'Este Mês' },
+          { value: 'year', label: '1 Ano' },
+        ]}
+        summary="Intervalo: 01 Nov, 2026 - Hoje"
+        size="sm"
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Este Mês' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByText('Intervalo: 01 Nov, 2026 - Hoje')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '1 Ano' }));
+
+    expect(onChange).toHaveBeenCalledWith({ preset: 'year' });
+  });
 });

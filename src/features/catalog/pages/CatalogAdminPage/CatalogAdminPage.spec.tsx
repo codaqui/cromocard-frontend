@@ -2,7 +2,8 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { paths } from '@/routes/paths';
+import { financeApi } from '@/features/admin';
+import { catalogDraftsPathFor, paths } from '@/routes/paths';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
 import { catalogApi } from '../../catalog.api';
@@ -54,15 +55,16 @@ const thirdCard: Card = {
 const RARITY = rarity;
 
 const LIST_PAGE = { page: 1, pageSize: 20 };
+const published = (params: object) => ({ ...params, status: 'ACTIVE' });
 
 function listCalls() {
   return vi.mocked(catalogApi.listCards).mock.calls.filter(([params]) => params.pageSize !== 1);
 }
 
-function renderPage() {
+function renderPage(initialPath: string = paths.backoffice.catalog) {
   renderWithProviders({
     routes: [{ path: paths.backoffice.catalog, element: <CatalogAdminPage /> }],
-    initialPath: paths.backoffice.catalog,
+    initialPath,
   });
 }
 
@@ -98,7 +100,7 @@ describe('CatalogAdminPage', () => {
     expect(screen.getByRole('navigation', { name: 'Paginação' })).toHaveTextContent(
       'Mostrando registros 1 - 1 de 1 itens',
     );
-    expect(catalogApi.listCards).toHaveBeenCalledWith(LIST_PAGE);
+    expect(catalogApi.listCards).toHaveBeenCalledWith(published(LIST_PAGE));
   });
 
   it('CA4: mostra o total de álbuns, os licenciados e os pendentes de revisão, e os totais nas abas', async () => {
@@ -136,12 +138,14 @@ describe('CatalogAdminPage', () => {
     await screen.findByRole('option', { name: '2026' });
     await userEvent.selectOptions(screen.getByLabelText('Ano'), '2026');
 
-    expect(catalogApi.listCards).toHaveBeenLastCalledWith({ ...LIST_PAGE, year: '2026' });
+    expect(catalogApi.listCards).toHaveBeenLastCalledWith(
+      published({ ...LIST_PAGE, year: '2026' }),
+    );
     expect(screen.getByText('Ano: 2026')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Limpar todos os filtros' }));
 
     expect(screen.queryByText('Ano: 2026')).not.toBeInTheDocument();
-    expect(catalogApi.listCards).toHaveBeenLastCalledWith(LIST_PAGE);
+    expect(catalogApi.listCards).toHaveBeenLastCalledWith(published(LIST_PAGE));
   });
 
   it('L16: o filtro Ano oferece os anos que o resumo devolve, mesmo de álbuns fora da lista carregada', async () => {
@@ -157,10 +161,71 @@ describe('CatalogAdminPage', () => {
     ).toEqual(['Todos os anos', '2026', '1999']);
   });
 
-  it('L12: o filtro de status da CCD106 aparece desabilitado', async () => {
+  it('CCD106 CA12: abre pelo link da duplicata já no filtro Rascunhos e com a busca', async () => {
+    renderPage(catalogDraftsPathFor('Zapdos'));
+
+    await vi.waitFor(() =>
+      expect(listCalls().at(-1)).toEqual([{ ...LIST_PAGE, q: 'Zapdos', status: 'DRAFT' }]),
+    );
+    expect(screen.getByText('Status: Rascunhos')).toBeInTheDocument();
+  });
+
+  it('CCD106 CA12: limpar todos os filtros sai de Rascunhos, também ao voltar para a aba', async () => {
+    renderPage(catalogDraftsPathFor('Teste'));
+    expect(await screen.findByText('Status: Rascunhos')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Limpar todos os filtros' }));
+
+    expect(screen.queryByText('Status: Rascunhos')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Buscar carta pelo nome, número ou código')).toHaveValue('');
+    await vi.waitFor(() => expect(listCalls().at(-1)).toEqual([published(LIST_PAGE)]));
+    await userEvent.click(screen.getByRole('tab', { name: /Álbuns Oficiais/ }));
+    await userEvent.click(screen.getByRole('tab', { name: /Todas as Cartas/ }));
+
+    expect(await screen.findByRole('table', { name: 'Cartas do catálogo' })).toBeInTheDocument();
+    expect(screen.queryByText('Status: Rascunhos')).not.toBeInTheDocument();
+    expect(listCalls().at(-1)).toEqual([published(LIST_PAGE)]);
+  });
+
+  it('CCD106 R4: no filtro Rascunhos, o contador fala em rascunhos, como no frame 832-4379', async () => {
+    const asDraft = (item: Card): Card => ({ ...item, status: 'DRAFT' });
+    const firstDraft = asDraft(secondCard);
+    vi.mocked(catalogApi.listCards).mockResolvedValue(
+      pageOf([firstDraft, asDraft(thirdCard), asDraft(card)]),
+    );
+    renderPage(catalogDraftsPathFor('Zapdos'));
+
+    expect(await screen.findByText('3 rascunhos encontrados')).toBeInTheDocument();
+    vi.mocked(catalogApi.listCards).mockResolvedValue(pageOf([firstDraft]));
+    await userEvent.click(screen.getByRole('button', { name: 'Remover filtro Busca: Zapdos' }));
+    expect(await screen.findByText('1 rascunho encontrado')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Remover filtro Status: Rascunhos' }));
+    expect(await screen.findByText('1 carta encontrada')).toBeInTheDocument();
+  });
+
+  it('CCD106 R4: status desconhecido na URL volta para as publicadas', async () => {
+    renderPage(`${paths.backoffice.catalog}?status=QUALQUER`);
+
+    await vi.waitFor(() => expect(listCalls().at(-1)).toEqual([published(LIST_PAGE)]));
+  });
+
+  it('CCD106 CA2: o filtro Rascunhos lista só os rascunhos, com o selo e sem duplicar', async () => {
+    const draft = { ...secondCard, status: 'DRAFT' as const };
+    vi.mocked(catalogApi.listCards).mockResolvedValue(pageOf([draft]));
+    const stats = { id: draft.id, averagePriceCents: 1500, prices: 2, population: 7 };
+    vi.spyOn(financeApi, 'getCardStats').mockResolvedValue([stats]);
     renderPage();
 
-    expect(await screen.findByLabelText('Status')).toBeDisabled();
+    await userEvent.selectOptions(await screen.findByLabelText('Status'), 'Rascunhos');
+
+    await vi.waitFor(() =>
+      expect(catalogApi.listCards).toHaveBeenLastCalledWith({ ...LIST_PAGE, status: 'DRAFT' }),
+    );
+    expect(await screen.findByText('Status: Rascunhos')).toBeInTheDocument();
+    expect(screen.getByText('Rascunho')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Editar ${draft.name}` })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: `Duplicar ${draft.name}` })).toBeNull();
+    await vi.waitFor(() => expect(financeApi.getCardStats).toHaveBeenCalled());
+    expect(screen.queryByText(/7 un\./)).not.toBeInTheDocument();
   });
 
   it('R2: a ação Duplicar só existe nas cartas e abre o "Duplicar carta"', async () => {
@@ -179,7 +244,7 @@ describe('CatalogAdminPage', () => {
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: 'Página 2' }));
 
-    expect(catalogApi.listCards).toHaveBeenLastCalledWith({ page: 2, pageSize: 20 });
+    expect(catalogApi.listCards).toHaveBeenLastCalledWith(published({ page: 2, pageSize: 20 }));
   });
 
   it('CA1: muda a quantidade de linhas por página e volta para a primeira', async () => {
@@ -187,7 +252,7 @@ describe('CatalogAdminPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Página 2' }));
     await userEvent.selectOptions(screen.getByLabelText('Linhas por página:'), '50');
 
-    expect(catalogApi.listCards).toHaveBeenLastCalledWith({ page: 1, pageSize: 50 });
+    expect(catalogApi.listCards).toHaveBeenLastCalledWith(published({ page: 1, pageSize: 50 }));
   });
 
   it('CA1: mostra o filtro ativo como chip e limpa todos os filtros', async () => {
@@ -199,7 +264,7 @@ describe('CatalogAdminPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Limpar todos os filtros' }));
 
     expect(screen.queryByText('Raridade: Lendária')).not.toBeInTheDocument();
-    expect(catalogApi.listCards).toHaveBeenLastCalledWith(LIST_PAGE);
+    expect(catalogApi.listCards).toHaveBeenLastCalledWith(published(LIST_PAGE));
   });
 
   it('CA1, L11: filtra as cartas por raridade e oferece todas as franquias', async () => {
@@ -211,11 +276,13 @@ describe('CatalogAdminPage', () => {
     expect(catalogApi.listCategories).toHaveBeenCalledWith({ page: 1, pageSize: 100 });
     await userEvent.selectOptions(screen.getByLabelText('Raridade'), RARITY.id);
 
-    expect(catalogApi.listCards).toHaveBeenLastCalledWith({
-      page: 1,
-      pageSize: 20,
-      rarityId: RARITY.id,
-    });
+    expect(catalogApi.listCards).toHaveBeenLastCalledWith(
+      published({
+        page: 1,
+        pageSize: 20,
+        rarityId: RARITY.id,
+      }),
+    );
   });
 
   it('CA1: busca as cartas pelo nome', async () => {
@@ -226,7 +293,9 @@ describe('CatalogAdminPage', () => {
     );
 
     await vi.waitFor(() =>
-      expect(catalogApi.listCards).toHaveBeenLastCalledWith({ page: 1, pageSize: 20, q: 'Pelé' }),
+      expect(catalogApi.listCards).toHaveBeenLastCalledWith(
+        published({ page: 1, pageSize: 20, q: 'Pelé' }),
+      ),
     );
   });
 
@@ -433,7 +502,7 @@ describe('CatalogAdminPage', () => {
 
     await vi.waitFor(() =>
       expect(catalogApi.listCards).toHaveBeenLastCalledWith(
-        expect.objectContaining({ ...LIST_PAGE, page: 2 }),
+        expect.objectContaining({ ...LIST_PAGE, page: 2, status: 'ACTIVE' }),
       ),
     );
   });
@@ -446,7 +515,7 @@ describe('CatalogAdminPage', () => {
       screen.getByRole('button', { name: 'Remover filtro Raridade: Lendária' }),
     );
 
-    expect(catalogApi.listCards).toHaveBeenLastCalledWith(LIST_PAGE);
+    expect(catalogApi.listCards).toHaveBeenLastCalledWith(published(LIST_PAGE));
   });
 
   it('L11: a aba de categorias não tem mais o filtro por tipo', async () => {

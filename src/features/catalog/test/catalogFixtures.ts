@@ -56,6 +56,8 @@ export const card: Card = {
   code: 'CRD-FUT-0010',
   variants: 'Holofoil, Shadowless',
   description: 'Lenda do futebol.',
+  releaseYear: 1958,
+  status: 'ACTIVE',
   frontImageUrl: 'https://hml-api.cromocard.com.br/uploads/cards/pele.webp',
   backImageUrl: null,
   albumId: album.id,

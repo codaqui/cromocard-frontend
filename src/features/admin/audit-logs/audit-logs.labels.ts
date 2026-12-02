@@ -33,6 +33,7 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
   CARD_CREATED: { label: 'Criou Carta', tone: 'primary' },
   CARD_UPDATED: { label: 'Editou Carta', tone: 'neutral' },
   CARD_DELETED: { label: 'Excluiu Carta', tone: 'warning' },
+  CARD_PUBLISHED: { label: 'Publicou Carta', tone: 'info' },
   CARDS_IMPORTED: { label: 'Importou Cartas', tone: 'primary' },
   CATEGORY_CREATED: { label: 'Criou Categoria', tone: 'primary' },
   CATEGORY_UPDATED: { label: 'Editou Categoria', tone: 'neutral' },
