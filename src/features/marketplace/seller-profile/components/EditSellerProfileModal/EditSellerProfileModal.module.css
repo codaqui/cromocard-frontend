@@ -1,0 +1,58 @@
+.form {
+  --color-input-background: var(--color-surface-raised);
+  --color-input-border: var(--color-border);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.form textarea {
+  resize: none;
+}
+
+.verified {
+  display: inline-flex;
+  color: var(--color-highlight-soft);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sectionLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.logoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+@media (max-width: 48rem) {
+  .logoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+}

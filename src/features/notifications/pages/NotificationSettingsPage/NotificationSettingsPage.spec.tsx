@@ -22,8 +22,8 @@ vi.mock('@/features/auth/auth.api', () => ({
 vi.mock('@/features/collection/collection.api', () => ({
   collectionApi: { getPrivacy: vi.fn().mockResolvedValue({ isPublic: false }) },
 }));
-vi.mock('@/features/users/users.api', () => ({
-  usersApi: { getMe: vi.fn().mockResolvedValue({ name: 'Ana', email: 'ana@cromocard.dev' }) },
+vi.mock('@/features/users/profile.api', () => ({
+  profileApi: { getMe: vi.fn().mockResolvedValue({ name: 'Ana', email: 'ana@cromocard.dev' }) },
 }));
 
 const api = vi.mocked(notificationsApi);
