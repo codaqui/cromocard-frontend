@@ -42,6 +42,7 @@ export interface OverlayDialogProps {
    * Compartilhar progresso (1160-25301);
    * `alert`: aviso de 480 px com respiro de 28 px e título de 20 px, como o álbum vazio (1160-26693).
    * `confirm`: confirmação de 500 px, borda azul, respiro de 28 px e título de 20 px, como o Remover álbum (1160-27915).
+   * `outlined`: painel escuro com borda azul fina e sem faixas, como o de denunciar perfil (1160-17495).
    */
   variant?: DialogVariant;
 }
@@ -53,7 +54,15 @@ interface OverlayDialogWithPlacementProps extends OverlayDialogProps {
 type DialogSize = 'default' | 'confirm' | 'narrow' | 'label' | 'medium' | 'form' | 'wide' | 'large';
 
 type DialogVariant =
-  'default' | 'framed' | 'compact' | 'dense' | 'search' | 'share' | 'alert' | 'confirm';
+  | 'default'
+  | 'framed'
+  | 'compact'
+  | 'dense'
+  | 'search'
+  | 'share'
+  | 'alert'
+  | 'confirm'
+  | 'outlined';
 
 const keepOpen = () => undefined;
 
@@ -170,6 +179,7 @@ const variantClassName: Record<DialogVariant, string | undefined> = {
   share: styles.shareDialog,
   alert: styles.alertDialog,
   confirm: styles.confirmDialog,
+  outlined: styles.outlinedDialog,
 };
 
 interface DialogLook {
