@@ -88,6 +88,13 @@
   font-weight: 700;
 }
 
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
 .subtitle {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
@@ -228,6 +235,10 @@
   width: min(var(--size-dialog-compact), 100%);
 }
 
+.confirmDialog {
+  width: min(var(--size-dialog-confirm), 100%);
+}
+
 .denseDialog {
   border: 1px solid var(--color-primary-border);
   border-radius: var(--radius-md);
@@ -276,6 +287,20 @@
   align-items: center;
   padding: var(--space-4) var(--space-6);
   border-top: none;
+}
+
+.labelDialog {
+  width: min(var(--size-dialog-label), 100%);
+}
+
+/* Gerar etiqueta (675-7788): ícone de 40 px em fundo azul. */
+.labelDialog .headerIcon {
+  width: var(--size-control);
+  height: var(--size-control);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-info-soft);
+  color: var(--color-info);
 }
 
 .mediumDialog {

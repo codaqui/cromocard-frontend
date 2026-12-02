@@ -1,8 +1,14 @@
 import { cn } from '@/utils/cn';
 
 import styles from './Button.module.css';
-import type { ButtonVariant } from './Button';
+import type { ButtonSize, ButtonVariant } from './Button';
 
-export function buttonClassName(variant: ButtonVariant, className?: string) {
-  return cn(styles.button, styles[variant], className);
+interface ButtonLook {
+  variant: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+}
+
+export function buttonClassName({ variant, size = 'md', className }: ButtonLook) {
+  return cn(styles.button, styles[variant], styles[size], className);
 }
