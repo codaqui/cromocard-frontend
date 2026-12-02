@@ -34,6 +34,7 @@ export const collectionRoutes: RouteObject[] = [
   }),
 ];
 
+/** Páginas da coleção abertas sem login, no layout público (CCD012 e CCD020, R9). */
 export const collectionPublicRoutes: RouteObject[] = [
   {
     path: paths.sharedCollection,
@@ -41,6 +42,14 @@ export const collectionPublicRoutes: RouteObject[] = [
       const { SharedCollectionPage } =
         await import('./sharing/pages/SharedCollectionPage/SharedCollectionPage');
       return { Component: SharedCollectionPage };
+    },
+  },
+  {
+    path: paths.sharedAlbum,
+    lazy: async () => {
+      const { SharedAlbumPage } =
+        await import('./album-share/pages/SharedAlbumPage/SharedAlbumPage');
+      return { Component: SharedAlbumPage };
     },
   },
 ];

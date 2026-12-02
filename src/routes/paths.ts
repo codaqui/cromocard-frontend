@@ -18,6 +18,7 @@ export const paths = {
   albums: '/albuns',
   albumDetail: '/albuns/:id',
   albumBuyMissing: '/albuns/:id/comprar-faltantes',
+  sharedAlbum: '/u/:username/albuns/:albumId',
   albumRequest: '/albuns/solicitar',
   albumReset: '/albuns/:id/resetar',
   communities: '/comunidades',
@@ -116,6 +117,13 @@ export function albumDetailPathFor(id: string): string {
 
 export function albumBuyMissingPathFor(id: string): string {
   return paths.albumBuyMissing.replace(':id', id);
+}
+
+/** Página pública do progresso do álbum, o link do compartilhar progresso (CCD020, L6). */
+export function sharedAlbumPathFor(username: string, albumId: string): string {
+  return paths.sharedAlbum
+    .replace(':username', encodeURIComponent(username))
+    .replace(':albumId', albumId);
 }
 
 export function albumActionPathFor(path: typeof paths.albumReset, id: string): string {

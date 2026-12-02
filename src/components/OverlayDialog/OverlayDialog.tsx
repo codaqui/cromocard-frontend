@@ -21,7 +21,7 @@ export interface OverlayDialogProps {
   /** Linha de apoio acima do título, como nos diálogos de moderação do Figma. */
   eyebrow?: ReactNode;
   /** Linha de apoio abaixo do título, como nos formulários do catálogo no Figma. */
-  subtitle?: string;
+  subtitle?: ReactNode;
   /** Ao lado do título, como o selo do status no detalhe do pedido do BackOffice (1157-30793). */
   titleAddon?: ReactNode;
   /**
@@ -38,6 +38,9 @@ export interface OverlayDialogProps {
    * `compact`: modal pequeno, com borda e sem o botão de fechar, como os avisos do catálogo;
    * `dense`: faixas de cabeçalho e rodapé mais baixas e título de 18 px, como os modais do chat;
    * `search`: modal de busca de 600 px, borda azul e respiro de 28 px, como o Adicionar carta (1160-28449);
+   * `share`: modal de 768 px com o título pequeno em caixa alta e faixas no cabeçalho e no rodapé, como o
+   * Compartilhar progresso (1160-25301);
+   * `alert`: aviso de 480 px com respiro de 28 px e título de 20 px, como o álbum vazio (1160-26693).
    * `confirm`: confirmação de 500 px, borda azul, respiro de 28 px e título de 20 px, como o Remover álbum (1160-27915).
    * `outlined`: painel escuro com borda azul fina e sem faixas, como o de denunciar perfil (1160-17495).
    */
@@ -50,7 +53,16 @@ interface OverlayDialogWithPlacementProps extends OverlayDialogProps {
 
 type DialogSize = 'default' | 'confirm' | 'narrow' | 'label' | 'medium' | 'form' | 'wide' | 'large';
 
-type DialogVariant = 'default' | 'framed' | 'compact' | 'dense' | 'search' | 'confirm' | 'outlined';
+type DialogVariant =
+  | 'default'
+  | 'framed'
+  | 'compact'
+  | 'dense'
+  | 'search'
+  | 'share'
+  | 'alert'
+  | 'confirm'
+  | 'outlined';
 
 const keepOpen = () => undefined;
 
@@ -62,7 +74,7 @@ interface DialogHeaderProps extends Pick<
   'title' | 'icon' | 'eyebrow' | 'titleAddon'
 > {
   titleId: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   dismissible: boolean;
   /** O modal compacto do Figma não tem o botão de fechar: fecha pelos botões ou pelo Esc. */
   closable: boolean;
@@ -164,6 +176,8 @@ const variantClassName: Record<DialogVariant, string | undefined> = {
   compact: styles.compactDialog,
   dense: cn(styles.framedDialog, styles.denseDialog),
   search: styles.searchDialog,
+  share: styles.shareDialog,
+  alert: styles.alertDialog,
   confirm: styles.confirmDialog,
   outlined: styles.outlinedDialog,
 };

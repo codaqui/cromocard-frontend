@@ -62,3 +62,14 @@ describe('collection.routes', () => {
     expect(await shared.lazy()).toEqual({ Component: SharedCollectionPage });
   });
 });
+
+describe('collectionPublicRoutes', () => {
+  it('CCD020 R9: carrega a página pública do álbum em /u/:username/albuns/:albumId', async () => {
+    const route = collectionPublicRoutes.find(({ path }) => path === paths.sharedAlbum);
+    const lazy = route?.lazy as (() => Promise<{ Component: { name: string } }>) | undefined;
+
+    const loaded = await lazy?.();
+
+    expect(loaded?.Component.name).toBe('SharedAlbumPage');
+  });
+});

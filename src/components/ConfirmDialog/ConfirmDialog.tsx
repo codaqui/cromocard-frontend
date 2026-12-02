@@ -37,7 +37,7 @@ interface ConfirmDialogProps {
   eyebrow?: ReactNode;
   cancelLabel?: string;
   actionsLayout?: ActionsLayout;
-  variant?: 'default' | 'compact';
+  variant?: 'default' | 'compact' | 'alert';
   size?: OverlayDialogProps['size'];
   plainReasonLabel?: boolean;
 }
