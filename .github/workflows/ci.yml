@@ -26,7 +26,7 @@ jobs:
     name: Formatação, lint, tipos, testes e build
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # a cobertura compara o PR com a branch base
 
@@ -68,7 +68,7 @@ jobs:
     name: Scan de segredos (gitleaks)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # histórico completo: um segredo apagado num commit novo continua nos antigos
 
@@ -93,7 +93,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Definir nome e tag da imagem
         id: meta
