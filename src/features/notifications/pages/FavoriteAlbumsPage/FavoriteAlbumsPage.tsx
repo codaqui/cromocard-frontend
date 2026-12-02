@@ -1,6 +1,6 @@
 import { FavoriteAlbumsList } from '../../favorites/components/FavoriteAlbumsList/FavoriteAlbumsList';
-import { FavoritesResults } from '../../components/FavoritesResults/FavoritesResults';
-import { FavoritesShell } from '../../components/FavoritesShell/FavoritesShell';
+import { FavoritesResults } from '../../favorites/components/FavoritesResults/FavoritesResults';
+import { FavoritesShell } from '../../favorites/components/FavoritesShell/FavoritesShell';
 import { useFavoriteAlbumsPage } from '../../favorites/hooks/useFavoriteAlbumsPage';
 
 export function FavoriteAlbumsPage() {

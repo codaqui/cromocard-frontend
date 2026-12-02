@@ -21,7 +21,11 @@
 
 @media (max-width: 48rem) {
   .bottomCenter {
-    left: 50%;
+    right: var(--space-4);
+    left: var(--space-4);
+    width: fit-content;
+    margin-inline: auto;
+    transform: none;
   }
 }
 
