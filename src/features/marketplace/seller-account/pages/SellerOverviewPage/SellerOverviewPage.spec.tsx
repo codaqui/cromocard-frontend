@@ -16,6 +16,39 @@ vi.mock('../../seller-account.api', () => ({
   sellerAccountApi: { get: vi.fn(), createOnboardingLink: vi.fn(), refresh: vi.fn() },
 }));
 
+vi.mock('@/features/marketplace/seller-metrics/seller-metrics.api', () => ({
+  sellerMetricsApi: {
+    salesSummary: vi.fn().mockResolvedValue({
+      range: { from: '2026-11-01T03:00:00.000Z', to: '2026-12-01T15:00:00.000Z' },
+      sales: { revenue: '0.00', count: 0, units: 0, variationPercent: null },
+      payouts: { released: '0.00', pending: '0.00' },
+      daily: [],
+      highlights: { bestDay: null, today: { revenue: '0.00', units: 0 } },
+      hasSalesEver: true,
+    }),
+    topCards: vi.fn().mockResolvedValue({
+      data: [],
+      meta: { limit: 5, sort: 'revenue', hasSalesEver: false },
+    }),
+  },
+}));
+
+const sellerProfile = vi.hoisted(() => ({
+  storeName: 'Elisa Cartas Raras',
+  storeNameEditable: true,
+  username: 'elisa.raras',
+  bio: null,
+  avatarUrl: null,
+}));
+
+vi.mock('@/features/marketplace/seller-profile/seller-profile.api', () => ({
+  sellerProfileApi: {
+    get: vi.fn().mockResolvedValue(sellerProfile),
+    update: vi.fn().mockResolvedValue(sellerProfile),
+    uploadLogo: vi.fn(),
+  },
+}));
+
 vi.mock('@/features/marketplace/listings/listings.api', () => ({
   listingsApi: {
     getEligibility,
@@ -136,7 +169,8 @@ describe('SellerOverviewPage', () => {
     const button = await createListing();
     expect(button).toBeEnabled();
     expect(button).not.toHaveAccessibleDescription();
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Stripe|recebimento/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Cartas mais vendidas' })).toBeInTheDocument();
   });
 
   it('CCD084 T12: Criar Novo Anúncio abre o formulário de anúncio', async () => {
@@ -169,6 +203,29 @@ describe('SellerOverviewPage', () => {
     await vi.waitFor(() =>
       expect(assign).toHaveBeenCalledWith('https://connect.stripe.com/setup/e/acct_1'),
     );
+  });
+
+  it('CCD091 CA1: Editar perfil da loja abre o modal e, salvo, avisa Perfil da loja atualizado', async () => {
+    renderPage({ status: 'READY', pendingReason: null });
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar perfil da loja' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Editar Perfil do Vendedor' })).toBeVisible();
+    await screen.findByDisplayValue('Elisa Cartas Raras');
+    await userEvent.click(screen.getByRole('button', { name: /Salvar Perfil/ }));
+
+    expect(await screen.findByText('Perfil da loja atualizado')).toBeVisible();
+    expect(
+      screen.queryByRole('dialog', { name: 'Editar Perfil do Vendedor' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('CCD091 CA5: cancelar fecha o modal sem aviso', async () => {
+    renderPage({ status: 'READY', pendingReason: null });
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar perfil da loja' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText('Perfil da loja atualizado')).not.toBeInTheDocument();
   });
 
   it('Ver Loja Pública leva à loja pública do vendedor (CCD080)', async () => {

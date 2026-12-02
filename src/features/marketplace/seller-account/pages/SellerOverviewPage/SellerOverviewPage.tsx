@@ -8,9 +8,20 @@ import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Toast } from '@/components/Toast/Toast';
 import { paths } from '@/routes/paths';
 
-import { ActiveListingsIndicator, CreateListingTrigger } from '@/features/marketplace';
+import {
+  ActiveListingsIndicator,
+  CreateListingTrigger,
+  EditSellerProfileModal,
+  SELLER_PROFILE_TEXT,
+  SellerDashboard,
+} from '@/features/marketplace';
 import { StripeAccountNotice } from '../../components/StripeAccountNotice/StripeAccountNotice';
-import { NOT_READY_REASON, noticeFor, ONBOARDING_ERROR } from '../../seller-account.labels';
+import {
+  NOT_READY_REASON,
+  noticeFor,
+  ONBOARDING_ERROR,
+  salesEmptyMessageFor,
+} from '../../seller-account.labels';
 import { useStripeAccount, useStripeOnboarding } from '../../seller-account.queries';
 import { isStripeAccountReady } from '../../seller-account.status';
 import type { StripeAccount } from '../../seller-account.types';
@@ -43,11 +54,37 @@ function CreateListingAction({ isReady, reasonId = '' }: OverviewHeaderProps) {
   );
 }
 
+function EditStoreProfileAction() {
+  const [isEditing, setIsEditing] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
+  const close = () => setIsEditing(false);
+
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setIsEditing(true)}>
+        <Icon name="edit" size={18} />
+        {SELLER_PROFILE_TEXT.openButton}
+      </Button>
+      {isEditing && (
+        <EditSellerProfileModal
+          onClose={close}
+          onSaved={() => {
+            close();
+            setSaved(SELLER_PROFILE_TEXT.saved);
+          }}
+        />
+      )}
+      <Toast message={saved} tone="success" placement="top" onDismiss={() => setSaved(null)} />
+    </>
+  );
+}
+
 function HeaderActions(props: OverviewHeaderProps) {
   const navigate = useNavigate();
 
   return (
     <div className={styles.actions}>
+      <EditStoreProfileAction />
       <Button variant="secondary" onClick={() => void navigate(paths.seller.store)}>
         <Icon name="storefront" size={18} />
         Ver Loja Pública
@@ -78,6 +115,19 @@ function useInitialOnboardingError() {
   return state?.onboardingError ? ONBOARDING_ERROR : null;
 }
 
+function AccountDashboard({ account, helpId }: { account: StripeAccount; helpId: string }) {
+  const isReady = isStripeAccountReady(account.status);
+  return (
+    <SellerDashboard
+      inventory={<ActiveListingsIndicator />}
+      empty={{
+        message: salesEmptyMessageFor(account.status),
+        action: isReady && <CreateListingAction isReady reasonId={helpId} />,
+      }}
+    />
+  );
+}
+
 function AccountOverview({ account }: { account: StripeAccount }) {
   const helpId = useId();
   const initialError = useInitialOnboardingError();
@@ -98,7 +148,7 @@ function AccountOverview({ account }: { account: StripeAccount }) {
           onAction={start}
         />
       )}
-      <ActiveListingsIndicator />
+      <AccountDashboard account={account} helpId={helpId} />
       <Toast message={error} tone="danger" placement="top" onDismiss={() => setError(null)} />
     </>
   );

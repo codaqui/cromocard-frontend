@@ -56,20 +56,36 @@ function ZipCodeRow({ form }: { form: FormApi }) {
 function AddressFields({ form }: { form: FormApi }) {
   return (
     <div className={styles.grid}>
-      <div className={styles.wideStreet}>
+      <div className={styles.street}>
         <TextField label={texts.street} {...fieldOf(form, 'street')} />
       </div>
-      <TextField label={texts.number} {...fieldOf(form, 'number')} />
-      <TextField label={texts.complement} {...fieldOf(form, 'complement')} />
-      <TextField label={texts.neighborhood} {...fieldOf(form, 'neighborhood')} />
-      <TextField label={texts.city} {...fieldOf(form, 'city')} />
+      <div className={styles.number}>
+        <TextField label={texts.number} {...fieldOf(form, 'number')} />
+      </div>
+      <div className={styles.half}>
+        <TextField label={texts.complement} {...fieldOf(form, 'complement')} />
+      </div>
+      <div className={styles.half}>
+        <TextField label={texts.neighborhood} {...fieldOf(form, 'neighborhood')} />
+      </div>
+      <div className={styles.city}>
+        <TextField label={texts.city} {...fieldOf(form, 'city')} />
+      </div>
+      <StateField form={form} />
+      <LabelField form={form} />
+    </div>
+  );
+}
+
+function StateField({ form }: { form: FormApi }) {
+  return (
+    <div className={styles.state}>
       <Select
         label={texts.state}
         options={stateOptions}
         placeholder={texts.statePlaceholder}
         {...fieldOf(form, 'state')}
       />
-      <LabelField form={form} />
     </div>
   );
 }
@@ -144,7 +160,7 @@ export function AddressFormDialog(props: AddressFormDialogProps) {
   return (
     <Modal
       open
-      size="wide"
+      size="form"
       icon="localShipping"
       title={isEditing ? texts.editTitle : texts.newTitle}
       subtitle={isEditing ? texts.editSubtitle : undefined}

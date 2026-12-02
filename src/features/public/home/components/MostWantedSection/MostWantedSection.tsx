@@ -4,11 +4,12 @@ import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { cardProfilePathFor, paths } from '@/routes/paths';
 
-import { formatPrice, joinMeta, salesLabel } from '../../home.format';
+import { formatPrice, joinMeta } from '@/components/ListingCard/listingCard.format';
+import { CardThumb } from '@/components/CardThumb/CardThumb';
+import { salesLabel } from '../../home.format';
 import { homeLabels } from '../../home.labels';
 import { useMostWanted } from '../../home.queries';
 import type { MostWantedCard } from '../../home.types';
-import { CardThumb } from '../CardThumb/CardThumb';
 import { SectionHeader } from '../SectionHeader/SectionHeader';
 import styles from './MostWantedSection.module.css';
 

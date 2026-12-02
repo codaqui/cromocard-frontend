@@ -14,7 +14,7 @@
   align-items: stretch;
 }
 
-@media (max-width: 64rem) {
+@media (max-width: 60rem) {
   .summary {
     grid-template-columns: minmax(0, 1fr);
   }

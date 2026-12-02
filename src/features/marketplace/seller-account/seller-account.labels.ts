@@ -67,3 +67,12 @@ export const NOT_READY_REASON = 'Conecte sua conta de recebimento para publicar 
 
 export const ONBOARDING_ERROR =
   'Não foi possível abrir o cadastro na Stripe. Tente de novo em instantes.';
+
+const SALES_EMPTY_BY_STATUS: Record<StripeAccountStatus, string> = {
+  NOT_CONNECTED: 'Nenhuma venda no período. Conecte sua conta Stripe para começar a vender.',
+  PENDING: 'Nenhuma venda no período. Conecte sua conta Stripe para começar a vender.',
+  VERIFYING: 'Nenhuma venda no período. Os anúncios liberam assim que a Stripe confirmar a conta.',
+  READY: 'Nenhuma venda no período. Crie seu primeiro anúncio para começar a vender.',
+};
+
+export const salesEmptyMessageFor = (status: StripeAccountStatus) => SALES_EMPTY_BY_STATUS[status];

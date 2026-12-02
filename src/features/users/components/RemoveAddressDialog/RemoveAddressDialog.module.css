@@ -16,9 +16,23 @@
 }
 
 .label {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
   color: var(--color-text);
   font-size: var(--font-size-lg);
   overflow-wrap: anywhere;
+}
+
+.label svg {
+  flex-shrink: 0;
+  color: var(--color-eyebrow);
+}
+
+.attentionTitle {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
 }
 
 .defaultTag {

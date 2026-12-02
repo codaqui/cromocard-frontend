@@ -42,6 +42,7 @@ export function AddressList(props: AddressListProps) {
           <p className={styles.description}>{texts.description}</p>
         </div>
         <button type="button" className={styles.add} onClick={props.onAdd}>
+          <Icon name="location" size={16} />
           {texts.add}
         </button>
       </header>

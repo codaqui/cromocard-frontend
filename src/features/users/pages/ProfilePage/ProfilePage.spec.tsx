@@ -297,8 +297,13 @@ describe('ProfilePage: endereços', () => {
     const remove = within(await card('Casa')).getByRole('button', { name: 'Remover Casa' });
     expect(remove).toBeDisabled();
     expect(remove).toHaveAccessibleDescription(
-      'Escolha outro endereço como principal antes de remover este.',
+      'Se este for o seu endereço principal, escolha outro como principal antes de remover.',
     );
+    expect(
+      within(await card('Casa')).getByText(
+        'Se este for o seu endereço principal, escolha outro como principal antes de remover.',
+      ),
+    ).toBeVisible();
   });
 
   it('CA10: remove o secundário depois de confirmar', async () => {
@@ -458,7 +463,7 @@ describe('ProfilePage: formulário de endereço', () => {
       expect(api.createAddress.mock.calls[0]?.[0]).toMatchObject({
         number: '12901',
         isPrimary: true,
-        complement: null,
+        complement: '',
       }),
     );
     expect(await screen.findByText('Endereço salvo')).toBeInTheDocument();
@@ -505,7 +510,9 @@ describe('ProfilePage: formulário de endereço', () => {
     expect(within(dialog).getByRole('button', { name: 'Remover este Endereço' })).toBeDisabled();
     expect(within(dialog).getByLabelText('Definir como Endereço Principal')).toBeDisabled();
     expect(
-      within(dialog).getByText('Escolha outro endereço como principal antes de remover este.'),
+      within(dialog).getByText(
+        'Se este for o seu endereço principal, escolha outro como principal antes de remover.',
+      ),
     ).toBeInTheDocument();
   });
 

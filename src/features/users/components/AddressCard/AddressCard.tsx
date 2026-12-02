@@ -1,7 +1,6 @@
 import { useId } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
-import { VisuallyHidden } from '@/components/VisuallyHidden/VisuallyHidden';
 
 import { addressLinesOf } from '../../profile.format';
 import { addressListTexts as texts } from '../../profile.labels';
@@ -41,27 +40,30 @@ function AddressText({ address }: { address: UserAddress }) {
   );
 }
 
-function RemoveButton({ address, onRemove }: Pick<AddressCardProps, 'address' | 'onRemove'>) {
-  const hintId = useId();
+interface RemoveButtonProps extends Pick<AddressCardProps, 'address' | 'onRemove'> {
+  hintId: string;
+}
+
+function RemoveButton({ address, onRemove, hintId }: RemoveButtonProps) {
   return (
-    <>
-      <button
-        type="button"
-        className={styles.iconButton}
-        aria-label={texts.remove(address.label)}
-        aria-describedby={address.isPrimary ? hintId : undefined}
-        title={address.isPrimary ? texts.primaryLocked : undefined}
-        disabled={address.isPrimary}
-        onClick={() => onRemove(address)}
-      >
-        <Icon name="delete" size={16} />
-      </button>
-      {address.isPrimary && (
-        <VisuallyHidden>
-          <span id={hintId}>{texts.primaryLocked}</span>
-        </VisuallyHidden>
-      )}
-    </>
+    <button
+      type="button"
+      className={styles.iconButton}
+      aria-label={texts.remove(address.label)}
+      aria-describedby={address.isPrimary ? hintId : undefined}
+      disabled={address.isPrimary}
+      onClick={() => onRemove(address)}
+    >
+      <Icon name="delete" size={16} />
+    </button>
+  );
+}
+
+function PrimaryHint({ id }: { id: string }) {
+  return (
+    <p id={id} className={styles.primaryHint}>
+      {texts.primaryLocked}
+    </p>
   );
 }
 
@@ -81,9 +83,10 @@ function MakePrimaryButton({ address, isBusy, onMakePrimary }: AddressCardProps)
 
 function CardFooter(props: AddressCardProps) {
   const { address } = props;
+  const hintId = useId();
   return (
     <footer className={styles.footer}>
-      {!address.isPrimary && <MakePrimaryButton {...props} />}
+      {address.isPrimary ? <PrimaryHint id={hintId} /> : <MakePrimaryButton {...props} />}
       <div className={styles.actions}>
         <button
           type="button"
@@ -93,7 +96,7 @@ function CardFooter(props: AddressCardProps) {
         >
           <Icon name="edit" size={16} />
         </button>
-        <RemoveButton address={address} onRemove={props.onRemove} />
+        <RemoveButton address={address} onRemove={props.onRemove} hintId={hintId} />
       </div>
     </footer>
   );

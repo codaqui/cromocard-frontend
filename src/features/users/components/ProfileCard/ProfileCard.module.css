@@ -40,7 +40,7 @@
 }
 
 .username {
-  color: var(--color-primary);
+  color: var(--color-eyebrow);
   font-size: var(--font-size-sm);
 }
 
@@ -120,6 +120,10 @@
 
 .factStatus,
 .factMember {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
   font-size: var(--font-size-chip);
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -130,5 +134,5 @@
 }
 
 .factMember {
-  color: var(--color-primary);
+  color: var(--color-eyebrow);
 }

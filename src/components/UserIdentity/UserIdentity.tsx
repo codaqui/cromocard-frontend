@@ -7,19 +7,28 @@ interface UserIdentityProps {
   name: string | null;
   /** Linha de apoio, como a cidade - UF. */
   detail?: string | null;
+  /** Foto do perfil; sem ela, o avatar mostra as iniciais. */
+  avatarUrl?: string | null;
 }
 
 function initialsOf(name: string | null): string {
   return (name ?? '?').slice(0, 2).toUpperCase();
 }
 
-/** Avatar com as iniciais, o nome de usuário e uma linha de apoio. */
-export function UserIdentity({ name, detail }: UserIdentityProps) {
+function Avatar({ name, avatarUrl }: Pick<UserIdentityProps, 'name' | 'avatarUrl'>) {
+  if (avatarUrl) return <img className={styles.avatar} src={avatarUrl} alt="" />;
+  return (
+    <span className={styles.avatar} aria-hidden="true">
+      {initialsOf(name)}
+    </span>
+  );
+}
+
+/** Avatar (foto ou iniciais), o nome de usuário e uma linha de apoio. */
+export function UserIdentity({ name, detail, avatarUrl }: UserIdentityProps) {
   return (
     <span className={styles.identity}>
-      <span className={styles.avatar} aria-hidden="true">
-        {initialsOf(name)}
-      </span>
+      <Avatar name={name} avatarUrl={avatarUrl} />
       <span className={styles.text}>
         <span className={styles.name}>{name ?? EMPTY_VALUE}</span>
         {detail && <span className={styles.detail}>{detail}</span>}

@@ -1,0 +1,76 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-primary-tint);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.field:focus-within {
+  box-shadow: 0 0 0 2px var(--color-primary);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.results {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.empty {
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.hint {
+  color: var(--color-text-notice);
+  font-size: var(--font-size-caption);
+}
+
+.hintLink {
+  margin-left: var(--space-0-5);
+  color: var(--color-eyebrow);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hintLink:hover {
+  text-decoration: underline;
+}
+
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+@media (max-width: 48rem) {
+  .input {
+    font-size: var(--font-size-md);
+  }
+}

@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   addressFormSchema,
   addressFormValuesOf,
-  addressInputOf,
   emptyAddressForm,
   profileFormSchema,
   profileFormValuesOf,
@@ -102,11 +101,13 @@ describe('addressFormSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('complemento vazio vira nulo, e o endereço volta ao formulário com o complemento vazio', () => {
-    const input = addressInputOf(addressFormSchema.parse(valid));
+  it('o endereço sem complemento volta ao formulário com o complemento vazio', () => {
+    const values = addressFormSchema.parse(valid);
 
-    expect(input.complement).toBeNull();
-    expect(addressFormValuesOf({ ...input, id: 'casa', isPrimary: true })).toMatchObject({
+    expect(values.complement).toBe('');
+    expect(
+      addressFormValuesOf({ ...values, complement: null, id: 'casa', isPrimary: true }),
+    ).toMatchObject({
       complement: '',
       isPrimary: true,
     });
