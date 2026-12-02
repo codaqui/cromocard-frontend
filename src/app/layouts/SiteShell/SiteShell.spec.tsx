@@ -40,6 +40,7 @@ const routes = [
     element: <SiteShell />,
     children: [
       { path: paths.home, element: <h1>Início</h1> },
+      { path: paths.dashboard, element: <h1>Minha coleção</h1> },
       { path: paths.search, element: <h1>Pesquisar</h1> },
       { path: paths.marketplace, element: <h1>Explorar marketplace</h1> },
       { path: paths.profile, element: <h1>Meu perfil</h1> },
@@ -129,7 +130,11 @@ describe('SiteShell', () => {
   });
 
   it('CCD001 CA11: o cliente logado vê o menu da Área do Cliente, sem o rodapé', () => {
-    renderShell({ id: '1', role: 'CUSTOMER' });
+    renderWithProviders({
+      routes,
+      initialPath: paths.dashboard,
+      user: { id: '1', role: 'CUSTOMER' },
+    });
 
     expect(screen.getByRole('link', { name: 'CromoCard' })).toHaveAttribute('href', paths.home);
     const menu = screen.getByRole('navigation', { name: 'Menu principal' });
@@ -152,10 +157,9 @@ describe('SiteShell', () => {
       'Como funciona',
       'Central de ajuda',
     ]);
-    expect(within(menu).getByRole('link', { name: 'Início' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    const home = within(menu).getByRole('link', { name: 'Início' });
+    expect(home).toHaveAttribute('href', paths.dashboard);
+    expect(home).toHaveAttribute('aria-current', 'page');
     expect(screen.queryByRole('navigation', { name: 'Rodapé' })).not.toBeInTheDocument();
   });
 
@@ -211,7 +215,7 @@ describe('SiteShell', () => {
     ['CUSTOMER', false],
     ['ADMIN', false],
   ] as const)(
-    'CCD108 R2: o grupo Vendedor com a Visão geral para %s aparece = %s',
+    'CCD108 R2, CCD109 CA23: o grupo Vendedor com a Visão geral e Pedidos e envios para %s aparece = %s',
     (role, shown) => {
       renderShell({ id: '1', role });
 
@@ -220,6 +224,9 @@ describe('SiteShell', () => {
       expect(within(menu).queryByRole('link', { name: 'Visão geral' })?.getAttribute('href')).toBe(
         shown ? paths.seller.overview : undefined,
       );
+      expect(
+        within(menu).queryByRole('link', { name: 'Pedidos e envios' })?.getAttribute('href'),
+      ).toBe(shown ? paths.seller.sales : undefined);
     },
   );
 

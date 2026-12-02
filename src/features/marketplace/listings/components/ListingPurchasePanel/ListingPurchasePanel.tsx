@@ -58,7 +58,7 @@ export function ListingPurchasePanel({ listing, actions }: ListingPurchasePanelP
       </dl>
       <div className={styles.actions}>
         <BuyButton available={available} actions={actions} />
-        <FavoriteButton cardId={listing.card.id} />
+        <FavoriteButton target="cards" id={listing.card.id} />
       </div>
       <p className={cn(styles.note, !available && styles.warning)}>
         {available ? AVAILABLE_NOTE : UNAVAILABLE_NOTE}
