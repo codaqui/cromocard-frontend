@@ -82,7 +82,7 @@ const markingOf = (status: CollectionCardStatus, quantity: number): CardMarking 
   album: {
     albumId: 'copa',
     progressPercentage: 81.48,
-    counts: { all: 54, owned: 44, missing: 10, duplicateCards: 8 },
+    counts: { all: 54, owned: 44, missing: 10, duplicateCards: 8, extraCopies: 8 },
   },
 });
 
@@ -90,7 +90,7 @@ function cacheWithCard9() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(albumDetailKeys.detail('copa'), {
     albumId: 'copa',
-    counts: { all: 54, owned: 43, missing: 11, duplicateCards: 7 },
+    counts: { all: 54, owned: 43, missing: 11, duplicateCards: 7, extraCopies: 7 },
   });
   client.setQueryData(albumDetailKeys.cards('copa', 'ALL'), {
     pages: [{ data: [CARD_9], meta: { page: 1, pageSize: 24, total: 1, totalPages: 1 } }],

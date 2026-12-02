@@ -1,0 +1,91 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: min(var(--size-dialog-wide), 100%);
+  margin: 0 auto;
+}
+
+.eyebrow {
+  color: var(--color-text);
+  font-size: var(--font-size-hint);
+  font-weight: 700;
+  line-height: var(--line-height-icon);
+  letter-spacing: var(--letter-spacing-caps);
+}
+
+.missing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--color-share-card-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.missingHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.missingTitle {
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  letter-spacing: var(--letter-spacing-caps);
+}
+
+.missingCount {
+  color: var(--color-share-accent);
+  font-size: var(--font-size-label);
+}
+
+.missingGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-share-missing-card), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.missingCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-share-box-border);
+  border-radius: var(--radius-md);
+}
+
+.number {
+  color: var(--color-share-accent);
+  font-size: var(--font-size-hint);
+  line-height: var(--line-height-share-hint);
+}
+
+.name {
+  overflow: hidden;
+  color: var(--color-white);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  line-height: var(--line-height-icon);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.complete {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+@media (max-width: 48rem) {
+  .missing {
+    padding: var(--space-4);
+  }
+}

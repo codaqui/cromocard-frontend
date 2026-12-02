@@ -28,6 +28,19 @@
   pointer-events: none;
 }
 
+.withTrailingIcon {
+  padding-right: calc(var(--space-4) + var(--size-field-icon) + var(--space-3));
+  appearance: none;
+}
+
+.trailingIcon {
+  position: absolute;
+  right: var(--space-4);
+  display: inline-flex;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
 .select::placeholder {
   color: var(--color-text-muted);
 }

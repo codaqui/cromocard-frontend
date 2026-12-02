@@ -21,11 +21,15 @@
   font-size: var(--font-size-xs);
 }
 
-.support {
+.reportProblem {
   display: block;
   width: fit-content;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--color-link);
   text-decoration: underline;
+  cursor: pointer;
 }
 
 @media (max-width: 48rem) {

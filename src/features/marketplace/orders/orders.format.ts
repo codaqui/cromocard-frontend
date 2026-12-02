@@ -1,4 +1,6 @@
 import { addressLineOf, orderCodeOf } from './checkout.format';
+import type { OrderStatus } from './checkout.types';
+import { orderDetailTexts, statusSubtitleOf } from './orders.labels';
 import type { OrderDetail } from './orders.types';
 
 export { orderCodeOf } from './checkout.format';
@@ -54,4 +56,18 @@ export function cardSubtitleOf({ albumName, number }: OrderDetail['card']): stri
 
 export function sellerLocationOf({ city, state }: OrderDetail['seller']): string | null {
   return city && state ? `${city} - ${state}` : null;
+}
+
+const STATUSES_WITH_PENDING_PROBLEM: readonly OrderStatus[] = ['SHIPPED', 'DELIVERED'];
+
+type StatusLineSource = Pick<OrderDetail, 'status' | 'cancelReason' | 'problemReportedAt'>;
+
+function pendingProblemAtOf({ status, problemReportedAt }: StatusLineSource): string | null {
+  return STATUSES_WITH_PENDING_PROBLEM.includes(status) ? problemReportedAt : null;
+}
+
+export function orderStatusLineOf(order: StatusLineSource): string {
+  const reportedAt = pendingProblemAtOf(order);
+  if (reportedAt) return orderDetailTexts.problemReported(formatOrderDateTime(reportedAt));
+  return statusSubtitleOf(order.status, order.cancelReason);
 }
