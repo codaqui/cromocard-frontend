@@ -48,10 +48,14 @@
   appearance: none;
 }
 
-.field:focus-within,
-.select:focus-visible {
-  outline: 2px solid var(--color-primary-border);
-  outline-offset: 1px;
+.field:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+:global(html[data-contrast='high']) .field:focus-within {
+  outline-width: 3px;
+  outline-color: var(--color-high-contrast-border);
 }
 
 .field input::placeholder {
