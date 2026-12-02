@@ -4,6 +4,8 @@ import {
   albumDetailPathFor,
   cardProfilePathFor,
   catalogAlbumPathFor,
+  groupPathFor,
+  groupShareUrlFor,
   listingDetailPathFor,
   marketplacePathFor,
 } from './paths';
@@ -24,5 +26,10 @@ describe('paths', () => {
   it('CCD055: monta o endereço da página pública do álbum e o do álbum na coleção', () => {
     expect(catalogAlbumPathFor('a1')).toBe('/catalogo/albuns/a1');
     expect(albumDetailPathFor('a1')).toBe('/albuns/a1');
+  });
+
+  it('CCD039 R11: monta o endereço e o link fixo do grupo', () => {
+    expect(groupPathFor('g1')).toBe('/comunidades/g1');
+    expect(groupShareUrlFor('g1')).toBe(`${window.location.origin}/comunidades/g1`);
   });
 });
