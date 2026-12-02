@@ -4,6 +4,7 @@ import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { PageIntro } from '@/components/PageIntro/PageIntro';
 import { Toast } from '@/components/Toast/Toast';
+import { AccessibilitySettings } from '@/features/accessibility';
 
 import { AvatarUploadDialog } from '../../components/AvatarUploadDialog/AvatarUploadDialog';
 import { PersonalInfoForm } from '../../components/PersonalInfoForm/PersonalInfoForm';
@@ -63,6 +64,7 @@ function ProfileContent({ me }: { me: MyProfile }) {
     <>
       <ProfileSummary me={me} notify={setFeedback} />
       <ProfileAddresses notify={notify} />
+      <AccessibilitySettings />
       <Toast
         message={feedback?.message ?? null}
         detail={feedback?.detail}

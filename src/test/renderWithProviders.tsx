@@ -6,6 +6,7 @@ import { RouterProvider } from 'react-router/dom';
 import { vi } from 'vitest';
 
 import { AuthContext } from '@/contexts/AuthContext';
+import { AccessibilityProvider } from '@/features/accessibility';
 import type { AuthenticatedUser } from '@/types/authenticated-user';
 
 interface RenderWithProvidersOptions {
@@ -24,6 +25,14 @@ const memoryRouterFor = (routes: RouteObject[], path: string, state: unknown) =>
   createMemoryRouter(routes, {
     initialEntries: [state === undefined ? path : { ...parsePath(path), state }],
   });
+
+function RoutedApp({ router }: { router: ReturnType<typeof createMemoryRouter> }) {
+  return (
+    <AccessibilityProvider>
+      <RouterProvider router={router} />
+    </AccessibilityProvider>
+  );
+}
 
 export function renderWithProviders({
   routes,
@@ -44,7 +53,7 @@ export function renderWithProviders({
     <Mode>
       <QueryClientProvider client={queryClient}>
         <AuthContext value={{ user, isRestoringSession, hasSignedOut, signIn: vi.fn(), signOut }}>
-          <RouterProvider router={router} />
+          <RoutedApp router={router} />
         </AuthContext>
       </QueryClientProvider>
     </Mode>,
