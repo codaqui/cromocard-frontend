@@ -41,4 +41,17 @@ export interface AlbumCard {
 
 export type AlbumCardsPage = PaginatedResponse<AlbumCard>;
 
+export type CardHolding = Pick<AlbumCard, 'status' | 'quantity'>;
+
+/** Resposta do `PATCH /collections/me/cards/:cardId` (CCD014): a carta e o álbum depois da marcação. */
+export interface CardMarking {
+  card: CardHolding & { cardId: string };
+  album: { albumId: string; progressPercentage: number; counts: AlbumCardCounts };
+}
+
+/** O que cada carta do detalhe faz; a CCD017 e a CCD018 acrescentam a quantidade e a lixeira. */
+export interface AlbumCardActions {
+  mark: (card: AlbumCard, status: CollectionCardStatus) => void;
+}
+
 export type CardsLayout = 'grid' | 'list';

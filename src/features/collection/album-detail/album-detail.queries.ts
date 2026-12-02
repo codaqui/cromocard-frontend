@@ -1,14 +1,30 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  type QueryClient,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { albumDetailApi } from './album-detail.api';
-import type { AlbumCardsPage, CardStatusTab } from './album-detail.types';
+import {
+  changeCard,
+  changeCounts,
+  restoreAlbum,
+  snapshotAlbum,
+  writeMarking,
+} from './album-detail.cache';
+import { albumDetailKeys } from './album-detail.keys';
+import { countsAfterMarking, markedCard } from './album-detail.marking';
+import type {
+  AlbumCard,
+  AlbumCardsPage,
+  CardStatusTab,
+  CollectionCardStatus,
+} from './album-detail.types';
 
-export const albumDetailKeys = {
-  all: ['collection-album'] as const,
-  detail: (albumId: string) => [...albumDetailKeys.all, albumId] as const,
-  cards: (albumId: string, tab: CardStatusTab) =>
-    [...albumDetailKeys.all, albumId, 'cards', tab] as const,
-};
+export { albumDetailKeys } from './album-detail.keys';
 
 const nextPageOf = ({ meta }: AlbumCardsPage) =>
   meta.page < meta.totalPages ? meta.page + 1 : undefined;
@@ -27,5 +43,50 @@ export function useAlbumCards(albumId: string, tab: CardStatusTab) {
     initialPageParam: 1,
     getNextPageParam: nextPageOf,
     placeholderData: keepPreviousData,
+  });
+}
+
+export interface MarkCardInput {
+  card: AlbumCard;
+  status: CollectionCardStatus;
+}
+
+async function markOptimistically(
+  queryClient: QueryClient,
+  albumId: string,
+  { card, status }: MarkCardInput,
+) {
+  await queryClient.cancelQueries({ queryKey: albumDetailKeys.detail(albumId) });
+  const snapshot = snapshotAlbum(queryClient, albumId);
+  changeCard(queryClient, { albumId, cardId: card.cardId }, (cached) => markedCard(cached, status));
+  changeCounts(queryClient, albumId, (counts) => countsAfterMarking(counts, card.status, status));
+  return snapshot;
+}
+
+/**
+ * Marca a carta na hora (otimista, L9): a carta e as contagens das abas mudam antes da resposta e voltam ao que eram
+ * se a API falhar. As marcações do álbum vão uma de cada vez, na ordem dos cliques, e só a última grava a resposta e
+ * recarrega as listas das abas (L14), para uma resposta antiga não desfazer um clique mais novo.
+ */
+export function useMarkCard(albumId: string, onFailed: () => void) {
+  const queryClient = useQueryClient();
+  const mutationKey = albumDetailKeys.marking(albumId);
+  const isLastMarking = () => queryClient.isMutating({ mutationKey }) === 1;
+  return useMutation({
+    mutationKey,
+    scope: { id: mutationKey.join(':') },
+    mutationFn: ({ card, status }: MarkCardInput) => albumDetailApi.mark(card.cardId, status),
+    onMutate: (input) => markOptimistically(queryClient, albumId, input),
+    onError: (_error, _input, snapshot) => {
+      restoreAlbum(queryClient, snapshot);
+      onFailed();
+    },
+    onSuccess: (marking) => {
+      if (isLastMarking()) writeMarking(queryClient, marking);
+    },
+    onSettled: () => {
+      if (!isLastMarking()) return;
+      void queryClient.invalidateQueries({ queryKey: albumDetailKeys.cardLists(albumId) });
+    },
   });
 }

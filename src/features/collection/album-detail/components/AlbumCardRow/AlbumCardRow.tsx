@@ -2,7 +2,7 @@ import { CardThumb } from '@/components/CardThumb/CardThumb';
 
 import { formatAveragePrice, formatCardNumber } from '../../album-detail.format';
 import { albumDetailTexts as texts } from '../../album-detail.labels';
-import type { AlbumCard } from '../../album-detail.types';
+import type { AlbumCard, AlbumCardActions } from '../../album-detail.types';
 import { CardDetailsLink } from '../CardDetailsLink/CardDetailsLink';
 import { CardQuantityControl } from '../CardQuantityControl/CardQuantityControl';
 import { CardStatusBadge } from '../CardStatusBadge/CardStatusBadge';
@@ -22,7 +22,7 @@ function RowFacts({ card }: { card: AlbumCard }) {
 }
 
 /** A mesma carta da grade em lista; sem frame no Figma, segue o estilo do cartão (L5). */
-export function AlbumCardRow({ card }: { card: AlbumCard }) {
+export function AlbumCardRow({ card, actions }: { card: AlbumCard; actions: AlbumCardActions }) {
   return (
     <article className={styles.row} aria-label={card.name}>
       <div className={styles.thumb}>
@@ -34,7 +34,7 @@ export function AlbumCardRow({ card }: { card: AlbumCard }) {
         {card.description && <p className={styles.subtitle}>{card.description}</p>}
       </div>
       <RowFacts card={card} />
-      <CardStatusMarkers status={card.status} />
+      <CardStatusMarkers status={card.status} onMark={(status) => actions.mark(card, status)} />
       <div className={styles.actions}>
         <CardQuantityControl quantity={card.quantity} />
         <CardDetailsLink cardId={card.cardId} name={card.name} />

@@ -4,7 +4,7 @@ import { api } from '@/lib/http';
 
 import { albumDetailApi } from './album-detail.api';
 
-vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), getPage: vi.fn() } }));
+vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), getPage: vi.fn(), patch: vi.fn() } }));
 
 describe('albumDetailApi', () => {
   beforeEach(() => {
@@ -24,6 +24,14 @@ describe('albumDetailApi', () => {
     expect(vi.mocked(api).getPage.mock.calls).toEqual([
       ['/collections/me/albums/copa/cards', { status: 'MISSING', page: 2, pageSize: 24 }],
       ['/collections/me/albums/copa/cards', { status: undefined, page: 1, pageSize: 24 }],
+    ]);
+  });
+
+  it('CCD014 R3: marca a carta com o status escolhido na coleção do cliente', () => {
+    void albumDetailApi.mark('carta-9', 'OWNED');
+
+    expect(vi.mocked(api).patch.mock.calls).toEqual([
+      ['/collections/me/cards/carta-9', { status: 'OWNED' }],
     ]);
   });
 });

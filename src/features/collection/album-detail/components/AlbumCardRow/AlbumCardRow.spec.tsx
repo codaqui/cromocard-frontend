@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 
 import { paths } from '@/routes/paths';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -19,9 +20,11 @@ const MBAPPE: AlbumCard = {
   averagePrice: '2400.00',
 };
 
+const actions = { mark: vi.fn() };
+
 function renderRow(card: AlbumCard) {
   renderWithProviders({
-    routes: [{ path: paths.albumDetail, element: <AlbumCardRow card={card} /> }],
+    routes: [{ path: paths.albumDetail, element: <AlbumCardRow card={card} actions={actions} /> }],
     initialPath: '/albuns/copa',
   });
   return screen.getByRole('article', { name: card.name });
@@ -52,5 +55,13 @@ describe('AlbumCardRow', () => {
 
     expect(within(row).queryByText('França • Atacante (ATK)')).not.toBeInTheDocument();
     expect(within(row).queryByText('REFRACTOR SILVERY')).not.toBeInTheDocument();
+  });
+
+  it('CCD014 R2: na lista, o marcador também marca a carta', async () => {
+    const row = renderRow(MBAPPE);
+
+    await userEvent.click(within(row).getByRole('button', { name: 'Possuo' }));
+
+    expect(actions.mark).toHaveBeenCalledWith(MBAPPE, 'OWNED');
   });
 });

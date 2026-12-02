@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 
 import { paths } from '@/routes/paths';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -19,9 +20,11 @@ const COURTOIS: AlbumCard = {
   averagePrice: '380.00',
 };
 
+const actions = { mark: vi.fn() };
+
 function renderTile(card: AlbumCard) {
   renderWithProviders({
-    routes: [{ path: paths.albumDetail, element: <AlbumCardTile card={card} /> }],
+    routes: [{ path: paths.albumDetail, element: <AlbumCardTile card={card} actions={actions} /> }],
     initialPath: '/albuns/copa',
   });
   return screen.getByRole('article', { name: card.name });
@@ -61,21 +64,22 @@ describe('AlbumCardTile', () => {
     expect(within(tile).getByLabelText('Qtd: 3')).toHaveTextContent('3');
   });
 
-  it('L12: marcadores, quantidade e lixeira aparecem sem ação até as stories donas', () => {
+  it('L12: quantidade e lixeira aparecem sem ação até a CCD017 e a CCD018', () => {
     const tile = renderTile(COURTOIS);
 
-    for (const name of [
-      'Possuo',
-      'Falta',
-      'Repetida',
-      'Diminuir a quantidade',
-      'Aumentar a quantidade',
-      'Remover da coleção',
-    ]) {
+    for (const name of ['Diminuir a quantidade', 'Aumentar a quantidade', 'Remover da coleção']) {
       expect(within(tile).getByRole('button', { name })).toBeDisabled();
     }
     expect(
       within(tile).getByRole('link', { name: 'Ver Detalhes de Thibaut Courtois' }),
     ).toHaveAttribute('href', '/cartas/courtois');
+  });
+
+  it('CCD014 R2: o marcador do cartão marca aquela carta', async () => {
+    const tile = renderTile(COURTOIS);
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Repetida' }));
+
+    expect(actions.mark).toHaveBeenCalledWith(COURTOIS, 'DUPLICATE');
   });
 });
