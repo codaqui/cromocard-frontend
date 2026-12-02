@@ -10,6 +10,7 @@ interface CardQuantityControlProps {
   quantity: number;
   isSaving: boolean;
   onChange: (quantity: number) => void;
+  onDecrement: () => void;
 }
 
 interface QuantityValueProps {
@@ -77,28 +78,41 @@ function StepButton({ label, icon, onClick }: StepButtonProps) {
   );
 }
 
-/** "Qtd:" com o "+" e o número editável (CCD017); o "−" ganha ação na CCD018. A faltante não muda a quantidade (R8). */
-export function CardQuantityControl({ quantity, isSaving, onChange }: CardQuantityControlProps) {
-  const editor = useQuantityEditor(quantity, onChange);
+function QuantityAlert({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p className={styles.alert} role="alert">
+      {message}
+    </p>
+  );
+}
+
+/**
+ * "Qtd:" com o "−" (CCD018), o número editável e o "+" (CCD017). Na carta faltante (0) nada muda a quantidade, e
+ * enquanto a resposta não chega o controle espera.
+ */
+export function CardQuantityControl({ quantity, isSaving, ...on }: CardQuantityControlProps) {
+  const editor = useQuantityEditor(quantity, on.onChange);
   const isMissing = quantity === 0;
-  const canIncrease = !isMissing && !isSaving && quantity < MAX_CARD_QUANTITY;
+  const canChange = !isMissing && !isSaving;
+  const canIncrease = canChange && quantity < MAX_CARD_QUANTITY;
   return (
     <div className={styles.field}>
       <div className={cn(styles.quantity, isMissing && styles.empty)}>
         <span className={styles.label}>{texts.quantity}</span>
-        <StepButton label={texts.decrease} icon="removeBold" />
-        <QuantityValue quantity={quantity} editable={!isMissing && !isSaving} editor={editor} />
+        <StepButton
+          label={texts.decrease}
+          icon="removeBold"
+          onClick={canChange ? on.onDecrement : undefined}
+        />
+        <QuantityValue quantity={quantity} editable={canChange} editor={editor} />
         <StepButton
           label={texts.increase}
           icon="addBold"
-          onClick={canIncrease ? () => onChange(quantity + 1) : undefined}
+          onClick={canIncrease ? () => on.onChange(quantity + 1) : undefined}
         />
       </div>
-      {editor.error && (
-        <p className={styles.alert} role="alert">
-          {editor.error}
-        </p>
-      )}
+      <QuantityAlert message={editor.error} />
     </div>
   );
 }

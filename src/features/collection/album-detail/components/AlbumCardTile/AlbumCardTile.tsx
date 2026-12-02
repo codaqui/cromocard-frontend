@@ -1,5 +1,4 @@
 import { CardThumb } from '@/components/CardThumb/CardThumb';
-import { Icon } from '@/components/Icon/Icon';
 import { cn } from '@/utils/cn';
 
 import { formatAveragePrice, formatCardNumber } from '../../album-detail.format';
@@ -9,16 +8,24 @@ import { CardDetailsLink } from '../CardDetailsLink/CardDetailsLink';
 import { CardQuantityControl } from '../CardQuantityControl/CardQuantityControl';
 import { CardStatusBadge } from '../CardStatusBadge/CardStatusBadge';
 import { CardStatusMarkers } from '../CardStatusMarkers/CardStatusMarkers';
+import { RemoveCardButton } from '../RemoveCardButton/RemoveCardButton';
 import styles from './AlbumCardTile.module.css';
 
-function TileHeader({ card }: { card: AlbumCard }) {
+interface AlbumCardTileProps {
+  card: AlbumCard;
+  actions: AlbumCardActions;
+}
+
+function TileHeader({ card, actions }: AlbumCardTileProps) {
   return (
     <div className={styles.top}>
       <span className={styles.number}>{formatCardNumber(card.number)}</span>
       {card.variant && <span className={styles.variant}>{card.variant}</span>}
-      <button type="button" className={styles.remove} disabled aria-label={texts.remove}>
-        <Icon name="delete" size={16} />
-      </button>
+      <RemoveCardButton
+        className={styles.remove}
+        disabled={card.quantity === 0 || actions.isSaving(card.cardId)}
+        onClick={() => actions.askRemove(card)}
+      />
     </div>
   );
 }
@@ -38,15 +45,10 @@ function TileMedia({ card }: { card: AlbumCard }) {
   );
 }
 
-interface AlbumCardTileProps {
-  card: AlbumCard;
-  actions: AlbumCardActions;
-}
-
 export function AlbumCardTile({ card, actions }: AlbumCardTileProps) {
   return (
     <article className={styles.tile} aria-label={card.name}>
-      <TileHeader card={card} />
+      <TileHeader card={card} actions={actions} />
       <TileMedia card={card} />
       <h3 className={styles.name}>{card.name}</h3>
       {card.description && <p className={styles.subtitle}>{card.description}</p>}
@@ -56,6 +58,7 @@ export function AlbumCardTile({ card, actions }: AlbumCardTileProps) {
           quantity={card.quantity}
           isSaving={actions.isSaving(card.cardId)}
           onChange={(quantity) => actions.setQuantity(card, quantity)}
+          onDecrement={() => actions.decrement(card)}
         />
         <CardDetailsLink cardId={card.cardId} name={card.name} />
       </div>

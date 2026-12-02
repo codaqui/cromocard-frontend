@@ -17,6 +17,7 @@ import type {
 import { useCardMarking } from '../../hooks/useCardMarking';
 import { AlbumCardRow } from '../AlbumCardRow/AlbumCardRow';
 import { AlbumCardTile } from '../AlbumCardTile/AlbumCardTile';
+import { RemoveCardDialog } from '../RemoveCardDialog/RemoveCardDialog';
 import styles from './AlbumCardsSection.module.css';
 
 type CardsQuery = ReturnType<typeof useAlbumCards>;
@@ -101,7 +102,7 @@ function ShowingCount({ query }: { query: CardsQuery }) {
 
 export function AlbumCardsSection({ albumId, tab, layout, hasCards }: AlbumCardsSectionProps) {
   const query = useAlbumCards(albumId, tab);
-  const { actions, notice, dismissNotice } = useCardMarking(albumId);
+  const { actions, removal, notice, dismissNotice } = useCardMarking(albumId);
   return (
     <section className={styles.section} aria-labelledby="album-cards-title">
       <div className={styles.heading}>
@@ -112,6 +113,13 @@ export function AlbumCardsSection({ albumId, tab, layout, hasCards }: AlbumCards
         <MarkersHint />
       </div>
       {hasCards ? <CardsContent query={query} view={{ layout, actions }} /> : <EmptyAlbum />}
+      {removal.card && (
+        <RemoveCardDialog
+          card={removal.card}
+          onConfirm={removal.confirm}
+          onCancel={removal.cancel}
+        />
+      )}
       <Toast message={notice} tone="danger" onDismiss={dismissNotice} />
     </section>
   );

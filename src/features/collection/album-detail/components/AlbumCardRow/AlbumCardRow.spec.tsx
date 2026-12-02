@@ -20,7 +20,13 @@ const MBAPPE: AlbumCard = {
   averagePrice: '2400.00',
 };
 
-const actions = { mark: vi.fn(), setQuantity: vi.fn(), isSaving: () => false };
+const actions = {
+  mark: vi.fn(),
+  setQuantity: vi.fn(),
+  decrement: vi.fn(),
+  askRemove: vi.fn(),
+  isSaving: () => false,
+};
 
 function renderRow(card: AlbumCard) {
   renderWithProviders({
@@ -78,5 +84,16 @@ describe('AlbumCardRow', () => {
       { ...MBAPPE, status: 'OWNED', quantity: 1 },
       4,
     );
+  });
+
+  it('CCD018 R2: a linha também tem o "−" e a lixeira', async () => {
+    const owned = { ...MBAPPE, status: 'OWNED' as const, quantity: 1 };
+    const row = renderRow(owned);
+
+    await userEvent.click(within(row).getByRole('button', { name: 'Diminuir a quantidade' }));
+    await userEvent.click(within(row).getByRole('button', { name: 'Remover da coleção' }));
+
+    expect(actions.decrement).toHaveBeenCalledWith(owned);
+    expect(actions.askRemove).toHaveBeenCalledWith(owned);
   });
 });
