@@ -54,6 +54,7 @@ function EmptyAlbum() {
 interface CardsView {
   layout: CardsLayout;
   actions: AlbumCardActions;
+  isFiltered: boolean;
 }
 
 function CardsList({ cards, view }: { cards: AlbumCard[]; view: CardsView }) {
@@ -98,7 +99,7 @@ const isEmptyPage = (query: CardsQuery) => query.data?.pages[0]?.meta.total === 
 function CardsContent({ query, view }: { query: CardsQuery; view: CardsView }) {
   if (query.isPending) return <LoadingState />;
   if (query.isError) return <ErrorState message={query.error.message} />;
-  if (isEmptyPage(query)) return <EmptySelection />;
+  if (view.isFiltered && isEmptyPage(query)) return <EmptySelection />;
   return (
     <>
       <CardsList cards={query.data.pages.flatMap((page) => page.data)} view={view} />
@@ -132,7 +133,14 @@ export function AlbumCardsSection({
         <ShowingCount query={query} tabTotal={tabTotal} />
         <MarkersHint />
       </div>
-      {hasCards ? <CardsContent query={query} view={{ layout, actions }} /> : <EmptyAlbum />}
+      {hasCards ? (
+        <CardsContent
+          query={query}
+          view={{ layout, actions, isFiltered: filter.categoryId !== undefined }}
+        />
+      ) : (
+        <EmptyAlbum />
+      )}
       {removal.card && (
         <RemoveCardDialog
           card={removal.card}

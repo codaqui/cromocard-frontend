@@ -338,6 +338,18 @@ describe('AlbumDetailPage', () => {
     expect(screen.getByText('Exibindo 0 de 54 itens')).toBeInTheDocument();
   });
 
+  it('CCD034 R5: sem seleção escolhida, a aba vazia não mostra o aviso da seleção', async () => {
+    mocked.cards.mockResolvedValue(pageOf([], 1, 0));
+    renderPage();
+
+    await screen.findByRole('button', { name: 'Filtrar por seleção: Todas as seleções' });
+    await waitFor(() => expect(mocked.cards).toHaveBeenCalled());
+
+    expect(
+      screen.queryByRole('heading', { name: 'Nenhuma figurinha encontrada para esta categoria' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('CCD034 R2: "Todas as seleções" volta a lista inteira e Esc fecha a lista', async () => {
     renderPage();
     const trigger = await screen.findByRole('button', {
