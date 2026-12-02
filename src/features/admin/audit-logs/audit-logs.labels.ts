@@ -58,6 +58,7 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
   },
   ORDER_REFUNDED: { label: 'Cancelou e Reembolsou Pedido', tone: 'warning' },
   ORDER_PAYMENT_RELEASED: { label: 'Liberou Pagamento do Pedido', tone: 'info' },
+  AUDIT_LOGS_EXPORTED: { label: 'Extraiu Logs de Auditoria', tone: 'neutral' },
 };
 
 export const AUDIT_ENTITY_TYPE_LABELS: Record<AuditEntityType, string> = {
@@ -72,6 +73,7 @@ export const AUDIT_ENTITY_TYPE_LABELS: Record<AuditEntityType, string> = {
   GLOBAL_NOTIFICATION: 'Notificação Global',
   GLOBAL_SETTING: 'Configuração do Sistema',
   ORDER: 'Pedido',
+  AUDIT_LOG: 'Log de Auditoria',
 };
 
 export const isAuditAction = (value: string): value is AuditAction =>
