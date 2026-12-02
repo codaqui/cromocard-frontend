@@ -31,8 +31,8 @@ describe('usersApi', () => {
   });
 
   it('deleteMe exclui o próprio usuário', () => {
-    void usersApi.deleteMe();
-    expect(callsOf('delete')[0]).toEqual(['/users/me']);
+    void usersApi.deleteMe({ confirmation: 'EXCLUIR' });
+    expect(callsOf('delete')[0]).toEqual(['/users/me', { confirmation: 'EXCLUIR' }]);
   });
 
   it('create cadastra um usuário', () => {
