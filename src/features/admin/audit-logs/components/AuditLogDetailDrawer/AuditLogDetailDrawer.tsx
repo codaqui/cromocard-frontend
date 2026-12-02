@@ -43,6 +43,7 @@ function DetailSummary({ log }: { log: AuditLogDetail }) {
         value={auditEntityTypeLabel(log.entityType)}
         code={log.entityId ?? 'Sem ID de entidade'}
       />
+      <DetailItem label="IP de origem" value={log.ipAddress ?? 'Não registrado'} code="" />
     </dl>
   );
 }

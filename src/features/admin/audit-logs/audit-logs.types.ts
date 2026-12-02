@@ -31,6 +31,7 @@ export const AUDIT_ACTIONS = [
   'CATALOG_REQUEST_REJECTED',
   'SETTING_UPDATED',
   'DEFAULT_CATEGORIES_UPDATED',
+  'AUDIT_LOGS_EXPORTED',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -46,6 +47,7 @@ export const AUDIT_ENTITY_TYPES = [
   'REPORT',
   'GLOBAL_NOTIFICATION',
   'GLOBAL_SETTING',
+  'AUDIT_LOG',
 ] as const;
 
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
@@ -61,6 +63,7 @@ export interface AuditLogListItem {
   entityType: string;
   entityId: string | null;
   reason: string | null;
+  ipAddress: string | null;
   admin: AuditLogAdmin;
   createdAt: string;
 }
@@ -73,6 +76,7 @@ export interface AuditLogDetail {
   entityType: string;
   entityId: string | null;
   details: Record<string, unknown> | null;
+  ipAddress: string | null;
   createdAt: string;
 }
 
@@ -87,6 +91,8 @@ export interface AuditLogFilters {
   action?: AuditAction;
   entityType?: string;
   entityId?: string;
+  ip?: string;
+  preset?: AuditQuickFilter;
   from?: string;
   to?: string;
 }
@@ -94,4 +100,24 @@ export interface AuditLogFilters {
 export interface ListAuditLogsParams extends AuditLogFilters {
   page: number;
   pageSize: number;
+}
+
+export const AUDIT_QUICK_FILTERS = ['BANS', 'GROUP_REMOVALS', 'ROLE_CHANGES'] as const;
+
+export type AuditQuickFilter = (typeof AUDIT_QUICK_FILTERS)[number];
+
+export interface AuditLogSummary {
+  total30d: number;
+  variation: number | null;
+  dailyAverage: number;
+}
+
+export interface AuditLogExportFile {
+  blob: Blob;
+  total: number;
+}
+
+export interface AuditLogsExportResult {
+  fileName: string;
+  total: number;
 }
