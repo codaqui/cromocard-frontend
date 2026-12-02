@@ -5,18 +5,16 @@ import { api } from '@/lib/http';
 import { sharingApi } from './sharing.api';
 
 vi.mock('@/lib/http', () => ({
-  api: { get: vi.fn(), getPage: vi.fn(), patch: vi.fn(), post: vi.fn() },
+  api: { get: vi.fn(), getPage: vi.fn(), post: vi.fn() },
 }));
 
 const callsOf = (method: keyof typeof api) => vi.mocked(api)[method].mock.calls;
 
 describe('sharingApi', () => {
-  it('R8: lê o estado e liga ou desliga a coleção pública', () => {
+  it('R8: lê o estado da coleção pública, o link e o nome de usuário', () => {
     void sharingApi.getSharing();
-    void sharingApi.updateSharing(true);
 
     expect(callsOf('get').at(-1)).toEqual(['/collections/me/sharing']);
-    expect(callsOf('patch').at(-1)).toEqual(['/collections/me', { isPublic: true }]);
   });
 
   it('CA1: grava o link da coleção', () => {
