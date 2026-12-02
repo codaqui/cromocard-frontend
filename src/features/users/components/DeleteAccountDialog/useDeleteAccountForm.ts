@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import { useAuth } from '@/hooks/useAuth';
 import type { ApiError } from '@/lib/api-error';
 import { loginAfterAccountDeletedPath } from '@/routes/paths';
 
@@ -16,11 +17,28 @@ function messageFor(error: ApiError | null): string | undefined {
   return error?.message;
 }
 
+/**
+ * Encerra a sessão com o login como destino: sem ele, a guarda de Configurações manda quem saiu para a home e o aviso
+ * de conta excluída se perde.
+ */
+function useDeletion() {
+  const deleteMe = useDeleteMe();
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
+  const remove = (confirmation: string) =>
+    deleteMe.mutate(toDeleteMeInput(confirmation), {
+      onSuccess: () => {
+        signOut(loginAfterAccountDeletedPath);
+        void navigate(loginAfterAccountDeletedPath, { replace: true });
+      },
+    });
+  return { deleteMe, remove };
+}
+
 export function useDeleteAccountForm(onClose: () => void) {
   const [confirmation, setConfirmation] = useState('');
   const [aware, setAware] = useState(false);
-  const deleteMe = useDeleteMe();
-  const navigate = useNavigate();
+  const { deleteMe, remove } = useDeletion();
 
   return {
     confirmation,
@@ -29,10 +47,7 @@ export function useDeleteAccountForm(onClose: () => void) {
     setAware,
     canConfirm: aware && confirmation.length > 0 && !deleteMe.isPending,
     errorMessage: messageFor(deleteMe.error),
-    submit: () =>
-      deleteMe.mutate(toDeleteMeInput(confirmation), {
-        onSuccess: () => void navigate(loginAfterAccountDeletedPath, { replace: true }),
-      }),
+    submit: () => remove(confirmation),
     close: () => {
       deleteMe.reset();
       setConfirmation('');

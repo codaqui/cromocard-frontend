@@ -8,10 +8,6 @@ import { usersApi } from './users.api';
 import { useDeleteMe, useMe, usersKeys } from './users.queries';
 import type { MyProfile } from './users.types';
 
-const signOut = vi.fn();
-
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ signOut }) }));
-
 vi.mock('./users.api', () => ({
   usersApi: {
     deleteMe: vi.fn(),
@@ -71,7 +67,7 @@ describe('useDeleteMe', () => {
     vi.mocked(usersApi.deleteMe).mockReset();
   });
 
-  it('CCD052 CA1: exclui a própria conta com a confirmação e encerra a sessão', async () => {
+  it('CCD052 CA1: exclui a própria conta com a confirmação', async () => {
     vi.mocked(usersApi.deleteMe).mockResolvedValue(undefined);
 
     const { result } = renderHook(() => useDeleteMe(), { wrapper });
@@ -79,6 +75,5 @@ describe('useDeleteMe', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(vi.mocked(usersApi.deleteMe).mock.calls[0]?.[0]).toEqual({ password: 'Senha@Forte1' });
-    expect(signOut).toHaveBeenCalled();
   });
 });

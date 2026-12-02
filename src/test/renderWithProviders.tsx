@@ -5,7 +5,7 @@ import { createMemoryRouter, parsePath, type RouteObject } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { vi } from 'vitest';
 
-import { AuthContext } from '@/contexts/AuthContext';
+import { AuthContext, type AuthContextValue } from '@/contexts/AuthContext';
 import { AccessibilityProvider } from '@/features/accessibility';
 import type { AuthenticatedUser } from '@/types/authenticated-user';
 
@@ -16,6 +16,7 @@ interface RenderWithProvidersOptions {
   user?: AuthenticatedUser | null;
   isRestoringSession?: boolean;
   hasSignedOut?: boolean;
+  signedOutRedirect?: string;
   signOut?: () => void;
   /** Renderiza dentro do `StrictMode`, que roda os efeitos duas vezes como no `npm run dev`. */
   strict?: boolean;
@@ -34,15 +35,28 @@ function RoutedApp({ router }: { router: ReturnType<typeof createMemoryRouter> }
   );
 }
 
+type AuthOptions = Pick<
+  RenderWithProvidersOptions,
+  'user' | 'isRestoringSession' | 'hasSignedOut' | 'signedOutRedirect' | 'signOut'
+>;
+
+function authValueFor(options: AuthOptions): AuthContextValue {
+  return {
+    user: options.user ?? null,
+    isRestoringSession: options.isRestoringSession ?? false,
+    hasSignedOut: options.hasSignedOut ?? false,
+    signedOutRedirect: options.signedOutRedirect,
+    signIn: vi.fn(),
+    signOut: options.signOut ?? vi.fn(),
+  };
+}
+
 export function renderWithProviders({
   routes,
   initialPath,
   initialState,
-  user = null,
-  isRestoringSession = false,
-  hasSignedOut = false,
-  signOut = vi.fn(),
   strict = false,
+  ...auth
 }: RenderWithProvidersOptions) {
   const router = memoryRouterFor(routes, initialPath, initialState);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -52,7 +66,7 @@ export function renderWithProviders({
   render(
     <Mode>
       <QueryClientProvider client={queryClient}>
-        <AuthContext value={{ user, isRestoringSession, hasSignedOut, signIn: vi.fn(), signOut }}>
+        <AuthContext value={authValueFor(auth)}>
           <RoutedApp router={router} />
         </AuthContext>
       </QueryClientProvider>
