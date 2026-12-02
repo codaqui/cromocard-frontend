@@ -1,0 +1,51 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--field-gap, var(--space-2));
+}
+
+.label {
+  font-size: var(--field-label-size, var(--font-size-xs));
+  font-weight: var(--field-label-weight, 700);
+  letter-spacing: var(--field-label-spacing, var(--letter-spacing-caps));
+  text-transform: uppercase;
+  color: var(--field-label-color, var(--color-label));
+}
+
+.plainLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.error {
+  font-size: var(--field-error-size, var(--font-size-sm));
+  font-weight: var(--field-error-weight, 400);
+  color: var(--color-danger);
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.labelAside {
+  font-size: var(--font-size-xs);
+  color: var(--color-link);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

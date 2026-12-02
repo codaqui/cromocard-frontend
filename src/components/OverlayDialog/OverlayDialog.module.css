@@ -1,0 +1,612 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  background: var(--color-overlay);
+  backdrop-filter: blur(var(--overlay-blur));
+}
+
+.center {
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.right {
+  justify-content: flex-end;
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.centerDialog {
+  width: min(var(--size-dialog), 100%);
+  max-height: calc(100vh - 2 * var(--space-4));
+  border-radius: var(--radius-md);
+}
+
+.wideDialog {
+  width: min(var(--size-dialog-wide), 100%);
+}
+
+.largeDialog {
+  width: min(var(--size-dialog-large), 100%);
+}
+
+.rightDialog {
+  width: min(var(--size-drawer), 100%);
+  height: 100%;
+}
+
+.rightDialog.wideDialog {
+  width: min(var(--size-drawer-wide), 100%);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-6) 0;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.headerIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  font-size: var(--font-size-heading);
+  font-weight: 700;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.close {
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.close:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-6);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+/* Formulários do catálogo no Figma (278-3246, 833-9661): cabeçalho e rodapé em faixas, campos
+   mais escuros que o modal e a mensagem de erro menor, em negrito. */
+.framedDialog {
+  --color-input-background: var(--color-surface-sunken);
+  --field-error-size: var(--font-size-xs);
+  --field-error-weight: 600;
+
+  border: 1px solid var(--color-border);
+}
+
+.framedDialog .header {
+  align-items: center;
+  padding: var(--space-6) var(--space-8);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.framedDialog .heading {
+  gap: var(--space-4);
+}
+
+.framedDialog .headerIcon svg {
+  width: var(--size-field-icon);
+  height: var(--size-field-icon);
+  transform: scale(1.4);
+}
+
+.framedDialog .headerIcon {
+  width: var(--size-dialog-icon);
+  height: var(--size-dialog-icon);
+  border: 1px solid var(--color-surface-high);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-success);
+}
+
+.framedDialog .title {
+  font-weight: 600;
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.framedDialog .close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-dialog-close);
+  height: var(--size-dialog-close);
+  padding: 0;
+  border: 1px solid var(--color-surface-high);
+  background: var(--color-surface-raised);
+}
+
+.framedDialog .body {
+  padding: var(--space-8);
+}
+
+.framedDialog .footer {
+  padding: var(--space-5) var(--space-8);
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+/* Modais pequenos do catálogo no Figma (832-2217, 832-3295, 833-10832): borda clara, título de
+   20 px, texto de 13 px, sem o botão de fechar e sem desfocar o fundo. */
+.compactDialog {
+  width: min(var(--size-dialog-compact), 100%);
+  border: 1px solid var(--color-surface-high);
+  border-radius: var(--radius-md);
+}
+
+.compactDialog .header {
+  padding: var(--space-6) var(--space-6) 0;
+}
+
+.compactDialog .title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.compactDialog .subtitle {
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+}
+
+.compactDialog .body {
+  padding: var(--space-3) var(--space-6) var(--space-4);
+  font-size: var(--font-size-caption);
+}
+
+.compactDialog .footer {
+  padding: 0 var(--space-6) var(--space-6);
+}
+
+.sharpOverlay {
+  backdrop-filter: none;
+}
+
+.narrowDialog {
+  width: min(var(--size-dialog-compact), 100%);
+}
+
+.receiptDialog {
+  width: min(var(--size-dialog-receipt), 100%);
+}
+
+.denseDialog {
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+}
+
+.denseDialog .header {
+  padding: var(--space-4) var(--space-6);
+  border-bottom: none;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-surface-raised);
+}
+
+.denseDialog .heading {
+  gap: var(--space-3);
+}
+
+.denseDialog .title {
+  font-size: var(--font-size-dialog-dense);
+  font-weight: 700;
+}
+
+.denseDialog .subtitle {
+  color: var(--color-label);
+  font-size: var(--font-size-label);
+}
+
+.denseDialog .close {
+  width: auto;
+  height: auto;
+  padding: var(--space-1);
+  border: none;
+  background: transparent;
+}
+
+.denseDialog .body {
+  padding: var(--space-6);
+}
+
+.denseDialog .titles {
+  gap: var(--space-0-5);
+  line-height: var(--line-height-tight);
+}
+
+.denseDialog .footer {
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-4) var(--space-6);
+  border-top: none;
+}
+
+.labelDialog {
+  width: min(var(--size-dialog-label), 100%);
+}
+
+/* Gerar etiqueta (675-7788): ícone de 40 px em fundo azul. */
+.labelDialog .headerIcon {
+  width: var(--size-control);
+  height: var(--size-control);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+/* Modal de denunciar perfil no Figma (1160-17495): painel escuro com borda azul fina, título de
+   20 px, textos de apoio em cinza-azulado e campos mais escuros que o painel. */
+.outlinedDialog {
+  --color-input-background: var(--color-surface-sunken);
+  --color-input-border: var(--color-field-border-blue);
+  --field-error-size: var(--font-size-xs);
+  --field-error-weight: 600;
+  --field-label-size: var(--font-size-hint);
+  --field-label-weight: 600;
+  --field-label-spacing: normal;
+  --field-label-color: var(--color-text-notice);
+  --field-gap: var(--space-1);
+
+  width: min(var(--size-dialog-outlined), 100%);
+  border: 1px solid var(--color-dialog-border);
+  border-radius: var(--radius-md);
+  background: var(--color-dialog-surface);
+}
+
+.outlinedDialog .header {
+  padding: var(--space-7) var(--space-7) 0;
+}
+
+.outlinedDialog .titles {
+  line-height: var(--line-height-tight);
+}
+
+.outlinedDialog .title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.outlinedDialog .subtitle {
+  color: var(--color-text-notice);
+  font-size: var(--font-size-caption);
+}
+
+.outlinedDialog .close {
+  color: var(--color-text-notice);
+}
+
+.outlinedDialog .body {
+  padding: var(--space-5) var(--space-7);
+}
+
+.outlinedDialog .footer {
+  padding: 0 var(--space-7) var(--space-7);
+}
+
+.mediumDialog {
+  width: min(var(--size-dialog-medium), 100%);
+}
+
+.formDialog {
+  width: min(var(--size-dialog-form), 100%);
+}
+
+@media (max-width: 48rem) {
+  .denseDialog .footer {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 48rem) {
+  .framedDialog .header,
+  .framedDialog .body,
+  .framedDialog .footer {
+    padding-right: var(--space-4);
+    padding-left: var(--space-4);
+  }
+}
+
+/* Modal de busca do Figma (1160-28449): 600 px, borda azul, respiro de 28 px e título de 22 px. */
+.searchDialog {
+  width: min(var(--size-dialog-search), 100%);
+  border: 1px solid var(--color-primary-border);
+}
+
+.searchDialog .header {
+  padding: var(--space-7) var(--space-7) 0;
+}
+
+.searchDialog .title {
+  font-size: var(--font-size-card-title);
+  font-weight: 600;
+  line-height: var(--line-height-title);
+}
+
+.searchDialog .subtitle {
+  color: var(--color-text-notice);
+  font-size: var(--font-size-caption);
+}
+
+.searchDialog .close {
+  padding: 0;
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-icon);
+}
+
+.searchDialog .body {
+  padding: var(--space-4) var(--space-7) 0;
+}
+
+.searchDialog .footer {
+  padding: var(--space-4) var(--space-7) var(--space-7);
+}
+
+@media (max-width: 48rem) {
+  .searchDialog .header,
+  .searchDialog .body,
+  .searchDialog .footer {
+    padding-right: var(--space-4);
+    padding-left: var(--space-4);
+  }
+}
+
+@media (max-width: 48rem) {
+  .searchDialog .close {
+    min-width: var(--size-control);
+    min-height: var(--size-control);
+  }
+}
+
+/* Compartilhar progresso do Figma (1160-25301): 768 px, borda azul, título pequeno em caixa alta com as
+   duas linhas de apoio em 16 px, e faixas no cabeçalho e no rodapé. */
+.shareDialog {
+  width: min(var(--size-dialog-wide), 100%);
+  border: 1px solid var(--color-primary-border);
+}
+
+.shareDialog .header {
+  padding: var(--space-7) var(--space-6) var(--space-4);
+  border-bottom: 1px solid var(--color-share-box-border);
+}
+
+.shareDialog .titles {
+  gap: var(--space-1-5);
+}
+
+.shareDialog .title {
+  color: var(--color-text);
+  font-size: var(--font-size-hint);
+  font-weight: 700;
+  line-height: var(--line-height-icon);
+  letter-spacing: var(--letter-spacing-caps);
+}
+
+.shareDialog .subtitle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-share-subtitle);
+}
+
+.shareDialog .close {
+  padding: var(--space-1);
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-icon);
+}
+
+.shareDialog .body {
+  padding: var(--space-6);
+}
+
+.shareDialog .footer {
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-share-box-border);
+}
+
+/* Aviso do álbum vazio do Figma (1160-26693): 480 px, respiro de 28 px, título de 20 px e texto de 13 px. */
+.alertDialog {
+  width: min(var(--size-share-alert), 100%);
+  border: 1px solid var(--color-primary-border);
+}
+
+.alertDialog .header {
+  align-items: center;
+  padding: var(--space-7) var(--space-7) 0;
+}
+
+.alertDialog .title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+}
+
+.alertDialog .close {
+  align-self: flex-start;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-heading);
+  font-weight: 300;
+  line-height: var(--line-height-tight);
+}
+
+.alertDialog .body {
+  padding: var(--space-1) var(--space-7) var(--space-5);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-icon);
+}
+
+.alertDialog .footer {
+  gap: var(--space-2);
+  padding: 0 var(--space-7) var(--space-7);
+}
+
+.alertDialog .footer button {
+  min-height: var(--size-input-dense);
+  box-shadow: none;
+}
+
+@media (max-width: 48rem) {
+  .shareDialog .header,
+  .shareDialog .body,
+  .shareDialog .footer,
+  .alertDialog .header,
+  .alertDialog .body,
+  .alertDialog .footer {
+    padding-right: var(--space-4);
+    padding-left: var(--space-4);
+  }
+
+  .shareDialog .close,
+  .alertDialog .close {
+    min-width: var(--size-control);
+    min-height: var(--size-control);
+  }
+
+  .alertDialog .footer {
+    flex-wrap: wrap;
+  }
+
+  .alertDialog .footer button {
+    min-height: var(--size-control);
+  }
+
+  .shareDialog .header {
+    padding-top: var(--space-5);
+  }
+
+  .shareDialog .subtitle {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-album-progress);
+  }
+}
+
+/* Confirmação do Figma (1160-27915): 500 px, borda azul, respiro de 28 px, título de 20 px e texto de 14 px. */
+.confirmDialog {
+  width: min(var(--size-dialog-confirm), 100%);
+  border: 1px solid var(--color-primary-border);
+}
+
+.confirmDialog .header {
+  padding: var(--space-7) var(--space-7) 0;
+}
+
+.confirmDialog .title {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+}
+
+.confirmDialog .body {
+  padding: var(--space-5) var(--space-7) 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+
+.confirmDialog .close {
+  padding: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 300;
+  line-height: var(--line-height-icon);
+}
+
+.confirmDialog .footer {
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-7) var(--space-7);
+}
+
+@media (max-width: 64rem) {
+  .confirmDialog .close {
+    min-width: var(--size-control);
+    min-height: var(--size-control);
+    margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1) 0 0;
+  }
+}
+
+@media (max-width: 48rem) {
+  .confirmDialog .header,
+  .confirmDialog .body,
+  .confirmDialog .footer {
+    padding-right: var(--space-5);
+    padding-left: var(--space-5);
+  }
+
+  .confirmDialog .footer {
+    flex-wrap: wrap;
+  }
+
+  .confirmDialog .footer > * {
+    flex: 1 1 auto;
+  }
+}

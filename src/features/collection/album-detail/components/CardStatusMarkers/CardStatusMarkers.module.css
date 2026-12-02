@@ -1,0 +1,59 @@
+.markers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-soft);
+}
+
+.marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--space-7);
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-label);
+  font: inherit;
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.marker:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.marker:disabled {
+  cursor: default;
+}
+
+.OWNED {
+  background: var(--color-info);
+  color: var(--color-info-contrast);
+  font-weight: 600;
+}
+
+.MISSING {
+  background: var(--color-warning-strong);
+  color: var(--color-highlight-contrast);
+  font-weight: 600;
+}
+
+.DUPLICATE {
+  background: var(--color-highlight);
+  color: var(--color-highlight-contrast);
+  font-weight: 600;
+}
+
+@media (max-width: 64rem) {
+  .marker {
+    min-height: var(--size-control);
+  }
+}

@@ -1,0 +1,35 @@
+.input {
+  width: var(--size-card-search-quantity);
+  min-height: var(--size-card-search-action);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-primary-tint);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  text-align: center;
+}
+
+.input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-primary);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.error {
+  flex-basis: 100%;
+  color: var(--color-danger);
+  font-size: var(--font-size-label);
+  text-align: right;
+}
+
+@media (max-width: 64rem) {
+  .input {
+    min-height: var(--size-control);
+    font-size: var(--font-size-md);
+  }
+}

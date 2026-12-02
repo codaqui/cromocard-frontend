@@ -1,0 +1,156 @@
+.region {
+  position: fixed;
+  right: var(--space-4);
+  z-index: var(--z-toast);
+}
+
+.bottom {
+  bottom: var(--space-4);
+}
+
+.top {
+  top: calc(var(--size-topbar) + var(--space-4));
+}
+
+.bottomCenter {
+  right: auto;
+  bottom: var(--space-4);
+  left: calc(50vw + var(--size-sidebar) / 2);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 48rem) {
+  .bottomCenter {
+    right: var(--space-4);
+    left: var(--space-4);
+    width: fit-content;
+    margin-inline: auto;
+    transform: none;
+  }
+}
+
+.card {
+  align-items: flex-start;
+  border: 1px solid currentcolor;
+}
+
+.card.success,
+.card.danger {
+  background: var(--color-surface);
+}
+
+.card.warning {
+  background: var(--color-surface-raised);
+}
+
+.card.success {
+  color: var(--color-positive);
+}
+
+.card .text {
+  color: var(--color-text);
+}
+
+/* O cartão do Figma é compacto: título de 14 px e o detalhe numa linha só no desktop. */
+.toast.card {
+  max-width: calc(100vw - 2 * var(--space-4));
+}
+
+.card .title {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.card .detail {
+  font-size: var(--font-size-xs);
+}
+
+@media (min-width: 48rem) {
+  .card .detail {
+    white-space: nowrap;
+  }
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: min(var(--size-toast), calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.detail {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: 400;
+}
+
+.success {
+  background:
+    linear-gradient(var(--color-success-soft), var(--color-success-soft)),
+    var(--color-surface-raised);
+  color: var(--color-success);
+}
+
+.danger {
+  background:
+    linear-gradient(var(--color-danger-soft), var(--color-danger-soft)), var(--color-surface-raised);
+  color: var(--color-danger);
+}
+
+.warning {
+  background:
+    linear-gradient(var(--color-warning-soft), var(--color-warning-soft)),
+    var(--color-surface-raised);
+  color: var(--color-warning);
+}
+
+.close {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Com ação (frame 675-11716), a borda é a neutra da superfície; o tom fica no ícone. */
+.card.withAction {
+  border-color: var(--color-border);
+}
+
+.action {
+  margin-left: var(--space-6);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card.tinted {
+  background: color-mix(in srgb, currentcolor 10%, var(--color-surface));
+}

@@ -1,0 +1,8 @@
+let accessToken: string | null = null;
+
+export const accessTokenStore = {
+  get: (): string | null => accessToken,
+  set: (token: string | null): void => {
+    accessToken = token;
+  },
+};

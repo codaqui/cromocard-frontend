@@ -1,0 +1,26 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  line-height: var(--line-height-badge);
+  white-space: nowrap;
+}
+
+.OWNED {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.DUPLICATE {
+  background: var(--color-highlight);
+  color: var(--color-highlight-contrast);
+}
+
+.MISSING {
+  background: var(--color-warning-strong);
+  color: var(--color-highlight-contrast);
+}

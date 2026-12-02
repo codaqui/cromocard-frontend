@@ -1,0 +1,70 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-album-progress-panel);
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-album-progress);
+}
+
+.title svg {
+  color: var(--color-highlight-soft);
+}
+
+.title strong {
+  color: var(--color-highlight-soft);
+  font-weight: 700;
+}
+
+.collected {
+  color: var(--color-label);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-album-progress);
+}
+
+.collected strong {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  height: var(--size-album-progress-bar);
+  border: var(--space-0-5) solid var(--color-neutral-soft);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  appearance: none;
+  background: var(--color-neutral-soft);
+}
+
+.bar::-webkit-progress-bar {
+  background: var(--color-neutral-soft);
+}
+
+.bar::-webkit-progress-value {
+  border-radius: var(--radius-pill);
+  background: var(--gradient-album-progress);
+}
+
+.bar::-moz-progress-bar {
+  border-radius: var(--radius-pill);
+  background: var(--gradient-album-progress);
+}

@@ -1,0 +1,80 @@
+.wrapper {
+  --table-head-background: var(--color-surface-high);
+  overflow-x: auto;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.table {
+  width: 100%;
+  min-width: max-content;
+  border-collapse: collapse;
+}
+
+.caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.table th,
+.table td {
+  padding: var(--space-4);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  background: var(--table-head-background);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.table td {
+  font-size: var(--font-size-sm);
+}
+
+.table tbody tr:nth-child(even) td {
+  background: var(--color-surface-raised);
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover td {
+  background: var(--color-surface-high);
+}
+
+.empty {
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.flat {
+  --table-head-background: var(--color-surface-sunken);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.flat .table tbody tr:nth-child(even) td {
+  background: transparent;
+}
+
+.pinned .table th:last-child,
+.pinned .table td:last-child {
+  position: sticky;
+  right: 0;
+}
+
+.pinned .table td:last-child {
+  background: var(--color-surface);
+}

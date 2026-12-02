@@ -1,0 +1,32 @@
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--color-label);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.link:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.active,
+.active:hover {
+  background: var(--color-nav-active-background);
+  color: var(--color-nav-active-text);
+  box-shadow: var(--shadow-primary);
+}
+
+.iconMask {
+  flex-shrink: 0;
+  width: var(--size-nav-icon-width);
+  height: var(--size-nav-icon-height);
+  margin-right: calc(var(--space-3) * -1);
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: left center;
+}

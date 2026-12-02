@@ -1,0 +1,126 @@
+.tabs {
+  display: flex;
+  flex-direction: column;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-surface-sunken);
+}
+
+.list {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: var(--color-label);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--color-text);
+}
+
+.active {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.count {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-high);
+  color: var(--color-label);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+}
+
+.active .count {
+  background: var(--color-info-soft);
+  color: var(--color-primary);
+}
+
+.panel {
+  padding: var(--space-4);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--color-surface);
+}
+
+.pills .bar {
+  padding: 0 0 var(--space-4);
+  background: transparent;
+}
+
+.pills .tab {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.pills .active {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.pills .actions {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+}
+
+.pills .panel {
+  padding: 0;
+  background: transparent;
+}
+
+.chips .bar {
+  padding-bottom: var(--space-6);
+}
+
+.chips .list {
+  gap: var(--space-2);
+}
+
+.chips .tab {
+  padding: var(--space-1-5) calc(var(--space-3) + var(--space-0-5));
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-high);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-tight);
+}
+
+.chips .active {
+  background: var(--color-primary);
+}
+
+@media (max-width: 64rem) {
+  .chips .tab {
+    min-height: var(--size-control);
+  }
+}
