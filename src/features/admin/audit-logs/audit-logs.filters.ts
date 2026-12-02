@@ -1,7 +1,7 @@
 import { z } from '@/lib/zod';
 
 import { type AuditPeriodPreset, DEFAULT_AUDIT_PERIOD, presetRange } from './audit-logs.period';
-import type { AuditAction, AuditLogFilters, ListAuditLogsParams } from './audit-logs.types';
+import type { AuditLogFilters, AuditQuickFilter, ListAuditLogsParams } from './audit-logs.types';
 
 export const AUDIT_LOGS_PAGE_SIZE = 10;
 export const INVALID_UUID_MESSAGE = 'Informe o ID completo (UUID)';
@@ -64,13 +64,6 @@ export function withPreset(
   return { ...withFilters(state, { from: range.from, to: range.to }), preset };
 }
 
-export function withToggledAction(
-  state: AuditLogFiltersState,
-  action: AuditAction,
-): AuditLogFiltersState {
-  return withFilters(state, { action: state.filters.action === action ? undefined : action });
-}
-
 export function toListParams(state: AuditLogFiltersState): ListAuditLogsParams {
   return { ...state.filters, page: state.page, pageSize: AUDIT_LOGS_PAGE_SIZE };
 }
@@ -82,4 +75,11 @@ export function uuidDraftError(draft: string): string | undefined {
 
 export function rangeError({ from, to }: AuditLogFilters): string | undefined {
   return from && to && from > to ? INVERTED_RANGE_MESSAGE : undefined;
+}
+
+export function withToggledQuickFilter(
+  state: AuditLogFiltersState,
+  preset: AuditQuickFilter,
+): AuditLogFiltersState {
+  return withFilters(state, { preset: state.filters.preset === preset ? undefined : preset });
 }

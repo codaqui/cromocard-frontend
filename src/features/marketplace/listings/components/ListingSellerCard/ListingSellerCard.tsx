@@ -1,4 +1,5 @@
 import { Button } from '@/components/Button/Button';
+import { publicProfilePathFor } from '@/routes/paths';
 
 import type { ListingActions } from '../../hooks/useListingActions';
 import { locationOf } from '../../listing-detail.format';
@@ -30,7 +31,11 @@ function SellerActions({ listing, actions }: ListingSellerCardProps) {
 export function ListingSellerCard({ listing, actions }: ListingSellerCardProps) {
   return (
     <section className={styles.card} aria-label="Vendedor">
-      <UserIdentity name={listing.seller.username} detail={locationOf(listing.seller.location)} />
+      <UserIdentity
+        name={listing.seller.username}
+        detail={locationOf(listing.seller.location)}
+        href={publicProfilePathFor(listing.seller.id)}
+      />
       <SellerActions listing={listing} actions={actions} />
     </section>
   );
