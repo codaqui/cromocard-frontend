@@ -1,51 +1,23 @@
 import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
-import { useAuth } from '@/hooks/useAuth';
 
-import { useDeleteMe } from '../../users.queries';
+import { deleteAccountTexts as texts } from '../../users.labels';
+import { DeleteAccountDialog } from '../DeleteAccountDialog/DeleteAccountDialog';
 import styles from './DeleteAccountSection.module.css';
 
-interface ConfirmDeletionProps {
-  isDeleting: boolean;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
-
-function ConfirmDeletion({ isDeleting, onConfirm, onCancel }: ConfirmDeletionProps) {
-  return (
-    <div className={styles.actions}>
-      <Button variant="danger" disabled={isDeleting} onClick={onConfirm}>
-        Confirmar exclusão
-      </Button>
-      <Button variant="secondary" onClick={onCancel}>
-        Cancelar
-      </Button>
-    </div>
-  );
-}
-
+/** Bloco "Excluir conta" da página Configurações (CCD052, R2; Figma 1160-41305). */
 export function DeleteAccountSection() {
-  const [isConfirming, setIsConfirming] = useState(false);
-  const deleteMe = useDeleteMe();
-  const { signOut } = useAuth();
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.title}>Excluir conta</h2>
-      <p className={styles.description}>Sua conta e seus dados deixam de aparecer na plataforma.</p>
-      {deleteMe.error && <p className={styles.error}>{deleteMe.error.message}</p>}
-      {isConfirming ? (
-        <ConfirmDeletion
-          isDeleting={deleteMe.isPending}
-          onConfirm={() => deleteMe.mutate(undefined, { onSuccess: signOut })}
-          onCancel={() => setIsConfirming(false)}
-        />
-      ) : (
-        <Button variant="danger" onClick={() => setIsConfirming(true)}>
-          Excluir minha conta
-        </Button>
-      )}
+      <h2 className={styles.title}>{texts.sectionTitle}</h2>
+      <p className={styles.description}>{texts.sectionDescription}</p>
+      <Button variant="danger" onClick={() => setIsOpen(true)}>
+        {texts.openButton}
+      </Button>
+      <DeleteAccountDialog open={isOpen} onClose={() => setIsOpen(false)} />
     </section>
   );
 }
