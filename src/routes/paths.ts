@@ -38,7 +38,6 @@ export const paths = {
   myOrders: '/pedidos',
   paymentResult: '/pedidos/:id/pagamento',
   orderDetail: '/pedidos/:id',
-  orderConfirmReceipt: '/pedidos/:id/confirmar-recebimento',
   seller: {
     overview: '/vendedor',
     stripeReturn: '/vendedor/stripe/retorno',
@@ -142,7 +141,7 @@ export function listingActionPathFor(
 }
 
 export function orderPathFor(
-  path: typeof paths.paymentResult | typeof paths.orderDetail | typeof paths.orderConfirmReceipt,
+  path: typeof paths.paymentResult | typeof paths.orderDetail,
   id: string,
 ): string {
   return path.replace(':id', id);

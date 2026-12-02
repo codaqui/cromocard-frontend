@@ -30,11 +30,6 @@ export const marketplaceCustomerRoutes: RouteObject[] = [
     title: 'Denunciar anúncio',
     story: 'CCD082',
   }),
-  underConstructionRoute({
-    path: paths.orderConfirmReceipt,
-    title: 'Confirmar recebimento',
-    story: 'CCD110',
-  }),
 ];
 
 export const sellerRoutes: RouteObject[] = [

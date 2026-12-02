@@ -228,6 +228,10 @@
   width: min(var(--size-dialog-compact), 100%);
 }
 
+.receiptDialog {
+  width: min(var(--size-dialog-receipt), 100%);
+}
+
 .denseDialog {
   border: 1px solid var(--color-primary-border);
   border-radius: var(--radius-md);
