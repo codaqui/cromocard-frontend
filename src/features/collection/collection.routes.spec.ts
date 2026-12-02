@@ -13,7 +13,7 @@ describe('collectionRoutes', () => {
 
     expect(collectionRoutes.map(({ path }) => path)).toEqual([
       paths.albums,
-      '/albuns/:albumId',
+      '/albuns/:id',
       paths.cardRequest,
     ]);
     expect(pages.map(({ element }) => element.props)).toEqual([
