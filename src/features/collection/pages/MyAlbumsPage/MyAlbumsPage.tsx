@@ -1,14 +1,21 @@
 import { useState } from 'react';
 
 import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
+import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { FilterPills } from '@/components/FilterPills/FilterPills';
 import { Icon } from '@/components/Icon/Icon';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Select } from '@/components/Select/Select';
+import { TextField } from '@/components/TextField/TextField';
 import { paths } from '@/routes/paths';
 
-import { ALL_CATEGORIES, albumsInCategory, categoryTabsOf } from '../../collection.albums';
+import {
+  ALL_CATEGORIES,
+  albumsInCategory,
+  albumsMatching,
+  categoryTabsOf,
+} from '../../collection.albums';
 import { albumsLabels, albumsSortLabels } from '../../collection.labels';
 import { useCollectionSummary, useMyAlbums } from '../../collection.queries';
 import { ALBUMS_SORTS, type AlbumsSort, type CollectionAlbum } from '../../collection.types';
@@ -18,6 +25,7 @@ import { CollectionAlbumCard } from '../../components/CollectionAlbumCard/Collec
 import styles from './MyAlbumsPage.module.css';
 
 const SORT_OPTIONS = ALBUMS_SORTS.map((sort) => ({ value: sort, label: albumsSortLabels[sort] }));
+const SEARCH_MAX_LENGTH = 160;
 
 function isAlbumsSort(value: string): value is AlbumsSort {
   return (ALBUMS_SORTS as readonly string[]).includes(value);
@@ -77,13 +85,39 @@ function tabsOf(albums: CollectionAlbum[]) {
 
 function CategoryTabs({ albums, category, onCategoryChange }: AlbumsToolbarProps) {
   return (
-    <FilterPills
-      label={albumsLabels.categoriesLabel}
-      items={tabsOf(albums)}
-      active={category}
-      onChange={onCategoryChange}
-      variant="rounded"
-    />
+    <div className={styles.tabs}>
+      <FilterPills
+        label={albumsLabels.categoriesLabel}
+        items={tabsOf(albums)}
+        active={category}
+        onChange={onCategoryChange}
+        variant="rounded"
+      />
+    </div>
+  );
+}
+
+function AlbumSearchField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (text: string) => void;
+}) {
+  return (
+    <div className={styles.search}>
+      <TextField
+        label={albumsLabels.search}
+        hideLabel
+        icon="search"
+        type="search"
+        maxLength={SEARCH_MAX_LENGTH}
+        placeholder={albumsLabels.search}
+        className={styles.searchInput}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
   );
 }
 
@@ -135,6 +169,11 @@ function EmptyAlbums() {
   );
 }
 
+function SearchResults({ albums, search }: { albums: CollectionAlbum[]; search: string }) {
+  if (albums.length === 0) return <EmptyState title={albumsLabels.noAlbumsFound(search.trim())} />;
+  return <AlbumsGrid albums={albums} />;
+}
+
 function AlbumsGrid({ albums }: { albums: CollectionAlbum[] }) {
   return (
     <ul className={styles.grid}>
@@ -154,14 +193,21 @@ interface SortProps {
 
 function AlbumsList({ albums, sort, onSortChange }: SortProps & { albums: CollectionAlbum[] }) {
   const [category, setCategory] = useState(ALL_CATEGORIES);
+  const [search, setSearch] = useState('');
 
   return (
     <section className={styles.albums} aria-label={albumsLabels.title}>
       <div className={styles.toolbar}>
         <CategoryTabs albums={albums} category={category} onCategoryChange={setCategory} />
-        <SortSelect sort={sort} onChange={onSortChange} />
+        <div className={styles.controls}>
+          <AlbumSearchField value={search} onChange={setSearch} />
+          <SortSelect sort={sort} onChange={onSortChange} />
+        </div>
       </div>
-      <AlbumsGrid albums={albumsInCategory(albums, category)} />
+      <SearchResults
+        albums={albumsMatching(albumsInCategory(albums, category), search)}
+        search={search}
+      />
       <RequestPrompt />
     </section>
   );

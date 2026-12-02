@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/lib/api-error';
-import { paths } from '@/routes/paths';
+import { albumDetailPathFor, paths } from '@/routes/paths';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
 import { collectionApi } from '../../collection.api';
@@ -150,5 +150,124 @@ describe('MyAlbumsPage', () => {
 
     expect(screen.getByText('Carregando…')).toBeInTheDocument();
     expect(await screen.findByText('Falha ao carregar.')).toBeInTheDocument();
+  });
+});
+
+describe('MyAlbumsPage — busca (CCD009)', () => {
+  const collection = [
+    album({}),
+    album({
+      albumId: 'a2',
+      title: 'Destinos Brilhantes',
+      year: 2024,
+      category: { id: 'pokemon', name: 'Pokémon TCG' },
+    }),
+    album({
+      albumId: 'a3',
+      title: 'Pokémon Espada',
+      year: 2026,
+      category: { id: 'pokemon', name: 'Pokémon TCG' },
+    }),
+    album({ albumId: 'a4', title: 'Legend of Blue Eyes', year: 2002, category: null }),
+  ];
+
+  const searchField = () =>
+    screen.getByRole('searchbox', { name: 'Buscar álbum pelo nome ou ano' });
+
+  async function renderWithAlbums() {
+    listMyAlbums.mockResolvedValue(collection);
+    renderPage();
+    await screen.findByRole('article', { name: 'Copa do Mundo 2026' });
+  }
+
+  it('CA1: digitar um trecho do nome filtra a lista na hora, sem confirmar', async () => {
+    await renderWithAlbums();
+
+    await userEvent.type(searchField(), 'cop');
+
+    expect(albumTitles()).toEqual(['Copa do Mundo 2026']);
+    expect(listMyAlbums).toHaveBeenCalledTimes(1);
+  });
+
+  it('CA2: o ano de 4 dígitos mostra só o álbum daquele ano', async () => {
+    await renderWithAlbums();
+
+    await userEvent.type(searchField(), '2002');
+
+    expect(albumTitles()).toEqual(['Legend of Blue Eyes']);
+  });
+
+  it('CA3: apagar o texto volta a mostrar todos os álbuns', async () => {
+    await renderWithAlbums();
+    await userEvent.type(searchField(), 'cop');
+
+    await userEvent.clear(searchField());
+
+    expect(albumTitles()).toEqual([
+      'Copa do Mundo 2026',
+      'Destinos Brilhantes',
+      'Pokémon Espada',
+      'Legend of Blue Eyes',
+    ]);
+  });
+
+  it('CA4: o álbum do resultado leva ao detalhe dele', async () => {
+    await renderWithAlbums();
+    await userEvent.type(searchField(), 'espada');
+
+    const result = screen.getByRole('article', { name: 'Pokémon Espada' });
+
+    expect(within(result).getByRole('link', { name: 'Abrir álbum' })).toHaveAttribute(
+      'href',
+      albumDetailPathFor('a3'),
+    );
+  });
+
+  it('CA5: sem álbuns mostra o vazio da CCD008, sem o campo de busca', async () => {
+    listMyAlbums.mockResolvedValue([]);
+    renderPage();
+
+    expect(await screen.findByRole('region', { name: 'Você ainda não tem álbuns' })).toBeVisible();
+    expect(
+      screen.queryByRole('searchbox', { name: 'Buscar álbum pelo nome ou ano' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('CA9: acha o álbum sem o acento e, pelo ano, todos os álbuns daquele ano', async () => {
+    await renderWithAlbums();
+
+    await userEvent.type(searchField(), 'pokemon');
+    expect(albumTitles()).toEqual(['Pokémon Espada']);
+
+    await userEvent.clear(searchField());
+    await userEvent.type(searchField(), '2026');
+    expect(albumTitles()).toEqual(['Copa do Mundo 2026', 'Pokémon Espada']);
+  });
+
+  it('CA10: sem resultado mostra a mensagem com o texto e o bloco de solicitar álbum', async () => {
+    await renderWithAlbums();
+
+    await userEvent.type(searchField(), 'xyz');
+
+    expect(
+      screen.getByRole('heading', { name: 'Nenhum álbum encontrado para "xyz"' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    const prompt = screen.getByRole('region', {
+      name: 'Não encontrou a coleção que você coleciona?',
+    });
+    expect(within(prompt).getByRole('link', { name: 'Solicitar álbum' })).toHaveAttribute(
+      'href',
+      paths.albumRequest,
+    );
+  });
+
+  it('L4: a busca combina com a aba de categoria selecionada', async () => {
+    await renderWithAlbums();
+    await userEvent.click(screen.getByRole('button', { name: /Pokémon TCG \(2\)/ }));
+
+    await userEvent.type(searchField(), '2026');
+
+    expect(albumTitles()).toEqual(['Pokémon Espada']);
   });
 });
