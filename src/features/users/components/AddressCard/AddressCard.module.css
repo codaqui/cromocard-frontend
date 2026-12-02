@@ -1,0 +1,110 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.primaryTag,
+.secondaryTag {
+  align-self: flex-start;
+  font-size: var(--font-size-chip);
+  font-weight: 700;
+}
+
+.primaryTag {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-success-soft);
+  color: var(--color-highlight);
+}
+
+.primaryTag::before {
+  width: var(--space-1-5);
+  height: var(--space-1-5);
+  border-radius: var(--radius-pill);
+  background: currentcolor;
+  content: '';
+}
+
+.secondaryTag {
+  color: var(--color-text-muted);
+  letter-spacing: 0.04em;
+}
+
+.text {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  overflow-wrap: anywhere;
+}
+
+.label {
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.primaryHint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-hint);
+}
+
+.makePrimary {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: var(--size-control);
+  border: 0;
+  background: transparent;
+  color: var(--color-highlight-soft);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-high);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.iconButton:hover:not(:disabled) {
+  color: var(--color-primary);
+}
+
+.iconButton:disabled,
+.makePrimary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
