@@ -6,10 +6,12 @@ interface SwitchProps {
   label: string;
   checked: boolean;
   disabled?: boolean;
+  /** `sm` (40 × 22 px, bolinha branca) para o interruptor do modal Compartilhar coleção (1160-9616). */
+  size?: 'md' | 'sm';
   onChange: (checked: boolean) => void;
 }
 
-export function Switch({ label, checked, disabled = false, onChange }: SwitchProps) {
+export function Switch({ label, checked, disabled = false, size = 'md', onChange }: SwitchProps) {
   return (
     <button
       type="button"
@@ -17,7 +19,7 @@ export function Switch({ label, checked, disabled = false, onChange }: SwitchPro
       aria-label={label}
       aria-checked={checked}
       disabled={disabled}
-      className={cn(styles.switch, checked && styles.on)}
+      className={cn(styles.switch, size === 'sm' && styles.sm, checked && styles.on)}
       onClick={() => onChange(!checked)}
     >
       <span className={styles.thumb} aria-hidden="true" />

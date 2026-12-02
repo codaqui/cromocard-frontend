@@ -40,6 +40,8 @@ export const deliveredOrder: OrderDetail = {
   },
   releaseAt: '2026-11-27T13:05:00Z',
   canConfirmReceipt: true,
+  canReportProblem: true,
+  problemReportedAt: null,
   refunded: false,
   refundedAt: null,
 };
@@ -58,6 +60,7 @@ export const awaitingOrder = orderWith({
   trackingUrl: null,
   releaseAt: null,
   canConfirmReceipt: false,
+  canReportProblem: false,
 });
 
 export const completedOrder = orderWith({
@@ -65,6 +68,7 @@ export const completedOrder = orderWith({
   timeline: { ...deliveredOrder.timeline, releasedAt: '2026-11-27T13:05:00Z' },
   releaseAt: null,
   canConfirmReceipt: false,
+  canReportProblem: false,
 });
 
 export const listItem = (id: string, overrides: Partial<OrderListItem> = {}): OrderListItem => ({

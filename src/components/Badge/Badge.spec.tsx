@@ -16,6 +16,22 @@ describe('Badge', () => {
     expect(screen.getByText('Lendária')).toHaveAttribute('data-shape', 'tag');
   });
 
+  it('tem o tom positivo, em verde', () => {
+    render(<Badge tone="positive">Possuo</Badge>);
+
+    expect(screen.getByText('Possuo')).toHaveAttribute('data-tone', 'positive');
+  });
+
+  it('tem o tamanho pequeno, com menos respiro em cima e embaixo', () => {
+    render(
+      <Badge shape="tag" size="sm">
+        Faltante
+      </Badge>,
+    );
+
+    expect(screen.getByText('Faltante')).toHaveAttribute('data-size', 'sm');
+  });
+
   it('usa o tom neutro por padrão', () => {
     render(<Badge>Pendente</Badge>);
 

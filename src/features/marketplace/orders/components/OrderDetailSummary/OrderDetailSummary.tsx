@@ -1,7 +1,4 @@
-import { Link } from 'react-router';
-
-import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
-import { orderPathFor, paths } from '@/routes/paths';
+import { Button } from '@/components/Button/Button';
 
 import { cardSubtitleOf, sellerLocationOf } from '../../orders.format';
 import { orderDetailTexts as texts } from '../../orders.labels';
@@ -9,23 +6,35 @@ import type { OrderDetail } from '../../orders.types';
 import { SummaryCard, SummarySeller, SummaryTotals } from '../SummaryParts/SummaryParts';
 import styles from './OrderDetailSummary.module.css';
 
-function ConfirmReceipt({ orderId }: { orderId: string }) {
+interface OrderDetailSummaryProps {
+  order: OrderDetail;
+  onConfirmReceipt: () => void;
+  onReportProblem: () => void;
+}
+
+function ProblemNotice({ onReportProblem }: Pick<OrderDetailSummaryProps, 'onReportProblem'>) {
+  return (
+    <p className={styles.note}>
+      {texts.supportNotice}
+      <button type="button" className={styles.reportProblem} onClick={onReportProblem}>
+        {texts.reportProblem}
+      </button>
+    </p>
+  );
+}
+
+function SummaryActions({ order, onConfirmReceipt, onReportProblem }: OrderDetailSummaryProps) {
   return (
     <>
-      <ButtonLink to={orderPathFor(paths.orderConfirmReceipt, orderId)}>
-        {texts.confirmReceipt}
-      </ButtonLink>
-      <p className={styles.note}>
-        {texts.supportNotice}
-        <Link className={styles.support} to={paths.help}>
-          {texts.talkToSupport}
-        </Link>
-      </p>
+      {order.canConfirmReceipt && (
+        <Button onClick={onConfirmReceipt}>{texts.confirmReceipt}</Button>
+      )}
+      {order.canReportProblem && <ProblemNotice onReportProblem={onReportProblem} />}
     </>
   );
 }
 
-export function OrderDetailSummary({ order }: { order: OrderDetail }) {
+export function OrderDetailSummary({ order, ...actions }: OrderDetailSummaryProps) {
   return (
     <aside className={styles.summary} aria-label={texts.summary}>
       <h2 className={styles.title}>{texts.summary}</h2>
@@ -44,7 +53,7 @@ export function OrderDetailSummary({ order }: { order: OrderDetail }) {
         shipping={order.shippingAmount}
         total={order.totalAmount}
       />
-      {order.canConfirmReceipt && <ConfirmReceipt orderId={order.id} />}
+      <SummaryActions order={order} {...actions} />
     </aside>
   );
 }

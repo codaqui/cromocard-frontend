@@ -83,6 +83,11 @@
   gap: var(--space-2);
 }
 
+.remove {
+  min-width: var(--space-6);
+  min-height: var(--space-6);
+}
+
 @media (max-width: 64rem) {
   .row {
     grid-template-columns: var(--size-album-detail-cover-width) minmax(0, 1fr) minmax(0, 1fr);
@@ -95,7 +100,13 @@
   .actions {
     grid-column: 1 / -1;
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: space-between;
+  }
+
+  .remove {
+    min-width: var(--size-control);
+    min-height: var(--size-control);
   }
 }
 
