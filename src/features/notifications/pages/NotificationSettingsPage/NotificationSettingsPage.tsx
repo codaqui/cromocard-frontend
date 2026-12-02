@@ -4,12 +4,14 @@ import { Button } from '@/components/Button/Button';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Toast } from '@/components/Toast/Toast';
+import { AccountSecuritySection } from '@/features/auth';
+import { PrivacySection } from '@/features/collection';
 import { useMe } from '@/features/users';
 
 import { ChannelCards } from '../../components/ChannelCards/ChannelCards';
 import { EventPreferences } from '../../components/EventPreferences/EventPreferences';
 import { SettingsHeader } from '../../components/SettingsHeader/SettingsHeader';
-import { usePreferencesDraft } from '../../hooks/usePreferencesDraft';
+import { type Channel, usePreferencesDraft } from '../../hooks/usePreferencesDraft';
 import { settingsTexts } from '../../notifications.labels';
 import {
   useNotificationPreferences,
@@ -45,10 +47,26 @@ function useSettingsActions(notify: Notify) {
   };
 }
 
+function AccountAndChannels({
+  draft,
+  onChange,
+}: {
+  draft: NotificationPreferences;
+  onChange: (channel: Channel, on: boolean) => void;
+}) {
+  const { data: me } = useMe();
+  return (
+    <>
+      <AccountSecuritySection />
+      <PrivacySection />
+      <ChannelCards channels={draft.channels} email={me?.email} onChange={onChange} />
+    </>
+  );
+}
+
 function SettingsForm({ initial, notify }: { initial: NotificationPreferences; notify: Notify }) {
   const { draft, setChannel, setEvent, activeChannels, reset } = usePreferencesDraft(initial);
   const actions = useSettingsActions(notify);
-  const { data: me } = useMe();
   return (
     <>
       <SettingsHeader
@@ -56,7 +74,7 @@ function SettingsForm({ initial, notify }: { initial: NotificationPreferences; n
         isRestoring={actions.isBusy}
         onRestore={actions.restore}
       />
-      <ChannelCards channels={draft.channels} email={me?.email} onChange={setChannel} />
+      <AccountAndChannels draft={draft} onChange={setChannel} />
       <EventPreferences preferences={draft} onChange={setEvent} />
       <footer className={styles.footer}>
         <p className={styles.footerHint}>{settingsTexts.footerHint}</p>

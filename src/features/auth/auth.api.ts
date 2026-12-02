@@ -1,7 +1,18 @@
 import { api } from '@/lib/http';
 
-import type { ForgotPasswordInput, LoginInput, ResendVerificationInput } from './auth.schemas';
-import type { AuthSession, GoogleLoginInput, RegisteredUser, RegisterRequest } from './auth.types';
+import type {
+  ChangePasswordInput,
+  ForgotPasswordInput,
+  LoginInput,
+  ResendVerificationInput,
+} from './auth.schemas';
+import type {
+  AuthSession,
+  PasswordStatus,
+  GoogleLoginInput,
+  RegisteredUser,
+  RegisterRequest,
+} from './auth.types';
 
 export const authApi = {
   login: (input: LoginInput) => api.post<AuthSession>('/auth/login', input),
@@ -15,4 +26,6 @@ export const authApi = {
   forgotPassword: (input: ForgotPasswordInput) => api.post<void>('/auth/password/forgot', input),
   resetPassword: (input: { token: string; password: string }) =>
     api.post<void>('/auth/password/reset', input),
+  getPasswordStatus: () => api.get<PasswordStatus>('/auth/password'),
+  changePassword: (input: ChangePasswordInput) => api.post<void>('/auth/password/change', input),
 };

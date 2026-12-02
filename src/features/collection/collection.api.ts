@@ -6,6 +6,7 @@ import type {
   CollectionCardItem,
   CollectionCardsMeta,
   CollectionCardsParams,
+  CollectionPrivacy,
   CollectionSummary,
 } from './collection.types';
 
@@ -15,4 +16,7 @@ export const collectionApi = {
     api.getPage<CollectionCardItem, CollectionCardsMeta>('/collections/me/cards', params),
   listMyAlbums: (sort: AlbumsSort) =>
     api.get<CollectionAlbum[]>('/collections/me/albums', { sort }),
+  getPrivacy: () => api.get<CollectionPrivacy>('/collections/me/privacy'),
+  updatePrivacy: (input: CollectionPrivacy) =>
+    api.patch<CollectionPrivacy>('/collections/me/privacy', input),
 };
