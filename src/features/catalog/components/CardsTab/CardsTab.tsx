@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router';
+
 import type { DataTableColumn } from '@/components/DataTable/DataTable';
 import type { SelectOption } from '@/components/Select/Select';
 import {
@@ -9,10 +11,16 @@ import {
 } from '@/features/admin';
 
 import { filtersStateOf, listSummary, selectChips } from '../../catalog.filter-chips';
-import { formatEdition } from '../../catalog.format';
+import { DRAFT_BADGE_LABEL } from '../../catalog.labels';
+import { formatEdition, isDraftCard } from '../../catalog.format';
 import { useCardsList } from '../../catalog.queries';
 import { variantLabelsOf } from '../../catalog.schemas';
-import type { Card, CatalogTabProps } from '../../catalog.types';
+import {
+  CARD_STATUSES,
+  type Card,
+  type CardStatus,
+  type CatalogTabProps,
+} from '../../catalog.types';
 import {
   useAlbumOptions,
   useAlbumYearOptions,
@@ -61,6 +69,7 @@ const cardColumns: DataTableColumn<Card>[] = [
       <TitleCell
         title={card.name}
         detail={codeLabelOf(card.code)}
+        badge={isDraftCard(card) ? DRAFT_BADGE_LABEL : undefined}
         tags={variantLabelsOf(card.variants)}
       />
     ),
@@ -90,37 +99,77 @@ const cardFiltersTexts = {
   searchPlaceholder: 'Buscar por nome ou código…',
 };
 
-const initialFilters = { categoryId: '', albumId: '', rarityId: '', year: '' };
+const initialFilters = { categoryId: '', albumId: '', rarityId: '', year: '', status: '' };
 
 const cardsFound = { one: 'carta encontrada', many: 'cartas encontradas' };
+
+const draftsFound = { one: 'rascunho encontrado', many: 'rascunhos encontrados' };
 
 type CardFilterName = keyof typeof initialFilters;
 
 type CardFilterSelect = CatalogFilterSelectConfig<CardFilterName>;
 
-const statusSelect: CatalogFilterSelectConfig<'status'> = {
+const statusSelect: CardFilterSelect = {
   name: 'status',
   label: 'Status',
   chipLabel: 'Status',
   placeholder: 'Publicadas',
   icon: 'gamepad',
-  options: [],
-  disabled: true,
+  options: [{ value: 'DRAFT', label: 'Rascunhos' }],
 };
 
-const noop = () => undefined;
+const PUBLISHED: CardStatus = 'ACTIVE';
+
+function cardStatusOf(value?: string): CardStatus {
+  return CARD_STATUSES.find((status) => status === value) ?? PUBLISHED;
+}
+
+function foundNounOf(status: string) {
+  return isDraftCard({ status: cardStatusOf(status) }) ? draftsFound : cardsFound;
+}
+
+function cardsParamsOf({ params }: CatalogListFilters<typeof initialFilters>) {
+  return { ...params, status: cardStatusOf(params.status) };
+}
+
+function startingListStateOf(searchParams: URLSearchParams) {
+  const status = cardStatusOf(searchParams.get('status') ?? undefined);
+  const filters = { ...initialFilters, status: status === PUBLISHED ? '' : status };
+  return { filters, search: searchParams.get('q') ?? undefined };
+}
+
+function useCardListFilters(pageSize: number): CatalogListFilters<typeof initialFilters> {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const list = useCatalogListFilters(initialFilters, pageSize, startingListStateOf(searchParams));
+  const clearAll = () => {
+    list.clearAll();
+    setSearchParams({}, { replace: true });
+  };
+  return { ...list, clearAll };
+}
+
+const cardActionsOptions = (dialogs: CatalogItemDialogs<Card>) => ({
+  nameOf: (card: Card) => card.name,
+  dialogs,
+  canDuplicate: (card: Card) => !isDraftCard(card),
+  isDraft: isDraftCard,
+});
+
+function publishedStatsOf(card: Card, stats: StatsById<CardFinanceStats>) {
+  return isDraftCard(card) ? undefined : stats[card.id];
+}
 
 function financeColumns(stats: StatsById<CardFinanceStats> = {}): CatalogTable<Card>['columns'] {
   return [
     {
       key: 'population',
       header: 'População',
-      render: (card) => <PopulationCell stats={stats[card.id]} />,
+      render: (card) => <PopulationCell stats={publishedStatsOf(card, stats)} />,
     },
     {
       key: 'averagePrice',
       header: 'Preço médio',
-      render: (card) => <AveragePriceCell stats={stats[card.id]} />,
+      render: (card) => <AveragePriceCell stats={publishedStatsOf(card, stats)} />,
     },
   ];
 }
@@ -133,7 +182,7 @@ interface CardsTableSource {
 }
 
 function cardsTableOf({ dialogs, selection, rows, stats }: CardsTableSource): CatalogTable<Card> {
-  const actions = catalogActionsColumn<Card>('card', (card) => card.name, dialogs);
+  const actions = catalogActionsColumn<Card>('card', cardActionsOptions(dialogs));
   return {
     caption: 'Cartas do catálogo',
     emptyTitle: 'Nenhuma carta encontrada',
@@ -194,18 +243,20 @@ function useCardFilterSelects(): CardFilterSelect[] {
       options: useRarityOptions(),
     },
     yearSelect(useAlbumYearOptions()),
+    statusSelect,
   ];
 }
 
 interface CardFiltersProps {
   list: CatalogListFilters<typeof initialFilters>;
-  summary?: string;
+  total?: number;
 }
 
-function CardFilters({ list, summary }: CardFiltersProps) {
+function CardFilters({ list, total }: CardFiltersProps) {
   const selects = useCardFilterSelects();
   const onRemove = (name: CardFilterName) => list.changeFilter(name, '');
   const chips = selectChips({ selects, values: list.filters, onRemove });
+  const summary = listSummary(total, foundNounOf(list.filters.status));
   const state = filtersStateOf(list, chips, summary);
 
   return (
@@ -218,7 +269,6 @@ function CardFilters({ list, summary }: CardFiltersProps) {
           onChange={list.changeFilter}
         />
       ))}
-      <CatalogFilterSelect select={statusSelect} value="" onChange={noop} />
     </CatalogFilters>
   );
 }
@@ -246,8 +296,8 @@ function selectionBarOf(bulk: BulkDeletion, selection: CardSelection) {
 }
 
 export function CardsTab({ pageSize, notify }: CatalogTabProps) {
-  const list = useCatalogListFilters(initialFilters, pageSize);
-  const cardsQuery = useCardsList(list.params);
+  const list = useCardListFilters(pageSize);
+  const cardsQuery = useCardsList(cardsParamsOf(list));
   const dialogs = useCatalogItemDialogs<Card>(notify);
   const selection = useCardSelection();
   const bulk = useBulkDeletion(selection, notify);
@@ -258,7 +308,7 @@ export function CardsTab({ pageSize, notify }: CatalogTabProps) {
     <div className={styles.tab}>
       <CatalogDialogs dialogs={dialogs} renderForm={renderCardForm(dialogs)} />
       <BulkDeletionDialog bulk={bulk} selection={selection} />
-      <CardFilters list={list} summary={listSummary(cardsQuery.data?.meta.total, cardsFound)} />
+      <CardFilters list={list} total={cardsQuery.data?.meta.total} />
       <CatalogListResult
         query={cardsQuery}
         table={cardsTableOf({ dialogs, selection, rows, stats: stats.data })}

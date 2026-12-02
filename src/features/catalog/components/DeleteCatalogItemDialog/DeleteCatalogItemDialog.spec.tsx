@@ -35,6 +35,38 @@ describe('DeleteCatalogItemDialog', () => {
     onClose.mockReset();
   });
 
+  it('CCD106 CA9: exclui o rascunho pelo modal do frame 832-5330', async () => {
+    vi.mocked(catalogApi.deleteItem).mockResolvedValue(undefined);
+    renderDialog({ kind: 'card', id: card.id, name: 'Zapdos', isDraft: true });
+
+    expect(
+      screen.getByRole('alertdialog', { name: 'Excluir o rascunho Zapdos?' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'O rascunho sai da lista e não poderá ser publicado. A exclusão fica registrada no log de auditoria.',
+      ),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Excluir rascunho' }));
+
+    await vi.waitFor(() =>
+      expect(onDeleted).toHaveBeenCalledWith({
+        title: 'Rascunho excluído',
+        detail: 'Zapdos saiu da lista de rascunhos.',
+      }),
+    );
+    expect(catalogApi.deleteItem).toHaveBeenCalledWith('card', card.id);
+  });
+
+  it('CCD106 R7: Voltar fecha o modal do rascunho sem excluir', async () => {
+    renderDialog({ kind: 'card', id: card.id, name: 'Zapdos', isDraft: true });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Voltar' }));
+
+    expect(onClose).toHaveBeenCalled();
+    expect(catalogApi.deleteItem).not.toHaveBeenCalled();
+  });
+
   it('CA4: álbum sem cartas é excluído e a tela confirma', async () => {
     vi.mocked(catalogApi.deleteItem).mockResolvedValue(undefined);
     renderDialog();

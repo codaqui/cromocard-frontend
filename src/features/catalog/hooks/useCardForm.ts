@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type ChangeEvent, type FormEvent, useEffect } from 'react';
+import { type BaseSyntheticEvent, type ChangeEvent, useEffect, useRef } from 'react';
 import {
+  type Resolver,
   type UseFormGetValues,
   type UseFormSetError,
   type UseFormReturn,
@@ -11,9 +12,22 @@ import {
 import { useApiFieldErrors } from '@/hooks/useApiFieldErrors';
 import type { ApiError } from '@/lib/api-error';
 
-import { type CardFormValues, type CardInput, cardFormSchema } from '../catalog.schemas';
+import { formatAlbumNumber } from '../catalog.format';
+import {
+  type CardFormValues,
+  type CardInput,
+  type CardSave,
+  type CardSaveIntent,
+  cardDraftSchema,
+  cardFormSchema,
+} from '../catalog.schemas';
 import type { Card } from '../catalog.types';
 import type { CatalogFormOptions } from './catalogFormOptions';
+import type {
+  BindDraft,
+  ReportDuplicateCheck,
+} from '../components/CatalogFormModal/CatalogFormModal';
+import { useCardDuplicateWarning } from './useCardDuplicateWarning';
 import { useAlbumCategoryOf } from './useCatalogFilterOptions';
 import { useReportInvalid } from './useReportInvalid';
 
@@ -23,6 +37,7 @@ const cardFields = [
   'code',
   'variants',
   'description',
+  'releaseYear',
   'frontImageUrl',
   'backImageUrl',
   'albumId',
@@ -43,6 +58,7 @@ function cardFormDefaults(card?: Card): CardFormValues {
     code: card?.code ?? '',
     variants: card?.variants ?? '',
     description: card?.description ?? '',
+    releaseYear: card?.releaseYear ? String(card.releaseYear) : '',
     frontImageUrl: card?.frontImageUrl ?? '',
     backImageUrl: card?.backImageUrl ?? '',
     albumId: card?.albumId ?? '',
@@ -58,7 +74,7 @@ export function duplicateOf(source: Card): Card {
 
 export function numberTakenMessage(apiError: ApiError, number: string): string {
   if (apiError.message === DELETED_CARD_NUMBER_MESSAGE) return apiError.message;
-  return `A numeração ${number} já existe neste álbum.`;
+  return `A numeração ${formatAlbumNumber(number.trim())} já existe neste álbum.`;
 }
 
 /** O 409 de número repetido aparece no campo Numeração, como no frame 832-7170. */
@@ -94,23 +110,60 @@ function useAlbumField(
   return { albumField, albumId };
 }
 
+const resolverByIntent: Record<CardSaveIntent, Resolver<CardFormValues, unknown, CardInput>> = {
+  ACTIVE: zodResolver(cardFormSchema),
+  DRAFT: zodResolver(cardDraftSchema),
+};
+
+interface IntentFormOptions {
+  card?: Card;
+  onSubmit: (save: CardSave) => void;
+  onDraftBind?: BindDraft;
+}
+
+function useIntentForm({ card, onSubmit, onDraftBind }: IntentFormOptions) {
+  const intentRef = useRef<CardSaveIntent>('ACTIVE');
+  const form = useForm<CardFormValues, unknown, CardInput>({
+    resolver: (...args) => resolverByIntent[intentRef.current](...args),
+    defaultValues: cardFormDefaults(card),
+  });
+  const submitAs = (intent: CardSaveIntent, event?: BaseSyntheticEvent) => {
+    intentRef.current = intent;
+    const save = (input: CardInput) => onSubmit({ input, intent });
+    void form
+      .handleSubmit(save)(event)
+      .finally(() => {
+        intentRef.current = 'ACTIVE';
+      });
+  };
+  useEffect(() => {
+    onDraftBind?.(() => submitAs('DRAFT'));
+  });
+  return { form, submit: (event: BaseSyntheticEvent) => submitAs('ACTIVE', event) };
+}
+
+export interface CardFormOptions extends CatalogFormOptions<Card, CardSave> {
+  editingCardId?: string;
+  onCheckChange?: ReportDuplicateCheck;
+  onDraftBind?: BindDraft;
+}
+
 export function useCardForm({
   item: card,
   onSubmit,
+  onDraftBind,
   apiError,
   onInvalidChange,
-}: CatalogFormOptions<Card, CardInput>) {
-  const { register, control, handleSubmit, setError, getValues, setValue, formState } = useForm<
-    CardFormValues,
-    unknown,
-    CardInput
-  >({ resolver: zodResolver(cardFormSchema), defaultValues: cardFormDefaults(card) });
+  ...duplicateOptions
+}: CardFormOptions) {
+  const { form, submit } = useIntentForm({ card, onSubmit, onDraftBind });
+  const { register, control, setError, getValues, setValue, formState } = form;
 
   const apiFormError = useApiFieldErrors(apiError, cardFields, setError);
   const isNumberTaken = useNumberTakenError(apiError, setError, getValues);
   useReportInvalid(formState.errors, onInvalidChange);
   const album = useAlbumField({ register, setValue, control }, card);
-  const submit = (event: FormEvent) => void handleSubmit(onSubmit)(event);
+  const duplicate = useCardDuplicateWarning({ control, ...duplicateOptions });
 
   return {
     register,
@@ -118,6 +171,7 @@ export function useCardForm({
     control,
     errors: formState.errors,
     formError: isNumberTaken ? undefined : apiFormError,
+    duplicate,
     submit,
   };
 }

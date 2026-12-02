@@ -6,11 +6,15 @@ import type {
   BulkDeleteCardsInput,
   BulkDeleteCardsResult,
   Card,
+  CardDuplicate,
+  CardDuplicatesParams,
+  DefaultCategoryBack,
   CatalogSummary,
   CatalogReference,
   Category,
   CardImportResult,
   CatalogItemKind,
+  CardStatus,
   ListAlbumsParams,
   ListCardsParams,
   ListCategoriesParams,
@@ -23,6 +27,7 @@ const ALBUMS_PATH = `${BASE_PATH}/albums`;
 const CARDS_PATH = `${BASE_PATH}/cards`;
 const CATEGORIES_PATH = `${BASE_PATH}/categories`;
 const UPLOADS_PATH = '/uploads';
+const DEFAULT_CATEGORIES_PATH = '/admin/settings/default-categories';
 
 const itemPathByKind: Record<CatalogItemKind, string> = {
   card: CARDS_PATH,
@@ -43,7 +48,12 @@ export const catalogApi = {
   updateAlbum: (id: string, input: AlbumInput) => api.patch<Album>(`${ALBUMS_PATH}/${id}`, input),
 
   listCards: (params: ListCardsParams) => api.getPage<Card>(CARDS_PATH, params),
-  createCard: (input: CardInput) => api.post<Card>(CARDS_PATH, input),
+  createCard: (input: CardInput, status: CardStatus) =>
+    api.post<Card>(CARDS_PATH, { ...input, status }),
+  publishCard: (id: string, input: CardInput) =>
+    api.post<Card>(`${CARDS_PATH}/${id}/publish`, input),
+  findCardDuplicates: (params: CardDuplicatesParams) =>
+    api.get<CardDuplicate[]>(`${CARDS_PATH}/duplicates`, params),
   updateCard: (id: string, input: CardInput) => api.patch<Card>(`${CARDS_PATH}/${id}`, input),
   bulkDeleteCards: (input: BulkDeleteCardsInput) =>
     api.post<BulkDeleteCardsResult>(`${CARDS_PATH}/bulk-delete`, input),
@@ -58,6 +68,7 @@ export const catalogApi = {
 
   listRarities: () => api.get<CatalogReference[]>(`${BASE_PATH}/rarities`),
   listLanguages: () => api.get<CatalogReference[]>(`${BASE_PATH}/languages`),
+  listDefaultCategories: () => api.get<DefaultCategoryBack[]>(DEFAULT_CATEGORIES_PATH),
 
   deleteItem: (kind: CatalogItemKind, id: string) => api.delete(`${itemPathByKind[kind]}/${id}`),
   uploadImage: (folder: UploadFolder, file: File) =>

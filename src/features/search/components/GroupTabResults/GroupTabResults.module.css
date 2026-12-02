@@ -1,0 +1,6 @@
+.empty {
+  padding: var(--space-8) var(--space-4);
+  border: 1px solid var(--color-primary-outline-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
