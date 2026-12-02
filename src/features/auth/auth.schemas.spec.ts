@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { registerSchema } from './auth.schemas';
+import { changePasswordSchema, registerSchema } from './auth.schemas';
 
 const valid = {
   name: 'Ana',
@@ -37,6 +37,31 @@ describe('registerSchema', () => {
     expect(messagesOf({ ...valid, role: 'ADMIN', termsAccepted: false })).toEqual([
       'Escolha Cliente ou Vendedor',
       'Aceite os termos de uso para criar a conta',
+    ]);
+  });
+});
+
+describe('changePasswordSchema', () => {
+  const change = {
+    currentPassword: 'Senha@Atual1',
+    newPassword: 'Senha@Nova12',
+    confirmPassword: 'Senha@Nova12',
+  };
+  const issuesOf = (input: object) => {
+    const result = changePasswordSchema.safeParse(input);
+    return result.success ? [] : result.error.issues.map((issue) => issue.message);
+  };
+
+  it('aceita a troca válida', () => {
+    expect(changePasswordSchema.parse(change)).toEqual(change);
+  });
+
+  it('CA5: recusa "abc12345" e a confirmação diferente, como o backend', () => {
+    expect(issuesOf({ ...change, newPassword: 'abc12345', confirmPassword: 'abc12345' })).toEqual([
+      'A senha precisa ter pelo menos um símbolo',
+    ]);
+    expect(issuesOf({ ...change, confirmPassword: 'Outra@Senha1' })).toEqual([
+      'A confirmação precisa ser igual à nova senha',
     ]);
   });
 });
