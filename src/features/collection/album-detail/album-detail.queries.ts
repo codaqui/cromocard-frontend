@@ -79,6 +79,7 @@ function albumQueue(queryClient: QueryClient, albumId: string) {
     onSettled: () => {
       if (!isLast()) return;
       void queryClient.invalidateQueries({ queryKey: albumDetailKeys.cardLists(albumId) });
+      void queryClient.invalidateQueries({ queryKey: albumDetailKeys.categories(albumId) });
     },
   };
 }

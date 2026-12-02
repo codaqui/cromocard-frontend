@@ -7,4 +7,5 @@ export const albumDetailKeys = {
   cards: (albumId: string, { tab, categoryId }: AlbumCardsFilter) =>
     [...albumDetailKeys.cardLists(albumId), tab, categoryId ?? 'all'] as const,
   marking: (albumId: string) => [...albumDetailKeys.detail(albumId), 'marking'] as const,
+  categories: (albumId: string) => [...albumDetailKeys.detail(albumId), 'categories'] as const,
 };

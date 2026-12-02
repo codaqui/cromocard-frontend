@@ -104,7 +104,7 @@ const card9Of = (client: QueryClient) =>
     ?.pages[0]?.data[0];
 
 describe('useMarkCard', () => {
-  it('R10: duas marcações seguidas vão na ordem dos cliques e só a última grava a resposta e recarrega as listas', async () => {
+  it('R10 e CCD034 R7: duas marcações seguidas vão na ordem dos cliques e só a última grava a resposta e recarrega as listas e as seleções', async () => {
     const client = cacheWithCard9();
     let answerFirst: (marking: CardMarking) => void = () => undefined;
     mocked.mark
@@ -129,7 +129,11 @@ describe('useMarkCard', () => {
     );
     answerFirst(markingOf('OWNED', 1));
 
-    await waitFor(() => expect(invalidate).toHaveBeenCalledOnce());
+    await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(2));
+    expect(invalidate.mock.calls).toEqual([
+      [{ queryKey: albumDetailKeys.cardLists('copa') }],
+      [{ queryKey: albumDetailKeys.categories('copa') }],
+    ]);
     expect(mocked.mark.mock.calls).toEqual([
       ['carta-9', 'OWNED'],
       ['carta-9', 'DUPLICATE'],
