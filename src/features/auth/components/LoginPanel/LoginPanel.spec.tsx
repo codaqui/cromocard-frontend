@@ -11,7 +11,7 @@ import type { UserRole } from '@/types/authenticated-user';
 import { authApi } from '../../auth.api';
 import { LoginPanel } from './LoginPanel';
 
-vi.mock('../../auth.api', () => ({ authApi: { login: vi.fn() } }));
+vi.mock('../../auth.api', () => ({ authApi: { login: vi.fn(), restore: vi.fn() } }));
 
 const routes = [
   { path: paths.login, element: <LoginPanel /> },
@@ -139,14 +139,30 @@ describe('LoginPanel', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
   });
 
-  it('CA7: mostra a mensagem de conta excluída', async () => {
-    const message = 'Esta conta foi excluída. Você pode pedir a reativação.';
-    rejectWith(403, 'ACCOUNT_DELETED', message);
+  it('CCD052 CA6: conta excluída oferece Reativar conta, que reativa com as mesmas credenciais e entra', async () => {
+    rejectWith(403, 'ACCOUNT_DELETED', 'Esta conta foi excluída. Você pode pedir a reativação.');
+    vi.mocked(authApi.restore).mockResolvedValue(sessionFor('CUSTOMER'));
     renderWithProviders({ routes, initialPath: paths.login });
 
     await submitLogin();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Esta conta foi excluída. Quer voltar? Reativar conta.',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Reativar conta' }));
+
+    expect(await screen.findByText('Home do cliente')).toBeInTheDocument();
+    expect(vi.mocked(authApi.restore).mock.calls[0]?.[0]).toEqual({
+      login: 'ana@cromocard.dev',
+      password: 'Senha@Forte1',
+      rememberMe: false,
+    });
+  });
+
+  it('CCD052 L5: mostra o aviso depois de excluir a conta', () => {
+    renderWithProviders({ routes, initialPath: `${paths.login}?conta-excluida=1` });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Sua conta foi excluída.');
   });
 
   it('e-mail não confirmado oferece o reenvio da confirmação', async () => {
