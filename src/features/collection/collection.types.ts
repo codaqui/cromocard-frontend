@@ -32,8 +32,29 @@ export interface CollectionSummary {
   activeAlbums: number;
   averageProgress: number;
   cards: CardTotals;
+  ownedLast7Days: number;
   estimatedValue: EstimatedValue;
   featuredAlbum: FeaturedAlbum | null;
+}
+
+export const ALBUMS_SORTS = ['recent', 'progress', 'name'] as const;
+
+export type AlbumsSort = (typeof ALBUMS_SORTS)[number];
+
+export interface CollectionAlbum {
+  albumId: string;
+  title: string;
+  coverUrl: string | null;
+  publisher: string | null;
+  description: string | null;
+  year: number | null;
+  category: NamedRef | null;
+  totalCards: number;
+  ownedCards: number;
+  missingCards: number;
+  extraCopies: number;
+  progressPercentage: number;
+  estimatedValue: string;
 }
 
 export interface NamedRef {

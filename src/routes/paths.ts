@@ -18,6 +18,9 @@ export const paths = {
   categories: '/categorias',
   albums: '/albuns',
   albumDetail: '/albuns/:id',
+  albumRequest: '/albuns/solicitar',
+  albumReset: '/albuns/:id/resetar',
+  albumRemove: '/albuns/:id/remover',
   communities: '/comunidades',
   newGroup: '/comunidades/novo',
   group: '/comunidades/:id',
@@ -108,6 +111,13 @@ export function marketplacePathFor({ sort }: { sort: MarketplaceSort }): string 
 
 export function albumDetailPathFor(id: string): string {
   return paths.albumDetail.replace(':id', id);
+}
+
+export function albumActionPathFor(
+  path: typeof paths.albumReset | typeof paths.albumRemove,
+  id: string,
+): string {
+  return path.replace(':id', id);
 }
 
 export function groupPathFor(id: string): string {

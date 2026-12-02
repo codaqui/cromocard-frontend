@@ -28,6 +28,11 @@ describe('collectionApi', () => {
     expect(callsOf('getPage')[0]).toEqual(['/collections/me/cards', params]);
   });
 
+  it('CCD008 R12: listMyAlbums busca os álbuns da coleção na ordem pedida', () => {
+    void collectionApi.listMyAlbums('progress');
+    expect(callsOf('get').at(-1)).toEqual(['/collections/me/albums', { sort: 'progress' }]);
+  });
+
   it('CCD051: consulta a privacidade da coleção', () => {
     void collectionApi.getPrivacy();
     expect(callsOf('get').at(-1)).toEqual(['/collections/me/privacy']);

@@ -1,0 +1,128 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-5) * 2);
+}
+
+.header {
+  display: grid;
+  grid-template-areas:
+    'heading actions'
+    'subtitle subtitle';
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.heading {
+  display: flex;
+  grid-area: heading;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-eyebrow, var(--color-primary));
+}
+
+.eyebrowIcon {
+  display: inline-flex;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-high);
+  color: var(--color-primary);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-display);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.subtitle {
+  grid-area: subtitle;
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  grid-area: actions;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.withIcon {
+  gap: var(--space-2);
+}
+
+.albums {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-5) * 2);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sort {
+  flex: 0 0 var(--size-albums-sort);
+}
+
+.sort select {
+  font-size: var(--font-size-label);
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-album-card-min)), 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 48rem) {
+  .header {
+    grid-template-areas:
+      'heading'
+      'subtitle'
+      'actions';
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    margin-bottom: 0;
+  }
+
+  .page,
+  .albums {
+    gap: var(--space-6);
+  }
+
+  .actions,
+  .actions > *,
+  .sort {
+    flex: 1 1 100%;
+  }
+
+  .sort select {
+    font-size: var(--font-size-md);
+  }
+}

@@ -4,6 +4,7 @@ import type {
   CardStatusCounts,
   CollectionCardItem,
   CollectionCardStatus,
+  AlbumsSort,
 } from './collection.types';
 
 export const EMPTY_VALUE = '—';
@@ -75,6 +76,54 @@ export const collectionLabels = {
   noCardsFound: 'Nenhuma carta encontrada',
   sortByValue: 'Ordenar: Maior valor',
   allCategories: 'Todas',
+};
+
+export const albumsSortLabels: Record<AlbumsSort, string> = {
+  recent: 'Ordenar por: Mais recentes',
+  progress: 'Ordenar por: Maior progresso',
+  name: 'Ordenar por: Nome',
+};
+
+export const albumsLabels = {
+  eyebrow: 'Minha coleção',
+  title: 'Meus álbuns',
+  subtitle:
+    'Acompanhe o progresso de cada álbum e marque as cartas que você tem, as que faltam e as repetidas.',
+  share: 'Compartilhar coleção',
+  request: 'Solicitar álbum',
+  browseCatalog: 'Ver catálogo',
+  allCategories: (count: number) => `Todos (${count})`,
+  category: (name: string, count: number) => `${name} (${count})`,
+  categoriesLabel: 'Filtrar álbuns por categoria',
+  sortLabel: 'Ordenar álbuns',
+  albums: 'Álbuns',
+  albumsUnit: 'coleções',
+  albumsHint: 'na sua coleção',
+  owned: 'Cartas que possuo',
+  ownedUnit: (total: number) => `de ${total}`,
+  ownedHint: (count: number) => `+${count} esta semana`,
+  missing: 'Cartas faltantes',
+  missingUnit: 'para fechar',
+  extra: 'Repetidas',
+  extraUnit: 'unidades',
+  cardsOf: (owned: number, total: number) => `${owned} de ${total} cartas`,
+  completed: (percent: string) => `${percent} concluído`,
+  missingTitle: 'Faltantes',
+  missingCards: (count: number) => (count === 1 ? '1 carta restante' : `${count} cartas restantes`),
+  fewMissing: (count: number) => (count === 1 ? 'Apenas 1 carta!' : `Apenas ${count} cartas!`),
+  extraTitle: 'Repetidas',
+  extraCopies: (count: number) => `${count} a mais`,
+  nearlyComplete: 'Quase completo!',
+  year: (year: number) => `Ano ${year}`,
+  open: 'Abrir álbum',
+  options: (title: string) => `Opções do álbum ${title}`,
+  reset: 'Resetar progresso',
+  remove: 'Remover da minha coleção',
+  emptyTitle: 'Você ainda não tem álbuns',
+  emptyMessage:
+    'Procure um álbum no catálogo e use "Adicionar à minha coleção". Não achou? Peça o cadastro.',
+  requestTitle: 'Não encontrou a coleção que você coleciona?',
+  requestMessage: 'Peça o cadastro: a equipe da CromoCard analisa e avisa você pela notificação.',
 };
 
 export const privacyTexts = {
