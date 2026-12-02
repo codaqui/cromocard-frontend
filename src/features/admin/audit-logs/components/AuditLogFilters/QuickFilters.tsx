@@ -1,25 +1,25 @@
 import { cn } from '@/utils/cn';
 
 import type { AuditActionTone } from '../../audit-logs.labels';
-import type { AuditAction } from '../../audit-logs.types';
+import type { AuditQuickFilter } from '../../audit-logs.types';
 import styles from './AuditLogFilters.module.css';
 
 interface QuickFilter {
-  action: AuditAction;
+  preset: AuditQuickFilter;
   label: string;
   tone: AuditActionTone;
 }
 
 const QUICK_FILTERS: QuickFilter[] = [
-  { action: 'USER_SUSPENDED', label: 'Suspensões de Usuários', tone: 'danger' },
-  { action: 'GROUP_DELETED', label: 'Exclusões de Grupos', tone: 'warning' },
-  { action: 'USER_ROLE_UPDATED', label: 'Alterações de Papel', tone: 'info' },
+  { preset: 'BANS', label: 'Banimentos', tone: 'danger' },
+  { preset: 'GROUP_REMOVALS', label: 'Remoção de grupos', tone: 'warning' },
+  { preset: 'ROLE_CHANGES', label: 'Mudança de papel', tone: 'info' },
 ];
 
 interface QuickFiltersProps {
-  active?: AuditAction;
+  active?: AuditQuickFilter;
   shown: number;
-  onToggle: (action: AuditAction) => void;
+  onToggle: (preset: AuditQuickFilter) => void;
 }
 
 export function QuickFilters({ active, shown, onToggle }: QuickFiltersProps) {
@@ -29,11 +29,11 @@ export function QuickFilters({ active, shown, onToggle }: QuickFiltersProps) {
         <span className={styles.quickLabel}>Filtros rápidos:</span>
         {QUICK_FILTERS.map((filter) => (
           <button
-            key={filter.action}
+            key={filter.preset}
             type="button"
-            aria-pressed={active === filter.action}
-            className={cn(styles.chip, active === filter.action && styles.chipActive)}
-            onClick={() => onToggle(filter.action)}
+            aria-pressed={active === filter.preset}
+            className={cn(styles.chip, active === filter.preset && styles.chipActive)}
+            onClick={() => onToggle(filter.preset)}
           >
             <span className={cn(styles.dot, styles[filter.tone])} aria-hidden="true" />
             {filter.label}
