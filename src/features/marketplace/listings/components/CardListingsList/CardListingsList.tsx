@@ -6,7 +6,11 @@ import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
 import { useStripeOnboarding } from '@/features/marketplace';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
-import { CARD_LISTINGS_SECTION_ID, listingDetailPathFor } from '@/routes/paths';
+import {
+  CARD_LISTINGS_SECTION_ID,
+  listingDetailPathFor,
+  publicProfilePathFor,
+} from '@/routes/paths';
 import { EMPTY_VALUE } from '@/utils/emptyValue';
 import { formatReais } from '@/utils/formatReais';
 
@@ -56,7 +60,13 @@ const HEADINGS = {
 type Heading = (typeof HEADINGS)[keyof typeof HEADINGS];
 
 function SellerCell({ seller }: { seller: ListingSummary['seller'] }) {
-  return <UserIdentity name={seller.username} detail={locationOf(seller.location)} />;
+  return (
+    <UserIdentity
+      name={seller.username}
+      detail={locationOf(seller.location)}
+      href={publicProfilePathFor(seller.id)}
+    />
+  );
 }
 
 function ConditionCell({ condition }: { condition: ListingSummary['condition'] }) {
