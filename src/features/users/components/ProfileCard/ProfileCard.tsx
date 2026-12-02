@@ -44,7 +44,7 @@ function PhotoActions({ me, onChangePhoto, onRemovePhoto }: ProfileCardProps) {
   return (
     <div className={styles.photoActions}>
       <button type="button" className={styles.changePhoto} onClick={onChangePhoto}>
-        <Icon name="cloudUpload" size={14} />
+        <Icon name="addPhoto" size={14} />
         {texts.changePhoto}
       </button>
       <button
@@ -64,11 +64,17 @@ function ProfileFacts({ me }: { me: MyProfile }) {
   return (
     <dl className={styles.facts}>
       <div className={styles.fact}>
-        <dt className={styles.factStatus}>{texts.status}</dt>
+        <dt className={styles.factStatus}>
+          <Icon name="trophy" size={12} />
+          {texts.status}
+        </dt>
         <dd>{profileRoleLabels[me.role]}</dd>
       </div>
       <div className={styles.fact}>
-        <dt className={styles.factMember}>{texts.member}</dt>
+        <dt className={styles.factMember}>
+          <Icon name="calendarMonth" size={12} />
+          {texts.member}
+        </dt>
         <dd>{texts.memberSince(memberSinceYearOf(me.createdAt))}</dd>
       </div>
     </dl>

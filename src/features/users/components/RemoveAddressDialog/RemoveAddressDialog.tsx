@@ -16,12 +16,27 @@ interface RemoveAddressDialogProps {
   onClose: () => void;
 }
 
+function AttentionNote() {
+  return (
+    <div className={styles.attention} role="note">
+      <strong className={styles.attentionTitle}>
+        <Icon name="notifications" size={16} />
+        {texts.attention}
+      </strong>
+      <p>{texts.warning}</p>
+    </div>
+  );
+}
+
 function AddressSummary({ address }: { address: UserAddress }) {
   const [street, city] = addressLinesOf(address);
   return (
     <div className={styles.summary}>
       <header className={styles.summaryHeader}>
-        <strong className={styles.label}>{address.label}</strong>
+        <strong className={styles.label}>
+          <Icon name="domain" size={20} />
+          {address.label}
+        </strong>
         {address.isPrimary && <span className={styles.defaultTag}>{texts.defaultBadge}</span>}
       </header>
       <div className={styles.lines}>
@@ -34,10 +49,7 @@ function AddressSummary({ address }: { address: UserAddress }) {
           <span className={styles.country}>{addressListTexts.country}</span>
         </p>
       </div>
-      <div className={styles.attention} role="note">
-        <strong>{texts.attention}</strong>
-        <p>{texts.warning}</p>
-      </div>
+      <AttentionNote />
     </div>
   );
 }

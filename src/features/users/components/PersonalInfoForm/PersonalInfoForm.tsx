@@ -42,7 +42,7 @@ function NameField({ form }: { form: FormApi }) {
 function UsernameField({ form }: { form: FormApi }) {
   const { error, ...username } = fieldOf(form, 'username');
   return (
-    <div className={styles.field} data-invalid={Boolean(error)}>
+    <div className={`${styles.field} ${styles.username}`} data-invalid={Boolean(error)}>
       <TextField
         plainLabel
         label={labelWithError(texts.username, error)}
@@ -57,14 +57,16 @@ function UsernameField({ form }: { form: FormApi }) {
 
 function EmailField({ me }: { me: PersonalInfoFormProps['me'] }) {
   return (
-    <TextField
-      plainLabel
-      label={texts.email}
-      labelAside={me.emailVerified ? texts.verified : undefined}
-      icon="envelope"
-      value={me.email}
-      readOnly
-    />
+    <div className={`${styles.field} ${styles.email}`}>
+      <TextField
+        plainLabel
+        label={texts.email}
+        labelAside={me.emailVerified ? texts.verified : undefined}
+        icon="envelope"
+        value={me.email}
+        readOnly
+      />
+    </div>
   );
 }
 

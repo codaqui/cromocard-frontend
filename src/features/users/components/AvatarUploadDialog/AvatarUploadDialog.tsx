@@ -95,7 +95,7 @@ function AvatarDialogContent(props: AvatarUploadDialogProps) {
   return (
     <Modal
       open
-      size="wide"
+      size="form"
       title={texts.title}
       subtitle={texts.subtitle}
       icon="person"
