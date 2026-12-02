@@ -1,7 +1,14 @@
 .form {
+  --color-input-background: var(--color-surface-raised);
+  --color-input-border: var(--color-border);
+
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+}
+
+.form textarea {
+  resize: none;
 }
 
 .verified {
