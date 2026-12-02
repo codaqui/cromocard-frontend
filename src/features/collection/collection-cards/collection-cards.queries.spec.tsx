@@ -25,8 +25,8 @@ vi.mock('./collection-cards.api', () => ({
 }));
 
 const mocked = vi.mocked(collectionCardsApi);
-const COUNTS_BEFORE = { all: 54, owned: 43, missing: 11, duplicateCards: 0 };
-const COUNTS_AFTER = { all: 54, owned: 44, missing: 10, duplicateCards: 0 };
+const COUNTS_BEFORE = { all: 54, owned: 43, missing: 11, duplicateCards: 0, extraCopies: 0 };
+const COUNTS_AFTER = { all: 54, owned: 44, missing: 10, duplicateCards: 0, extraCopies: 0 };
 
 const result = (id: string): CardSearchResult => ({
   id,
