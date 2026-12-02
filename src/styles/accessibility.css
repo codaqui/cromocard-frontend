@@ -1,0 +1,48 @@
+html[data-font-scale='small'] {
+  font-size: 85%;
+}
+
+html[data-font-scale='large'] {
+  font-size: 115%;
+}
+
+html[data-font-scale='extraLarge'] {
+  font-size: 130%;
+}
+
+html[data-color-filter='protanopia'] {
+  filter: url('#a11y-protanopia');
+}
+
+html[data-color-filter='deuteranopia'] {
+  filter: url('#a11y-deuteranopia');
+}
+
+html[data-color-filter='tritanopia'] {
+  filter: url('#a11y-tritanopia');
+}
+
+html[data-contrast='high'] [data-theme='site'],
+html[data-contrast='high'] [data-theme='auth'] {
+  --color-border: var(--color-high-contrast-border);
+  --color-card-border: var(--color-high-contrast-border);
+  --color-primary-border: var(--color-high-contrast-border);
+  --color-input-border: var(--color-high-contrast-border);
+  --color-text: var(--color-high-contrast-text);
+  --color-text-muted: var(--color-high-contrast-muted);
+  --color-label: var(--color-high-contrast-text);
+}
+
+html[data-contrast='high'] :focus-visible {
+  outline-width: 3px;
+  outline-color: var(--color-high-contrast-border);
+}
+
+html[data-reduced-motion='true'] *,
+html[data-reduced-motion='true'] *::before,
+html[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
