@@ -10,8 +10,8 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { albumDetailApi } from '../../album-detail.api';
 import type {
   AlbumCard,
+  AlbumCardsFilter,
   AlbumCardsPage,
-  CardStatusTab,
   CollectionAlbum,
 } from '../../album-detail.types';
 import { AlbumDetailPage } from './AlbumDetailPage';
@@ -64,7 +64,15 @@ function pageOf(numbers: number[], current: number, total: number): AlbumCardsPa
   };
 }
 
-function cardsFor(albumId: string, tab: CardStatusTab, current: number) {
+const SELECTIONS = [
+  { id: 'argentina', name: 'Argentina', parentCategoryId: 'futebol', ownedCount: 1 },
+  { id: 'brasil', name: 'Brasil', parentCategoryId: 'futebol', ownedCount: 1 },
+  { id: 'uruguai', name: 'Uruguai', parentCategoryId: 'futebol', ownedCount: 0 },
+];
+
+function cardsFor(albumId: string, { tab, categoryId }: AlbumCardsFilter, current: number) {
+  if (categoryId === 'uruguai') return pageOf([], 1, 0);
+  if (categoryId) return { ...pageOf([], 1, 1), data: [card(20, { name: 'Lionel Messi' })] };
   if (albumId === 'destinos') {
     return { ...pageOf([], 1, 1), data: [card(1, { name: 'Pikachu' })] };
   }
@@ -94,9 +102,10 @@ describe('AlbumDetailPage', () => {
     mocked.get.mockImplementation((albumId) =>
       Promise.resolve(albumId === 'copa' ? COPA : DESTINOS),
     );
-    mocked.cards.mockImplementation((albumId, tab, current) =>
-      Promise.resolve(cardsFor(albumId, tab, current)),
+    mocked.cards.mockImplementation((albumId, filter, current) =>
+      Promise.resolve(cardsFor(albumId, filter, current)),
     );
+    vi.mocked(api).get.mockResolvedValue(SELECTIONS);
   });
 
   it('CA1: mostra o cabeçalho e as cartas do álbum em grade, cada uma com o status do cliente', async () => {
@@ -111,7 +120,7 @@ describe('AlbumDetailPage', () => {
     const tile = await screen.findByRole('article', { name: 'Carta 1' });
     expect(within(tile).getByText('NO ÁLBUM')).toBeInTheDocument();
     expect(within(tile).getByText('#01')).toBeInTheDocument();
-    expect(mocked.cards).toHaveBeenCalledWith('copa', 'ALL', 1);
+    expect(mocked.cards).toHaveBeenCalledWith('copa', { tab: 'ALL', categoryId: undefined }, 1);
   });
 
   it('CA11: mostra as 24 primeiras e "Carregar mais" leva a 48', async () => {
@@ -152,7 +161,11 @@ describe('AlbumDetailPage', () => {
     expect(tiles).toHaveLength(10);
     expect(within(tiles[0]!).getByText('FALTANDO')).toBeInTheDocument();
     expect(within(tiles[0]!).getByLabelText('Qtd: 0')).toHaveTextContent('0');
-    expect(mocked.cards).toHaveBeenLastCalledWith('copa', 'MISSING', 1);
+    expect(mocked.cards).toHaveBeenLastCalledWith(
+      'copa',
+      { tab: 'MISSING', categoryId: undefined },
+      1,
+    );
   });
 
   it('CA12: trocar o álbum no seletor "COLEÇÃO:" mostra as cartas do outro álbum', async () => {
@@ -217,6 +230,89 @@ describe('AlbumDetailPage', () => {
       await screen.findByRole('heading', { name: 'Álbum não encontrado' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Este álbum não está na sua coleção.')).toBeInTheDocument();
+  });
+
+  it('CCD034 R7: a lista "Seleção" mostra as seleções do álbum com as figurinhas possuídas', async () => {
+    renderPage();
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Filtrar por seleção: Todas as seleções' }),
+    );
+
+    const menu = screen.getByRole('menu', { name: 'Filtrar por seleção' });
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual([
+      'Todas as seleções',
+      'Argentina1 figurinha',
+      'Brasil1 figurinha',
+      'Uruguai0 figurinhas',
+    ]);
+    expect(vi.mocked(api).get.mock.calls).toContainEqual([
+      '/collections/me/categories',
+      {
+        albumId: 'copa',
+      },
+    ]);
+  });
+
+  it('CCD034 CA1: escolher a Argentina mostra só as cartas dela, de 54 do álbum', async () => {
+    renderPage();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Filtrar por seleção: Todas as seleções' }),
+    );
+
+    await userEvent.click(screen.getByRole('menuitem', { name: /Argentina/ }));
+
+    expect(await screen.findByRole('article', { name: 'Lionel Messi' })).toBeInTheDocument();
+    expect(screen.getByText('Exibindo 1 de 54 itens')).toBeInTheDocument();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(mocked.cards).toHaveBeenLastCalledWith(
+      'copa',
+      { tab: 'ALL', categoryId: 'argentina' },
+      1,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Filtrar por seleção: Argentina' }),
+    ).toBeInTheDocument();
+  });
+
+  it('CCD034 CA3: a seleção sem figurinhas mostra o aviso e a orientação para voltar', async () => {
+    renderPage();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Filtrar por seleção: Todas as seleções' }),
+    );
+
+    await userEvent.click(screen.getByRole('menuitem', { name: /Uruguai/ }));
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Nenhuma figurinha encontrada para esta categoria',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Escolha outra seleção ou volte para "Todas as seleções".'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Exibindo 0 de 54 itens')).toBeInTheDocument();
+  });
+
+  it('CCD034 R2: "Todas as seleções" volta a lista inteira e Esc fecha a lista', async () => {
+    renderPage();
+    const trigger = await screen.findByRole('button', {
+      name: 'Filtrar por seleção: Todas as seleções',
+    });
+    await userEvent.click(trigger);
+    await userEvent.click(screen.getByRole('menuitem', { name: /Brasil/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrar por seleção: Brasil' }));
+
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Todas as seleções' }));
+    expect(await screen.findByRole('article', { name: 'Carta 1' })).toBeInTheDocument();
+
+    await userEvent.click(trigger);
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
   it('CA13: "+ Adicionar carta" abre o modal e a busca procura só nas cartas do álbum', async () => {

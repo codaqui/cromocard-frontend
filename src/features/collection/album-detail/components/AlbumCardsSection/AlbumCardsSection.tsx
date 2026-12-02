@@ -5,9 +5,10 @@ import { Icon } from '@/components/Icon/Icon';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { cn } from '@/utils/cn';
 
+import { albumFilterTexts } from '../../album-filter/album-filter.labels';
 import { albumDetailTexts as texts, markerLabels } from '../../album-detail.labels';
 import { useAlbumCards } from '../../album-detail.queries';
-import type { AlbumCard, CardsLayout, CardStatusTab } from '../../album-detail.types';
+import type { AlbumCard, AlbumCardsFilter, CardsLayout } from '../../album-detail.types';
 import { AlbumCardRow } from '../AlbumCardRow/AlbumCardRow';
 import { AlbumCardTile } from '../AlbumCardTile/AlbumCardTile';
 import styles from './AlbumCardsSection.module.css';
@@ -16,9 +17,10 @@ type CardsQuery = ReturnType<typeof useAlbumCards>;
 
 interface AlbumCardsSectionProps {
   albumId: string;
-  tab: CardStatusTab;
+  filter: AlbumCardsFilter;
   layout: CardsLayout;
   hasCards: boolean;
+  tabTotal: number;
 }
 
 function MarkersHint() {
@@ -68,9 +70,22 @@ function LoadMore({ query }: { query: CardsQuery }) {
   );
 }
 
+function EmptySelection() {
+  return (
+    <EmptyState
+      className={styles.emptySelection}
+      title={albumFilterTexts.emptyTitle}
+      message={albumFilterTexts.emptyMessage}
+    />
+  );
+}
+
+const isEmptyPage = (query: CardsQuery) => query.data?.pages[0]?.meta.total === 0;
+
 function CardsContent({ query, layout }: { query: CardsQuery; layout: CardsLayout }) {
   if (query.isPending) return <LoadingState />;
   if (query.isError) return <ErrorState message={query.error.message} />;
+  if (isEmptyPage(query)) return <EmptySelection />;
   return (
     <>
       <CardsList cards={query.data.pages.flatMap((page) => page.data)} layout={layout} />
@@ -79,23 +94,28 @@ function CardsContent({ query, layout }: { query: CardsQuery; layout: CardsLayou
   );
 }
 
-function ShowingCount({ query }: { query: CardsQuery }) {
+function ShowingCount({ query, tabTotal }: { query: CardsQuery; tabTotal: number }) {
   const pages = query.data?.pages;
-  const lastPage = pages?.at(-1);
-  if (!pages || !lastPage) return null;
+  if (!pages) return null;
   const shown = pages.reduce((total, page) => total + page.data.length, 0);
-  return <span className={styles.showing}>{texts.showing(shown, lastPage.meta.total)}</span>;
+  return <span className={styles.showing}>{texts.showing(shown, tabTotal)}</span>;
 }
 
-export function AlbumCardsSection({ albumId, tab, layout, hasCards }: AlbumCardsSectionProps) {
-  const query = useAlbumCards(albumId, tab);
+export function AlbumCardsSection({
+  albumId,
+  filter,
+  layout,
+  hasCards,
+  tabTotal,
+}: AlbumCardsSectionProps) {
+  const query = useAlbumCards(albumId, filter);
   return (
     <section className={styles.section} aria-labelledby="album-cards-title">
       <div className={styles.heading}>
         <h2 id="album-cards-title" className={styles.title}>
           {texts.cardsTitle}
         </h2>
-        <ShowingCount query={query} />
+        <ShowingCount query={query} tabTotal={tabTotal} />
         <MarkersHint />
       </div>
       {hasCards ? <CardsContent query={query} layout={layout} /> : <EmptyAlbum />}

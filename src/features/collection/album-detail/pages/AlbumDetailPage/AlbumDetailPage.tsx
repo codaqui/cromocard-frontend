@@ -7,7 +7,8 @@ import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { AddCardModal } from '@/features/collection';
 import { ApiError, HTTP_NOT_FOUND } from '@/lib/api-error';
 
-import { albumDetailTexts as texts } from '../../album-detail.labels';
+import { SelectionFilter } from '../../components/SelectionFilter/SelectionFilter';
+import { albumDetailTexts as texts, cardStatusTabs } from '../../album-detail.labels';
 import { useCollectionAlbum } from '../../album-detail.queries';
 import type { CardsLayout, CardStatusTab, CollectionAlbum } from '../../album-detail.types';
 import { AlbumCardsSection } from '../../components/AlbumCardsSection/AlbumCardsSection';
@@ -16,9 +17,23 @@ import { AlbumDetailHeader } from '../../components/AlbumDetailHeader/AlbumDetai
 import { AlbumTipBanner } from '../../components/AlbumTipBanner/AlbumTipBanner';
 import styles from './AlbumDetailPage.module.css';
 
-function AlbumCards({ album }: { album: CollectionAlbum }) {
+const tabTotalOf = ({ counts }: CollectionAlbum, tab: CardStatusTab) =>
+  counts[cardStatusTabs.find(({ id }) => id === tab)?.count ?? 'all'];
+
+function useAlbumCardsView(albumId: string) {
   const [tab, setTab] = useState<CardStatusTab>('ALL');
+  const [categoryId, setCategoryId] = useState<string>();
   const [layout, setLayout] = useState<CardsLayout>('grid');
+  const selectionFilter = (
+    <SelectionFilter albumId={albumId} selectedId={categoryId} onSelect={setCategoryId} />
+  );
+  return { tab, setTab, categoryId, layout, setLayout, selectionFilter };
+}
+
+function AlbumCards({ album }: { album: CollectionAlbum }) {
+  const { tab, setTab, categoryId, layout, setLayout, selectionFilter } = useAlbumCardsView(
+    album.albumId,
+  );
   return (
     <>
       <AlbumCardsToolbar
@@ -28,12 +43,14 @@ function AlbumCards({ album }: { album: CollectionAlbum }) {
         onTabChange={setTab}
         layout={layout}
         onLayoutChange={setLayout}
+        selectionFilter={selectionFilter}
       />
       <AlbumCardsSection
         albumId={album.albumId}
-        tab={tab}
+        filter={{ tab, categoryId }}
         layout={layout}
         hasCards={album.counts.all > 0}
+        tabTotal={tabTotalOf(album, tab)}
       />
     </>
   );

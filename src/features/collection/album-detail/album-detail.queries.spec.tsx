@@ -39,7 +39,7 @@ describe('useAlbumCards', () => {
   });
 
   it('CA11: começa na página 1 e "Carregar mais" pede a próxima, até a última', async () => {
-    const { result } = renderHook(() => useAlbumCards('copa', 'MISSING'), { wrapper });
+    const { result } = renderHook(() => useAlbumCards('copa', { tab: 'MISSING' }), { wrapper });
 
     await waitFor(() => expect(result.current.hasNextPage).toBe(true));
     await act(() => result.current.fetchNextPage());
@@ -47,8 +47,8 @@ describe('useAlbumCards', () => {
     await waitFor(() => expect(result.current.data?.pages).toHaveLength(2));
     expect(result.current.hasNextPage).toBe(false);
     expect(mocked.cards.mock.calls).toEqual([
-      ['copa', 'MISSING', 1],
-      ['copa', 'MISSING', 2],
+      ['copa', { tab: 'MISSING' }, 1],
+      ['copa', { tab: 'MISSING' }, 2],
     ]);
   });
 });

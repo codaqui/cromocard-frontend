@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { Icon } from '@/components/Icon/Icon';
 import type { IconName } from '@/components/Icon/icon-paths';
 import { cn } from '@/utils/cn';
@@ -14,9 +16,10 @@ interface AlbumCardsToolbarProps {
   onTabChange: (tab: CardStatusTab) => void;
   layout: CardsLayout;
   onLayoutChange: (layout: CardsLayout) => void;
+  selectionFilter: ReactNode;
 }
 
-const selectFilters = [texts.teamsFilter, texts.languagesFilter, texts.raritiesFilter];
+const selectFilters = [texts.languagesFilter, texts.raritiesFilter];
 
 function TextFilters({ range }: { range: string }) {
   return (
@@ -43,10 +46,11 @@ function TextFilters({ range }: { range: string }) {
 }
 
 /** Busca e filtros aparecem como no frame, sem ação, até a CCD024, a CCD025, a CCD028 e a CCD029 (L12, L16). */
-function PendingFilters({ range }: { range: string }) {
+function PendingFilters({ range, selectionFilter }: { range: string; selectionFilter: ReactNode }) {
   return (
     <div className={styles.filters}>
       <TextFilters range={range} />
+      {selectionFilter}
       {selectFilters.map((filter) => (
         <span key={filter} className={styles.selectField}>
           <select className={styles.select} disabled aria-label={filter}>
@@ -63,7 +67,7 @@ function StatusTabs({
   counts,
   tab,
   onTabChange,
-}: Omit<AlbumCardsToolbarProps, 'totalCards' | 'layout' | 'onLayoutChange'>) {
+}: Pick<AlbumCardsToolbarProps, 'counts' | 'tab' | 'onTabChange'>) {
   return (
     <div className={styles.tabs} role="group" aria-label={texts.tabsLabel}>
       {cardStatusTabs.map((item) => (
@@ -112,7 +116,7 @@ export function AlbumCardsToolbar(props: AlbumCardsToolbarProps) {
   const range = numberRangeOf(props.totalCards);
   return (
     <section className={styles.toolbar} aria-label={texts.tabsLabel}>
-      <PendingFilters range={range} />
+      <PendingFilters range={range} selectionFilter={props.selectionFilter} />
       <div className={styles.row}>
         <StatusTabs counts={props.counts} tab={props.tab} onTabChange={props.onTabChange} />
         <div className={styles.view}>

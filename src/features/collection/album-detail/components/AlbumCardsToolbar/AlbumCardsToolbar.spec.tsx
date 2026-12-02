@@ -15,6 +15,7 @@ function renderToolbar(overrides: Partial<ToolbarProps> = {}) {
     onTabChange: vi.fn(),
     layout: 'grid',
     onLayoutChange: vi.fn(),
+    selectionFilter: <button type="button">Todas as seleções</button>,
     ...overrides,
   };
   render(<AlbumCardsToolbar {...props} />);
@@ -71,8 +72,14 @@ describe('AlbumCardsToolbar', () => {
         screen.getByRole(label.startsWith('Buscar') ? 'searchbox' : 'textbox', { name: label }),
       ).toBeDisabled();
     }
-    for (const label of ['Todas as seleções', 'Todos os idiomas', 'Raridades']) {
+    for (const label of ['Todos os idiomas', 'Raridades']) {
       expect(screen.getByRole('combobox', { name: label })).toBeDisabled();
     }
+  });
+
+  it('CCD034 R2: o filtro Seleção entra na linha de filtros, ativo', () => {
+    renderToolbar();
+
+    expect(screen.getByRole('button', { name: 'Todas as seleções' })).toBeEnabled();
   });
 });
