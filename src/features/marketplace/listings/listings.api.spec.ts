@@ -4,7 +4,9 @@ import { api } from '@/lib/http';
 
 import { listingsApi } from './listings.api';
 
-vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), getPage: vi.fn(), post: vi.fn() } }));
+vi.mock('@/lib/http', () => ({
+  api: { get: vi.fn(), getPage: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+}));
 
 const input = {
   cardId: 'card-1',
@@ -15,7 +17,8 @@ const input = {
   photoUrls: [],
 };
 
-const calls = (method: 'get' | 'getPage' | 'post') => vi.mocked(api)[method].mock.calls;
+const calls = (method: 'get' | 'getPage' | 'post' | 'patch' | 'delete') =>
+  vi.mocked(api)[method].mock.calls;
 
 describe('listingsApi', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -60,5 +63,40 @@ describe('listingsApi', () => {
         sort: 'price',
       },
     ]);
+  });
+
+  it('pede os anúncios do vendedor com a aba, a busca, a ordenação e a página', () => {
+    const params = {
+      status: 'ACTIVE' as const,
+      q: 'chari',
+      sort: 'price' as const,
+      page: 2,
+      pageSize: 20,
+    };
+
+    void listingsApi.listMine(params);
+
+    expect(calls('getPage')).toContainEqual(['/me/listings', params]);
+  });
+
+  it('lê, edita, exclui, pausa e reativa o anúncio do vendedor', () => {
+    const update = {
+      conditionId: 'condition-1',
+      price: '1790.00',
+      availableQuantity: 2,
+      photoUrls: [],
+    };
+
+    void listingsApi.getMine('l1');
+    void listingsApi.update('l1', { ...update, description: '' });
+    void listingsApi.remove('l1');
+    void listingsApi.pause('l1');
+    void listingsApi.reactivate('l1');
+
+    expect(calls('get')).toContainEqual(['/me/listings/l1']);
+    expect(calls('patch')).toContainEqual(['/me/listings/l1', { ...update, description: '' }]);
+    expect(calls('delete')).toContainEqual(['/me/listings/l1']);
+    expect(calls('post')).toContainEqual(['/me/listings/l1/pause']);
+    expect(calls('post')).toContainEqual(['/me/listings/l1/reactivate']);
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  cardDraftSchema,
   albumFormSchema,
   bulkDeleteFormSchema,
   cardFormSchema,
@@ -30,6 +31,7 @@ const validCard = {
   code: '',
   variants: '',
   description: '',
+  releaseYear: '',
   frontImageUrl: FRONT_IMAGE_URL,
   backImageUrl: '',
   albumId: ALBUM_ID,
@@ -119,10 +121,31 @@ describe('cardFormSchema', () => {
     expect(messagesOf(result)).toEqual(['Selecione uma opção da lista.']);
   });
 
+  it('CCD106 R2: o rascunho exige só o nome', () => {
+    const empty = { ...validCard, frontImageUrl: '', categoryId: '', rarityId: '', languageId: '' };
+
+    expect(cardDraftSchema.parse(empty)).toMatchObject({
+      name: 'Pelé',
+      categoryId: null,
+      rarityId: null,
+      frontImageUrl: null,
+    });
+    expect(messagesOf(cardDraftSchema.safeParse({ ...empty, name: ' ' }))).toEqual([
+      'Informe o nome da carta.',
+    ]);
+  });
+
+  it('CCD106 R8: converte o ano de lançamento e recusa ano inválido', () => {
+    expect(cardFormSchema.parse({ ...validCard, releaseYear: '1999' }).releaseYear).toBe(1999);
+    expect(messagesOf(cardDraftSchema.safeParse({ ...validCard, releaseYear: 'abc' }))).toEqual([
+      'Informe o ano com números.',
+    ]);
+  });
+
   it('R6: exige a imagem da frente', () => {
     const result = cardFormSchema.safeParse({ ...validCard, frontImageUrl: '' });
 
-    expect(messagesOf(result)).toEqual(['Envie a imagem.']);
+    expect(messagesOf(result)).toEqual(['Envie a imagem da frente.']);
   });
 
   it('R8: recusa número acima de 20 caracteres', () => {
@@ -175,7 +198,7 @@ describe('bulkDeleteFormSchema', () => {
   it('R10: exige o motivo da exclusão em lote', () => {
     const result = bulkDeleteFormSchema.safeParse({ reason: ' ' });
 
-    expect(messagesOf(result)).toEqual(['O motivo precisa ter pelo menos 3 caracteres']);
+    expect(messagesOf(result)).toEqual(['O motivo precisa ter pelo menos 3 caracteres.']);
     expect(bulkDeleteFormSchema.parse({ reason: ' Duplicadas ' })).toEqual({
       reason: 'Duplicadas',
     });

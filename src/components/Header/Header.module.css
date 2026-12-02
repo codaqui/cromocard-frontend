@@ -41,3 +41,23 @@
     display: contents;
   }
 }
+
+@media (max-width: 64rem) {
+  .brand {
+    min-height: var(--size-control);
+  }
+
+  .wrapOnTablet {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .wrapOnTablet .brand {
+    margin-right: auto;
+  }
+
+  .wrapOnTablet .actions {
+    display: contents;
+  }
+}

@@ -3,9 +3,13 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { downloadFile } from '@/lib/download-file';
 
 import { catalogApi } from './catalog.api';
-import type { AlbumInput, CardInput, CategoryInput } from './catalog.schemas';
+import { isDraftCard } from './catalog.format';
+import type { AlbumInput, CardSave, CategoryInput } from './catalog.schemas';
 import type {
   BulkDeleteCardsInput,
+  Card,
+  CardDuplicatesParams,
+  Category,
   CatalogItemRef,
   ListAlbumsParams,
   ListCardsParams,
@@ -22,10 +26,13 @@ export const catalogKeys = {
   cards: (params: ListCardsParams) => [...catalogKeys.lists(), 'cards', params] as const,
   categories: (params: ListCategoriesParams) =>
     [...catalogKeys.lists(), 'categories', params] as const,
+  allCategories: () => [...catalogKeys.lists(), 'categories', 'all'] as const,
   summary: () => [...catalogKeys.lists(), 'summary'] as const,
   rarities: () => [...catalogKeys.all, 'rarities'] as const,
   languages: () => [...catalogKeys.all, 'languages'] as const,
+  defaultCategories: () => [...catalogKeys.all, 'default-categories'] as const,
   uploads: () => [...catalogKeys.all, 'upload'] as const,
+  duplicates: (params: CardDuplicatesParams) => [...catalogKeys.all, 'duplicates', params] as const,
 };
 
 function useCatalogMutation<TVariables, TData>(
@@ -35,7 +42,7 @@ function useCatalogMutation<TVariables, TData>(
 
   return useMutation({
     mutationFn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: catalogKeys.lists() }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: catalogKeys.lists() }),
   });
 }
 
@@ -63,6 +70,23 @@ export function useCategoriesList(params: ListCategoriesParams) {
   });
 }
 
+const CATEGORY_PAGE_SIZE = 100;
+
+const listCategoryPage = (page: number) =>
+  catalogApi.listCategories({ page, pageSize: CATEGORY_PAGE_SIZE });
+
+async function listAllCategories(): Promise<Category[]> {
+  const first = await listCategoryPage(1);
+  const remaining = Math.max(first.meta.totalPages - 1, 0);
+  const nextPages = Array.from({ length: remaining }, (_, index) => index + 2);
+  const rest = await Promise.all(nextPages.map((page) => listCategoryPage(page)));
+  return [first, ...rest].flatMap(({ data }) => data);
+}
+
+export function useAllCategories() {
+  return useQuery({ queryKey: catalogKeys.allCategories(), queryFn: listAllCategories });
+}
+
 export function useCatalogSummary() {
   return useQuery({ queryKey: catalogKeys.summary(), queryFn: catalogApi.getSummary });
 }
@@ -75,6 +99,13 @@ export function useRarities() {
   return useQuery({ queryKey: catalogKeys.rarities(), queryFn: catalogApi.listRarities });
 }
 
+export function useDefaultCategoryBacks() {
+  return useQuery({
+    queryKey: catalogKeys.defaultCategories(),
+    queryFn: catalogApi.listDefaultCategories,
+  });
+}
+
 export function useLanguages() {
   return useQuery({ queryKey: catalogKeys.languages(), queryFn: catalogApi.listLanguages });
 }
@@ -85,10 +116,28 @@ export function useSaveAlbum(id?: string) {
   );
 }
 
-export function useSaveCard(id?: string) {
-  return useCatalogMutation((input: CardInput) =>
-    id ? catalogApi.updateCard(id, input) : catalogApi.createCard(input),
+function saveExistingCard(card: Card, { input, intent }: CardSave): Promise<Card> {
+  const publishesDraft = isDraftCard(card) && intent === 'ACTIVE';
+  return publishesDraft
+    ? catalogApi.publishCard(card.id, input)
+    : catalogApi.updateCard(card.id, input);
+}
+
+export function useSaveCard(card?: Card) {
+  return useCatalogMutation((save: CardSave) =>
+    card ? saveExistingCard(card, save) : catalogApi.createCard(save.input, save.intent),
   );
+}
+
+const DUPLICATE_MIN_NAME_LENGTH = 2;
+
+export function useCardDuplicates(params: CardDuplicatesParams) {
+  return useQuery({
+    queryKey: catalogKeys.duplicates(params),
+    queryFn: () => catalogApi.findCardDuplicates(params),
+    enabled: params.name.length >= DUPLICATE_MIN_NAME_LENGTH,
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useSaveCategory(id?: string) {
