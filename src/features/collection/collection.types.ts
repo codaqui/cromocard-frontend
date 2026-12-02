@@ -70,3 +70,7 @@ export interface CollectionCardsParams extends PaginationParams {
   q?: string;
   categoryId?: string;
 }
+
+export interface CollectionPrivacy {
+  isPublic: boolean;
+}
