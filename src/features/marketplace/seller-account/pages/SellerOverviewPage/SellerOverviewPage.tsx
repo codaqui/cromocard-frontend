@@ -11,6 +11,8 @@ import { paths } from '@/routes/paths';
 import {
   ActiveListingsIndicator,
   CreateListingTrigger,
+  EditSellerProfileModal,
+  SELLER_PROFILE_TEXT,
   SellerDashboard,
 } from '@/features/marketplace';
 import { StripeAccountNotice } from '../../components/StripeAccountNotice/StripeAccountNotice';
@@ -52,11 +54,37 @@ function CreateListingAction({ isReady, reasonId = '' }: OverviewHeaderProps) {
   );
 }
 
+function EditStoreProfileAction() {
+  const [isEditing, setIsEditing] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
+  const close = () => setIsEditing(false);
+
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setIsEditing(true)}>
+        <Icon name="edit" size={18} />
+        {SELLER_PROFILE_TEXT.openButton}
+      </Button>
+      {isEditing && (
+        <EditSellerProfileModal
+          onClose={close}
+          onSaved={() => {
+            close();
+            setSaved(SELLER_PROFILE_TEXT.saved);
+          }}
+        />
+      )}
+      <Toast message={saved} tone="success" placement="top" onDismiss={() => setSaved(null)} />
+    </>
+  );
+}
+
 function HeaderActions(props: OverviewHeaderProps) {
   const navigate = useNavigate();
 
   return (
     <div className={styles.actions}>
+      <EditStoreProfileAction />
       <Button variant="secondary" onClick={() => void navigate(paths.seller.store)}>
         <Icon name="storefront" size={18} />
         Ver Loja Pública
