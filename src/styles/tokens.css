@@ -348,6 +348,7 @@
   --size-choice-row: 2.875rem;
   --color-danger-tint: rgb(255 107 107 / 0.15);
   --color-danger-outline: rgb(255 107 107 / 0.22);
+  --color-danger-border: rgb(239 68 68 / 0.4);
   --color-danger-icon: #ff9b9b;
   --color-reset-action: #ef4444;
   --color-info-tint: rgb(167 200 255 / 0.25);
