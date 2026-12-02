@@ -153,6 +153,9 @@
   --size-avatar-md: 2.5rem;
   --size-avatar-lg: 3.5rem;
   --size-avatar-xl: 5.25rem;
+  --size-achievement-card: 8.5rem;
+  --size-achievement-card-max: 11rem;
+  --size-achievement-card-height: 5.75rem;
 
   --z-overlay: 100;
   --z-toast: 200;
