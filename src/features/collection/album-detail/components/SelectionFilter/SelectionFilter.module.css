@@ -100,3 +100,15 @@
   letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
 }
+
+@media (max-width: 64rem) {
+  .trigger {
+    min-height: var(--size-control);
+  }
+}
+
+@media (max-width: 48rem) {
+  .trigger {
+    font-size: var(--font-size-md);
+  }
+}

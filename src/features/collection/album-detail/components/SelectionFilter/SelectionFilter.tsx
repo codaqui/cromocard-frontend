@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
 import { useDismiss } from '@/hooks/useDismiss';
@@ -34,8 +34,8 @@ function MenuOption({ label, count, isCurrent, className, onClick }: MenuOptionP
   return (
     <button
       type="button"
-      role="menuitem"
-      aria-current={isCurrent || undefined}
+      role="menuitemradio"
+      aria-checked={isCurrent}
       className={cn(styles.option, className, isCurrent && styles.current)}
       onClick={onClick}
     >
@@ -58,11 +58,11 @@ function SelectionOptions({ options, selectedId, onPick }: SelectionMenuProps) {
 }
 
 function SelectionMenu({ options, selectedId, onPick }: SelectionMenuProps) {
-  const [menu, setMenu] = useState<HTMLDivElement | null>(null);
-  const onKeyDown = useMenuKeyboard({ current: menu });
+  const menuRef = useRef<HTMLDivElement>(null);
+  const onKeyDown = useMenuKeyboard(menuRef);
   return (
     <div
-      ref={setMenu}
+      ref={menuRef}
       className={styles.menu}
       role="menu"
       aria-label={texts.filterLabel}
@@ -84,22 +84,25 @@ function SelectionMenu({ options, selectedId, onPick }: SelectionMenuProps) {
 
 function useSelectionMenu(onSelect: SelectionFilterProps['onSelect']) {
   const [isOpen, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), []);
   const ref = useDismiss(isOpen, close);
   const pick = (categoryId?: string) => {
     onSelect(categoryId);
+    triggerRef.current?.focus();
     close();
   };
-  return { isOpen, toggle: () => setOpen(!isOpen), ref, pick };
+  return { isOpen, toggle: () => setOpen(!isOpen), ref, triggerRef, pick };
 }
 
 export function SelectionFilter({ albumId, selectedId, onSelect }: SelectionFilterProps) {
-  const { isOpen, toggle, ref, pick } = useSelectionMenu(onSelect);
+  const { isOpen, toggle, ref, triggerRef, pick } = useSelectionMenu(onSelect);
   const { data: options = [] } = useCollectionCategories(albumId);
   const value = options.find(({ id }) => id === selectedId)?.name ?? texts.allSelections;
   return (
     <div ref={ref} className={styles.filter}>
       <button
+        ref={triggerRef}
         type="button"
         className={styles.trigger}
         aria-haspopup="menu"
