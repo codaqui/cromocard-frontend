@@ -17,3 +17,4 @@ export {
 export { orderStatusLabels } from './orders/orders.labels';
 export { NOT_READY_REASON, useCanPublishListing, useStripeOnboarding } from './seller-account';
 export { SellerDashboard, TopCardsTable } from './seller-metrics';
+export { EditSellerProfileModal, SELLER_PROFILE_TEXT } from './seller-profile';
