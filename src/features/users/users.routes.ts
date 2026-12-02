@@ -1,6 +1,5 @@
 import type { RouteObject } from 'react-router';
 
-import { underConstructionRoute } from '@/components/UnderConstructionPage/underConstructionRoute';
 import { paths } from '@/routes/paths';
 
 export const usersRoutes: RouteObject[] = [
@@ -13,11 +12,12 @@ export const usersRoutes: RouteObject[] = [
 ];
 
 export const usersPublicRoutes: RouteObject[] = [
-  underConstructionRoute({
+  {
     path: paths.publicProfile,
-    title: 'Perfil do colecionador',
-    story: 'CCD080',
-  }),
+    lazy: async () => ({
+      Component: (await import('./pages/PublicProfilePage/PublicProfilePage')).PublicProfilePage,
+    }),
+  },
 ];
 
 export const usersBackofficeRoutes: RouteObject[] = [

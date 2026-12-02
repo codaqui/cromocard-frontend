@@ -293,6 +293,23 @@ describe('http', () => {
     expect(sentParams).toEqual({ format: 'csv', period: '7d' });
   });
 
+  it('getFile devolve o arquivo e os headers da resposta', async () => {
+    const file = new Blob(['Data e hora;Responsável']);
+    http.defaults.adapter = (config) =>
+      Promise.resolve({
+        status: 200,
+        data: file,
+        statusText: '',
+        headers: { 'x-total-count': '2' },
+        config,
+      } as AxiosResponse);
+
+    const result = await api.getFile('/admin/audit-logs/export', { action: 'USER_SUSPENDED' });
+
+    expect(result.blob).toBe(file);
+    expect(result.headers['x-total-count']).toBe('2');
+  });
+
   it('getWithMeta devolve os dados e o meta da resposta', async () => {
     useFakeApi(() => ({ status: 200, data: { data: { rows: [] }, meta: { total: 0 } } }));
 
