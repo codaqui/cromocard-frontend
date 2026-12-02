@@ -8,7 +8,12 @@ import type { PublicListing } from '@/types/public-listing';
 import { CardThumb } from '@/components/CardThumb/CardThumb';
 import styles from './ListingCard.module.css';
 
-export function ListingCard({ listing }: { listing: PublicListing }) {
+interface ListingCardProps {
+  listing: PublicListing;
+  showSeller?: boolean;
+}
+
+export function ListingCard({ listing, showSeller = true }: ListingCardProps) {
   const { id, card, category, album, condition, price, seller, imageUrl } = listing;
   return (
     <Link to={listingDetailPathFor(id)} className={styles.card}>
@@ -21,7 +26,7 @@ export function ListingCard({ listing }: { listing: PublicListing }) {
           <span className={styles.priceLabel}>{listingLabels.price}</span>
           {formatPrice(price)}
         </span>
-        {seller.username && <span className={styles.seller}>@{seller.username}</span>}
+        {showSeller && seller.username && <span className={styles.seller}>@{seller.username}</span>}
       </span>
     </Link>
   );
