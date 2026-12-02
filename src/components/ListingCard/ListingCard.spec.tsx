@@ -16,10 +16,10 @@ const listing: PublicListing = {
   seller: { id: 'seller-1', username: 'rodrigo_slabs' },
 };
 
-function renderCard(overrides: Partial<PublicListing> = {}) {
+function renderCard(overrides: Partial<PublicListing> = {}, showSeller?: boolean) {
   render(
     <MemoryRouter>
-      <ListingCard listing={{ ...listing, ...overrides }} />
+      <ListingCard listing={{ ...listing, ...overrides }} showSeller={showSeller} />
     </MemoryRouter>,
   );
 }
@@ -56,5 +56,12 @@ describe('ListingCard', () => {
 
     expect(screen.queryByText('Near Mint')).not.toBeInTheDocument();
     expect(screen.queryByText(/^@/)).not.toBeInTheDocument();
+  });
+
+  it('CCD080 CA5: no perfil do vendedor, o cartão não repete o @', () => {
+    renderCard({}, false);
+
+    expect(screen.queryByText('@rodrigo_slabs')).not.toBeInTheDocument();
+    expect(screen.getByText('Charizard VMAX Shiny')).toBeInTheDocument();
   });
 });
