@@ -159,7 +159,7 @@ interface DialogPanelProps extends Omit<OverlayDialogWithPlacementProps, 'open'>
 
 const sizeClassName: Record<DialogSize, string | undefined> = {
   default: undefined,
-  confirm: styles.confirmDialog,
+  confirm: styles.receiptDialog,
   narrow: styles.narrowDialog,
   label: styles.labelDialog,
   medium: styles.mediumDialog,
