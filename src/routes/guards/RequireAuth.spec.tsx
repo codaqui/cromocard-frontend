@@ -40,4 +40,15 @@ describe('RequireAuth', () => {
 
     expect(await screen.findByText('Área pública')).toBeInTheDocument();
   });
+
+  it('CCD052: quem saiu com um destino (a conta excluída) vai para ele, e não para a home', async () => {
+    renderWithProviders({
+      routes: [...routes, { path: '/destino', element: <p>Destino de quem saiu</p> }],
+      initialPath: paths.profile,
+      hasSignedOut: true,
+      signedOutRedirect: '/destino',
+    });
+
+    expect(await screen.findByText('Destino de quem saiu')).toBeInTheDocument();
+  });
 });
