@@ -61,6 +61,8 @@ export interface OrderDetail extends OrderResult {
   timeline: OrderTimeline;
   releaseAt: string | null;
   canConfirmReceipt: boolean;
+  canReportProblem: boolean;
+  problemReportedAt: string | null;
   refunded: boolean;
   refundedAt: string | null;
 }

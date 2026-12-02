@@ -1,0 +1,116 @@
+/* `relative` prende o rótulo visualmente oculto "Ações" no recorte da rolagem, sem alargar a página. */
+.wrapper {
+  position: relative;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table th {
+  padding: var(--space-2-5) var(--space-4);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-notice);
+  font-size: var(--font-size-chip);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table th:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.table th:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.table td {
+  padding: var(--space-3-5) var(--space-4);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.stack {
+  line-height: var(--line-height-tight);
+}
+
+.stack > span {
+  display: block;
+}
+
+.stack > span + span {
+  margin-top: var(--space-0-5);
+}
+
+.strong {
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--color-text-notice);
+  font-size: var(--font-size-xs);
+}
+
+.person {
+  color: var(--color-text);
+  font-size: var(--font-size-label);
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.card .strong {
+  max-width: var(--size-orders-card-name);
+  white-space: normal;
+}
+
+/* Como no frame 1157-29979, nome de carta e usuário longos quebram de linha para a tabela caber em 1280 px. */
+.stack.people {
+  max-width: var(--size-orders-people);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.image {
+  flex-shrink: 0;
+  width: var(--size-avatar-sm);
+  height: var(--size-avatar-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-high);
+  object-fit: cover;
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.view {
+  min-height: 0;
+  padding: var(--space-1-5) var(--space-3-5);
+  font-size: var(--font-size-label);
+  font-weight: 700;
+}

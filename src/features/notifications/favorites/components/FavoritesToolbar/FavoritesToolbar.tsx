@@ -4,35 +4,48 @@ import { Icon } from '@/components/Icon/Icon';
 import { paths } from '@/routes/paths';
 
 import { favoritesTexts as t } from '../../favorites.labels';
-import type { FavoritesSummary } from '../../favorites.types';
+import type { FavoritesSummary, FavoriteTarget } from '../../favorites.types';
 import styles from './FavoritesToolbar.module.css';
 
-interface FavoritesToolbarProps {
+type FavoriteKind = keyof typeof t.tabs;
+
+const kinds: readonly { kind: FavoriteKind; to: string }[] = [
+  { kind: 'cards', to: paths.favorites },
+  { kind: 'albums', to: paths.favoriteAlbums },
+  { kind: 'groups', to: paths.favoriteGroups },
+];
+
+interface KindTabsProps {
+  active: FavoriteTarget;
   summary?: FavoritesSummary;
+}
+
+interface FavoritesToolbarProps extends KindTabsProps {
   search: string;
   onSearch: (value: string) => void;
 }
 
-function KindTabs({ summary }: { summary?: FavoritesSummary }) {
+function KindTabs({ active, summary }: KindTabsProps) {
   return (
     <nav className={styles.kinds} aria-label="Tipo de favorito">
-      <Link to={paths.favorites} className={styles.active} aria-current="page">
-        {t.tabCount(t.tabs.cards, summary?.cards)}
-      </Link>
-      <Link to={paths.favoriteAlbums} className={styles.kind}>
-        {t.tabCount(t.tabs.albums, summary?.albums)}
-      </Link>
-      <Link to={paths.favoriteGroups} className={styles.kind}>
-        {t.tabCount(t.tabs.groups, summary?.groups)}
-      </Link>
+      {kinds.map(({ kind, to }) => (
+        <Link
+          key={kind}
+          to={to}
+          className={kind === active ? styles.active : styles.kind}
+          aria-current={kind === active ? 'page' : undefined}
+        >
+          {t.tabCount(t.tabs[kind], summary?.[kind])}
+        </Link>
+      ))}
     </nav>
   );
 }
 
-export function FavoritesToolbar({ summary, search, onSearch }: FavoritesToolbarProps) {
+export function FavoritesToolbar({ active, summary, search, onSearch }: FavoritesToolbarProps) {
   return (
     <div className={styles.toolbar}>
-      <KindTabs summary={summary} />
+      <KindTabs active={active} summary={summary} />
       <div className={styles.tools}>
         <label className={styles.search}>
           <Icon name="search" size={16} />

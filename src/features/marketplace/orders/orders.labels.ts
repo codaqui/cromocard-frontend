@@ -78,8 +78,32 @@ export const orderDetailTexts = {
   confirmReceipt: 'Confirmar recebimento',
   supportNotice:
     'Se a carta chegou diferente do anúncio, não confirme: o suporte analisa e pode devolver seu dinheiro.',
-  talkToSupport: 'Falar com o suporte',
+  reportProblem: 'Relatar problema',
+  problemReported: (date: string) =>
+    `Status: Problema relatado. O pagamento fica retido até o suporte analisar. Relatado em ${date}.`,
   loading: 'Carregando o pedido…',
   error: 'Não foi possível carregar o pedido. Tente de novo.',
   notFound: 'Pedido não encontrado.',
+};
+
+export const confirmReceiptTexts = {
+  title: 'Confirmar recebimento?',
+  message:
+    'Confira se a carta chegou como anunciada. Ao confirmar, o valor (menos a taxa de 5%) é liberado ao vendedor e o pedido é concluído. Depois disso não é possível pedir reembolso pela CromoCard.',
+  cancel: 'Cancelar',
+  confirm: 'Confirmar recebimento',
+  failure: 'Não foi possível confirmar agora. Tente de novo em instantes.',
+  success: 'Recebimento confirmado. O valor foi liberado ao vendedor.',
+};
+
+export const reportProblemTexts = {
+  title: 'Relatar problema',
+  message:
+    'Conte o que aconteceu: a carta chegou errada, danificada ou não chegou. O pagamento fica retido até o suporte analisar.',
+  description: 'Descreva o problema',
+  counter: (length: number, max: number) => `${length}/${max}`,
+  cancel: 'Cancelar',
+  submit: 'Relatar problema',
+  submitting: 'Aguarde…',
+  success: 'Problema relatado. O pagamento fica retido até o suporte analisar.',
 };
