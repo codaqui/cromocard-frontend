@@ -11,6 +11,7 @@ import {
   useCollectionCards,
   useCollectionSummary,
   useRemoveAlbum,
+  useUpdateCollectionPrivacy,
 } from './collection.queries';
 import type {
   CollectionCardItem,
@@ -19,7 +20,12 @@ import type {
 } from './collection.types';
 
 vi.mock('./collection.api', () => ({
-  collectionApi: { getSummary: vi.fn(), listCards: vi.fn(), removeAlbum: vi.fn() },
+  collectionApi: {
+    getSummary: vi.fn(),
+    listCards: vi.fn(),
+    removeAlbum: vi.fn(),
+    updatePrivacy: vi.fn(),
+  },
 }));
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -111,5 +117,41 @@ describe('useRemoveAlbum (CCD011)', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(onRemoved).not.toHaveBeenCalled();
+  });
+});
+
+describe('useUpdateCollectionPrivacy (CCD051 e CCD012)', () => {
+  function renderUpdate(queryClient: QueryClient) {
+    return renderHook(() => useUpdateCollectionPrivacy(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      ),
+    });
+  }
+
+  it('uma gravação só atualiza a Privacidade e o modal de compartilhar, sem perder o link', async () => {
+    vi.mocked(collectionApi.updatePrivacy).mockResolvedValue({ isPublic: true });
+    const queryClient = new QueryClient();
+    const sharing = { isPublic: false, shareLink: 'elisa', username: 'elisa' };
+    queryClient.setQueryData(collectionKeys.sharing(), sharing);
+    const { result } = renderUpdate(queryClient);
+
+    await act(() => result.current.mutateAsync({ isPublic: true }));
+
+    expect(queryClient.getQueryData(collectionKeys.privacy())).toEqual({ isPublic: true });
+    expect(queryClient.getQueryData(collectionKeys.sharing())).toEqual({
+      ...sharing,
+      isPublic: true,
+    });
+  });
+
+  it('sem o modal aberto antes, não cria um estado de compartilhamento pela metade', async () => {
+    vi.mocked(collectionApi.updatePrivacy).mockResolvedValue({ isPublic: false });
+    const queryClient = new QueryClient();
+    const { result } = renderUpdate(queryClient);
+
+    await act(() => result.current.mutateAsync({ isPublic: false }));
+
+    expect(queryClient.getQueryData(collectionKeys.sharing())).toBeUndefined();
   });
 });
