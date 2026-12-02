@@ -8,6 +8,7 @@ export const collectionKeys = {
   summary: () => [...collectionKeys.all, 'summary'] as const,
   cards: (params: CollectionCardsParams) => [...collectionKeys.all, 'cards', params] as const,
   albums: (sort: AlbumsSort) => [...collectionKeys.all, 'albums', sort] as const,
+  privacy: () => [...collectionKeys.all, 'privacy'] as const,
 };
 
 export function useCollectionSummary() {
@@ -38,5 +39,17 @@ export function useRemoveAlbum(onRemoved: () => void) {
       onRemoved();
       return queryClient.invalidateQueries({ queryKey: collectionKeys.all });
     },
+  });
+}
+
+export function useCollectionPrivacy() {
+  return useQuery({ queryKey: collectionKeys.privacy(), queryFn: collectionApi.getPrivacy });
+}
+
+export function useUpdateCollectionPrivacy() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: collectionApi.updatePrivacy,
+    onSuccess: (privacy) => queryClient.setQueryData(collectionKeys.privacy(), privacy),
   });
 }
