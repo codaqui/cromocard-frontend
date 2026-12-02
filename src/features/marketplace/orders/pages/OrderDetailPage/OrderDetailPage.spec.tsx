@@ -9,7 +9,7 @@ import type { OrderDetail } from '../../orders.types';
 import { awaitingOrder, completedOrder, deliveredOrder, orderWith } from '../../test/orderFixtures';
 import { OrderDetailPage } from './OrderDetailPage';
 
-const api = vi.hoisted(() => ({ get: vi.fn() }));
+const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 
 vi.mock('@/lib/http', () => ({ api }));
 
@@ -22,8 +22,6 @@ function renderDetail(order: OrderDetail | Error) {
     routes: [
       { path: '/pedidos/:id', element: <OrderDetailPage /> },
       { path: '/pedidos', element: <p>Lista de pedidos</p> },
-      { path: '/pedidos/:id/confirmar-recebimento', element: <p>Confirmar (CCD110)</p> },
-      { path: '/ajuda', element: <p>Central de ajuda</p> },
     ],
   });
 }
@@ -80,7 +78,7 @@ describe('OrderDetailPage', () => {
     ).toBeVisible();
   });
 
-  it('CA4: entregue mostra a data da liberação e "Confirmar recebimento", que leva à CCD110', async () => {
+  it('CA4, CCD110 CA1 e R4: entregue mostra a data da liberação e "Confirmar recebimento", que abre o diálogo', async () => {
     renderDetail(deliveredOrder);
 
     expect(
@@ -88,22 +86,9 @@ describe('OrderDetailPage', () => {
         'O valor é liberado ao vendedor em 27/11/2026 ou assim que você confirmar o recebimento.',
       ),
     ).toBeVisible();
-    await userEvent.click(screen.getByRole('link', { name: 'Confirmar recebimento' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar recebimento' }));
 
-    expect(await screen.findByText('Confirmar (CCD110)')).toBeVisible();
-  });
-
-  it('CA15: "Falar com o suporte" abre a Central de ajuda, com o aviso antes dele', async () => {
-    renderDetail(deliveredOrder);
-
-    expect(
-      await screen.findByText(
-        /Se a carta chegou diferente do anúncio, não confirme: o suporte analisa/,
-      ),
-    ).toBeVisible();
-    await userEvent.click(screen.getByRole('link', { name: 'Falar com o suporte' }));
-
-    expect(await screen.findByText('Central de ajuda')).toBeVisible();
+    expect(screen.getByRole('alertdialog', { name: 'Confirmar recebimento?' })).toBeVisible();
   });
 
   it('CA4: concluído não tem o botão nem o aviso, e a etapa "Concluído" mostra a data e a hora', async () => {
@@ -112,8 +97,9 @@ describe('OrderDetailPage', () => {
     expect(
       await screen.findByText('27/11/2026 às 10:05 • valor liberado ao vendedor'),
     ).toBeVisible();
-    expect(screen.queryByRole('link', { name: 'Confirmar recebimento' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Falar com o suporte' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirmar recebimento' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Relatar problema' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Se a carta chegou diferente do anúncio/)).not.toBeInTheDocument();
   });
 
   it('CA16: o Resumo mostra coleção • número, condição e a cidade do vendedor; "Pago" sem final do cartão', async () => {
@@ -142,11 +128,12 @@ describe('OrderDetailPage', () => {
     ).toBeVisible();
     expect(within(tracking()).queryAllByText(/às/)).toHaveLength(0);
     expect(screen.queryByRole('link', { name: /Acompanhar entrega/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Confirmar recebimento' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirmar recebimento' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Relatar problema' })).not.toBeInTheDocument();
   });
 
   it('CA13: pago diz que o vendedor vai enviar a carta', async () => {
-    renderDetail(orderWith({ status: 'PAID', canConfirmReceipt: false }));
+    renderDetail(orderWith({ status: 'PAID', canConfirmReceipt: false, canReportProblem: false }));
 
     expect(await screen.findByText('Status: Pago. O vendedor vai enviar a carta.')).toBeVisible();
   });
@@ -157,6 +144,7 @@ describe('OrderDetailPage', () => {
         status: 'CANCELED',
         cancelReason: 'pagamento não concluído',
         canConfirmReceipt: false,
+        canReportProblem: false,
         trackingUrl: null,
       }),
     );
@@ -176,6 +164,7 @@ describe('OrderDetailPage', () => {
         refunded: true,
         refundedAt: '2026-11-21T13:00:00Z',
         canConfirmReceipt: false,
+        canReportProblem: false,
         trackingUrl: null,
       }),
     );
@@ -193,6 +182,7 @@ describe('OrderDetailPage', () => {
         status: 'CANCELED',
         cancelReason: 'Vendedor não enviou a carta no prazo.',
         canConfirmReceipt: false,
+        canReportProblem: false,
       }),
     );
 
@@ -237,5 +227,196 @@ describe('OrderDetailPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Não foi possível carregar o pedido.',
     );
+  });
+});
+
+const reportedAt = '2026-11-21T13:00:00Z';
+const reportedOrder = orderWith({ canReportProblem: false, problemReportedAt: reportedAt });
+const shippedOrder = orderWith({
+  status: 'SHIPPED',
+  timeline: { ...deliveredOrder.timeline, deliveredAt: null },
+  releaseAt: null,
+  canConfirmReceipt: false,
+});
+
+const confirmDialog = () => screen.getByRole('alertdialog', { name: 'Confirmar recebimento?' });
+const openConfirmDialog = async () =>
+  userEvent.click(await screen.findByRole('button', { name: 'Confirmar recebimento' }));
+const confirmInDialog = () =>
+  userEvent.click(within(confirmDialog()).getByRole('button', { name: 'Confirmar recebimento' }));
+const openProblemModal = async () =>
+  userEvent.click(await screen.findByRole('button', { name: 'Relatar problema' }));
+const problemModal = () => screen.getByRole('dialog', { name: 'Relatar problema' });
+
+describe('OrderDetailPage — CCD110', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('CA20: confirmado, o diálogo fecha, aparece o aviso e o detalhe recarrega Concluído', async () => {
+    renderDetail(deliveredOrder);
+    api.post.mockResolvedValue(completedOrder);
+
+    await openConfirmDialog();
+    api.get.mockResolvedValue(completedOrder);
+    await confirmInDialog();
+
+    expect(
+      await screen.findByText('Recebimento confirmado. O valor foi liberado ao vendedor.'),
+    ).toBeVisible();
+    expect(api.post).toHaveBeenCalledWith('/orders/o-messi/confirm-receipt');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Status: Concluído. O valor foi liberado ao vendedor.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Confirmar recebimento' })).not.toBeInTheDocument();
+  });
+
+  it('CA6: "Cancelar" fecha o diálogo, nada é confirmado e o pedido continua Entregue', async () => {
+    renderDetail(deliveredOrder);
+
+    await openConfirmDialog();
+    await userEvent.click(within(confirmDialog()).getByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(api.post).not.toHaveBeenCalled();
+    expect(
+      screen.getByText('Status: Entregue. Confira a carta e confirme o recebimento.'),
+    ).toBeVisible();
+  });
+
+  it('CA12: confirmando, o botão fica em "Aguarde…" e o segundo clique não chama a API de novo', async () => {
+    renderDetail(deliveredOrder);
+    api.post.mockReturnValue(new Promise(() => undefined));
+
+    await openConfirmDialog();
+    await confirmInDialog();
+    const confirming = within(confirmDialog()).getByRole('button', { name: 'Aguarde…' });
+    await userEvent.click(confirming);
+
+    expect(confirming).toBeDisabled();
+    expect(api.post).toHaveBeenCalledOnce();
+  });
+
+  it('CA12: no 502, o diálogo continua aberto com o texto de tentar de novo e o pedido continua Entregue', async () => {
+    renderDetail(deliveredOrder);
+    api.post.mockRejectedValue(
+      new ApiError({ status: 502, code: 'PAYMENT_PROVIDER_ERROR', message: 'Stripe fora do ar' }),
+    );
+
+    await openConfirmDialog();
+    await confirmInDialog();
+
+    expect(await within(confirmDialog()).findByRole('alert')).toHaveTextContent(
+      'Não foi possível confirmar agora. Tente de novo em instantes.',
+    );
+    expect(
+      screen.getByText('Status: Entregue. Confira a carta e confirme o recebimento.'),
+    ).toBeVisible();
+  });
+
+  it('CA21: no 422 da conta do vendedor, o diálogo mostra a mensagem da API', async () => {
+    const message =
+      'A conta de recebimento do vendedor ainda não está pronta. O valor fica retido e é liberado assim que ela estiver.';
+    renderDetail(deliveredOrder);
+    api.post.mockRejectedValue(
+      new ApiError({ status: 422, code: 'STRIPE_ACCOUNT_NOT_READY', message }),
+    );
+
+    await openConfirmDialog();
+    await confirmInDialog();
+
+    expect(await within(confirmDialog()).findByRole('alert')).toHaveTextContent(message);
+  });
+
+  it('CA15: o pedido Enviado mostra o aviso com "Relatar problema", sem "Confirmar recebimento"', async () => {
+    renderDetail(shippedOrder);
+
+    expect(
+      await screen.findByText(
+        /Se a carta chegou diferente do anúncio, não confirme: o suporte analisa e pode devolver seu dinheiro\./,
+      ),
+    ).toBeVisible();
+    expect(within(summary()).getByRole('button', { name: 'Relatar problema' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Confirmar recebimento' })).not.toBeInTheDocument();
+  });
+
+  it('CA15: "Relatar problema" abre o modal com o campo e o contador, e "Cancelar" fecha sem gravar', async () => {
+    renderDetail(deliveredOrder);
+
+    await openProblemModal();
+    expect(within(problemModal()).getByLabelText('Descreva o problema')).toBeVisible();
+    expect(within(problemModal()).getByText('0/500')).toBeVisible();
+    await userEvent.click(within(problemModal()).getByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('CA16: confirmar o relato vazio mostra "Descreva o problema." e não grava', async () => {
+    renderDetail(deliveredOrder);
+
+    await openProblemModal();
+    await userEvent.click(within(problemModal()).getByRole('button', { name: 'Relatar problema' }));
+
+    expect(await within(problemModal()).findByText('Descreva o problema.')).toBeVisible();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('CA17: relatado, aparece o aviso, o status vira a frase com a data do relato e o aviso com o link some', async () => {
+    renderDetail(deliveredOrder);
+    api.post.mockResolvedValue(reportedOrder);
+
+    await openProblemModal();
+    await userEvent.type(
+      within(problemModal()).getByLabelText('Descreva o problema'),
+      '  A carta chegou com a borda dobrada.  ',
+    );
+    api.get.mockResolvedValue(reportedOrder);
+    await userEvent.click(within(problemModal()).getByRole('button', { name: 'Relatar problema' }));
+
+    expect(
+      await screen.findByText('Problema relatado. O pagamento fica retido até o suporte analisar.'),
+    ).toBeVisible();
+    expect(api.post).toHaveBeenCalledWith('/orders/o-messi/problem', {
+      description: 'A carta chegou com a borda dobrada.',
+    });
+    expect(
+      screen.getByText(
+        'Status: Problema relatado. O pagamento fica retido até o suporte analisar. Relatado em 21/11/2026 às 10:00.',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Relatar problema' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Se a carta chegou diferente do anúncio/)).not.toBeInTheDocument();
+  });
+
+  it('CA18: o relato recusado pela API mostra a mensagem dentro do modal', async () => {
+    renderDetail(deliveredOrder);
+    api.post.mockRejectedValue(
+      new ApiError({
+        status: 422,
+        code: 'PROBLEM_ALREADY_REPORTED',
+        message: 'O problema deste pedido já foi relatado.',
+      }),
+    );
+
+    await openProblemModal();
+    await userEvent.type(within(problemModal()).getByLabelText('Descreva o problema'), 'De novo');
+    await userEvent.click(within(problemModal()).getByRole('button', { name: 'Relatar problema' }));
+
+    expect(await within(problemModal()).findByRole('alert')).toHaveTextContent(
+      'O problema deste pedido já foi relatado.',
+    );
+  });
+
+  it('R17: com problema relatado, o pedido Entregue ainda pode ser confirmado, sem o aviso nem a data da liberação', async () => {
+    renderDetail(orderWith({ ...reportedOrder, releaseAt: null }));
+
+    expect(
+      await screen.findByText(
+        'Status: Problema relatado. O pagamento fica retido até o suporte analisar. Relatado em 21/11/2026 às 10:00.',
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Confirmar recebimento' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Relatar problema' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/O valor é liberado ao vendedor em/)).not.toBeInTheDocument();
   });
 });

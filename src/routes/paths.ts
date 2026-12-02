@@ -2,6 +2,7 @@ import type { UserRole } from '@/types/authenticated-user';
 
 export const paths = {
   home: '/',
+  dashboard: '/inicio',
   login: '/login',
   googleLogin: '/login/google',
   register: '/cadastro',
@@ -18,7 +19,10 @@ export const paths = {
   albumDetail: '/albuns/:id',
   albumBuyMissing: '/albuns/:id/comprar-faltantes',
   sharedAlbum: '/u/:username/albuns/:albumId',
+  albumRequest: '/albuns/solicitar',
+  albumReset: '/albuns/:id/resetar',
   communities: '/comunidades',
+  groupChat: '/comunidades/:id',
   help: '/ajuda',
   howItWorks: '/como-funciona',
   settings: '/configuracoes',
@@ -27,8 +31,10 @@ export const paths = {
   favoriteAlbums: '/favoritos/albuns',
   favoriteGroups: '/favoritos/grupos',
   suggestions: '/sugestoes',
+  myCatalogRequests: '/solicitacoes',
   messages: '/mensagens',
   publicProfile: '/usuarios/:id',
+  sharedCollection: '/u/:username',
   catalogAlbum: '/catalogo/albuns/:id',
   cardRequest: '/cartas/solicitar',
   cardProfile: '/cartas/:id',
@@ -39,13 +45,13 @@ export const paths = {
   myOrders: '/pedidos',
   paymentResult: '/pedidos/:id/pagamento',
   orderDetail: '/pedidos/:id',
-  orderConfirmReceipt: '/pedidos/:id/confirmar-recebimento',
   seller: {
     overview: '/vendedor',
     stripeReturn: '/vendedor/stripe/retorno',
     stripeRefresh: '/vendedor/stripe/renovar',
     store: '/vendedor/loja',
     listings: '/vendedor/anuncios',
+    sales: '/vendedor/pedidos',
   },
   backoffice: {
     root: '/backoffice',
@@ -54,6 +60,7 @@ export const paths = {
     userDetail: '/backoffice/users/:id',
     notifications: '/backoffice/notifications',
     catalog: '/backoffice/catalog',
+    orders: '/backoffice/orders',
     communities: '/backoffice/communities',
     reports: '/backoffice/reports',
     requests: '/backoffice/requests',
@@ -63,8 +70,8 @@ export const paths = {
 } as const;
 
 export const homePathByRole: Record<UserRole, string> = {
-  CUSTOMER: paths.profile,
-  SELLER: paths.profile,
+  CUSTOMER: paths.dashboard,
+  SELLER: paths.dashboard,
   ADMIN: paths.backoffice.dashboard,
 };
 
@@ -114,8 +121,16 @@ export function sharedAlbumPathFor(username: string, albumId: string): string {
     .replace(':albumId', albumId);
 }
 
+export function albumActionPathFor(path: typeof paths.albumReset, id: string): string {
+  return path.replace(':id', id);
+}
+
 export function cardProfilePathFor(id: string): string {
   return paths.cardProfile.replace(':id', id);
+}
+
+export function groupChatPathFor(id: string): string {
+  return paths.groupChat.replace(':id', id);
 }
 
 /** Id da seção de anúncios no perfil da carta; o perfil rola até ela quando a URL tem o hash. */
@@ -133,6 +148,11 @@ export function publicProfilePathFor(userId: string): string {
   return paths.publicProfile.replace(':id', userId);
 }
 
+/** Página pública do colecionador, o link de compartilhamento da coleção (CCD012, L2). */
+export function sharedCollectionPathFor(username: string): string {
+  return paths.sharedCollection.replace(':username', encodeURIComponent(username));
+}
+
 export function catalogAlbumPathFor(albumId: string): string {
   return paths.catalogAlbum.replace(':id', albumId);
 }
@@ -145,7 +165,7 @@ export function listingActionPathFor(
 }
 
 export function orderPathFor(
-  path: typeof paths.paymentResult | typeof paths.orderDetail | typeof paths.orderConfirmReceipt,
+  path: typeof paths.paymentResult | typeof paths.orderDetail,
   id: string,
 ): string {
   return path.replace(':id', id);
