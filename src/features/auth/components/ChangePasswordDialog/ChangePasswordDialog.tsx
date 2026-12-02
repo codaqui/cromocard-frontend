@@ -95,7 +95,6 @@ export function ChangePasswordDialog({
     <Modal
       open={open}
       title={texts.dialogTitle}
-      icon="lock"
       onClose={onClose}
       footer={<Footer isSubmitting={isSubmitting} onClose={onClose} />}
     >

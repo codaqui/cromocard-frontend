@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
-import { Icon } from '@/components/Icon/Icon';
 import { Toast } from '@/components/Toast/Toast';
 
 import { accountSecurityTexts as texts } from '../../auth.labels';
@@ -16,7 +15,7 @@ function PasswordAction({ onOpen }: { onOpen: () => void }) {
   if (status.isError) return <span className={styles.muted}>{texts.loadError}</span>;
   if (!status.data.hasPassword) return <span className={styles.muted}>{texts.googleLinked}</span>;
   return (
-    <Button variant="secondary" onClick={onOpen}>
+    <Button variant="secondary" className={styles.action} onClick={onOpen}>
       {texts.changePassword}
     </Button>
   );
@@ -52,7 +51,6 @@ function PasswordRow({ onOpen }: { onOpen: () => void }) {
   return (
     <>
       <h2 id="account-security-title" className={styles.heading}>
-        <Icon name="lock" size={20} />
         {texts.title}
       </h2>
       <div className={styles.row}>

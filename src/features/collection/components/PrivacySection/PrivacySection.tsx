@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-import { Icon } from '@/components/Icon/Icon';
 import { Switch } from '@/components/Switch/Switch';
 import { Toast } from '@/components/Toast/Toast';
 
@@ -51,22 +50,29 @@ function PrivacySwitch({ toggle }: { toggle: ReturnType<typeof usePrivacyToggle>
   );
 }
 
+function PrivacyRow({ toggle }: { toggle: ReturnType<typeof usePrivacyToggle> }) {
+  return (
+    <div className={styles.row}>
+      <PrivacySwitch toggle={toggle} />
+      <div className={styles.text}>
+        <span className={styles.label}>{texts.switchLabel}</span>
+        <span className={styles.muted}>{texts.hint}</span>
+      </div>
+    </div>
+  );
+}
+
 export function PrivacySection() {
   const toggle = usePrivacyToggle();
   return (
     <section className={styles.section} aria-labelledby="privacy-title">
-      <h2 id="privacy-title" className={styles.heading}>
-        <Icon name="visibility" size={20} />
-        {texts.title}
-      </h2>
-      <p className={styles.muted}>{texts.subtitle}</p>
-      <div className={styles.row}>
-        <div className={styles.text}>
-          <span className={styles.label}>{texts.switchLabel}</span>
-          <span className={styles.muted}>{texts.hint}</span>
-        </div>
-        <PrivacySwitch toggle={toggle} />
-      </div>
+      <header className={styles.header}>
+        <h2 id="privacy-title" className={styles.heading}>
+          {texts.title}
+        </h2>
+        <p className={styles.muted}>{texts.subtitle}</p>
+      </header>
+      <PrivacyRow toggle={toggle} />
       <Toast
         message={toggle.feedback?.message ?? null}
         tone={toggle.feedback?.tone}
