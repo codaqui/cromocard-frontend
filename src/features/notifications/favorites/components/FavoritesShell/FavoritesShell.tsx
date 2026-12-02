@@ -41,7 +41,6 @@ export function FavoritesShell({ active, tab, children }: FavoritesShellProps) {
   );
 }
 
-/** O aviso das abas fica embaixo, no centro da área de conteúdo, como o "Desfazer" do frame 675-10770. */
 function FavoritesNotice({ tab }: { tab: FavoritesTab }) {
   return (
     <Toast
