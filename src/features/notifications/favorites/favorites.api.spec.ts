@@ -41,7 +41,7 @@ describe('favoritesApi', () => {
     expect(http.delete.mock.calls).toEqual([['/me/favorites/albums/a1']]);
   });
 
-  it('CA13: lista a página pedida de cada tipo com a busca, de 20 em 20, e não manda q vazio', async () => {
+  it('CCD055 CA12 e CA14, CCD056 CA13: lista a página pedida de cada tipo com a busca, de 20 em 20, e não manda q vazio', async () => {
     http.getPage.mockResolvedValue(emptyPage);
 
     await favoritesApi.list('cards', 'messi', 1);
@@ -55,7 +55,7 @@ describe('favoritesApi', () => {
     ]);
   });
 
-  it('CA12: busca o resumo dos favoritos', async () => {
+  it('CCD055 CA11, CCD056 CA12: busca o resumo dos favoritos', async () => {
     http.get.mockResolvedValue({ cards: 3, albums: 2, groups: 0, total: 5 });
 
     expect(await favoritesApi.summary()).toEqual({ cards: 3, albums: 2, groups: 0, total: 5 });
