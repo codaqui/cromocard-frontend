@@ -7,12 +7,11 @@ import {
   type UuidFilterField,
   withFilters,
   withPreset,
-  withToggledAction,
   withToggledQuickFilter,
   withUuidDraft,
 } from '../audit-logs.filters';
 import type { AuditPeriodPreset } from '../audit-logs.period';
-import type { AuditAction, AuditLogFilters, AuditQuickFilter } from '../audit-logs.types';
+import type { AuditLogFilters, AuditQuickFilter } from '../audit-logs.types';
 
 export function useAuditLogFilters() {
   const [state, setState] = useState(() => initialFiltersState(new Date()));
@@ -26,8 +25,6 @@ export function useAuditLogFilters() {
       setState((current) => withUuidDraft(current, field, text)),
     choosePreset: (preset: AuditPeriodPreset) =>
       setState((current) => withPreset(current, preset, new Date())),
-    toggleAction: (action: AuditAction) =>
-      setState((current) => withToggledAction(current, action)),
     toggleQuickFilter: (preset: AuditQuickFilter) =>
       setState((current) => withToggledQuickFilter(current, preset)),
     filterByAdmin: (adminId: string) =>

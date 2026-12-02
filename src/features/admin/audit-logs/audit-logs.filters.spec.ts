@@ -10,7 +10,7 @@ import {
   uuidDraftError,
   withFilters,
   withPreset,
-  withToggledAction,
+  withToggledQuickFilter,
   withUuidDraft,
 } from './audit-logs.filters';
 import { presetRange } from './audit-logs.period';
@@ -48,11 +48,11 @@ describe('audit-logs.filters', () => {
     expect(withUuidDraft(filtered, 'entityId', '').filters.entityId).toBeUndefined();
   });
 
-  it('liga e desliga o filtro rápido de uma ação', () => {
-    const on = withToggledAction(initialFiltersState(NOW), 'USER_ROLE_UPDATED');
+  it('CCD102 R8: liga e desliga o filtro rápido', () => {
+    const on = withToggledQuickFilter(initialFiltersState(NOW), 'ROLE_CHANGES');
 
-    expect(on.filters.action).toBe('USER_ROLE_UPDATED');
-    expect(withToggledAction(on, 'USER_ROLE_UPDATED').filters.action).toBeUndefined();
+    expect(on.filters.preset).toBe('ROLE_CHANGES');
+    expect(withToggledQuickFilter(on, 'ROLE_CHANGES').filters.preset).toBeUndefined();
   });
 
   it('mantém as datas ao escolher o intervalo personalizado e as remove em todo o período', () => {
