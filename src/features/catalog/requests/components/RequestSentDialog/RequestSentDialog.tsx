@@ -56,7 +56,7 @@ function SentStatus() {
   return (
     <div className={styles.status}>
       <span className={styles.statusRow}>
-        <Icon name="pending" size={16} />
+        <Icon name="pendingOutline" size={16} />
         {labels.status}
         <strong>{requestStatusLabels.PENDING}</strong>
       </span>
