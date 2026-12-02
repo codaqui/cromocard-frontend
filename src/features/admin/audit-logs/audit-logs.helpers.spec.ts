@@ -24,6 +24,43 @@ describe('audit-logs.labels', () => {
     expect(auditActionMeta('GROUP_DELETED').label).toBe('Excluiu Grupo');
   });
 
+  it('R9 e R11: nomeia as ações de pedido do BackOffice e o pedido como entidade', () => {
+    expect(auditActionMeta('ORDER_REFUNDED')).toEqual({
+      label: 'Cancelou e Reembolsou Pedido',
+      tone: 'warning',
+    });
+    expect(auditActionMeta('ORDER_PAYMENT_RELEASED')).toEqual({
+      label: 'Liberou Pagamento do Pedido',
+      tone: 'info',
+    });
+    expect(auditEntityTypeLabel('ORDER')).toBe('Pedido');
+    expect(toAuditAction('ORDER_REFUNDED')).toBe('ORDER_REFUNDED');
+  });
+
+  it('nomeia as ações que o backend já grava e o frontend ainda não conhecia', () => {
+    expect(
+      [
+        'USER_WARNED',
+        'USER_BLOCKED',
+        'USER_ACTIVATION_RESENT',
+        'GROUP_WARNED',
+        'SELLER_DOCUMENT_VALIDATED',
+        'SELLER_VERIFICATION_APPROVED',
+        'SELLER_VERIFICATION_REJECTED',
+        'SELLER_VERIFICATION_PENDING_NOTICE_SENT',
+      ].map((action) => auditActionMeta(action).label),
+    ).toEqual([
+      'Advertiu Usuário',
+      'Bloqueou Usuário',
+      'Reenviou Ativação do Usuário',
+      'Advertiu Grupo',
+      'Validou Documento do Vendedor',
+      'Aprovou Cadastro de Vendedor',
+      'Recusou Cadastro de Vendedor',
+      'Avisou Pendência ao Vendedor',
+    ]);
+  });
+
   it('mostra a ação desconhecida sem os sublinhados e com tom neutro', () => {
     expect(auditActionMeta('NEW_ACTION')).toEqual({ label: 'NEW ACTION', tone: 'neutral' });
   });

@@ -23,6 +23,7 @@ interface ConfirmDialogProps {
   tone?: ConfirmTone;
   requireReason?: boolean;
   reasonLabel?: string;
+  reasonPlaceholder?: string;
   reasonRequiredMessage?: string;
   reasonMaxLength?: number;
   confirmationText?: string;
@@ -111,6 +112,7 @@ function ConfirmationField({ expected, ...props }: ConfirmationFieldProps) {
 interface ConfirmDialogFieldsProps {
   requireReason: boolean;
   reasonLabel: string;
+  reasonPlaceholder?: string;
   reasonMaxLength: number;
   plainReasonLabel: boolean;
   confirmationText?: string;
@@ -122,11 +124,17 @@ interface ConfirmDialogFieldsProps {
 
 type ReasonFieldProps = Pick<
   ConfirmDialogFieldsProps,
-  'reasonLabel' | 'reasonMaxLength' | 'plainReasonLabel' | 'register' | 'errors'
+  | 'reasonLabel'
+  | 'reasonPlaceholder'
+  | 'reasonMaxLength'
+  | 'plainReasonLabel'
+  | 'register'
+  | 'errors'
 >;
 
 function ReasonField({
   reasonLabel,
+  reasonPlaceholder,
   reasonMaxLength,
   plainReasonLabel,
   register,
@@ -135,6 +143,7 @@ function ReasonField({
   return (
     <Textarea
       label={reasonLabel}
+      placeholder={reasonPlaceholder}
       plainLabel={plainReasonLabel}
       maxLength={reasonMaxLength}
       error={errors.reason?.message}

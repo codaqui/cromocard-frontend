@@ -18,9 +18,12 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
   USER_CREATED: { label: 'Criou Usuário', tone: 'primary' },
   USER_UPDATED: { label: 'Editou Usuário', tone: 'neutral' },
   USER_ROLE_UPDATED: { label: 'Alterou Papel do Usuário', tone: 'info' },
+  USER_WARNED: { label: 'Advertiu Usuário', tone: 'warning' },
   USER_SUSPENDED: { label: 'Suspendeu Usuário', tone: 'danger' },
+  USER_BLOCKED: { label: 'Bloqueou Usuário', tone: 'danger' },
   USER_REACTIVATED: { label: 'Reativou Usuário', tone: 'info' },
   USER_DELETED: { label: 'Excluiu Usuário', tone: 'danger' },
+  USER_ACTIVATION_RESENT: { label: 'Reenviou Ativação do Usuário', tone: 'neutral' },
   USER_SELF_DELETED: { label: 'Excluiu a Própria Conta', tone: 'danger' },
   GLOBAL_NOTIFICATION_SENT: { label: 'Enviou Notificação Global', tone: 'neutral' },
   GLOBAL_NOTIFICATION_SCHEDULED: { label: 'Agendou Notificação Global', tone: 'neutral' },
@@ -36,6 +39,7 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
   CATEGORY_CREATED: { label: 'Criou Categoria', tone: 'primary' },
   CATEGORY_UPDATED: { label: 'Editou Categoria', tone: 'neutral' },
   CATEGORY_DELETED: { label: 'Excluiu Categoria', tone: 'warning' },
+  GROUP_WARNED: { label: 'Advertiu Grupo', tone: 'warning' },
   GROUP_SUSPENDED: { label: 'Suspendeu Grupo', tone: 'warning' },
   GROUP_REACTIVATED: { label: 'Reativou Grupo', tone: 'info' },
   GROUP_DELETED: { label: 'Excluiu Grupo', tone: 'warning' },
@@ -46,6 +50,15 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
   CATALOG_REQUEST_REJECTED: { label: 'Recusou Solicitação de Catálogo', tone: 'warning' },
   SETTING_UPDATED: { label: 'Alterou Configuração Global', tone: 'info' },
   DEFAULT_CATEGORIES_UPDATED: { label: 'Alterou Categorias Padrão', tone: 'info' },
+  SELLER_DOCUMENT_VALIDATED: { label: 'Validou Documento do Vendedor', tone: 'info' },
+  SELLER_VERIFICATION_APPROVED: { label: 'Aprovou Cadastro de Vendedor', tone: 'primary' },
+  SELLER_VERIFICATION_REJECTED: { label: 'Recusou Cadastro de Vendedor', tone: 'warning' },
+  SELLER_VERIFICATION_PENDING_NOTICE_SENT: {
+    label: 'Avisou Pendência ao Vendedor',
+    tone: 'neutral',
+  },
+  ORDER_REFUNDED: { label: 'Cancelou e Reembolsou Pedido', tone: 'warning' },
+  ORDER_PAYMENT_RELEASED: { label: 'Liberou Pagamento do Pedido', tone: 'info' },
   AUDIT_LOGS_EXPORTED: { label: 'Extraiu Logs de Auditoria', tone: 'neutral' },
 };
 
@@ -60,6 +73,7 @@ export const AUDIT_ENTITY_TYPE_LABELS: Record<AuditEntityType, string> = {
   REPORT: 'Denúncia',
   GLOBAL_NOTIFICATION: 'Notificação Global',
   GLOBAL_SETTING: 'Configuração do Sistema',
+  ORDER: 'Pedido',
   AUDIT_LOG: 'Log de Auditoria',
 };
 
