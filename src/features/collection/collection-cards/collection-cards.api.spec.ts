@@ -4,18 +4,26 @@ import { api } from '@/lib/http';
 
 import { collectionCardsApi } from './collection-cards.api';
 
-vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), post: vi.fn(), patch: vi.fn() } }));
 
 describe('collectionCardsApi', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('R3: adiciona a carta à coleção do cliente pelo id', () => {
-    void collectionCardsApi.add('carta-9');
+  it('CCD036 R5: adiciona a carta à coleção do cliente com a quantidade', () => {
+    void collectionCardsApi.add({ cardId: 'carta-9', quantity: 2 });
 
     expect(vi.mocked(api).post.mock.calls).toEqual([
-      ['/collections/me/cards', { cardId: 'carta-9' }],
+      ['/collections/me/cards', { cardId: 'carta-9', quantity: 2 }],
+    ]);
+  });
+
+  it('CCD036 R8: atualiza a quantidade pelo PATCH da CCD017', () => {
+    void collectionCardsApi.updateQuantity({ cardId: 'carta-9', quantity: 3 });
+
+    expect(vi.mocked(api).patch.mock.calls).toEqual([
+      ['/collections/me/cards/carta-9', { quantity: 3 }],
     ]);
   });
 

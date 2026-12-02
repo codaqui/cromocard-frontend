@@ -10,7 +10,6 @@ export const albumDetailTexts = {
   moreActions: 'Mais ações do álbum',
   searchPlaceholder: 'Buscar carta pelo nome ou número',
   numberFilter: (range: string) => `Nº (${range})`,
-  teamsFilter: 'Todas as seleções',
   languagesFilter: 'Todos os idiomas',
   raritiesFilter: 'Raridades',
   tabsLabel: 'Cartas por status',

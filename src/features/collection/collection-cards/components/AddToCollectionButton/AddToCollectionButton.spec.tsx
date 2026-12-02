@@ -37,7 +37,9 @@ describe('AddToCollectionButton', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Adicionar à coleção' }));
 
-    expect(apiMock.post.mock.calls).toEqual([['/collections/me/cards', { cardId: CARD_ID }]]);
+    expect(apiMock.post.mock.calls).toEqual([
+      ['/collections/me/cards', { cardId: CARD_ID, quantity: 1 }],
+    ]);
     expect(await screen.findByRole('button', { name: 'Na coleção' })).toBeDisabled();
     expect(screen.getByText('Carta adicionada à sua coleção')).toBeVisible();
   });

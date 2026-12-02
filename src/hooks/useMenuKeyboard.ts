@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type RefObject, useEffect } from 'react';
 
 const ARROW_STEPS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
-const MENU_ITEM = '[role="menuitem"]';
+const MENU_ITEM = '[role^="menuitem"]';
 
 export function useMenuKeyboard(menuRef: RefObject<HTMLElement | null>) {
   useEffect(() => {

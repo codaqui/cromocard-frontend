@@ -6,7 +6,7 @@ import { AddCardAction } from '../AddCardAction/AddCardAction';
 
 type AddCardToCollectionModalProps = Omit<AddCardModalProps, 'renderAction'>;
 
-/** O modal "Adicionar carta" da CCD021 com o "Adicionar" de cada resultado ligado à coleção (R2, R11). */
+/** O modal "Adicionar carta" da CCD021 com a quantidade e o "Adicionar" de cada resultado ligados à coleção (CCD022, CCD036). */
 export function AddCardToCollectionModal(props: AddCardToCollectionModalProps) {
   const adding = useCardAdding();
   return (
@@ -16,8 +16,9 @@ export function AddCardToCollectionModal(props: AddCardToCollectionModalProps) {
         renderAction={(card) => (
           <AddCardAction
             card={card}
-            isAdding={adding.addingCardId === card.id}
+            isSaving={adding.savingCardId === card.id}
             onAdd={adding.add}
+            onUpdateQuantity={adding.updateQuantity}
           />
         )}
       />

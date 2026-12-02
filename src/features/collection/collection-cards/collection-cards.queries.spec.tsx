@@ -16,11 +16,12 @@ import {
   collectionCardsKeys,
   useAddCardToCollection,
   useCollectionCardHolding,
+  useUpdateCardQuantity,
 } from './collection-cards.queries';
 import type { AddedCard } from './collection-cards.types';
 
 vi.mock('./collection-cards.api', () => ({
-  collectionCardsApi: { add: vi.fn(), holding: vi.fn() },
+  collectionCardsApi: { add: vi.fn(), updateQuantity: vi.fn(), holding: vi.fn() },
 }));
 
 const mocked = vi.mocked(collectionCardsApi);
@@ -58,7 +59,7 @@ function setup() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(cardSearchKeys.search('mbappé', 'copa'), [result('09'), result('10')]);
   client.setQueryData(albumDetailKeys.detail('copa'), { counts: COUNTS_BEFORE });
-  client.setQueryData<InfiniteData<AlbumCardsPage>>(albumDetailKeys.cards('copa', 'ALL'), {
+  client.setQueryData<InfiniteData<AlbumCardsPage>>(albumDetailKeys.cards('copa', { tab: 'ALL' }), {
     pages: [{ data: [albumCard('09')], meta: { page: 1, pageSize: 24, total: 1, totalPages: 1 } }],
     pageParams: [1],
   });
@@ -79,7 +80,7 @@ describe('useAddCardToCollection', () => {
     const invalidate = vi.spyOn(client, 'invalidateQueries');
     const { result: hook } = renderHook(() => useAddCardToCollection(), { wrapper });
 
-    await act(() => hook.current.mutateAsync('09'));
+    await act(() => hook.current.mutateAsync({ cardId: '09', quantity: 1 }));
 
     const search = client.getQueryData<CardSearchResult[]>(cardSearchKeys.search('mbappé', 'copa'));
     expect(search?.map(({ inCollection }) => inCollection)).toEqual([
@@ -87,7 +88,7 @@ describe('useAddCardToCollection', () => {
       null,
     ]);
     const cards = client.getQueryData<InfiniteData<AlbumCardsPage>>(
-      albumDetailKeys.cards('copa', 'ALL'),
+      albumDetailKeys.cards('copa', { tab: 'ALL' }),
     );
     expect(cards?.pages[0]?.data[0]).toMatchObject({ status: 'OWNED', quantity: 1 });
     expect(client.getQueryData<CollectionAlbum>(albumDetailKeys.detail('copa'))?.counts).toEqual(
@@ -105,7 +106,7 @@ describe('useAddCardToCollection', () => {
     const { client, wrapper } = setup();
     const { result: hook } = renderHook(() => useAddCardToCollection(), { wrapper });
 
-    await act(() => hook.current.mutateAsync('avulsa'));
+    await act(() => hook.current.mutateAsync({ cardId: 'avulsa', quantity: 1 }));
 
     expect(client.getQueryData<CollectionAlbum>(albumDetailKeys.detail('copa'))?.counts).toEqual(
       COUNTS_BEFORE,
@@ -121,12 +122,34 @@ describe('useAddCardToCollection', () => {
     const invalidate = vi.spyOn(client, 'invalidateQueries');
     const { result: hook } = renderHook(() => useAddCardToCollection(), { wrapper });
 
-    await act(() => hook.current.mutateAsync('09').catch(() => undefined));
+    await act(() => hook.current.mutateAsync({ cardId: '09', quantity: 1 }).catch(() => undefined));
 
     expect(invalidate.mock.calls).toEqual([
       [{ queryKey: cardSearchKeys.all }],
       [{ queryKey: collectionCardsKeys.holding('09') }],
     ]);
+  });
+});
+
+describe('useUpdateCardQuantity', () => {
+  it('CCD036 CA2: a quantidade nova vai para a busca, o perfil e o álbum', async () => {
+    mocked.updateQuantity.mockResolvedValue({
+      card: { cardId: '09', status: 'DUPLICATE', quantity: 3 },
+      album: {
+        albumId: 'copa',
+        progressPercentage: 81.48,
+        counts: { ...COUNTS_AFTER, duplicateCards: 1 },
+      },
+    });
+    const { client, wrapper } = setup();
+    const { result: hook } = renderHook(() => useUpdateCardQuantity(), { wrapper });
+
+    await act(() => hook.current.mutateAsync({ cardId: '09', quantity: 3 }));
+
+    expect(mocked.updateQuantity.mock.calls).toEqual([[{ cardId: '09', quantity: 3 }]]);
+    const search = client.getQueryData<CardSearchResult[]>(cardSearchKeys.search('mbappé', 'copa'));
+    expect(search?.[0]?.inCollection).toEqual({ status: 'DUPLICATE', quantity: 3 });
+    expect(client.getQueryData(collectionCardsKeys.holding('09'))).toMatchObject({ quantity: 3 });
   });
 });
 

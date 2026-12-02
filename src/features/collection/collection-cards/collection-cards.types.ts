@@ -8,6 +8,11 @@ export interface AddedCard {
   album: CardMarking['album'] | null;
 }
 
+export interface CardQuantityChange {
+  cardId: string;
+  quantity: number;
+}
+
 export interface AddCardNotice {
   message: string;
   tone: 'success' | 'danger';

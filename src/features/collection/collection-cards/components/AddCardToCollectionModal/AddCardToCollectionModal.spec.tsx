@@ -8,7 +8,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 
 import { AddCardToCollectionModal } from './AddCardToCollectionModal';
 
-vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), post: vi.fn(), patch: vi.fn() } }));
 
 const result = (id: string, name: string, title: string): CardSearchResult => ({
   id,
@@ -29,21 +29,31 @@ const RESULTS = [
 ] satisfies CardSearchResult[];
 
 const apiMock = vi.mocked(api);
+const added = (cardId: string, status: string, quantity: number) => ({
+  card: { cardId, status, quantity },
+  album: null,
+});
 
-async function openWithResults() {
+function renderModal() {
   renderWithProviders({
     routes: [
       { path: '/', element: <AddCardToCollectionModal open onClose={vi.fn()} albumId="album-1" /> },
+      { path: '/cartas/solicitar', element: <p>Solicitar cadastro</p> },
     ],
     initialPath: '/',
   });
-  const user = userEvent.setup();
-  await user.type(
-    screen.getByRole('searchbox', { name: 'Buscar carta pelo nome ou pelo número' }),
-    'mbappé',
-  );
+  return userEvent.setup();
+}
+
+async function openWithResults() {
+  const user = renderModal();
+  const search = screen.getByRole('searchbox', { name: 'Buscar carta pelo nome ou pelo número' });
+  await user.type(search, 'mbappé');
   return { user, list: await screen.findByRole('list', { name: 'Cartas encontradas' }) };
 }
+
+const rowOf = (list: HTMLElement, name: string) =>
+  within(list).getByText(name).closest('li') as HTMLElement;
 
 describe('AddCardToCollectionModal', () => {
   beforeEach(() => {
@@ -51,46 +61,94 @@ describe('AddCardToCollectionModal', () => {
     apiMock.get.mockResolvedValue(RESULTS);
   });
 
-  it('CA1: "Adicionar" grava a carta, o resultado ganha o selo e a tela avisa', async () => {
-    apiMock.post.mockResolvedValue({
-      card: { cardId: '1', status: 'OWNED', quantity: 1 },
-      album: null,
-    });
+  it('CA1 e CA9: com a quantidade 2, grava as 2 unidades, o resultado ganha o selo e a tela avisa', async () => {
+    apiMock.post.mockResolvedValue(added('1', 'DUPLICATE', 2));
     const { user, list } = await openWithResults();
+    const row = rowOf(list, 'Kylian Mbappé');
 
-    await user.click(
-      within(list).getByRole('button', { name: 'Adicionar Kylian Mbappé à coleção' }),
-    );
+    await user.clear(within(row).getByRole('textbox'));
+    await user.type(within(row).getByRole('textbox'), '2');
+    await user.click(within(row).getByRole('button', { name: /^Adicionar/ }));
 
-    expect(apiMock.post.mock.calls).toEqual([['/collections/me/cards', { cardId: '1' }]]);
+    expect(apiMock.post.mock.calls).toEqual([
+      ['/collections/me/cards', { cardId: '1', quantity: 2 }],
+    ]);
     expect(await screen.findByText('Carta adicionada à sua coleção')).toBeVisible();
     expect(within(list).getAllByText('Já está na coleção')).toHaveLength(2);
-    expect(within(list).queryByRole('button', { name: /^Adicionar/ })).not.toBeInTheDocument();
   });
 
-  it('CA3: a carta que já está na coleção vem com o selo, sem "Adicionar"', async () => {
-    const { list } = await openWithResults();
+  it('CA9: a quantidade 0 não é salva', async () => {
+    const { user, list } = await openWithResults();
+    const row = rowOf(list, 'Kylian Mbappé');
 
-    const row = within(list).getByText('Kylian Mbappé Jr').closest('li') as HTMLElement;
-    expect(within(row).getByText('Já está na coleção')).toBeVisible();
-    expect(within(row).queryByRole('button', { name: /^Adicionar/ })).not.toBeInTheDocument();
+    await user.clear(within(row).getByRole('textbox'));
+    await user.type(within(row).getByRole('textbox'), '0');
+    await user.click(within(row).getByRole('button', { name: /^Adicionar/ }));
+
+    expect(within(row).getByRole('alert')).toHaveTextContent(
+      'Informe um número inteiro de 1 a 999.',
+    );
+    expect(apiMock.post.mock.calls).toEqual([]);
   });
 
-  it('L12: se adicionar falha, a tela mostra o aviso de erro e a carta continua sem o selo', async () => {
+  it('CA10: "Atualizar quantidade" salva 2 e a tela avisa "Quantidade atualizada para 2"', async () => {
+    apiMock.patch.mockResolvedValue(added('3', 'DUPLICATE', 2));
+    const { user, list } = await openWithResults();
+    const row = rowOf(list, 'Kylian Mbappé Jr');
+
+    await user.click(within(row).getByRole('button', { name: /^Atualizar quantidade/ }));
+    await user.clear(within(row).getByRole('textbox'));
+    await user.type(within(row).getByRole('textbox'), '2');
+    await user.click(within(row).getByRole('button', { name: 'Salvar' }));
+
+    expect(apiMock.patch.mock.calls).toEqual([['/collections/me/cards/3', { quantity: 2 }]]);
+    expect(await screen.findByText('Quantidade atualizada para 2')).toBeVisible();
+  });
+
+  it('L10: se atualizar falha, a tela mostra o aviso de erro', async () => {
+    apiMock.patch.mockRejectedValue(new Error('rede'));
+    const { user, list } = await openWithResults();
+    const row = rowOf(list, 'Kylian Mbappé Jr');
+
+    await user.click(within(row).getByRole('button', { name: /^Atualizar quantidade/ }));
+    await user.click(within(row).getByRole('button', { name: 'Salvar' }));
+
+    expect(
+      await screen.findByText(
+        'Não foi possível atualizar a quantidade. Verifique a conexão e tente novamente.',
+      ),
+    ).toBeVisible();
+  });
+
+  it('CCD022 L12: se adicionar falha, a tela mostra o aviso de erro e a carta continua sem o selo', async () => {
     apiMock.post.mockRejectedValue(new Error('rede'));
     const { user, list } = await openWithResults();
+    const row = rowOf(list, 'Kylian Mbappé');
 
-    await user.click(
-      within(list).getByRole('button', { name: 'Adicionar Kylian Mbappé à coleção' }),
-    );
+    await user.click(within(row).getByRole('button', { name: /^Adicionar/ }));
 
     expect(
       await screen.findByText(
         'Não foi possível adicionar a carta. Verifique a conexão e tente novamente.',
       ),
     ).toBeVisible();
+    expect(within(row).getByRole('button', { name: /^Adicionar/ })).toBeEnabled();
+  });
+
+  it('CA3: sem resultado, "Solicitar cadastro da carta" leva ao formulário da CCD023', async () => {
+    apiMock.get.mockResolvedValue([]);
+    const user = renderModal();
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Buscar carta pelo nome ou pelo número' }),
+      'pelé',
+    );
+
     expect(
-      within(list).getByRole('button', { name: 'Adicionar Kylian Mbappé à coleção' }),
-    ).toBeEnabled();
+      await screen.findByText('Nenhuma carta encontrada com os termos informados'),
+    ).toBeVisible();
+    const [emptyLink] = screen.getAllByRole('link', { name: 'Solicitar cadastro da carta →' });
+    await user.click(emptyLink!);
+
+    expect(await screen.findByText('Solicitar cadastro')).toBeVisible();
   });
 });

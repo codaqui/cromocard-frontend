@@ -34,8 +34,8 @@ function CustomerButton({ cardId }: AddToCollectionButtonProps) {
     <>
       <Button
         variant="secondary"
-        disabled={!holding.data || inCollection || adding.addingCardId === cardId}
-        onClick={() => adding.add(cardId)}
+        disabled={!holding.data || inCollection || adding.savingCardId === cardId}
+        onClick={() => adding.add({ cardId, quantity: 1 })}
       >
         {inCollection ? texts.inCollection : texts.addToCollection}
       </Button>
