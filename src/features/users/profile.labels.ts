@@ -72,7 +72,8 @@ export const addressListTexts = {
   makePrimary: 'Tornar Padrão',
   edit: (label: string) => `Editar ${label}`,
   remove: (label: string) => `Remover ${label}`,
-  primaryLocked: 'Escolha outro endereço como principal antes de remover este.',
+  primaryLocked:
+    'Se este for o seu endereço principal, escolha outro como principal antes de remover.',
   country: 'Brasil',
   saved: 'Endereço salvo',
   removed: 'Endereço removido',
@@ -114,7 +115,7 @@ export const removeAddressTexts = {
   description: 'Tem certeza de que deseja remover o endereço cadastrado da sua conta?',
   defaultBadge: 'ENDEREÇO PADRÃO',
   attention: 'Atenção',
-  warning: 'Se este for o seu endereço principal, escolha outro como principal antes de remover.',
+  warning: addressListTexts.primaryLocked,
   cancel: 'Cancelar',
   confirm: 'Remover endereço',
 };

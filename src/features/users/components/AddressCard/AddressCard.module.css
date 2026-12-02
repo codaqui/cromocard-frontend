@@ -68,6 +68,11 @@
   border-top: 1px solid var(--color-border);
 }
 
+.primaryHint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-hint);
+}
+
 .makePrimary {
   display: inline-flex;
   gap: var(--space-1);
