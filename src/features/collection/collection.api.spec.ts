@@ -4,7 +4,9 @@ import { api } from '@/lib/http';
 
 import { collectionApi } from './collection.api';
 
-vi.mock('@/lib/http', () => ({ api: { get: vi.fn(), getPage: vi.fn(), delete: vi.fn() } }));
+vi.mock('@/lib/http', () => ({
+  api: { get: vi.fn(), getPage: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+}));
 
 function callsOf(method: keyof typeof api) {
   return vi.mocked(api)[method].mock.calls;
@@ -36,5 +38,15 @@ describe('collectionApi', () => {
   it('CCD011 R4: removeAlbum remove o álbum da coleção do cliente', () => {
     void collectionApi.removeAlbum('a1');
     expect(callsOf('delete').at(-1)).toEqual(['/collections/me/albums/a1']);
+  });
+
+  it('CCD051: consulta a privacidade da coleção', () => {
+    void collectionApi.getPrivacy();
+    expect(callsOf('get').at(-1)).toEqual(['/collections/me/privacy']);
+  });
+
+  it('CCD051: grava a privacidade da coleção', () => {
+    void collectionApi.updatePrivacy({ isPublic: false });
+    expect(callsOf('patch').at(-1)).toEqual(['/collections/me/privacy', { isPublic: false }]);
   });
 });
