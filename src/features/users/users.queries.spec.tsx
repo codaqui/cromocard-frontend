@@ -67,13 +67,13 @@ describe('useDeleteMe', () => {
     vi.mocked(usersApi.deleteMe).mockReset();
   });
 
-  it('exclui a própria conta', async () => {
+  it('CCD052 CA1: exclui a própria conta com a confirmação', async () => {
     vi.mocked(usersApi.deleteMe).mockResolvedValue(undefined);
 
     const { result } = renderHook(() => useDeleteMe(), { wrapper });
-    result.current.mutate();
+    result.current.mutate({ password: 'Senha@Forte1' });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(usersApi.deleteMe).toHaveBeenCalled();
+    expect(vi.mocked(usersApi.deleteMe).mock.calls[0]?.[0]).toEqual({ password: 'Senha@Forte1' });
   });
 });

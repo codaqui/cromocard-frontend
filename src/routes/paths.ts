@@ -79,6 +79,10 @@ export const EMAIL_CONFIRMED_PARAM = 'confirmado';
 
 export const loginAfterEmailConfirmedPath = `${paths.login}?${EMAIL_CONFIRMED_PARAM}=1`;
 
+export const ACCOUNT_DELETED_PARAM = 'conta-excluida';
+
+export const loginAfterAccountDeletedPath = `${paths.login}?${ACCOUNT_DELETED_PARAM}=1`;
+
 export const PASSWORD_CHANGED_PARAM = 'senha-alterada';
 
 export const loginAfterPasswordChangedPath = `${paths.login}?${PASSWORD_CHANGED_PARAM}=1`;

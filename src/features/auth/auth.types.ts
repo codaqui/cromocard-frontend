@@ -32,8 +32,13 @@ export interface GoogleLoginInput {
   rememberMe: boolean;
 }
 
+/** As mesmas credenciais do login que recebeu `ACCOUNT_DELETED` (CCD052, R10). */
+export type RestoreInput =
+  { login: string; password: string; rememberMe: boolean } | GoogleLoginInput;
+
 export const authErrorCodes = {
   emailNotVerified: 'EMAIL_NOT_VERIFIED',
+  accountDeleted: 'ACCOUNT_DELETED',
   emailAlreadyRegistered: 'EMAIL_ALREADY_REGISTERED',
   invalidVerificationToken: 'INVALID_VERIFICATION_TOKEN',
   invalidResetToken: 'INVALID_RESET_TOKEN',
