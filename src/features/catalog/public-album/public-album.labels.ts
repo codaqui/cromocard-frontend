@@ -1,0 +1,20 @@
+export const publicAlbumLabels = {
+  breadcrumb: (title: string) => `Início / Busca / Álbum ${title}`,
+  eyebrow: (category?: string) =>
+    ['ÁLBUM OFICIAL', category?.toUpperCase()].filter(Boolean).join(' • '),
+  stats: { cards: 'Cartas', year: 'Lançamento', category: 'Categoria' },
+  addToCollection: 'Adicionar à minha coleção',
+  favorite: 'Favoritar',
+  loginToAdd: 'Faça login para adicionar o álbum à sua coleção. É rápido e grátis.',
+  loginToFavorite: 'Faça login para favoritar o álbum. É rápido e grátis.',
+  cardsTitle: (total: number) => `Cartas do álbum (${total.toLocaleString('pt-BR')})`,
+  searchCards: 'Buscar carta no álbum',
+  number: (number: string) => `Nº ${number}`,
+  seeCard: 'Ver carta',
+  loadMore: 'Carregar mais cartas',
+  loadingMore: 'Carregando mais…',
+  noCards: 'Nenhuma carta encontrada neste álbum.',
+  notFoundTitle: 'Álbum não encontrado',
+  notFoundMessage: 'Este álbum não existe ou não está disponível.',
+  error: 'Não foi possível carregar o álbum.',
+} as const;

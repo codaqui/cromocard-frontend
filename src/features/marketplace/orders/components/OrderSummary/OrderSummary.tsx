@@ -1,14 +1,9 @@
-import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
-import { EMPTY_VALUE } from '@/utils/emptyValue';
-import { cn } from '@/utils/cn';
 
-import { formatReaisWithCents } from '@/utils/formatReais';
-
-import { UserIdentity } from '@/components/UserIdentity/UserIdentity';
 import { locationOf, totalOf } from '../../checkout.format';
 import { checkoutTexts as texts } from '../../checkout.labels';
 import type { CheckoutListing, ShippingOption } from '../../checkout.types';
+import { SummaryCard, SummarySeller, SummaryTotals } from '../SummaryParts/SummaryParts';
 import styles from './OrderSummary.module.css';
 
 interface OrderSummaryProps {
@@ -21,53 +16,8 @@ interface OrderSummaryProps {
   onPay: () => void;
 }
 
-function CardRow({ listing }: { listing: CheckoutListing }) {
-  const subtitle = [listing.card.albumTitle, listing.card.number && `Nº ${listing.card.number}`]
-    .filter(Boolean)
-    .join(' • ');
-  return (
-    <div className={styles.card}>
-      {listing.card.frontImageUrl && (
-        <img src={listing.card.frontImageUrl} alt="" className={styles.image} />
-      )}
-      <div className={styles.cardText}>
-        <p className={styles.cardName}>{listing.card.name}</p>
-        <p className={styles.muted}>{subtitle}</p>
-        {listing.condition && (
-          <Badge shape="tag" tone="info">
-            {listing.condition.name}
-          </Badge>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function SellerRow({ seller }: { seller: CheckoutListing['seller'] }) {
-  return (
-    <div className={styles.seller}>
-      <UserIdentity name={seller.username} detail={locationOf(seller.location)} />
-    </div>
-  );
-}
-
-function Totals({ price, shipping }: { price: string; shipping: ShippingOption | null }) {
-  return (
-    <dl className={styles.totals}>
-      <div className={styles.line}>
-        <dt>{texts.card}</dt>
-        <dd>{formatReaisWithCents(price)}</dd>
-      </div>
-      <div className={styles.line}>
-        <dt>{texts.freight}</dt>
-        <dd>{shipping ? formatReaisWithCents(shipping.price) : EMPTY_VALUE}</dd>
-      </div>
-      <div className={cn(styles.line, styles.total)}>
-        <dt>{texts.total}</dt>
-        <dd>{formatReaisWithCents(totalOf(price, shipping?.price ?? null))}</dd>
-      </div>
-    </dl>
-  );
+function cardSubtitleOf({ card }: CheckoutListing): string {
+  return [card.albumTitle, card.number && `Nº ${card.number}`].filter(Boolean).join(' • ');
 }
 
 type PayActionProps = Omit<OrderSummaryProps, 'listing' | 'shipping'>;
@@ -92,9 +42,21 @@ export function OrderSummary({ listing, shipping, ...action }: OrderSummaryProps
   return (
     <aside className={styles.summary} aria-label={texts.summary}>
       <h2 className={styles.title}>{texts.summary}</h2>
-      <CardRow listing={listing} />
-      <SellerRow seller={listing.seller} />
-      <Totals price={listing.price} shipping={shipping} />
+      <SummaryCard
+        name={listing.card.name}
+        subtitle={cardSubtitleOf(listing)}
+        imageUrl={listing.card.frontImageUrl}
+        condition={listing.condition?.name ?? null}
+      />
+      <SummarySeller
+        username={listing.seller.username}
+        location={locationOf(listing.seller.location)}
+      />
+      <SummaryTotals
+        items={listing.price}
+        shipping={shipping?.price ?? null}
+        total={totalOf(listing.price, shipping?.price ?? null)}
+      />
       <PayAction {...action} />
     </aside>
   );

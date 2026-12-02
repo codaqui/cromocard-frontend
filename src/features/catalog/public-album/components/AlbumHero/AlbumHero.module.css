@@ -1,0 +1,108 @@
+.hero {
+  display: grid;
+  grid-template-columns: var(--size-album-cover) minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border: 1px solid var(--color-primary-outline-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.cover {
+  align-self: start;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  aspect-ratio: 10 / 13;
+}
+
+.cover > :only-child {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2-5);
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  line-height: var(--line-height-tight);
+  color: var(--color-eyebrow);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-caps);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-display);
+  font-weight: 800;
+  line-height: var(--line-height-title);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.description {
+  max-width: var(--size-album-description);
+  margin: 0;
+  line-height: var(--line-height-tight);
+  color: var(--color-label);
+  font-size: var(--font-size-sm);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: calc(var(--space-3) + var(--space-0-5)) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.statLabel {
+  line-height: var(--line-height-tight);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-chip);
+  font-weight: 600;
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+
+.statValue {
+  margin: 0;
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 48rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+
+  .cover {
+    width: min(var(--size-album-cover), 100%);
+  }
+
+  .title {
+    font-size: var(--font-size-xl);
+  }
+}

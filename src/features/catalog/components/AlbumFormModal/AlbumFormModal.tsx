@@ -25,7 +25,7 @@ export function AlbumFormModal({ album, onClose, onSaved }: AlbumFormModalProps)
       save={save}
       onClose={onClose}
     >
-      {(formId, reportInvalid) => (
+      {(formId, { reportInvalid }) => (
         <AlbumForm
           formId={formId}
           album={album}

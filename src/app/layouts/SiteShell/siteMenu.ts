@@ -1,5 +1,4 @@
 import type { IconName } from '@/components/Icon/icon-paths';
-import type { SearchScope } from '@/components/SearchBar/SearchBar';
 import { paths } from '@/routes/paths';
 import type { UserRole } from '@/types/authenticated-user';
 
@@ -16,13 +15,26 @@ interface SiteLink {
   label: string;
 }
 
+export const visitorMainMenu: SiteMenuItem[] = [
+  { to: paths.home, label: 'Início', icon: 'homeOutline', end: true },
+  { to: paths.marketplace, label: 'Marketplace', icon: 'trendingUp' },
+  { to: paths.search, label: 'Pesquisar', icon: 'exploreOutline' },
+];
+
+export const visitorSecondaryMenu: SiteMenuItem[] = [
+  { to: paths.howItWorks, label: 'Como funciona', icon: 'gridView' },
+  { to: paths.help, label: 'Central de ajuda', icon: 'infoOutline' },
+];
+
 export const siteMainMenu: SiteMenuItem[] = [
   { to: paths.home, label: 'Início', icon: 'homeOutline', end: true },
+  { to: paths.marketplace, label: 'Marketplace', icon: 'trendingUp' },
   { to: paths.search, label: 'Pesquisar', icon: 'exploreOutline' },
   { to: paths.categories, label: 'Categorias', icon: 'gridView' },
   { to: paths.albums, label: 'Álbuns', icon: 'bookOutline' },
   { to: paths.communities, label: 'Comunidades', icon: 'peopleOutline' },
   { to: paths.messages, label: 'Mensagens', icon: 'chatBubbleOutline', hiddenFor: 'ADMIN' },
+  { to: paths.myOrders, label: 'Meus pedidos', icon: 'receiptLong', hiddenFor: 'ADMIN' },
   { to: paths.suggestions, label: 'Sugestões', icon: 'howToVote', hiddenFor: 'ADMIN' },
 ];
 
@@ -39,7 +51,11 @@ export const siteMenuGroups: SiteMenuGroup[] = [
   {
     label: 'Vendedor',
     visibleFor: 'SELLER',
-    items: [{ to: paths.seller.overview, label: 'Visão geral', icon: 'gridView', end: true }],
+    items: [
+      { to: paths.seller.overview, label: 'Visão geral', icon: 'gridView', end: true },
+      { to: paths.seller.listings, label: 'Meus anúncios', icon: 'bookOutline' },
+      { to: paths.seller.sales, label: 'Pedidos e envios', icon: 'receiptLong' },
+    ],
   },
 ];
 
@@ -48,18 +64,12 @@ export const menuGroupsFor = (role?: UserRole) =>
 
 export const siteSecondaryMenu: SiteMenuItem[] = [
   { to: paths.settings, label: 'Configurações', icon: 'settingsOutline' },
-  { to: paths.help, label: 'Suporte', icon: 'infoOutline' },
+  { to: paths.howItWorks, label: 'Como funciona', icon: 'gridView' },
+  { to: paths.help, label: 'Central de ajuda', icon: 'infoOutline' },
 ];
 
-export const siteLinks: SiteLink[] = [
-  { to: paths.highlights, label: 'Destaques' },
-  { to: paths.categories, label: 'Categorias' },
-  { to: paths.communities, label: 'Comunidades' },
-  { to: paths.help, label: 'FAQ' },
-];
-
-export const searchScopes: readonly SearchScope[] = [
-  { value: 'cartas', label: 'Cartas' },
-  { value: 'usuarios', label: 'Usuários' },
-  { value: 'grupos', label: 'Grupos' },
+export const footerLinks: SiteLink[] = [
+  { to: paths.howItWorks, label: 'Como funciona' },
+  { to: paths.help, label: 'Central de ajuda' },
+  { to: paths.terms, label: 'Termos de Uso e Privacidade' },
 ];

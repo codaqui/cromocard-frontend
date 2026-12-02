@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { createListingSchema, emptyListingForm, INVALID_PRICE_MESSAGE } from './listings.schemas';
+import {
+  createListingSchema,
+  emptyListingForm,
+  INVALID_PRICE_MESSAGE,
+  REQUIRED_FIELD_MESSAGE,
+  updateListingSchema,
+} from './listings.schemas';
 
 const CARD_ID = '0190a000-0000-7000-8000-000000000001';
 const MINT_ID = '0190a000-0000-7025-8855-82876fd0f8bf';
@@ -62,5 +68,41 @@ describe('createListingSchema', () => {
     expect(
       errorsOf({ ...validForm(), photoUrls: ['a', 'b', 'c', 'd', 'e'] }).photoUrls,
     ).toHaveLength(1);
+  });
+});
+
+describe('updateListingSchema', () => {
+  const values = {
+    conditionId: 'condition-1',
+    price: '1.790,00',
+    availableQuantity: '3',
+    description: '',
+    photoUrls: [],
+  };
+  const messageOf = (overrides: object) =>
+    updateListingSchema.safeParse({ ...values, ...overrides }).error?.issues[0]?.message;
+
+  it('R5, R4: aceita a edição sem a carta, converte preço e quantidade e mantém a descrição vazia', () => {
+    expect(updateListingSchema.parse(values)).toEqual({
+      conditionId: 'condition-1',
+      price: '1790.00',
+      availableQuantity: 3,
+      description: '',
+      photoUrls: [],
+    });
+  });
+
+  it('R4: a descrição apagada vai vazia, para a API limpar o texto', () => {
+    expect(updateListingSchema.parse({ ...values, description: '  ' }).description).toBe('');
+  });
+
+  it('CA3: campo vazio pede "Preencha este campo"', () => {
+    expect(messageOf({ price: '' })).toBe(REQUIRED_FIELD_MESSAGE);
+    expect(messageOf({ availableQuantity: ' ' })).toBe(REQUIRED_FIELD_MESSAGE);
+    expect(messageOf({ conditionId: '' })).toBe(REQUIRED_FIELD_MESSAGE);
+  });
+
+  it('CA3: preço zero mostra a mensagem de valor inválido', () => {
+    expect(messageOf({ price: '0' })).toBe(INVALID_PRICE_MESSAGE);
   });
 });

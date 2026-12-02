@@ -11,9 +11,8 @@ describe('reasonSchema', () => {
     const result = reasonSchema.safeParse('  ok  ');
 
     expect(result.success).toBe(false);
-    expect(result.error?.issues[0]?.message).toBe(
-      `O motivo precisa ter pelo menos ${REASON_MIN_LENGTH} caracteres`,
-    );
+    expect(REASON_MIN_LENGTH).toBe(3);
+    expect(result.error?.issues[0]?.message).toBe('O motivo precisa ter pelo menos 3 caracteres.');
   });
 
   it('aceita exatamente 500 caracteres e recusa 501', () => {
