@@ -38,7 +38,8 @@ const COPA: CollectionAlbum = {
   coverUrl: null,
   totalCards: 54,
   category: { id: 'futebol', name: 'Futebol' },
-  counts: { all: 54, owned: 44, missing: 10, duplicateCards: 7 },
+  counts: { all: 54, owned: 44, missing: 10, duplicateCards: 7, extraCopies: 7 },
+  estimatedValue: '12785.00',
   collectionAlbums: [
     { albumId: 'copa', title: 'Copa do Mundo 2026' },
     { albumId: 'destinos', title: 'Destinos Brilhantes' },
@@ -50,7 +51,7 @@ const DESTINOS: CollectionAlbum = {
   albumId: 'destinos',
   title: 'Destinos Brilhantes',
   totalCards: 1,
-  counts: { all: 1, owned: 1, missing: 0, duplicateCards: 0 },
+  counts: { all: 1, owned: 1, missing: 0, duplicateCards: 0, extraCopies: 0 },
 };
 
 const savedHoldings = new Map<string, CardHolding>();
@@ -209,7 +210,7 @@ describe('AlbumDetailPage', () => {
   it('CA5: álbum sem cartas mostra "Nenhuma carta cadastrada para este álbum ainda"', async () => {
     mocked.get.mockResolvedValue({
       ...COPA,
-      counts: { all: 0, owned: 0, missing: 0, duplicateCards: 0 },
+      counts: { all: 0, owned: 0, missing: 0, duplicateCards: 0, extraCopies: 0 },
     });
     mocked.cards.mockResolvedValue(pageOf([], 1, 0));
     renderPage();
@@ -350,7 +351,10 @@ describe('AlbumDetailPage — marcar a carta (CCD014)', () => {
   });
 
   it('CA5: "Repetida" numa possuída mostra 2 unidades e o selo de repetida (L13)', async () => {
-    apiSaves({ status: 'DUPLICATE', quantity: 2 }, { ...COPA.counts, duplicateCards: 8 });
+    apiSaves(
+      { status: 'DUPLICATE', quantity: 2 },
+      { ...COPA.counts, duplicateCards: 8, extraCopies: 8 },
+    );
     renderPage();
 
     const tile = await markOn('Carta 1', 'Repetida');
@@ -424,6 +428,95 @@ describe('AlbumDetailPage — marcar a carta (CCD014)', () => {
 
     await waitFor(() => expect(statuses).toEqual(['OWNED', 'DUPLICATE']));
     expect(await within(tile).findByText('1 REPETIDA')).toBeInTheDocument();
+  });
+});
+
+describe('AlbumDetailPage — progresso do álbum (CCD019)', () => {
+  const progressPanel = () => screen.getByRole('region', { name: 'Progresso do álbum' });
+  const stats = () => screen.getByRole('list', { name: 'Resumo do álbum' });
+  const statOf = (title: string) =>
+    within(stats())
+      .getAllByRole('listitem')
+      .find((item) => item.textContent?.startsWith(title));
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    savedHoldings.clear();
+    savedHoldings.set('carta-9', { status: 'MISSING', quantity: 0 });
+    mocked.get.mockResolvedValue(COPA);
+    mocked.cards.mockImplementation((albumId, tab, current) =>
+      Promise.resolve(cardsFor(albumId, tab, current)),
+    );
+  });
+
+  it('CA1: o cabeçalho mostra 81% Concluído, 44 de 54 e os indicadores do álbum', async () => {
+    renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Copa do Mundo 2026' });
+    expect(progressPanel()).toHaveTextContent(
+      'Progresso do Álbum: 81% Concluído44 de 54 cartas colecionadas (Faltam apenas 10 cartas)',
+    );
+    expect(statOf('NO ÁLBUM')).toHaveTextContent('NO ÁLBUM44cartas (81%)');
+    expect(statOf('VALOR ESTIMADO')).toHaveTextContent('VALOR ESTIMADOR$ 12.785');
+  });
+
+  it('CA6: marcar Possuo leva o cabeçalho a 45 de 54 e 83% antes da resposta, sem recarregar', async () => {
+    let respond: (marking: Awaited<ReturnType<typeof albumDetailApi.mark>>) => void = () =>
+      undefined;
+    mocked.mark.mockReturnValue(new Promise((resolve) => (respond = resolve)));
+    renderPage();
+
+    await markOn('Carta 9', 'Possuo');
+
+    expect(progressPanel()).toHaveTextContent('83% Concluído');
+    expect(progressPanel()).toHaveTextContent(
+      '45 de 54 cartas colecionadas (Faltam apenas 9 cartas)',
+    );
+    expect(statOf('NO ÁLBUM')).toHaveTextContent('NO ÁLBUM45cartas (83%)');
+    expect(statOf('FALTANTES')).toHaveTextContent('FALTANTES9para fechar');
+    savedHoldings.set('carta-9', { status: 'OWNED', quantity: 1 });
+    respond({
+      card: { cardId: 'carta-9', status: 'OWNED', quantity: 1 },
+      album: {
+        albumId: 'copa',
+        progressPercentage: 83.33,
+        counts: { ...COPA.counts, owned: 45, missing: 9 },
+      },
+    });
+    await waitFor(() => expect(mocked.cards).toHaveBeenCalledTimes(2));
+    expect(progressPanel()).toHaveTextContent('45 de 54');
+    expect(mocked.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('CA6: marcar Repetida numa possuída soma uma cópia em REPETIDAS antes da resposta', async () => {
+    mocked.mark.mockReturnValue(new Promise(() => undefined));
+    renderPage();
+    await screen.findByRole('article', { name: 'Carta 1' });
+    expect(statOf('REPETIDAS')).toHaveTextContent('REPETIDAS7a mais');
+
+    await markOn('Carta 1', 'Repetida');
+
+    expect(statOf('REPETIDAS')).toHaveTextContent('REPETIDAS8a mais');
+  });
+
+  it('CA6: se a marcação falha, o cabeçalho volta a 44 de 54', async () => {
+    mocked.mark.mockRejectedValue(new Error('Network Error'));
+    renderPage();
+
+    await markOn('Carta 9', 'Possuo');
+
+    await screen.findByRole('alert');
+    expect(progressPanel()).toHaveTextContent('81% Concluído');
+    expect(progressPanel()).toHaveTextContent('44 de 54');
+  });
+
+  it('CA4: álbum sem total de cartas mostra "Progresso indisponível" no lugar da barra', async () => {
+    mocked.get.mockResolvedValue({ ...COPA, totalCards: 0 });
+    renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Copa do Mundo 2026' });
+    expect(progressPanel()).toHaveTextContent('Progresso indisponível');
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 });
 

@@ -9,6 +9,8 @@ export interface AlbumCardCounts {
   owned: number;
   missing: number;
   duplicateCards: number;
+  /** Cópias além da primeira das repetidas: o "REPETIDAS <n> a mais" do cabeçalho (CCD019 R10). */
+  extraCopies: number;
 }
 
 export interface CollectionAlbumOption {
@@ -24,6 +26,8 @@ export interface CollectionAlbum {
   totalCards: number;
   category: { id: string; name: string } | null;
   counts: AlbumCardCounts;
+  /** Valor estimado do álbum em reais (`"12785.00"`), pela regra da CCD007 (CCD019 L10). */
+  estimatedValue: string;
   collectionAlbums: CollectionAlbumOption[];
 }
 

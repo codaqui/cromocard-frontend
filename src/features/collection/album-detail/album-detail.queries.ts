@@ -18,6 +18,7 @@ import {
 } from './album-detail.cache';
 import { albumDetailKeys } from './album-detail.keys';
 import { countsAfterMarking, markedCard } from './album-detail.marking';
+import { extraCopiesAfterMarking } from './album-detail.progress';
 import type {
   AlbumCard,
   AlbumCardsPage,
@@ -90,7 +91,9 @@ async function markOptimistically(
   await queryClient.cancelQueries({ queryKey: albumDetailKeys.detail(albumId) });
   const snapshot = snapshotAlbum(queryClient, albumId);
   changeCard(queryClient, { albumId, cardId: card.cardId }, (cached) => markedCard(cached, status));
-  changeCounts(queryClient, albumId, (counts) => countsAfterMarking(counts, card.status, status));
+  changeCounts(queryClient, albumId, (counts) =>
+    extraCopiesAfterMarking(countsAfterMarking(counts, card.status, status), card, status),
+  );
   return snapshot;
 }
 

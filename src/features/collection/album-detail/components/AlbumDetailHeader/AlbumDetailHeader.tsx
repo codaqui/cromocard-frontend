@@ -5,7 +5,10 @@ import { Icon } from '@/components/Icon/Icon';
 import { albumDetailPathFor, paths } from '@/routes/paths';
 
 import { albumDetailTexts as texts } from '../../album-detail.labels';
+import { albumProgressOf } from '../../album-detail.progress';
 import type { CollectionAlbum } from '../../album-detail.types';
+import { AlbumProgressPanel } from '../AlbumProgressPanel/AlbumProgressPanel';
+import { AlbumStats } from '../AlbumStats/AlbumStats';
 import styles from './AlbumDetailHeader.module.css';
 
 interface AlbumDetailHeaderProps {
@@ -91,6 +94,17 @@ function HeaderActions({ onAddCard }: Pick<AlbumDetailHeaderProps, 'onAddCard'>)
   );
 }
 
+/** O progresso sai do total do álbum e das contagens das abas, que a marcação move na hora (CCD019 R8). */
+function AlbumProgressSummary({ album }: { album: CollectionAlbum }) {
+  const progress = albumProgressOf(album.totalCards, album.counts);
+  return (
+    <div className={styles.progress}>
+      <AlbumProgressPanel progress={progress} />
+      <AlbumStats progress={progress} counts={album.counts} estimatedValue={album.estimatedValue} />
+    </div>
+  );
+}
+
 export function AlbumDetailHeader({ album, onAddCard }: AlbumDetailHeaderProps) {
   return (
     <>
@@ -107,6 +121,7 @@ export function AlbumDetailHeader({ album, onAddCard }: AlbumDetailHeaderProps) 
           <AlbumMeta album={album} />
         </div>
         <HeaderActions onAddCard={onAddCard} />
+        <AlbumProgressSummary album={album} />
       </section>
     </>
   );
