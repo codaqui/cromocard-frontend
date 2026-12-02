@@ -53,14 +53,7 @@ interface OverlayDialogWithPlacementProps extends OverlayDialogProps {
 type DialogSize = 'default' | 'confirm' | 'narrow' | 'label' | 'medium' | 'form' | 'wide' | 'large';
 
 type DialogVariant =
-  | 'default'
-  | 'framed'
-  | 'compact'
-  | 'dense'
-  | 'search'
-  | 'share'
-  | 'alert'
-  | 'confirm';
+  'default' | 'framed' | 'compact' | 'dense' | 'search' | 'share' | 'alert' | 'confirm';
 
 const keepOpen = () => undefined;
 
