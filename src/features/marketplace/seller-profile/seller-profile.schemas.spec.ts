@@ -37,5 +37,6 @@ describe('sellerProfileSchema', () => {
     expect(storeAddressLabel('elisa.raras')).toBe(
       'Endereço da loja: cromocard.com.br/u/elisa.raras',
     );
+    expect(storeAddressLabel(null)).toBe('Endereço da loja: cromocard.com.br/u/');
   });
 });

@@ -141,6 +141,18 @@ describe('EditSellerProfileModal', () => {
     expect(update).not.toHaveBeenCalled();
   });
 
+  it('CA7: durante o salvamento, o botão fica em carregamento', async () => {
+    update.mockReturnValue(new Promise(() => undefined));
+    renderModal();
+    await storeName();
+    await save();
+
+    const saving = await screen.findByRole('button', { name: /Salvando…/ });
+    expect(saving).toBeDisabled();
+    expect(saving).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
+  });
+
   it('CA7: se a API falhar, os campos continuam preenchidos e o erro aparece', async () => {
     update.mockRejectedValue(
       new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'Falha ao salvar o perfil' }),
