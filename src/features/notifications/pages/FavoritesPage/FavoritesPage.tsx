@@ -1,6 +1,6 @@
 import { FavoriteCardsList } from '../../favorites/components/FavoriteCardsList/FavoriteCardsList';
-import { FavoritesResults } from '../../components/FavoritesResults/FavoritesResults';
-import { FavoritesShell } from '../../components/FavoritesShell/FavoritesShell';
+import { FavoritesResults } from '../../favorites/components/FavoritesResults/FavoritesResults';
+import { FavoritesShell } from '../../favorites/components/FavoritesShell/FavoritesShell';
 import { useFavoriteCardsPage } from '../../favorites/hooks/useFavoriteCardsPage';
 
 export function FavoritesPage() {
