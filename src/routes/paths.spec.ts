@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { cardProfilePathFor, listingDetailPathFor, marketplacePathFor } from './paths';
+import {
+  cardProfilePathFor,
+  groupPathFor,
+  groupShareUrlFor,
+  listingDetailPathFor,
+  marketplacePathFor,
+} from './paths';
 
 describe('paths', () => {
   it('CCD001 R19: o marketplace na ordem Mais recentes', () => {
@@ -13,5 +19,10 @@ describe('paths', () => {
 
   it('CA3: monta o endereço do detalhe do anúncio', () => {
     expect(listingDetailPathFor('l1')).toBe('/anuncios/l1');
+  });
+
+  it('CCD039 R11: monta o endereço e o link fixo do grupo', () => {
+    expect(groupPathFor('g1')).toBe('/comunidades/g1');
+    expect(groupShareUrlFor('g1')).toBe(`${window.location.origin}/comunidades/g1`);
   });
 });

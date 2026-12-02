@@ -16,6 +16,8 @@ export const paths = {
   categories: '/categorias',
   albums: '/albuns',
   communities: '/comunidades',
+  newGroup: '/comunidades/novo',
+  group: '/comunidades/:id',
   help: '/ajuda',
   howItWorks: '/como-funciona',
   settings: '/configuracoes',
@@ -98,6 +100,14 @@ export type MarketplaceSort = 'recentes';
 
 export function marketplacePathFor({ sort }: { sort: MarketplaceSort }): string {
   return `${paths.marketplace}?${new URLSearchParams({ ordem: sort }).toString()}`;
+}
+
+export function groupPathFor(id: string): string {
+  return paths.group.replace(':id', id);
+}
+
+export function groupShareUrlFor(id: string): string {
+  return `${window.location.origin}${groupPathFor(id)}`;
 }
 
 export function cardProfilePathFor(id: string): string {
