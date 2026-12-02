@@ -1,8 +1,11 @@
 import { Outlet } from 'react-router';
 
+import { useApplyAccessibility } from '@/features/accessibility';
+
 import styles from './AuthLayout.module.css';
 
 export function AuthLayout() {
+  useApplyAccessibility();
   return (
     <div className={styles.shell} data-theme="auth">
       <div className={styles.formColumn}>
