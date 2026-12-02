@@ -3,6 +3,7 @@ import {
   type QueryClient,
   useInfiniteQuery,
   useMutation,
+  useMutationState,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
@@ -20,6 +21,7 @@ import { countsAfterMarking, markedCard } from './album-detail.marking';
 import type {
   AlbumCard,
   AlbumCardsPage,
+  CardMarking,
   CardStatusTab,
   CollectionCardStatus,
 } from './album-detail.types';
@@ -51,6 +53,31 @@ export interface MarkCardInput {
   status: CollectionCardStatus;
 }
 
+export interface CardQuantityInput {
+  card: AlbumCard;
+  quantity: number;
+}
+
+/**
+ * As ações das cartas do álbum vão para a API uma de cada vez, na ordem dos cliques; só a última grava a resposta e
+ * recarrega as listas das abas (L14), para uma resposta antiga não desfazer um clique mais novo.
+ */
+function albumQueue(queryClient: QueryClient, albumId: string) {
+  const mutationKey = albumDetailKeys.marking(albumId);
+  const isLast = () => queryClient.isMutating({ mutationKey }) === 1;
+  return {
+    mutationKey,
+    scope: { id: mutationKey.join(':') },
+    onSuccess: (marking: CardMarking) => {
+      if (isLast()) writeMarking(queryClient, marking);
+    },
+    onSettled: () => {
+      if (!isLast()) return;
+      void queryClient.invalidateQueries({ queryKey: albumDetailKeys.cardLists(albumId) });
+    },
+  };
+}
+
 async function markOptimistically(
   queryClient: QueryClient,
   albumId: string,
@@ -63,30 +90,38 @@ async function markOptimistically(
   return snapshot;
 }
 
-/**
- * Marca a carta na hora (otimista, L9): a carta e as contagens das abas mudam antes da resposta e voltam ao que eram
- * se a API falhar. As marcações do álbum vão uma de cada vez, na ordem dos cliques, e só a última grava a resposta e
- * recarrega as listas das abas (L14), para uma resposta antiga não desfazer um clique mais novo.
- */
+/** Marca a carta na hora (otimista, L9): a carta e as contagens mudam antes da resposta e voltam se a API falhar. */
 export function useMarkCard(albumId: string, onFailed: () => void) {
   const queryClient = useQueryClient();
-  const mutationKey = albumDetailKeys.marking(albumId);
-  const isLastMarking = () => queryClient.isMutating({ mutationKey }) === 1;
   return useMutation({
-    mutationKey,
-    scope: { id: mutationKey.join(':') },
+    ...albumQueue(queryClient, albumId),
     mutationFn: ({ card, status }: MarkCardInput) => albumDetailApi.mark(card.cardId, status),
     onMutate: (input) => markOptimistically(queryClient, albumId, input),
     onError: (_error, _input, snapshot) => {
       restoreAlbum(queryClient, snapshot);
       onFailed();
     },
-    onSuccess: (marking) => {
-      if (isLastMarking()) writeMarking(queryClient, marking);
-    },
-    onSettled: () => {
-      if (!isLastMarking()) return;
-      void queryClient.invalidateQueries({ queryKey: albumDetailKeys.cardLists(albumId) });
-    },
   });
+}
+
+/** A quantidade só muda com a resposta (CCD017, R4 e R6): um valor recusado nunca aparece como salvo. */
+export function useSetCardQuantity(albumId: string, onFailed: (error: Error) => void) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    ...albumQueue(queryClient, albumId),
+    mutationFn: ({ card, quantity }: CardQuantityInput) =>
+      albumDetailApi.setQuantity(card.cardId, quantity),
+    onError: onFailed,
+  });
+}
+
+type CardActionInput = { card: AlbumCard } | undefined;
+
+/** As cartas com uma ação ainda na fila do álbum, para o controle de quantidade esperar a resposta. */
+export function useSavingCards(albumId: string) {
+  const savingIds = useMutationState({
+    filters: { mutationKey: albumDetailKeys.marking(albumId), status: 'pending' },
+    select: (mutation) => (mutation.state.variables as CardActionInput)?.card.cardId,
+  });
+  return (cardId: string) => savingIds.includes(cardId);
 }

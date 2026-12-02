@@ -52,7 +52,11 @@ export function AlbumCardTile({ card, actions }: AlbumCardTileProps) {
       {card.description && <p className={styles.subtitle}>{card.description}</p>}
       <CardStatusMarkers status={card.status} onMark={(status) => actions.mark(card, status)} />
       <div className={styles.footer}>
-        <CardQuantityControl quantity={card.quantity} />
+        <CardQuantityControl
+          quantity={card.quantity}
+          isSaving={actions.isSaving(card.cardId)}
+          onChange={(quantity) => actions.setQuantity(card, quantity)}
+        />
         <CardDetailsLink cardId={card.cardId} name={card.name} />
       </div>
     </article>
