@@ -37,6 +37,12 @@ describe('albumDetailApi', () => {
     ]);
   });
 
+  it('CCD035 R4: reseta o progresso do álbum na coleção do cliente', () => {
+    void albumDetailApi.reset('copa');
+
+    expect(vi.mocked(api).post.mock.calls).toEqual([['/collections/me/albums/copa/reset']]);
+  });
+
   it('CCD017 R3: grava a quantidade da carta no mesmo recurso', () => {
     void albumDetailApi.setQuantity('carta-9', 3);
 

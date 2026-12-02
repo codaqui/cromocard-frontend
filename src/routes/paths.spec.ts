@@ -4,6 +4,7 @@ import {
   albumActionPathFor,
   albumBuyMissingPathFor,
   albumDetailPathFor,
+  albumRemovePathFor,
   cardProfilePathFor,
   catalogAlbumPathFor,
   groupPathFor,
@@ -38,6 +39,10 @@ describe('paths', () => {
   it('CCD013 R2: monta o endereço do detalhe do álbum da coleção e do comprar faltantes', () => {
     expect(albumDetailPathFor('copa')).toBe('/albuns/copa');
     expect(albumBuyMissingPathFor('copa')).toBe('/albuns/copa/comprar-faltantes');
+  });
+
+  it('CCD035 L5: monta o endereço do remover álbum do menu do detalhe', () => {
+    expect(albumRemovePathFor('copa')).toBe('/albuns/copa/remover');
   });
 
   it('CCD020 R4: monta o link público do álbum com o nome de usuário e o id do álbum', () => {

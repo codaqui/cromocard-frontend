@@ -32,6 +32,11 @@ export const collectionRoutes: RouteObject[] = [
     title: 'Comprar faltantes',
     story: 'CCD078',
   }),
+  underConstructionRoute({
+    path: paths.albumRemove,
+    title: 'Remover da minha coleção',
+    story: 'CCD011',
+  }),
 ];
 
 /** Páginas da coleção abertas sem login, no layout público (CCD012 e CCD020, R9). */

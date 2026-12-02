@@ -82,13 +82,20 @@ describe('AlbumDetailHeader', () => {
     ]);
   });
 
-  it('R13: "+ Adicionar carta" avisa a página; "Compartilhar progresso" fica ativo (CCD020 R2) e "⋯" sem ação (L12)', async () => {
+  it('R13: "+ Adicionar carta" avisa a página e "Compartilhar progresso" fica ativo (CCD020 R2)', async () => {
     const onAddCard = renderHeader();
 
     await userEvent.click(screen.getByRole('button', { name: '+ Adicionar carta' }));
 
     expect(onAddCard).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: 'Compartilhar progresso' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Mais ações do álbum' })).toBeDisabled();
+  });
+
+  it('CCD035 R2: o "⋯" abre o menu do álbum com "Resetar progresso"', async () => {
+    renderHeader();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mais ações do álbum' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Resetar progresso' })).toBeInTheDocument();
   });
 });

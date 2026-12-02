@@ -20,7 +20,7 @@ vi.mock('./sharing/pages/SharedCollectionPage/SharedCollectionPage', () => ({
 }));
 
 describe('collection.routes', () => {
-  it('R2: o Início carrega sob demanda; resetar e comprar faltantes ficam em construção (as solicitações ficam no catálogo)', async () => {
+  it('R2: o Início carrega sob demanda; resetar, comprar faltantes e remover do menu do álbum ficam em construção (as solicitações ficam no catálogo)', async () => {
     const [home] = collectionRoutes;
     if (typeof home?.lazy !== 'function') throw new Error('o Início precisa de lazy');
 
@@ -30,6 +30,7 @@ describe('collection.routes', () => {
       paths.albumReset,
       paths.albumDetail,
       paths.albumBuyMissing,
+      paths.albumRemove,
     ]);
     expect(await home.lazy()).toEqual({ Component: CollectionHomePage });
   });
@@ -52,6 +53,10 @@ describe('collection.routes', () => {
 
   it('CCD013 R12: "Comprar Faltantes" fica em construção até a CCD078', () => {
     expect(collectionRoutes.some(({ path }) => path === paths.albumBuyMissing)).toBe(true);
+  });
+
+  it('CCD035 L5: "Remover da minha coleção" do menu do álbum fica em construção até a CCD011', () => {
+    expect(collectionRoutes.some(({ path }) => path === paths.albumRemove)).toBe(true);
   });
 
   it('CCD012 R9: a página pública /u/:username carrega sob demanda', async () => {

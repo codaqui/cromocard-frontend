@@ -63,3 +63,10 @@ export interface AlbumCardActions {
 }
 
 export type CardsLayout = 'grid' | 'list';
+
+/** A resposta do reset do álbum (CCD035): as marcações excluídas e as contagens das abas já zeradas. */
+export interface AlbumReset {
+  albumId: string;
+  resetCards: number;
+  counts: AlbumCardCounts;
+}

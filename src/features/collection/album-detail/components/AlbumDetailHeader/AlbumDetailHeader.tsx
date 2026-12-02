@@ -8,6 +8,7 @@ import { albumDetailPathFor, paths } from '@/routes/paths';
 import { albumDetailTexts as texts } from '../../album-detail.labels';
 import { albumProgressOf } from '../../album-detail.progress';
 import type { CollectionAlbum } from '../../album-detail.types';
+import { AlbumActionsMenu } from '../AlbumActionsMenu/AlbumActionsMenu';
 import { AlbumProgressPanel } from '../AlbumProgressPanel/AlbumProgressPanel';
 import { AlbumStats } from '../AlbumStats/AlbumStats';
 import styles from './AlbumDetailHeader.module.css';
@@ -76,7 +77,7 @@ function AlbumMeta({ album }: { album: CollectionAlbum }) {
   );
 }
 
-/** "⋯" aparece sem ação até a CCD035 e a CCD011 (L12); "Compartilhar progresso" é a CCD020. */
+/** "Compartilhar progresso" é a CCD020; o "⋯" abre o menu do álbum (CCD035). */
 function HeaderActions({ album, onAddCard }: AlbumDetailHeaderProps) {
   return (
     <div className={styles.actions}>
@@ -85,9 +86,7 @@ function HeaderActions({ album, onAddCard }: AlbumDetailHeaderProps) {
         <Icon name="addCircle" size={16} />
         {texts.addCard}
       </Button>
-      <Button variant="secondary" className={styles.more} disabled aria-label={texts.moreActions}>
-        <Icon name="moreHoriz" size={18} />
-      </Button>
+      <AlbumActionsMenu album={album} triggerClassName={styles.more} />
     </div>
   );
 }
