@@ -24,6 +24,7 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
   USER_REACTIVATED: { label: 'Reativou Usuário', tone: 'info' },
   USER_DELETED: { label: 'Excluiu Usuário', tone: 'danger' },
   USER_ACTIVATION_RESENT: { label: 'Reenviou Ativação do Usuário', tone: 'neutral' },
+  USER_SELF_DELETED: { label: 'Excluiu a Própria Conta', tone: 'danger' },
   GLOBAL_NOTIFICATION_SENT: { label: 'Enviou Notificação Global', tone: 'neutral' },
   GLOBAL_NOTIFICATION_SCHEDULED: { label: 'Agendou Notificação Global', tone: 'neutral' },
   GLOBAL_NOTIFICATION_CANCELED: { label: 'Cancelou Notificação Agendada', tone: 'warning' },

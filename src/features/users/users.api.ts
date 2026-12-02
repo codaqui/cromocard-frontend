@@ -8,7 +8,7 @@ import type {
   SuspendUserInput,
   WarnUserInput,
 } from './users.schemas';
-import type { ListUsersParams, UserDetail, UserSummary } from './users.types';
+import type { DeleteMeInput, ListUsersParams, UserDetail, UserSummary } from './users.types';
 
 export interface WarnUserResult {
   warningsCount: number;
@@ -17,7 +17,7 @@ export interface WarnUserResult {
 export const usersApi = {
   list: (params: ListUsersParams) => api.getPage<UserSummary>('/users', params),
   getById: (id: string) => api.get<UserDetail>(`/users/${id}`),
-  deleteMe: () => api.delete('/users/me'),
+  deleteMe: (input: DeleteMeInput) => api.delete('/users/me', input),
   create: (input: CreateUserInput) => api.post<UserSummary>('/users', input),
   update: (id: string, input: AdminUpdateUserInput) =>
     api.patch<UserSummary>(`/users/${id}`, input),
