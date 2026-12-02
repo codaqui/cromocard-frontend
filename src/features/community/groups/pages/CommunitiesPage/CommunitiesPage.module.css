@@ -25,6 +25,13 @@
   color: var(--color-text-muted);
 }
 
+/* A SearchBar cresce no eixo da linha (flex-basis --size-search): numa coluna, ela esticava na altura. */
+.search {
+  --size-search: 100%;
+
+  display: flex;
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

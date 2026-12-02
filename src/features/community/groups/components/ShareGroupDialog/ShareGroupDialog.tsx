@@ -26,29 +26,45 @@ function useCopyLink(url: string) {
       () => setCopyState('copied'),
       () => setCopyState('failed'),
     );
-  return { message: copyMessages[copyState], copy, reset: () => setCopyState('idle') };
+  return { message: copyMessages[copyState], copy };
 }
 
-export function ShareGroupDialog({ group, onClose }: ShareGroupDialogProps) {
+function ShareLink({ url }: { url: string }) {
   const inputId = useId();
-  const url = group ? groupShareUrlFor(group.id) : '';
   const link = useCopyLink(url);
-  const close = () => {
-    link.reset();
-    onClose();
-  };
   return (
-    <Modal open={group !== null} title="Compartilhar grupo" subtitle={group?.name} onClose={close}>
+    <>
       <label className={styles.label} htmlFor={inputId}>
         Link do grupo
       </label>
-      <div className={styles.row}>
+      <div className={styles.field}>
         <input id={inputId} className={styles.input} value={url} readOnly />
-        <Button onClick={() => void link.copy()}>Copiar link</Button>
+        <Button className={styles.copy} onClick={() => void link.copy()}>
+          Copiar link
+        </Button>
       </div>
       <p className={styles.status} role="status">
         {link.message}
       </p>
+    </>
+  );
+}
+
+export function ShareGroupDialog({ group, onClose }: ShareGroupDialogProps) {
+  return (
+    <Modal
+      open={group !== null}
+      title="Compartilhar grupo"
+      subtitle="Convide colecionadores para o grupo."
+      icon="link"
+      onClose={onClose}
+      footer={
+        <Button variant="secondary" onClick={onClose}>
+          Fechar
+        </Button>
+      }
+    >
+      {group && <ShareLink key={group.id} url={groupShareUrlFor(group.id)} />}
     </Modal>
   );
 }

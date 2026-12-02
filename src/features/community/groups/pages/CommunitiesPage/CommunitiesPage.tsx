@@ -140,10 +140,12 @@ export function CommunitiesPage() {
   return (
     <div className={styles.page}>
       <PageHeader />
-      <SearchBar
-        label="Buscar grupos por nome ou descrição"
-        onSearch={(search) => state.update({ search })}
-      />
+      <div className={styles.search}>
+        <SearchBar
+          label="Buscar grupos por nome ou descrição"
+          onSearch={(search) => state.update({ search })}
+        />
+      </div>
       <div className={styles.layout}>
         <GroupsBoard state={state} onShare={setSharing} joining={joining} />
         <SafetyGuidelines />

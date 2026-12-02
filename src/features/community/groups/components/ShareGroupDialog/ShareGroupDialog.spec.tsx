@@ -46,10 +46,12 @@ describe('ShareGroupDialog', () => {
     expect(screen.queryByText(/QR Code|WhatsApp|E-mail/)).not.toBeInTheDocument();
   });
 
-  it('fecha pelo botão do modal', async () => {
+  it('fecha pelo ✕ e pelo "Fechar" do rodapé, como no frame 675-17336', async () => {
     const { user, onClose } = renderDialog();
-    await user.click(screen.getByRole('button', { name: /fechar/i }));
-    expect(onClose).toHaveBeenCalled();
+    for (const button of screen.getAllByRole('button', { name: 'Fechar' })) {
+      await user.click(button);
+    }
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 
   it('não abre sem grupo', () => {

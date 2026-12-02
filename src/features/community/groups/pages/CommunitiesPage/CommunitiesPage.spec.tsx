@@ -113,7 +113,7 @@ describe('CommunitiesPage', () => {
     const card = await screen.findByRole('article', { name: 'Veteranos' });
     await user.click(within(card).getByRole('button', { name: 'Compartilhar' }));
     expect(screen.getByRole('dialog', { name: 'Compartilhar grupo' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /fechar/i }));
+    await user.click(screen.getByText('Fechar', { selector: 'button' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(within(card).getByRole('link', { name: 'Abrir grupo' })).toHaveAttribute(
       'href',
