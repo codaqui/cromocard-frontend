@@ -1,0 +1,59 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.search {
+  flex: 0 1 var(--size-orders-search);
+  min-width: 0;
+}
+
+.period {
+  position: relative;
+  display: flex;
+  flex: 0 0 var(--size-orders-period);
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: 0 var(--space-3-5);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.period:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.periodLabel {
+  flex-shrink: 0;
+  color: var(--color-text-notice);
+  font-size: var(--font-size-label);
+  font-weight: 700;
+}
+
+.periodSelect {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2-5) 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  cursor: pointer;
+}
+
+.periodSelect:focus {
+  outline: none;
+}
+
+@media (max-width: 40rem) {
+  .search,
+  .period {
+    flex: 1 1 100%;
+  }
+}

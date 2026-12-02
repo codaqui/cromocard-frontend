@@ -1,7 +1,7 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ordersApi } from './orders.api';
-import type { OrdersQuery } from './orders.types';
+import type { OrderDetail, OrdersQuery } from './orders.types';
 
 export const ordersKeys = {
   all: ['orders'] as const,
@@ -23,5 +23,30 @@ export function useOrderDetail(orderId: string) {
     queryKey: ordersKeys.detail(orderId),
     queryFn: () => ordersApi.detail(orderId),
     retry: false,
+  });
+}
+
+function useStoreUpdatedOrder(orderId: string) {
+  const queryClient = useQueryClient();
+  return (order: OrderDetail) => {
+    queryClient.setQueryData(ordersKeys.detail(orderId), order);
+    void queryClient.invalidateQueries({ queryKey: ordersKeys.detail(orderId) });
+    void queryClient.invalidateQueries({ queryKey: ordersKeys.lists() });
+  };
+}
+
+export function useConfirmReceipt(orderId: string) {
+  const storeUpdatedOrder = useStoreUpdatedOrder(orderId);
+  return useMutation({
+    mutationFn: () => ordersApi.confirmReceipt(orderId),
+    onSuccess: storeUpdatedOrder,
+  });
+}
+
+export function useReportProblem(orderId: string) {
+  const storeUpdatedOrder = useStoreUpdatedOrder(orderId);
+  return useMutation({
+    mutationFn: (description: string) => ordersApi.reportProblem(orderId, description),
+    onSuccess: storeUpdatedOrder,
   });
 }
