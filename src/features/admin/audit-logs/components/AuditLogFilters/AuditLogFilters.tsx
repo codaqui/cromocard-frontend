@@ -30,6 +30,18 @@ function AdminField({ controller }: FieldsProps) {
   );
 }
 
+function IpField({ controller }: FieldsProps) {
+  return (
+    <TextField
+      label="IP"
+      icon="search"
+      placeholder="Ex.: 189.45.12.7"
+      value={controller.state.filters.ip ?? ''}
+      onChange={(event) => controller.changeFilters({ ip: event.target.value.trim() || undefined })}
+    />
+  );
+}
+
 function WhatFields({ controller }: FieldsProps) {
   const { state, changeFilters } = controller;
 
@@ -134,12 +146,13 @@ export function AuditLogFilters({ controller, shown }: AuditLogFiltersProps) {
         <AdminField controller={controller} />
         <WhatFields controller={controller} />
         <WhenAndTargetFields controller={controller} />
+        <IpField controller={controller} />
       </div>
       <CustomRangeFields controller={controller} />
       <QuickFilters
-        active={controller.state.filters.action}
+        active={controller.state.filters.preset}
         shown={shown}
-        onToggle={controller.toggleAction}
+        onToggle={controller.toggleQuickFilter}
       />
     </section>
   );

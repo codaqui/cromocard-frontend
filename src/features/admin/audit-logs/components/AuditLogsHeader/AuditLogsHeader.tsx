@@ -3,9 +3,12 @@ import { Icon } from '@/components/Icon/Icon';
 
 import styles from './AuditLogsHeader.module.css';
 
-const EXPORT_HINT = 'A extração dos logs chega com a CCD102.';
+interface AuditLogsHeaderProps {
+  isExporting: boolean;
+  onExport: () => void;
+}
 
-export function AuditLogsHeader() {
+export function AuditLogsHeader({ isExporting, onExport }: AuditLogsHeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.intro}>
@@ -15,10 +18,10 @@ export function AuditLogsHeader() {
           grupos e alterações de permissões pela equipe técnica e de moderação.
         </p>
       </div>
-      <span className={styles.export} title={EXPORT_HINT}>
-        <Button disabled aria-description={EXPORT_HINT}>
+      <span className={styles.export}>
+        <Button onClick={onExport} disabled={isExporting}>
           <Icon name="download" size={18} />
-          Extrair Logs
+          {isExporting ? 'Extraindo…' : 'Extrair Logs'}
         </Button>
       </span>
     </header>
