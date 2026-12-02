@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { reasonOf, shortId } from './audit-logs.format';
+import { ApiError } from '@/lib/api-error';
+
+import { formatVariation, reasonOf, shortId, summaryHintOf } from './audit-logs.format';
 import { auditActionMeta, auditEntityTypeLabel, toAuditAction } from './audit-logs.labels';
 import { DEFAULT_AUDIT_PERIOD, toAuditPeriodPreset } from './audit-logs.period';
+import { blockedNotice, exportedNotice } from './hooks/useAuditLogsExport';
 
 describe('audit-logs.format', () => {
   it('lê o motivo só quando ele é texto', () => {
@@ -40,5 +43,39 @@ describe('audit-logs.period', () => {
   it('volta ao período padrão quando o valor não é conhecido', () => {
     expect(toAuditPeriodPreset('CUSTOM')).toBe('CUSTOM');
     expect(toAuditPeriodPreset('YESTERDAY')).toBe(DEFAULT_AUDIT_PERIOD);
+  });
+});
+
+describe('CCD102 — formatos da exportação e do resumo', () => {
+  it('formata a variação com sinal e sem variação quando não há base', () => {
+    expect(formatVariation(12.5)).toBe('+12,5%');
+    expect(formatVariation(-3)).toBe('-3%');
+    expect(formatVariation(0)).toBe('0%');
+    expect(formatVariation(null)).toBeNull();
+  });
+
+  it('CCD102 R7: sem variação, o resumo mostra só a média diária', () => {
+    expect(summaryHintOf({ total30d: 3, variation: null, dailyAverage: 0.1 })).toBe(
+      'Média de 0,1 ações por dia',
+    );
+  });
+
+  it('usa o singular com um registro exportado', () => {
+    expect(exportedNotice({ fileName: 'logs-auditoria-2026-12-02.csv', total: 1 }).detail).toBe(
+      'logs-auditoria-2026-12-02.csv com 1 registro foi baixado. A exportação ficou registrada no log.',
+    );
+  });
+
+  it('sem o total da lista, o aviso de limite usa a mensagem da API; outro erro vira falha', () => {
+    const tooMany = new ApiError({ status: 422, code: 'TOO_MANY_RECORDS', message: 'Refine' });
+
+    expect(blockedNotice(tooMany)).toMatchObject({
+      message: 'Refine os filtros para exportar',
+      detail: 'Refine',
+    });
+    expect(
+      blockedNotice(new ApiError({ status: 500, code: 'X', message: 'Falhou' })),
+    ).toMatchObject({ message: 'Não foi possível extrair os logs', detail: 'Falhou' });
+    expect(blockedNotice(new Error('rede'))).toMatchObject({ detail: 'rede' });
   });
 });
