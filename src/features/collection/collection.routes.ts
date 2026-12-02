@@ -18,13 +18,7 @@ export const collectionRoutes: RouteObject[] = [
       return { Component: MyAlbumsPage };
     },
   },
-  underConstructionRoute({ path: paths.albumRequest, title: 'Solicitar álbum', story: 'CCD010' }),
   underConstructionRoute({ path: paths.albumReset, title: 'Resetar progresso', story: 'CCD035' }),
-  underConstructionRoute({
-    path: paths.cardRequest,
-    title: 'Solicitar cadastro da carta',
-    story: 'CCD023',
-  }),
   underConstructionRoute({ path: paths.albumDetail, title: 'Álbum', story: 'CCD013' }),
 ];
 

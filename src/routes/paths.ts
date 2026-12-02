@@ -30,6 +30,7 @@ export const paths = {
   favoriteAlbums: '/favoritos/albuns',
   favoriteGroups: '/favoritos/grupos',
   suggestions: '/sugestoes',
+  myCatalogRequests: '/solicitacoes',
   messages: '/mensagens',
   publicProfile: '/usuarios/:id',
   sharedCollection: '/u/:username',
