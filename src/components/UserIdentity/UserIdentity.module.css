@@ -35,6 +35,16 @@
   white-space: nowrap;
 }
 
+.link {
+  text-decoration: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
 .detail {
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);

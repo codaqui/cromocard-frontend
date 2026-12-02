@@ -303,6 +303,55 @@
   color: var(--color-info);
 }
 
+/* Modal de denunciar perfil no Figma (1160-17495): painel escuro com borda azul fina, título de
+   20 px, textos de apoio em cinza-azulado e campos mais escuros que o painel. */
+.outlinedDialog {
+  --color-input-background: var(--color-surface-sunken);
+  --color-input-border: var(--color-field-border-blue);
+  --field-error-size: var(--font-size-xs);
+  --field-error-weight: 600;
+  --field-label-size: var(--font-size-hint);
+  --field-label-weight: 600;
+  --field-label-spacing: normal;
+  --field-label-color: var(--color-text-notice);
+  --field-gap: var(--space-1);
+
+  width: min(var(--size-dialog-outlined), 100%);
+  border: 1px solid var(--color-dialog-border);
+  border-radius: var(--radius-md);
+  background: var(--color-dialog-surface);
+}
+
+.outlinedDialog .header {
+  padding: var(--space-7) var(--space-7) 0;
+}
+
+.outlinedDialog .titles {
+  line-height: var(--line-height-tight);
+}
+
+.outlinedDialog .title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.outlinedDialog .subtitle {
+  color: var(--color-text-notice);
+  font-size: var(--font-size-caption);
+}
+
+.outlinedDialog .close {
+  color: var(--color-text-notice);
+}
+
+.outlinedDialog .body {
+  padding: var(--space-5) var(--space-7);
+}
+
+.outlinedDialog .footer {
+  padding: 0 var(--space-7) var(--space-7);
+}
+
 .mediumDialog {
   width: min(var(--size-dialog-medium), 100%);
 }
