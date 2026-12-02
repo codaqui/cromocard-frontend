@@ -108,6 +108,7 @@ export const deleteAccountTexts = {
   sectionDescription:
     'Sua conta é desativada e some da plataforma. Você pode reativá-la entrando de novo com o mesmo e-mail.',
   openButton: 'Excluir minha conta',
+  dialogEyebrow: 'Excluir conta',
   dialogTitle: 'Excluir sua conta?',
   consequences:
     'Sua conta é desativada e some da plataforma. Para voltar, entre de novo com o mesmo e-mail e reative.',
@@ -115,6 +116,7 @@ export const deleteAccountTexts = {
     'Seu perfil, sua coleção e seus anúncios deixam de aparecer, os anúncios ativos são encerrados e você sai de todos os dispositivos.',
   securityBadge: 'Autenticação de Segurança',
   confirmationLabel: 'Para confirmar, digite EXCLUIR ou insira sua senha atual:',
+  confirmationPlaceholder: 'Digite EXCLUIR para autorizar o encerramento',
   awareLabel: 'Entendi o que acontece com a minha conta.',
   confirmButton: 'Confirmar Exclusão da Conta',
   cancelButton: 'Cancelar',
