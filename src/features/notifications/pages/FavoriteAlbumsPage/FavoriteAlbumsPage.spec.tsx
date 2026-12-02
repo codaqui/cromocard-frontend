@@ -55,7 +55,7 @@ function renderPage() {
     routes: [
       ...notificationsRoutes,
       { path: '/catalogo/albuns/:id', element: <p>Página do álbum</p> },
-      { path: '/albuns/:albumId', element: <p>Álbum na coleção</p> },
+      { path: '/albuns/:id', element: <p>Álbum na coleção</p> },
       { path: '/pesquisar', element: <p>Pesquisar</p> },
     ],
   });
