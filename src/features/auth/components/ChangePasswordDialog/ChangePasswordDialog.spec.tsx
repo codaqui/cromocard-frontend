@@ -89,4 +89,18 @@ describe('ChangePasswordDialog', () => {
     expect(onClose).toHaveBeenCalled();
     expect(onSubmit).not.toHaveBeenCalled();
   });
+
+  it('enquanto envia, o botão fica desabilitado e mostra o andamento', () => {
+    render(
+      <ChangePasswordDialog
+        open
+        isSubmitting
+        apiError={null}
+        onClose={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Alterando…' })).toBeDisabled();
+  });
 });

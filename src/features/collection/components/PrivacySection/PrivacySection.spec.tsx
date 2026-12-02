@@ -75,4 +75,15 @@ describe('PrivacySection', () => {
 
     expect(await screen.findByText('Não foi possível carregar a privacidade.')).toBeInTheDocument();
   });
+
+  it('CA1: fechar o aviso de confirmação o tira da tela', async () => {
+    renderSection();
+    await vi.waitFor(async () => expect(await publicSwitch()).toBeEnabled());
+    await userEvent.click(await publicSwitch());
+    expect(await screen.findByText('Coleção privada: só você vê seus álbuns.')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }));
+
+    expect(screen.queryByText('Coleção privada: só você vê seus álbuns.')).not.toBeInTheDocument();
+  });
 });
