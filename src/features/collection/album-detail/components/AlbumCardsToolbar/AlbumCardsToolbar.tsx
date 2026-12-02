@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ChangeEvent, ReactNode } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
 import type { IconName } from '@/components/Icon/icon-paths';
@@ -15,6 +15,9 @@ import type {
 } from '../../album-detail.types';
 import type { CardElementOptions, ElementOption } from '../../card-elements/card-elements.types';
 import styles from './AlbumCardsToolbar.module.css';
+
+/** A API recusa busca ou Nº com mais de 60 caracteres (CCD037 R3). */
+const ELEMENT_TEXT_MAX_LENGTH = 60;
 
 interface AlbumCardsToolbarProps {
   counts: AlbumCardCounts;
@@ -38,27 +41,31 @@ interface TextFiltersProps {
   elements: ElementsControls;
 }
 
-function TextFilters({ range, elements: { values, onChange } }: TextFiltersProps) {
+/** Props comuns da busca e do Nº: valor, limite da API e aviso de cada mudança. */
+function elementTextProps(
+  { values, onChange }: ElementsControls,
+  key: 'q' | 'number',
+  label: string,
+) {
+  return {
+    value: values[key] ?? '',
+    maxLength: ELEMENT_TEXT_MAX_LENGTH,
+    onChange: (event: ChangeEvent<HTMLInputElement>) => onChange(key, event.target.value),
+    placeholder: label,
+    'aria-label': label,
+  };
+}
+
+function TextFilters({ range, elements }: TextFiltersProps) {
   return (
     <>
       <label className={cn(styles.field, styles.search)}>
         <Icon name="search" size={16} />
-        <input
-          type="search"
-          value={values.q ?? ''}
-          onChange={(event) => onChange('q', event.target.value)}
-          placeholder={texts.searchPlaceholder}
-          aria-label={texts.searchPlaceholder}
-        />
+        <input type="search" {...elementTextProps(elements, 'q', texts.searchPlaceholder)} />
       </label>
       <label className={styles.field}>
         <span aria-hidden="true">#</span>
-        <input
-          value={values.number ?? ''}
-          onChange={(event) => onChange('number', event.target.value)}
-          placeholder={texts.numberFilter(range)}
-          aria-label={texts.numberFilter(range)}
-        />
+        <input {...elementTextProps(elements, 'number', texts.numberFilter(range))} />
       </label>
     </>
   );

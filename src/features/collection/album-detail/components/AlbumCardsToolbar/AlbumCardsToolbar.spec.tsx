@@ -89,6 +89,18 @@ describe('AlbumCardsToolbar', () => {
     ]);
   });
 
+  it('CCD037 R3: a busca e o Nº aceitam até 60 caracteres, o limite da API', () => {
+    renderToolbar();
+
+    expect(
+      screen.getByRole('searchbox', { name: 'Buscar carta pelo nome ou número' }),
+    ).toHaveAttribute('maxLength', '60');
+    expect(screen.getByRole('textbox', { name: 'Nº (#01 a #54)' })).toHaveAttribute(
+      'maxLength',
+      '60',
+    );
+  });
+
   it('CCD034 R2: o filtro Seleção entra na linha de filtros, ativo', () => {
     renderToolbar();
 
