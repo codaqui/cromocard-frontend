@@ -35,7 +35,6 @@ export const router = createBrowserRouter([
           ...catalogRoutes,
           ...searchRoutes,
           ...marketplaceRoutes,
-          ...communityRoutes,
           ...usersPublicRoutes,
           ...collectionPublicRoutes,
           ...publicRoutes,
@@ -56,7 +55,12 @@ export const router = createBrowserRouter([
         children: [
           {
             element: <CustomerLayout />,
-            children: [...collectionRoutes, ...usersRoutes, ...notificationsRoutes],
+            children: [
+              ...collectionRoutes,
+              ...usersRoutes,
+              ...notificationsRoutes,
+              ...communityRoutes,
+            ],
           },
         ],
       },
