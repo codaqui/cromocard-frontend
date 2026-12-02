@@ -1,3 +1,4 @@
+export { DeleteAccountSection } from './components/DeleteAccountSection/DeleteAccountSection';
 export { SanctionDialog } from './components/SanctionDialog/SanctionDialog';
 export type { SanctionSavedKind, SanctionTarget } from './components/SanctionDialog/SanctionDialog';
 export { roleLabels } from './users.labels';
