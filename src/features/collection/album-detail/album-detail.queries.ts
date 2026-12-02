@@ -6,8 +6,8 @@ import type { AlbumCardsFilter, AlbumCardsPage } from './album-detail.types';
 export const albumDetailKeys = {
   all: ['collection-album'] as const,
   detail: (albumId: string) => [...albumDetailKeys.all, albumId] as const,
-  cards: (albumId: string, { tab, categoryId }: AlbumCardsFilter) =>
-    [...albumDetailKeys.all, albumId, 'cards', tab, categoryId ?? 'all'] as const,
+  cards: (albumId: string, filter: AlbumCardsFilter) =>
+    [...albumDetailKeys.all, albumId, 'cards', filter] as const,
 };
 
 const nextPageOf = ({ meta }: AlbumCardsPage) =>
