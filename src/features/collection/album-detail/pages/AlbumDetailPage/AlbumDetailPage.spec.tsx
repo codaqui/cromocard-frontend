@@ -282,7 +282,7 @@ describe('AlbumDetailPage', () => {
     const menu = screen.getByRole('menu', { name: 'Filtrar por seleção' });
     expect(
       within(menu)
-        .getAllByRole('menuitem')
+        .getAllByRole('menuitemradio')
         .map((item) => item.textContent),
     ).toEqual([
       'Todas as seleções',
@@ -304,7 +304,7 @@ describe('AlbumDetailPage', () => {
       await screen.findByRole('button', { name: 'Filtrar por seleção: Todas as seleções' }),
     );
 
-    await userEvent.click(screen.getByRole('menuitem', { name: /Argentina/ }));
+    await userEvent.click(screen.getByRole('menuitemradio', { name: /Argentina/ }));
 
     expect(await screen.findByRole('article', { name: 'Lionel Messi' })).toBeInTheDocument();
     expect(screen.getByText('Exibindo 1 de 54 itens')).toBeInTheDocument();
@@ -325,7 +325,7 @@ describe('AlbumDetailPage', () => {
       await screen.findByRole('button', { name: 'Filtrar por seleção: Todas as seleções' }),
     );
 
-    await userEvent.click(screen.getByRole('menuitem', { name: /Uruguai/ }));
+    await userEvent.click(screen.getByRole('menuitemradio', { name: /Uruguai/ }));
 
     expect(
       await screen.findByRole('heading', {
@@ -356,10 +356,10 @@ describe('AlbumDetailPage', () => {
       name: 'Filtrar por seleção: Todas as seleções',
     });
     await userEvent.click(trigger);
-    await userEvent.click(screen.getByRole('menuitem', { name: /Brasil/ }));
+    await userEvent.click(screen.getByRole('menuitemradio', { name: /Brasil/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Filtrar por seleção: Brasil' }));
 
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Todas as seleções' }));
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Todas as seleções' }));
     expect(await screen.findByRole('article', { name: 'Carta 1' })).toBeInTheDocument();
 
     await userEvent.click(trigger);
