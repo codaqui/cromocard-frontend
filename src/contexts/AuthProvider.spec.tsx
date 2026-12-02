@@ -17,19 +17,22 @@ vi.mock('@/features/auth', () => ({
 vi.mock('@/lib/socket', () => ({ disconnectSocket: vi.fn() }));
 
 function SessionProbe() {
-  const { user, isRestoringSession, hasSignedOut, signIn, signOut } = useAuth();
+  const { user, isRestoringSession, hasSignedOut, signedOutRedirect, signIn, signOut } = useAuth();
 
   if (isRestoringSession) return <p>Restaurando sessão</p>;
 
   return (
     <>
       <p>{user ? `Logado como ${user.role}` : 'Sem sessão'}</p>
-      {hasSignedOut && <p>Saiu da conta</p>}
+      {hasSignedOut && <p>Saiu da conta para {signedOutRedirect}</p>}
       <button type="button" onClick={() => signIn(fakeAccessToken('SELLER'))}>
         Entrar
       </button>
-      <button type="button" onClick={signOut}>
+      <button type="button" onClick={() => signOut()}>
         Sair
+      </button>
+      <button type="button" onClick={() => signOut('/login?conta-excluida=1')}>
+        Sair para o login
       </button>
     </>
   );
@@ -94,16 +97,29 @@ describe('AuthProvider', () => {
     await waitFor(() => expect(queryClient.getQueryData(['users', 'me'])).toBeUndefined());
   });
 
+  it('CCD052: o Sair com destino guarda para onde as guardas mandam quem saiu; sem destino, a home', async () => {
+    vi.mocked(authApi.refresh).mockResolvedValue(adminSession);
+    renderProvider();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sair para o login' }));
+    expect(
+      await screen.findByText('Saiu da conta para /login?conta-excluida=1'),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sair' }));
+    expect(await screen.findByText('Saiu da conta para /')).toBeInTheDocument();
+  });
+
   it('entrar depois de sair guarda o token novo e apaga a marca de quem saiu', async () => {
     vi.mocked(authApi.refresh).mockResolvedValue(adminSession);
     renderProvider();
 
     await userEvent.click(await screen.findByRole('button', { name: 'Sair' }));
-    expect(await screen.findByText('Saiu da conta')).toBeInTheDocument();
+    expect(await screen.findByText(/Saiu da conta/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
 
     expect(await screen.findByText('Logado como SELLER')).toBeInTheDocument();
-    expect(screen.queryByText('Saiu da conta')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Saiu da conta/)).not.toBeInTheDocument();
     expect(accessTokenStore.get()).not.toBeNull();
   });
 

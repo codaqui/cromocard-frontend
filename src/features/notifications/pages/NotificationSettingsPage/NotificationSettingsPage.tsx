@@ -6,7 +6,7 @@ import { LoadingState } from '@/components/LoadingState/LoadingState';
 import { Toast } from '@/components/Toast/Toast';
 import { AccountSecuritySection } from '@/features/auth';
 import { PrivacySection } from '@/features/collection';
-import { useMe } from '@/features/users';
+import { DeleteAccountSection, useMe } from '@/features/users';
 
 import { ChannelCards } from '../../components/ChannelCards/ChannelCards';
 import { EventPreferences } from '../../components/EventPreferences/EventPreferences';
@@ -76,6 +76,7 @@ function SettingsForm({ initial, notify }: { initial: NotificationPreferences; n
       />
       <AccountAndChannels draft={draft} onChange={setChannel} />
       <EventPreferences preferences={draft} onChange={setEvent} />
+      <DeleteAccountSection />
       <footer className={styles.footer}>
         <p className={styles.footerHint}>{settingsTexts.footerHint}</p>
         <Button variant="secondary" onClick={reset}>
