@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { UserIdentity } from './UserIdentity';
@@ -18,6 +19,19 @@ describe('UserIdentity', () => {
     expect(screen.getByText('—')).toBeInTheDocument();
     expect(screen.getByText('?')).toBeInTheDocument();
     expect(container.querySelectorAll('span span span')).toHaveLength(1);
+  });
+
+  it('CA4: com href, o nome vira link para o perfil público', () => {
+    render(
+      <MemoryRouter>
+        <UserIdentity name="tiago_trocas" href="/usuarios/u1" />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('link', { name: 'tiago_trocas' })).toHaveAttribute(
+      'href',
+      '/usuarios/u1',
+    );
   });
 
   it('CCD002 R9: com foto, mostra a imagem no lugar das iniciais', () => {
