@@ -117,4 +117,12 @@ describe('DeleteAccountDialog (CCD052)', () => {
     expect(toDeleteMeInput('EXCLUIR')).toEqual({ confirmation: 'EXCLUIR' });
     expect(toDeleteMeInput('Senha@1')).toEqual({ password: 'Senha@1' });
   });
+
+  it('CA2: Enter sem marcar a caixa não envia a exclusão', async () => {
+    renderSection();
+    await openDialog();
+    await fillConfirmation('senha-correta{Enter}');
+
+    expect(usersApi.deleteMe).not.toHaveBeenCalled();
+  });
 });
