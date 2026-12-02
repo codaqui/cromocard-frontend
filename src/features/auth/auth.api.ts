@@ -12,11 +12,13 @@ import type {
   GoogleLoginInput,
   RegisteredUser,
   RegisterRequest,
+  RestoreInput,
 } from './auth.types';
 
 export const authApi = {
   login: (input: LoginInput) => api.post<AuthSession>('/auth/login', input),
   loginWithGoogle: (input: GoogleLoginInput) => api.post<AuthSession>('/auth/google', input),
+  restore: (input: RestoreInput) => api.post<AuthSession>('/auth/restore', input),
   refresh: () => api.post<AuthSession>('/auth/refresh'),
   logout: () => api.post<void>('/auth/logout'),
   register: (input: RegisterRequest) => api.post<RegisteredUser>('/auth/register', input),

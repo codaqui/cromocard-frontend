@@ -32,6 +32,14 @@ describe('authApi', () => {
     });
   });
 
+  it('reativa a conta excluída (CCD052)', async () => {
+    const input = { login: 'ana@cromocard.dev', password: 'Senha@123', rememberMe: false };
+
+    await authApi.restore(input);
+
+    expect(http.post).toHaveBeenCalledWith('/auth/restore', input);
+  });
+
   it('renova e encerra a sessão', async () => {
     await authApi.refresh();
     await authApi.logout();
@@ -40,12 +48,16 @@ describe('authApi', () => {
     expect(http.post).toHaveBeenNthCalledWith(2, '/auth/logout');
   });
 
-  it('confirma o e-mail e reenvia a confirmação', async () => {
+  it('cadastra e confirma o e-mail', async () => {
+    const request = { name: 'Ana', email: 'ana@cromocard.dev', password: 'Senha@123' };
+
+    await authApi.register(request as never);
     await authApi.verifyEmail('token-email');
     await authApi.resendVerification({ email: 'ana@cromocard.dev' });
 
-    expect(http.post).toHaveBeenNthCalledWith(1, '/auth/verify-email', { token: 'token-email' });
-    expect(http.post).toHaveBeenNthCalledWith(2, '/auth/verify-email/resend', {
+    expect(http.post).toHaveBeenNthCalledWith(1, '/auth/register', request);
+    expect(http.post).toHaveBeenNthCalledWith(2, '/auth/verify-email', { token: 'token-email' });
+    expect(http.post).toHaveBeenNthCalledWith(3, '/auth/verify-email/resend', {
       email: 'ana@cromocard.dev',
     });
   });
