@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 
 import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
-import { groupChatPathFor } from '@/routes/paths';
+import { groupPathFor } from '@/routes/paths';
 import { cn } from '@/utils/cn';
 
 import { formatMemberCount, groupInitials } from '../../favorites.format';
@@ -42,7 +42,7 @@ function GroupIdentity({ group, chatPath }: { group: FavoriteGroup['group']; cha
 
 export function FavoriteGroupItem({ favorite, isRemoving, onRemove }: FavoriteGroupItemProps) {
   const { group } = favorite;
-  const chatPath = groupChatPathFor(group.id);
+  const chatPath = groupPathFor(group.id);
   return (
     <li className={styles.item}>
       <GroupIdentity group={group} chatPath={chatPath} />

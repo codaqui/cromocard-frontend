@@ -7,7 +7,8 @@ import {
   albumRemovePathFor,
   cardProfilePathFor,
   catalogAlbumPathFor,
-  groupChatPathFor,
+  groupPathFor,
+  groupShareUrlFor,
   listingDetailPathFor,
   marketplacePathFor,
   paths,
@@ -54,7 +55,8 @@ describe('paths', () => {
     expect(albumDetailPathFor('a1')).toBe('/albuns/a1');
   });
 
-  it('CCD057 R13: monta o endereço do chat do grupo', () => {
-    expect(groupChatPathFor('g1')).toBe('/comunidades/g1');
+  it('CCD039 R11: monta o endereço e o link fixo do grupo', () => {
+    expect(groupPathFor('g1')).toBe('/comunidades/g1');
+    expect(groupShareUrlFor('g1')).toBe(`${window.location.origin}/comunidades/g1`);
   });
 });

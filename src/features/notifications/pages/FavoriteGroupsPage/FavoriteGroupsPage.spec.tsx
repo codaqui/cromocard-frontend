@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { communityRoutes } from '@/features/community';
+import { paths } from '@/routes/paths';
 import { preloadLazyRoutes } from '@/test/preloadLazyRoutes';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
@@ -54,11 +54,17 @@ function withGroups(items: FavoriteGroup[]) {
   );
 }
 
+/** Comunidades e a página do grupo (CCD039) têm a própria suíte; aqui basta saber que os links chegam nelas. */
+const communityStubs = [
+  { path: paths.communities, element: <h1>Comunidades</h1> },
+  { path: paths.group, element: <h1>Página do grupo</h1> },
+];
+
 function renderPage() {
   return renderWithProviders({
     user: { id: 'u1', role: 'CUSTOMER' },
     initialPath: '/favoritos/grupos',
-    routes: [...notificationsRoutes, ...communityRoutes],
+    routes: [...notificationsRoutes, ...communityStubs],
   });
 }
 
@@ -71,7 +77,7 @@ const removeButton = (name: string) =>
   screen.findByRole('button', { name: `Remover ${name} dos favoritos` });
 
 describe('FavoriteGroupsPage', () => {
-  beforeAll(() => preloadLazyRoutes([...notificationsRoutes, ...communityRoutes]));
+  beforeAll(() => preloadLazyRoutes(notificationsRoutes));
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -83,7 +89,7 @@ describe('FavoriteGroupsPage', () => {
     vi.mocked(notificationsApi.list).mockResolvedValue(pageOf([], countsOf({ UNREAD: 5 })));
   });
 
-  it('CA6: lista os grupos na ordem da API e "Abrir chat" abre o "Em construção" do chat do grupo', async () => {
+  it('CA6: lista os grupos na ordem da API e "Abrir chat" abre a página do grupo', async () => {
     const router = renderPage();
 
     expect(await namesIn()).toEqual([
@@ -96,8 +102,7 @@ describe('FavoriteGroupsPage', () => {
     await userEvent.click(within(second).getByRole('link', { name: 'Abrir chat' }));
 
     expect(router.state.location.pathname).toBe('/comunidades/pokemon');
-    expect(await screen.findByRole('heading', { name: 'Chat do grupo' })).toBeVisible();
-    expect(screen.getByText('Esta tela chega com a user story CCD044.')).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Página do grupo' })).toBeVisible();
   });
 
   it('CA12: mostra "Grupos (3)" ativa, "5 Itens Salvos" e volta para Álbuns', async () => {
