@@ -126,6 +126,14 @@ export const api = {
     return response.data;
   },
 
+  async getFile(
+    url: string,
+    params?: object,
+  ): Promise<{ blob: Blob; headers: Record<string, string | undefined> }> {
+    const response = await http.get<Blob>(url, { params, responseType: 'blob' });
+    return { blob: response.data, headers: response.headers as Record<string, string | undefined> };
+  },
+
   async post<T>(url: string, body?: unknown): Promise<T> {
     const response = await http.post<ApiResponse<T>>(url, body);
     return response.data.data;
