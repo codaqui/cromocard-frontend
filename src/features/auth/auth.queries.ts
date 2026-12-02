@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '@/hooks/useAuth';
 
@@ -40,6 +40,18 @@ export function useResendVerification() {
 
 export function useForgotPassword() {
   return useMutation({ mutationFn: authApi.forgotPassword });
+}
+
+export const authKeys = {
+  passwordStatus: () => ['auth', 'password-status'] as const,
+};
+
+export function usePasswordStatus() {
+  return useQuery({ queryKey: authKeys.passwordStatus(), queryFn: authApi.getPasswordStatus });
+}
+
+export function useChangePassword() {
+  return useMutation({ mutationFn: authApi.changePassword });
 }
 
 export function useResetPassword() {

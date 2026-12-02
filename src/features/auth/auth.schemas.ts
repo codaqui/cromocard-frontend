@@ -66,6 +66,18 @@ export const resetPasswordSchema = z
     error: 'As senhas não são iguais',
   });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, { error: 'Informe a senha atual' }),
+    newPassword: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine(({ newPassword, confirmPassword }) => newPassword === confirmPassword, {
+    path: ['confirmPassword'],
+    error: 'A confirmação precisa ser igual à nova senha',
+  });
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>;
