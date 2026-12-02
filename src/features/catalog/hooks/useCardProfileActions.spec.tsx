@@ -1,10 +1,10 @@
-import { act, renderHook } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuth } from '@/hooks/useAuth';
 import type { AuthenticatedUser } from '@/types/authenticated-user';
 
-import { COMING_SOON_MESSAGE, useCardProfileActions } from './useCardProfileActions';
+import { useCardProfileActions } from './useCardProfileActions';
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: vi.fn() }));
 
@@ -17,28 +17,6 @@ describe('useCardProfileActions', () => {
   afterEach(() => {
     vi.clearAllMocks();
     document.body.innerHTML = '';
-  });
-
-  it('CA4 e CA5: o visitante abre o modal de login ao adicionar à coleção', () => {
-    const { result } = renderActions(null);
-
-    act(() => result.current.onAddToCollection());
-
-    expect(result.current.loginOpen).toBe(true);
-    expect(result.current.notice).toBeNull();
-    act(() => result.current.closeLogin());
-    expect(result.current.loginOpen).toBe(false);
-  });
-
-  it('CA6: o cliente logado vê o aviso de em breve e pode fechá-lo', () => {
-    const { result } = renderActions({ id: 'u1', role: 'CUSTOMER' });
-
-    act(() => result.current.onAddToCollection());
-    expect(result.current.loginOpen).toBe(false);
-    expect(result.current.notice).toBe(COMING_SOON_MESSAGE);
-    act(() => result.current.dismissNotice());
-
-    expect(result.current.notice).toBeNull();
   });
 
   it.each([

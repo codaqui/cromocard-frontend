@@ -10,6 +10,7 @@ const card = (overrides: Partial<CardSearchResult>): CardSearchResult => ({
   variant: 'Refractor',
   frontImageUrl: null,
   album: { id: 'album-2026', title: 'Copa do Mundo 2026' },
+  inCollection: null,
   ...overrides,
 });
 

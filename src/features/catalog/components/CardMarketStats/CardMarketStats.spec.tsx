@@ -14,12 +14,14 @@ const DEFAULT_MARKET: CardProfile['market'] = {
 };
 
 function renderStats(isGuest: boolean, market = DEFAULT_MARKET) {
-  const handlers = { onSeeListings: vi.fn(), onAddToCollection: vi.fn() };
+  const handlers = { onSeeListings: vi.fn() };
+  const collectionAction = <button type="button">Adicionar à coleção</button>;
   const favoriteAction = <button type="button">Favoritar</button>;
   render(
     <CardMarketStats
       market={market}
       isGuest={isGuest}
+      collectionAction={collectionAction}
       favoriteAction={favoriteAction}
       {...handlers}
     />,
@@ -44,14 +46,13 @@ describe('CardMarketStats', () => {
     expect(screen.getByRole('button', { name: 'Ver anúncios (0)' })).toBeVisible();
   });
 
-  it('CA4 e CA5: cada botão chama a sua ação e o Favoritar vem de fora (CCD056)', async () => {
+  it('CA4 e CA5: Ver anúncios chama a ação; Adicionar à coleção (CCD022) e Favoritar (CCD056) vêm de fora', async () => {
     const handlers = renderStats(true);
 
     await userEvent.click(screen.getByRole('button', { name: 'Ver anúncios (4)' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Adicionar à coleção' }));
     expect(handlers.onSeeListings).toHaveBeenCalledOnce();
-    expect(handlers.onAddToCollection).toHaveBeenCalledOnce();
-    expect(screen.getByRole('button', { name: 'Favoritar' })).toBeVisible();
+    const actions = screen.getAllByRole('button').map((button) => button.textContent);
+    expect(actions).toEqual(['Ver anúncios (4)', 'Adicionar à coleção', 'Favoritar']);
   });
 
   it('CA6: o aviso para entrar só aparece para o visitante', () => {

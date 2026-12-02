@@ -4,7 +4,7 @@ import { useParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
-import { AddCardModal } from '@/features/collection';
+import { AddCardToCollectionModal } from '@/features/collection';
 import { ApiError, HTTP_NOT_FOUND } from '@/lib/api-error';
 
 import { SelectionFilter } from '../../components/SelectionFilter/SelectionFilter';
@@ -63,7 +63,7 @@ function AlbumDetail({ album }: { album: CollectionAlbum }) {
       <AlbumDetailHeader album={album} onAddCard={() => setAddingCard(true)} />
       <AlbumCards album={album} />
       <AlbumTipBanner albumId={album.albumId} />
-      <AddCardModal
+      <AddCardToCollectionModal
         open={isAddingCard}
         onClose={() => setAddingCard(false)}
         albumId={album.albumId}

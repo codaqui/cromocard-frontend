@@ -1,0 +1,8 @@
+.hint {
+  margin: 0;
+  padding: var(--space-3-5) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-label);
+  font-size: var(--font-size-label);
+}

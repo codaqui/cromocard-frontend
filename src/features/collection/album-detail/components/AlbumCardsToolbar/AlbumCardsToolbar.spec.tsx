@@ -9,7 +9,7 @@ type ToolbarProps = Parameters<typeof Toolbar>[0];
 
 function renderToolbar(overrides: Partial<ToolbarProps> = {}) {
   const props: ToolbarProps = {
-    counts: { all: 54, owned: 44, missing: 10, duplicateCards: 7 },
+    counts: { all: 54, owned: 44, missing: 10, duplicateCards: 7, extraCopies: 7 },
     totalCards: 54,
     tab: 'ALL',
     onTabChange: vi.fn(),

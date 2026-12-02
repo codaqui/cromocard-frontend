@@ -2,6 +2,7 @@ import { type ComponentProps, type ReactNode, useId } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { Modal } from '@/components/Modal/Modal';
+import type { OverlayDialogProps } from '@/components/OverlayDialog/OverlayDialog';
 import { Textarea } from '@/components/Textarea/Textarea';
 import { TextField } from '@/components/TextField/TextField';
 import { REASON_MAX_LENGTH } from '@/lib/reason';
@@ -12,6 +13,8 @@ import { useConfirmDialogForm } from './useConfirmDialogForm';
 
 type ConfirmTone = 'primary' | 'danger';
 
+type ActionsLayout = 'end' | 'spread' | 'start';
+
 interface ConfirmDialogProps {
   open: boolean;
   title: string;
@@ -20,6 +23,7 @@ interface ConfirmDialogProps {
   tone?: ConfirmTone;
   requireReason?: boolean;
   reasonLabel?: string;
+  reasonPlaceholder?: string;
   reasonRequiredMessage?: string;
   reasonMaxLength?: number;
   confirmationText?: string;
@@ -32,8 +36,9 @@ interface ConfirmDialogProps {
   icon?: ReactNode;
   eyebrow?: ReactNode;
   cancelLabel?: string;
-  actionsLayout?: 'end' | 'spread';
-  variant?: 'default' | 'compact';
+  actionsLayout?: ActionsLayout;
+  variant?: 'default' | 'compact' | 'alert';
+  size?: OverlayDialogProps['size'];
   plainReasonLabel?: boolean;
 }
 
@@ -41,7 +46,7 @@ interface ConfirmDialogActionsProps {
   formId: string;
   confirmLabel: string;
   cancelLabel: string;
-  actionsLayout: 'end' | 'spread';
+  actionsLayout: ActionsLayout;
   tone: ConfirmTone;
   isConfirming: boolean;
   disabled: boolean;
@@ -74,7 +79,7 @@ function ConfirmDialogActions({
   isConfirming,
   ...cancel
 }: ConfirmDialogActionsProps) {
-  return (
+  const actions = (
     <>
       <CancelButton isConfirming={isConfirming} {...cancel} />
       <Button type="submit" form={formId} variant={tone} disabled={disabled}>
@@ -82,6 +87,8 @@ function ConfirmDialogActions({
       </Button>
     </>
   );
+  if (cancel.actionsLayout !== 'start') return actions;
+  return <div className={styles.actionsStart}>{actions}</div>;
 }
 
 function ConfirmDialogError({ message }: { message?: string }) {
@@ -105,6 +112,7 @@ function ConfirmationField({ expected, ...props }: ConfirmationFieldProps) {
 interface ConfirmDialogFieldsProps {
   requireReason: boolean;
   reasonLabel: string;
+  reasonPlaceholder?: string;
   reasonMaxLength: number;
   plainReasonLabel: boolean;
   confirmationText?: string;
@@ -116,11 +124,17 @@ interface ConfirmDialogFieldsProps {
 
 type ReasonFieldProps = Pick<
   ConfirmDialogFieldsProps,
-  'reasonLabel' | 'reasonMaxLength' | 'plainReasonLabel' | 'register' | 'errors'
+  | 'reasonLabel'
+  | 'reasonPlaceholder'
+  | 'reasonMaxLength'
+  | 'plainReasonLabel'
+  | 'register'
+  | 'errors'
 >;
 
 function ReasonField({
   reasonLabel,
+  reasonPlaceholder,
   reasonMaxLength,
   plainReasonLabel,
   register,
@@ -129,6 +143,7 @@ function ReasonField({
   return (
     <Textarea
       label={reasonLabel}
+      placeholder={reasonPlaceholder}
       plainLabel={plainReasonLabel}
       maxLength={reasonMaxLength}
       error={errors.reason?.message}
@@ -214,7 +229,7 @@ function useConfirmDialog(props: Omit<ConfirmDialogProps, 'open'>) {
 }
 
 function ConfirmDialogContent(props: Omit<ConfirmDialogProps, 'open'>) {
-  const { title, icon, eyebrow, messageId, isConfirming, onCancel, variant, ...rest } =
+  const { title, icon, eyebrow, messageId, isConfirming, onCancel, variant, size, ...rest } =
     useConfirmDialog(props);
   const heading = { title, icon, eyebrow };
 
@@ -223,6 +238,7 @@ function ConfirmDialogContent(props: Omit<ConfirmDialogProps, 'open'>) {
       open
       {...heading}
       variant={variant}
+      size={size}
       role="alertdialog"
       descriptionId={messageId}
       dismissible={!isConfirming}

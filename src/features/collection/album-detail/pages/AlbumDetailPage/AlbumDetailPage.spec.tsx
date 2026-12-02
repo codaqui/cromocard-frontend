@@ -10,13 +10,26 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { albumDetailApi } from '../../album-detail.api';
 import type {
   AlbumCard,
+  AlbumCardCounts,
   AlbumCardsFilter,
   AlbumCardsPage,
+  CardHolding,
   CollectionAlbum,
+  CollectionCardStatus,
 } from '../../album-detail.types';
 import { AlbumDetailPage } from './AlbumDetailPage';
 
-vi.mock('../../album-detail.api', () => ({ albumDetailApi: { get: vi.fn(), cards: vi.fn() } }));
+vi.mock('../../album-detail.api', () => ({
+  albumDetailApi: {
+    get: vi.fn(),
+    cards: vi.fn(),
+    mark: vi.fn(),
+    reset: vi.fn(),
+    setQuantity: vi.fn(),
+    decrement: vi.fn(),
+    remove: vi.fn(),
+  },
+}));
 vi.mock('@/lib/http', () => ({ api: { get: vi.fn() } }));
 
 const COPA: CollectionAlbum = {
@@ -26,7 +39,8 @@ const COPA: CollectionAlbum = {
   coverUrl: null,
   totalCards: 54,
   category: { id: 'futebol', name: 'Futebol' },
-  counts: { all: 54, owned: 44, missing: 10, duplicateCards: 7 },
+  counts: { all: 54, owned: 44, missing: 10, duplicateCards: 7, extraCopies: 7 },
+  estimatedValue: '12785.00',
   collectionAlbums: [
     { albumId: 'copa', title: 'Copa do Mundo 2026' },
     { albumId: 'destinos', title: 'Destinos Brilhantes' },
@@ -38,8 +52,10 @@ const DESTINOS: CollectionAlbum = {
   albumId: 'destinos',
   title: 'Destinos Brilhantes',
   totalCards: 1,
-  counts: { all: 1, owned: 1, missing: 0, duplicateCards: 0 },
+  counts: { all: 1, owned: 1, missing: 0, duplicateCards: 0, extraCopies: 0 },
 };
+
+const savedHoldings = new Map<string, CardHolding>();
 
 const card = (number: number, overrides: Partial<AlbumCard> = {}): AlbumCard => ({
   cardId: `carta-${String(number)}`,
@@ -51,6 +67,7 @@ const card = (number: number, overrides: Partial<AlbumCard> = {}): AlbumCard => 
   status: number > 44 ? 'MISSING' : 'OWNED',
   quantity: number > 44 ? 0 : 1,
   averagePrice: null,
+  ...savedHoldings.get(`carta-${String(number)}`),
   ...overrides,
 });
 
@@ -76,7 +93,10 @@ function cardsFor(albumId: string, { tab, categoryId }: AlbumCardsFilter, curren
   if (albumId === 'destinos') {
     return { ...pageOf([], 1, 1), data: [card(1, { name: 'Pikachu' })] };
   }
-  if (tab === 'MISSING') return pageOf(range(45, 54), 1, 10);
+  if (tab === 'MISSING') {
+    const missing = range(1, 54).filter((number) => card(number).status === 'MISSING');
+    return pageOf(missing, 1, missing.length);
+  }
   const first = (current - 1) * 24 + 1;
   return pageOf(range(first, Math.min(first + 23, 54)), current, 54);
 }
@@ -96,9 +116,29 @@ function renderPage(initialPath = '/albuns/copa') {
 
 const cardsList = () => screen.getByRole('list', { name: 'Catálogo de Cartas' });
 
+/** A API grava a marcação e responde com a carta e as contagens que o teste informa. */
+function apiSaves(holding: CardHolding, counts: AlbumCardCounts) {
+  mocked.mark.mockImplementation((cardId: string) => {
+    savedHoldings.set(cardId, holding);
+    return Promise.resolve({
+      card: { cardId, ...holding },
+      album: { albumId: 'copa', progressPercentage: 0, counts },
+    });
+  });
+}
+
+async function markOn(cardName: string, marker: string) {
+  const tile = await screen.findByRole('article', { name: cardName });
+  await userEvent.click(within(tile).getByRole('button', { name: marker }));
+  return tile;
+}
+
+const tabButton = (name: string) => screen.getByRole('button', { name });
+
 describe('AlbumDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    savedHoldings.clear();
     mocked.get.mockImplementation((albumId) =>
       Promise.resolve(albumId === 'copa' ? COPA : DESTINOS),
     );
@@ -184,7 +224,7 @@ describe('AlbumDetailPage', () => {
   it('CA5: álbum sem cartas mostra "Nenhuma carta cadastrada para este álbum ainda"', async () => {
     mocked.get.mockResolvedValue({
       ...COPA,
-      counts: { all: 0, owned: 0, missing: 0, duplicateCards: 0 },
+      counts: { all: 0, owned: 0, missing: 0, duplicateCards: 0, extraCopies: 0 },
     });
     mocked.cards.mockResolvedValue(pageOf([], 1, 0));
     renderPage();
@@ -356,5 +396,437 @@ describe('AlbumDetailPage', () => {
     await userEvent.click(within(tile).getByRole('link', { name: 'Ver Detalhes de Carta 1' }));
 
     expect(await screen.findByRole('heading', { name: 'Perfil da carta' })).toBeInTheDocument();
+  });
+});
+
+describe('AlbumDetailPage — marcar a carta (CCD014)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    savedHoldings.clear();
+    savedHoldings.set('carta-9', { status: 'MISSING', quantity: 0 });
+    mocked.get.mockResolvedValue(COPA);
+    mocked.cards.mockImplementation((albumId, filter, current) =>
+      Promise.resolve(cardsFor(albumId, filter, current)),
+    );
+  });
+
+  it('CA1: "Possuo" numa faltante muda a carta e as contagens antes da resposta da API', async () => {
+    let respond: (marking: Awaited<ReturnType<typeof albumDetailApi.mark>>) => void = () =>
+      undefined;
+    mocked.mark.mockReturnValue(new Promise((resolve) => (respond = resolve)));
+    renderPage();
+
+    const tile = await markOn('Carta 9', 'Possuo');
+
+    expect(within(tile).getByText('NO ÁLBUM')).toBeInTheDocument();
+    expect(within(tile).getByRole('button', { name: 'Possuo' })).toBeDisabled();
+    expect(tabButton('Possuo 45')).toBeInTheDocument();
+    expect(tabButton('Faltantes 9')).toBeInTheDocument();
+    expect(mocked.mark).toHaveBeenCalledWith('carta-9', 'OWNED');
+    savedHoldings.set('carta-9', { status: 'OWNED', quantity: 1 });
+    respond({
+      card: { cardId: 'carta-9', status: 'OWNED', quantity: 1 },
+      album: {
+        albumId: 'copa',
+        progressPercentage: 83.33,
+        counts: { ...COPA.counts, owned: 45, missing: 9 },
+      },
+    });
+    await waitFor(() => expect(mocked.cards).toHaveBeenCalledTimes(2));
+    expect(within(tile).getByText('NO ÁLBUM')).toBeInTheDocument();
+  });
+
+  it('CA3: "Falta" numa possuída deixa a carta faltante com "Qtd: 0"', async () => {
+    apiSaves({ status: 'MISSING', quantity: 0 }, { ...COPA.counts, owned: 43, missing: 11 });
+    renderPage();
+
+    const tile = await markOn('Carta 1', 'Falta');
+
+    expect(within(tile).getByText('FALTANDO')).toBeInTheDocument();
+    expect(within(tile).getByLabelText('Qtd: 0')).toHaveTextContent('0');
+    expect(tabButton('Faltantes 11')).toBeInTheDocument();
+  });
+
+  it('CA5: "Repetida" numa possuída mostra 2 unidades e o selo de repetida (L13)', async () => {
+    apiSaves(
+      { status: 'DUPLICATE', quantity: 2 },
+      { ...COPA.counts, duplicateCards: 8, extraCopies: 8 },
+    );
+    renderPage();
+
+    const tile = await markOn('Carta 1', 'Repetida');
+
+    expect(within(tile).getByText('1 REPETIDA')).toBeInTheDocument();
+    expect(within(tile).getByLabelText('Qtd: 2')).toHaveTextContent('2');
+    expect(within(tile).getByRole('button', { name: 'Repetida' })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: 'Repetidas 8' })).toBeInTheDocument();
+  });
+
+  it('CA7: com a API fora do ar, a carta volta ao status anterior e o aviso aparece', async () => {
+    mocked.mark.mockRejectedValue(
+      new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'Network Error' }),
+    );
+    renderPage();
+
+    const tile = await markOn('Carta 9', 'Possuo');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível salvar. Verifique a conexão e tente novamente.',
+    );
+    expect(within(tile).getByText('FALTANDO')).toBeInTheDocument();
+    expect(within(tile).getByRole('button', { name: 'Falta' })).toBeDisabled();
+    expect(tabButton('Possuo 44')).toBeInTheDocument();
+    expect(tabButton('Faltantes 10')).toBeInTheDocument();
+  });
+
+  it('CA7: "Fechar aviso" tira o aviso da tela', async () => {
+    mocked.mark.mockRejectedValue(new Error('Network Error'));
+    renderPage();
+    await markOn('Carta 9', 'Possuo');
+    await screen.findByText('Não foi possível salvar. Verifique a conexão e tente novamente.');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }));
+
+    expect(
+      screen.queryByText('Não foi possível salvar. Verifique a conexão e tente novamente.'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('L14: na aba Faltantes, a carta marcada como possuída sai da lista com a resposta', async () => {
+    savedHoldings.clear();
+    apiSaves({ status: 'OWNED', quantity: 1 }, { ...COPA.counts, owned: 45, missing: 9 });
+    renderPage();
+    await screen.findByRole('article', { name: 'Carta 1' });
+    await userEvent.click(tabButton('Faltantes 10'));
+    await screen.findByText('Exibindo 10 de 10 itens');
+
+    await markOn('Carta 45', 'Possuo');
+
+    expect(await screen.findByText('Exibindo 9 de 9 itens')).toBeInTheDocument();
+    expect(screen.queryByRole('article', { name: 'Carta 45' })).not.toBeInTheDocument();
+    expect(tabButton('Faltantes 9')).toBeInTheDocument();
+  });
+
+  it('R10: duas marcações seguidas vão à API na ordem dos cliques e a tela fica com a última', async () => {
+    const statuses: CollectionCardStatus[] = [];
+    mocked.mark.mockImplementation((cardId: string, status: CollectionCardStatus) => {
+      statuses.push(status);
+      const holding = { status, quantity: status === 'DUPLICATE' ? 2 : 1 };
+      savedHoldings.set(cardId, holding);
+      return Promise.resolve({
+        card: { cardId, ...holding },
+        album: { albumId: 'copa', progressPercentage: 0, counts: COPA.counts },
+      });
+    });
+    renderPage();
+
+    const tile = await markOn('Carta 9', 'Possuo');
+    await userEvent.click(within(tile).getByRole('button', { name: 'Repetida' }));
+
+    await waitFor(() => expect(statuses).toEqual(['OWNED', 'DUPLICATE']));
+    expect(await within(tile).findByText('1 REPETIDA')).toBeInTheDocument();
+  });
+});
+
+describe('AlbumDetailPage — progresso do álbum (CCD019)', () => {
+  const progressPanel = () => screen.getByRole('region', { name: 'Progresso do álbum' });
+  const stats = () => screen.getByRole('list', { name: 'Resumo do álbum' });
+  const statOf = (title: string) =>
+    within(stats())
+      .getAllByRole('listitem')
+      .find((item) => item.textContent?.startsWith(title));
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    savedHoldings.clear();
+    savedHoldings.set('carta-9', { status: 'MISSING', quantity: 0 });
+    mocked.get.mockResolvedValue(COPA);
+    mocked.cards.mockImplementation((albumId, filter, current) =>
+      Promise.resolve(cardsFor(albumId, filter, current)),
+    );
+  });
+
+  it('CA1: o cabeçalho mostra 81% Concluído, 44 de 54 e os indicadores do álbum', async () => {
+    renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Copa do Mundo 2026' });
+    expect(progressPanel()).toHaveTextContent(
+      'Progresso do Álbum: 81% Concluído44 de 54 cartas colecionadas (Faltam apenas 10 cartas)',
+    );
+    expect(statOf('NO ÁLBUM')).toHaveTextContent('NO ÁLBUM44cartas (81%)');
+    expect(statOf('VALOR ESTIMADO')).toHaveTextContent('VALOR ESTIMADOR$ 12.785');
+  });
+
+  it('CA6: marcar Possuo leva o cabeçalho a 45 de 54 e 83% antes da resposta, sem recarregar', async () => {
+    let respond: (marking: Awaited<ReturnType<typeof albumDetailApi.mark>>) => void = () =>
+      undefined;
+    mocked.mark.mockReturnValue(new Promise((resolve) => (respond = resolve)));
+    renderPage();
+
+    await markOn('Carta 9', 'Possuo');
+
+    expect(progressPanel()).toHaveTextContent('83% Concluído');
+    expect(progressPanel()).toHaveTextContent(
+      '45 de 54 cartas colecionadas (Faltam apenas 9 cartas)',
+    );
+    expect(statOf('NO ÁLBUM')).toHaveTextContent('NO ÁLBUM45cartas (83%)');
+    expect(statOf('FALTANTES')).toHaveTextContent('FALTANTES9para fechar');
+    savedHoldings.set('carta-9', { status: 'OWNED', quantity: 1 });
+    respond({
+      card: { cardId: 'carta-9', status: 'OWNED', quantity: 1 },
+      album: {
+        albumId: 'copa',
+        progressPercentage: 83.33,
+        counts: { ...COPA.counts, owned: 45, missing: 9 },
+      },
+    });
+    await waitFor(() => expect(mocked.cards).toHaveBeenCalledTimes(2));
+    expect(progressPanel()).toHaveTextContent('45 de 54');
+    expect(mocked.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('CA6: marcar Repetida numa possuída soma uma cópia em REPETIDAS antes da resposta', async () => {
+    mocked.mark.mockReturnValue(new Promise(() => undefined));
+    renderPage();
+    await screen.findByRole('article', { name: 'Carta 1' });
+    expect(statOf('REPETIDAS')).toHaveTextContent('REPETIDAS7a mais');
+
+    await markOn('Carta 1', 'Repetida');
+
+    expect(statOf('REPETIDAS')).toHaveTextContent('REPETIDAS8a mais');
+  });
+
+  it('CA6: se a marcação falha, o cabeçalho volta a 44 de 54', async () => {
+    mocked.mark.mockRejectedValue(new Error('Network Error'));
+    renderPage();
+
+    await markOn('Carta 9', 'Possuo');
+
+    await screen.findByRole('alert');
+    expect(progressPanel()).toHaveTextContent('81% Concluído');
+    expect(progressPanel()).toHaveTextContent('44 de 54');
+  });
+
+  it('CA4: álbum sem total de cartas mostra "Progresso indisponível" no lugar da barra', async () => {
+    mocked.get.mockResolvedValue({ ...COPA, totalCards: 0 });
+    renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Copa do Mundo 2026' });
+    expect(progressPanel()).toHaveTextContent('Progresso indisponível');
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+});
+
+describe('AlbumDetailPage — resetar o progresso do álbum (CCD035)', () => {
+  const progressPanel = () => screen.getByRole('region', { name: 'Progresso do álbum' });
+  const RESET_COUNTS = { all: 54, owned: 0, missing: 54, duplicateCards: 0, extraCopies: 0 };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    savedHoldings.clear();
+    mocked.get.mockResolvedValue(COPA);
+    mocked.cards.mockImplementation((albumId, filter, current) =>
+      Promise.resolve(cardsFor(albumId, filter, current)),
+    );
+    mocked.reset.mockImplementation((albumId) => {
+      range(1, 54).forEach((number) =>
+        savedHoldings.set(`carta-${String(number)}`, { status: 'MISSING', quantity: 0 }),
+      );
+      mocked.get.mockResolvedValue({ ...COPA, counts: RESET_COUNTS });
+      return Promise.resolve({ albumId, resetCards: 44, counts: RESET_COUNTS });
+    });
+  });
+
+  it('CA1: confirmar o reset mostra o aviso, o cabeçalho em 0% e todas as cartas faltando', async () => {
+    renderPage();
+    await screen.findByRole('article', { name: 'Carta 1' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mais ações do álbum' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Resetar progresso' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Resetar o progresso do álbum?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Resetar progresso' }));
+
+    expect(await screen.findByText('Progresso do álbum resetado')).toBeInTheDocument();
+    await waitFor(() => expect(progressPanel()).toHaveTextContent('0% Concluído'));
+    expect(progressPanel()).toHaveTextContent('0 de 54 cartas colecionadas');
+    await waitFor(() =>
+      expect(screen.getByRole('article', { name: 'Carta 1' })).toHaveTextContent('FALTANDO'),
+    );
+    expect(mocked.reset).toHaveBeenCalledWith('copa');
+  });
+
+  it('CA8: depois do reset, o menu deixa "Resetar progresso" desabilitado', async () => {
+    mocked.get.mockResolvedValue({ ...COPA, counts: RESET_COUNTS });
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Copa do Mundo 2026' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mais ações do álbum' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Resetar progresso' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+});
+
+describe('AlbumDetailPage — quantidade da carta (CCD017)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    savedHoldings.clear();
+    mocked.get.mockResolvedValue(COPA);
+    mocked.cards.mockImplementation((albumId, filter, current) =>
+      Promise.resolve(cardsFor(albumId, filter, current)),
+    );
+  });
+
+  it('CA1 e CA6: "+" em "Qtd: 1" grava 2 e a carta fica com "Qtd: 2" e o selo de repetida (L6)', async () => {
+    let respond: (marking: Awaited<ReturnType<typeof albumDetailApi.setQuantity>>) => void = () =>
+      undefined;
+    mocked.setQuantity.mockReturnValue(new Promise((resolve) => (respond = resolve)));
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 1' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Aumentar a quantidade' }));
+
+    expect(mocked.setQuantity).toHaveBeenCalledWith('carta-1', 2);
+    expect(within(tile).getByLabelText('Qtd: 1')).toHaveTextContent('1');
+    expect(within(tile).getByRole('button', { name: 'Aumentar a quantidade' })).toBeDisabled();
+    savedHoldings.set('carta-1', { status: 'DUPLICATE', quantity: 2 });
+    respond({
+      card: { cardId: 'carta-1', status: 'DUPLICATE', quantity: 2 },
+      album: {
+        albumId: 'copa',
+        progressPercentage: 81.48,
+        counts: { ...COPA.counts, duplicateCards: 8 },
+      },
+    });
+    expect(await within(tile).findByLabelText('Qtd: 2')).toHaveTextContent('2');
+    expect(within(tile).getByText('1 REPETIDA')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Repetidas 8' })).toBeInTheDocument();
+  });
+
+  it('CA4: com a API fora do ar, mostra a mensagem de erro e a quantidade anterior continua', async () => {
+    mocked.setQuantity.mockRejectedValue(
+      new ApiError({
+        status: 0,
+        code: 'NETWORK_ERROR',
+        message: 'Não foi possível conectar ao servidor. Tente novamente.',
+      }),
+    );
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 1' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Aumentar a quantidade' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível conectar ao servidor. Tente novamente.',
+    );
+    expect(within(tile).getByLabelText('Qtd: 1')).toHaveTextContent('1');
+    expect(within(tile).getByText('NO ÁLBUM')).toBeInTheDocument();
+  });
+});
+
+describe('AlbumDetailPage — remover a carta (CCD018)', () => {
+  const answer = (cardId: string, holding: CardHolding, counts: AlbumCardCounts = COPA.counts) => {
+    savedHoldings.set(cardId, holding);
+    return Promise.resolve({
+      card: { cardId, ...holding },
+      album: { albumId: 'copa', progressPercentage: 0, counts },
+    });
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    savedHoldings.clear();
+    savedHoldings.set('carta-2', { status: 'DUPLICATE', quantity: 3 });
+    savedHoldings.set('carta-3', { status: 'DUPLICATE', quantity: 2 });
+    mocked.get.mockResolvedValue(COPA);
+    mocked.cards.mockImplementation((albumId, filter, current) =>
+      Promise.resolve(cardsFor(albumId, filter, current)),
+    );
+  });
+
+  it('CA1: o "−" em "Qtd: 3" grava 2 e a carta mostra "Qtd: 2"', async () => {
+    mocked.decrement.mockImplementation((cardId: string) =>
+      answer(cardId, { status: 'DUPLICATE', quantity: 2 }),
+    );
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 2' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Diminuir a quantidade' }));
+
+    expect(mocked.decrement).toHaveBeenCalledWith('carta-2');
+    expect(await within(tile).findByLabelText('Qtd: 2')).toHaveTextContent('2');
+  });
+
+  it('CA9: o "−" na repetida de 2 deixa "Qtd: 1" e o selo "NO ÁLBUM"', async () => {
+    mocked.decrement.mockImplementation((cardId: string) =>
+      answer(cardId, { status: 'OWNED', quantity: 1 }),
+    );
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 3' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Diminuir a quantidade' }));
+
+    expect(await within(tile).findByText('NO ÁLBUM')).toBeInTheDocument();
+    expect(within(tile).getByLabelText('Qtd: 1')).toHaveTextContent('1');
+  });
+
+  it('CA8: a lixeira e "Cancelar" mantêm as 3 unidades, sem chamar a API', async () => {
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 2' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Remover da coleção' }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Remover Carta 2 da sua coleção?',
+    });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(mocked.remove).not.toHaveBeenCalled();
+    expect(within(tile).getByLabelText('Qtd: 3')).toHaveTextContent('3');
+  });
+
+  it('CA3 e CA8: a lixeira confirmada com "Remover carta" deixa a carta "FALTANDO" com 0', async () => {
+    mocked.remove.mockImplementation((cardId: string) =>
+      answer(
+        cardId,
+        { status: 'MISSING', quantity: 0 },
+        { ...COPA.counts, owned: 43, missing: 11 },
+      ),
+    );
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 2' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Remover da coleção' }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Remover Carta 2 da sua coleção?',
+    });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remover carta' }));
+
+    expect(mocked.remove).toHaveBeenCalledWith('carta-2');
+    expect(await within(tile).findByText('FALTANDO')).toBeInTheDocument();
+    expect(within(tile).getByLabelText('Qtd: 0')).toHaveTextContent('0');
+    expect(within(tile).getByRole('button', { name: 'Remover da coleção' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Faltantes 11' })).toBeInTheDocument();
+  });
+
+  it('CA6: com a API fora do ar, o "−" mostra a mensagem de erro e a quantidade continua', async () => {
+    mocked.decrement.mockRejectedValue(
+      new ApiError({
+        status: 0,
+        code: 'NETWORK_ERROR',
+        message: 'Não foi possível conectar ao servidor. Tente novamente.',
+      }),
+    );
+    renderPage();
+    const tile = await screen.findByRole('article', { name: 'Carta 2' });
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Diminuir a quantidade' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível conectar ao servidor. Tente novamente.',
+    );
+    expect(within(tile).getByLabelText('Qtd: 3')).toHaveTextContent('3');
   });
 });

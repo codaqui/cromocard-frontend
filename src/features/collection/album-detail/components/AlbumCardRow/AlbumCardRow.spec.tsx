@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 
 import { paths } from '@/routes/paths';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -19,9 +20,17 @@ const MBAPPE: AlbumCard = {
   averagePrice: '2400.00',
 };
 
+const actions = {
+  mark: vi.fn(),
+  setQuantity: vi.fn(),
+  decrement: vi.fn(),
+  askRemove: vi.fn(),
+  isSaving: () => false,
+};
+
 function renderRow(card: AlbumCard) {
   renderWithProviders({
-    routes: [{ path: paths.albumDetail, element: <AlbumCardRow card={card} /> }],
+    routes: [{ path: paths.albumDetail, element: <AlbumCardRow card={card} actions={actions} /> }],
     initialPath: '/albuns/copa',
   });
   return screen.getByRole('article', { name: card.name });
@@ -52,5 +61,39 @@ describe('AlbumCardRow', () => {
 
     expect(within(row).queryByText('França • Atacante (ATK)')).not.toBeInTheDocument();
     expect(within(row).queryByText('REFRACTOR SILVERY')).not.toBeInTheDocument();
+  });
+
+  it('CCD014 R2: na lista, o marcador também marca a carta', async () => {
+    const row = renderRow(MBAPPE);
+
+    await userEvent.click(within(row).getByRole('button', { name: 'Possuo' }));
+
+    expect(actions.mark).toHaveBeenCalledWith(MBAPPE, 'OWNED');
+  });
+
+  it('CCD017 R2: na lista, o número editado muda a quantidade da carta', async () => {
+    const row = renderRow({ ...MBAPPE, status: 'OWNED', quantity: 1 });
+
+    await userEvent.click(within(row).getByRole('button', { name: 'Qtd: 1' }));
+    await userEvent.type(
+      within(row).getByRole('textbox', { name: 'Quantidade da carta' }),
+      '{Backspace}4{Enter}',
+    );
+
+    expect(actions.setQuantity).toHaveBeenCalledWith(
+      { ...MBAPPE, status: 'OWNED', quantity: 1 },
+      4,
+    );
+  });
+
+  it('CCD018 R2: a linha também tem o "−" e a lixeira', async () => {
+    const owned = { ...MBAPPE, status: 'OWNED' as const, quantity: 1 };
+    const row = renderRow(owned);
+
+    await userEvent.click(within(row).getByRole('button', { name: 'Diminuir a quantidade' }));
+    await userEvent.click(within(row).getByRole('button', { name: 'Remover da coleção' }));
+
+    expect(actions.decrement).toHaveBeenCalledWith(owned);
+    expect(actions.askRemove).toHaveBeenCalledWith(owned);
   });
 });

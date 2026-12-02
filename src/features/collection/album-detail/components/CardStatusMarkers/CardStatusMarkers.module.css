@@ -22,6 +22,15 @@
   font-size: var(--font-size-label);
   font-weight: 500;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.marker:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.marker:disabled {
   cursor: default;
 }
 

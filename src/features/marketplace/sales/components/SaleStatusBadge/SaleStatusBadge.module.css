@@ -1,0 +1,32 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(var(--space-0-5) * 1.5) var(--space-2);
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-chip);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.PAID {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.SHIPPED {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.DELIVERED,
+.COMPLETED {
+  background: var(--color-positive-soft);
+  color: var(--color-positive);
+}
+
+.CANCELED {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}

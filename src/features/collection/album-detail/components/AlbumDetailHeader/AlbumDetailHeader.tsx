@@ -2,10 +2,15 @@ import { Link, useNavigate } from 'react-router';
 
 import { Button } from '@/components/Button/Button';
 import { Icon } from '@/components/Icon/Icon';
+import { ShareProgressButton } from '@/features/collection';
 import { albumDetailPathFor, paths } from '@/routes/paths';
 
 import { albumDetailTexts as texts } from '../../album-detail.labels';
+import { albumProgressOf } from '../../album-detail.progress';
 import type { CollectionAlbum } from '../../album-detail.types';
+import { AlbumActionsMenu } from '../AlbumActionsMenu/AlbumActionsMenu';
+import { AlbumProgressPanel } from '../AlbumProgressPanel/AlbumProgressPanel';
+import { AlbumStats } from '../AlbumStats/AlbumStats';
 import styles from './AlbumDetailHeader.module.css';
 
 interface AlbumDetailHeaderProps {
@@ -72,21 +77,27 @@ function AlbumMeta({ album }: { album: CollectionAlbum }) {
   );
 }
 
-/** "Compartilhar progresso" e "⋯" aparecem sem ação até a CCD020, a CCD035 e a CCD011 (L12). */
-function HeaderActions({ onAddCard }: Pick<AlbumDetailHeaderProps, 'onAddCard'>) {
+/** "Compartilhar progresso" é a CCD020; o "⋯" abre o menu do álbum (CCD035). */
+function HeaderActions({ album, onAddCard }: AlbumDetailHeaderProps) {
   return (
     <div className={styles.actions}>
-      <Button variant="secondary" className={styles.secondary} disabled>
-        <Icon name="share" size={16} />
-        {texts.share}
-      </Button>
+      <ShareProgressButton album={album} label={texts.share} className={styles.secondary} />
       <Button className={styles.add} onClick={onAddCard}>
         <Icon name="addCircle" size={16} />
         {texts.addCard}
       </Button>
-      <Button variant="secondary" className={styles.more} disabled aria-label={texts.moreActions}>
-        <Icon name="moreHoriz" size={18} />
-      </Button>
+      <AlbumActionsMenu album={album} triggerClassName={styles.more} />
+    </div>
+  );
+}
+
+/** O progresso sai do total do álbum e das contagens das abas, que a marcação move na hora (CCD019 R8). */
+function AlbumProgressSummary({ album }: { album: CollectionAlbum }) {
+  const progress = albumProgressOf(album.totalCards, album.counts);
+  return (
+    <div className={styles.progress}>
+      <AlbumProgressPanel progress={progress} />
+      <AlbumStats progress={progress} counts={album.counts} estimatedValue={album.estimatedValue} />
     </div>
   );
 }
@@ -106,7 +117,8 @@ export function AlbumDetailHeader({ album, onAddCard }: AlbumDetailHeaderProps) 
           </h1>
           <AlbumMeta album={album} />
         </div>
-        <HeaderActions onAddCard={onAddCard} />
+        <HeaderActions album={album} onAddCard={onAddCard} />
+        <AlbumProgressSummary album={album} />
       </section>
     </>
   );

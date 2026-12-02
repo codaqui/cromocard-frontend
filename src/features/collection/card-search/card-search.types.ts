@@ -1,3 +1,5 @@
+import type { CardHolding } from '../album-detail/album-detail.types';
+
 export interface CardSearchResult {
   id: string;
   name: string;
@@ -5,4 +7,5 @@ export interface CardSearchResult {
   variant: string | null;
   frontImageUrl: string | null;
   album: { id: string; title: string } | null;
+  inCollection: CardHolding | null;
 }

@@ -1,19 +1,24 @@
 import { api } from '@/lib/http';
 
-import type { FavoriteCard, FavoriteState, FavoritesSummary } from './favorites.types';
+import type {
+  FavoriteItems,
+  FavoriteState,
+  FavoriteTarget,
+  FavoritesSummary,
+} from './favorites.types';
 
 const BASE_URL = '/me/favorites';
 
-const cardUrl = (cardId: string) => `${BASE_URL}/cards/${cardId}`;
+const targetUrl = (target: FavoriteTarget, id: string) => `${BASE_URL}/${target}/${id}`;
 
 export const FAVORITES_PAGE_SIZE = 20;
 
 export const favoritesApi = {
-  cardStatus: (cardId: string) => api.get<FavoriteState>(cardUrl(cardId)),
-  addCard: (cardId: string) => api.put<FavoriteState>(cardUrl(cardId), {}),
-  removeCard: (cardId: string) => api.delete(cardUrl(cardId)),
-  listCards: (q: string, page: number) =>
-    api.getPage<FavoriteCard>(`${BASE_URL}/cards`, {
+  status: (target: FavoriteTarget, id: string) => api.get<FavoriteState>(targetUrl(target, id)),
+  add: (target: FavoriteTarget, id: string) => api.put<FavoriteState>(targetUrl(target, id), {}),
+  remove: (target: FavoriteTarget, id: string) => api.delete(targetUrl(target, id)),
+  list: <T extends FavoriteTarget>(target: T, q: string, page: number) =>
+    api.getPage<FavoriteItems[T]>(`${BASE_URL}/${target}`, {
       q: q || undefined,
       page,
       pageSize: FAVORITES_PAGE_SIZE,

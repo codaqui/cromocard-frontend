@@ -7,7 +7,7 @@ import styles from './Toast.module.css';
 
 type ToastTone = 'success' | 'danger' | 'warning';
 
-type ToastPlacement = 'top' | 'bottom';
+type ToastPlacement = 'top' | 'bottom' | 'bottomCenter';
 
 export interface ToastAction {
   label: string;
