@@ -23,6 +23,15 @@ export function useGoogleLogin() {
   });
 }
 
+export function useRestoreAccount() {
+  const { signIn } = useAuth();
+
+  return useMutation({
+    mutationFn: authApi.restore,
+    onSuccess: ({ accessToken }) => signIn(accessToken),
+  });
+}
+
 export function useRegister() {
   return useMutation({
     mutationFn: ({ name, email, role, password }: RegisterInput) =>
