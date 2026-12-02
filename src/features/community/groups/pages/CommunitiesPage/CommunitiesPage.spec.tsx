@@ -14,6 +14,14 @@ vi.mock('../../groups.api', () => ({
   groupsApi: { list: vi.fn(), detail: vi.fn(), join: vi.fn() },
 }));
 
+vi.mock('../../group-mute.api', () => ({
+  groupMuteApi: {
+    state: vi.fn().mockResolvedValue({ mutedUntil: null, untilReactivated: false }),
+    mute: vi.fn(),
+    unmute: vi.fn(),
+  },
+}));
+
 const api = vi.mocked(groupsApi);
 
 const open = groupCard();
