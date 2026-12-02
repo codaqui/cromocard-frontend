@@ -91,6 +91,20 @@
   --size-filter-control: 2.375rem;
   --size-price-panel: 18rem;
   --size-seller-panel: 17.5rem;
+  --size-search-field: 15rem;
+  --size-sort-field: 11.875rem;
+  --size-collection-card-min: 13rem;
+  --size-summary-stat-min: 9rem;
+  --size-featured-body-min: 20rem;
+  --size-progress-max: 37.5rem;
+  --size-album-cover: 11rem;
+  --size-album-card-min: 26rem;
+  --size-albums-sort: 14rem;
+  --size-albums-search: 18.5rem;
+  --size-album-menu: 14.375rem;
+  --size-album-cover-height: 17.5rem;
+  --size-album-prompt-icon: 4rem;
+  --ratio-card-image: 202 / 166;
   --size-topbar: 4rem;
   --size-brand-logo: 2.25rem;
   --size-user-menu: 12rem;
@@ -101,9 +115,12 @@
   --size-result-card: 45rem;
   --size-dialog-large: 64rem;
   --size-dialog-compact: 35rem;
+  --size-dialog-confirm: 30rem;
+  --size-dialog-label: 37.5rem;
   --size-dialog-medium: 38.75rem;
   --size-dialog-form: 42rem;
   --size-dialog-search: 37.5rem;
+  --size-dialog-confirm: 31.25rem;
   --size-card-search-result: 5.375rem;
   --size-card-search-thumb-width: 2.75rem;
   --size-card-search-thumb-height: 3.625rem;
@@ -205,6 +222,12 @@
   --color-notice-info-background: #0c2432;
   --color-notice-info-border: #2f8fad;
   --color-notice-info-badge: #18485b;
+  /* Gerar etiqueta (675-7788, 1112-9466): aviso, selo e quadro do rastreio em azul-petróleo. */
+  --color-notice-teal-background: #0d2f3e;
+  --color-notice-teal-badge: #0f3c4c;
+  --color-notice-teal-text: #a5e7ff;
+  --color-tracking-background: #143032;
+  --color-tracking-border: #2e8758;
   --font-size-notice-title: 1.0625rem;
   --line-height-notice: 1.25;
   --size-notice-text: 34rem;
@@ -213,6 +236,30 @@
   --font-size-section-description: 0.9375rem;
   --opacity-disabled-cta: 0.4;
   --line-height-badge: 1.5;
+
+  /* Valores que o site e o BackOffice usam (o BackOffice passou a usar com Pedidos e pagamentos). */
+  --font-size-chip: 0.625rem;
+  --font-size-label: 0.75rem;
+  --font-size-dialog-dense: 1.125rem;
+  --color-text-notice: #8b97a8;
+  --color-white: #ffffff;
+  --space-0-5: 0.125rem;
+  --space-1-5: 0.375rem;
+  --space-2-5: 0.625rem;
+  --line-height-tight: 1.25;
+  /* Pedidos e pagamentos do BackOffice (1157-29979 e 1157-30793): título de 40 px, rótulo com espaçamento
+     de 8%, âmbar dos selos, respiro de 14 px dos campos e das fichas, marcador de 12 px da linha do tempo
+     e campos de 340 e 200 px. */
+  --font-size-backoffice-title: 2.5rem;
+  --letter-spacing-kicker: 0.08em;
+  --color-attention: #fbbf24;
+  --space-3-5: 0.875rem;
+  --size-timeline-dot: 0.75rem;
+  --size-orders-search: 21.25rem;
+  --size-orders-period: 12.5rem;
+  --size-orders-intro: 37.5rem;
+  --size-orders-card-name: 8rem;
+  --size-orders-people: 9.5rem;
 
   --font-family: 'Plus Jakarta Sans Variable', 'Inter', system-ui, sans-serif;
   --font-size-caption: 0.8125rem;
@@ -257,7 +304,8 @@
 }
 
 [data-theme='site'] {
-  --size-sidebar: 10rem;
+  /* 11rem: cabe o item mais longo do menu ("Pedidos e envios") com o respiro de 12 px à direita. */
+  --size-sidebar: 11rem;
   --size-sidebar-visitor: 18rem;
   --size-chat-list: 21rem;
   --size-chat-avatar: 3rem;
@@ -267,11 +315,8 @@
   --size-chat-badge: 1.25rem;
   --color-chat-preview-active: #92cee5;
   --line-height-chat: 1.55;
-  --font-size-dialog-dense: 1.125rem;
-  --font-size-label: 0.75rem;
   --font-size-option: 0.8125rem;
   --font-size-hint: 0.6875rem;
-  --font-size-chip: 0.625rem;
   --color-primary-border: rgb(22 139 255 / 0.3);
   --color-primary-tint: rgb(50 145 255 / 0.12);
   --color-primary-outline: rgb(50 145 255 / 0.5);
@@ -280,13 +325,13 @@
   --color-outline-soft: rgb(255 255 255 / 0.08);
   --color-outline-radio: rgb(255 255 255 / 0.25);
   --color-text-hint: #8a919f;
-  --color-text-notice: #8b97a8;
   --color-danger-action: #e5484d;
+  --color-warning-action: #fbbf24;
+  --color-danger-link: #ff8a80;
   --color-danger-tint: rgb(255 107 107 / 0.15);
   --color-danger-outline: rgb(255 107 107 / 0.22);
   --color-danger-icon: #ff9b9b;
   --color-info-tint: rgb(167 200 255 / 0.25);
-  --color-white: #ffffff;
   --color-positive-border: rgb(74 222 128 / 0.5);
   --color-menu-border: rgb(255 255 255 / 0.1);
   --color-menu-item-active: rgb(50 145 255 / 0.15);
@@ -303,10 +348,6 @@
   --size-dialog-badge: 2.5rem;
   --size-radio: 1rem;
   --size-input-dense: 2.375rem;
-  --space-0-5: 0.125rem;
-  --space-1-5: 0.375rem;
-  --space-2-5: 0.625rem;
-  --line-height-tight: 1.25;
   --line-height-icon: 1rem;
   --size-search: 34rem;
   --size-brand-logo: 1.5rem;
@@ -327,6 +368,11 @@
   --font-size-request-section: 1.25rem;
   --color-request-year: #c98100;
   --color-request-progress: linear-gradient(90deg, #3291ff, #00d2ff);
+  --size-share-avatar: 4rem;
+  --size-share-hint: 23.75rem;
+  --size-shared-album-min: 13rem;
+  --size-shared-card-min: 10rem;
+  --size-shared-card-min-phone: 7.5rem;
 }
 
 [data-theme='auth'] {

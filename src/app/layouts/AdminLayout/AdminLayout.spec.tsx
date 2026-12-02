@@ -31,7 +31,7 @@ function renderBackoffice(initialPath: string = paths.backoffice.dashboard) {
 describe('AdminLayout', () => {
   beforeAll(() => preloadLazyRoutes(routes), 30_000);
 
-  it('mostra os 9 módulos oficiais na ordem do menu', async () => {
+  it('CA1: mostra os 10 módulos oficiais, com Pedidos e pagamentos entre Catálogo e Comunidades', async () => {
     renderBackoffice();
 
     const menu = await screen.findByRole('navigation', { name: 'Módulos oficiais' });
@@ -44,6 +44,7 @@ describe('AdminLayout', () => {
       'Usuários',
       'Notificação',
       'Catálogo',
+      'Pedidos e pagamentos',
       'Comunidades',
       'Relatórios',
       'Solicitações',
@@ -84,6 +85,21 @@ describe('AdminLayout', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Notificação Global' }),
     ).toBeInTheDocument();
+  });
+
+  it('CA1: navega para Pedidos e pagamentos', async () => {
+    renderBackoffice();
+    const menu = await screen.findByRole('navigation', { name: 'Módulos oficiais' });
+
+    await userEvent.click(within(menu).getByRole('link', { name: 'Pedidos e pagamentos' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Pedidos e pagamentos' }),
+    ).toBeInTheDocument();
+    expect(within(menu).getByRole('link', { name: 'Pedidos e pagamentos' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   it('navega para a Fila de Solicitações', async () => {

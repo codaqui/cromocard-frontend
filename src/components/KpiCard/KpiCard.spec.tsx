@@ -12,6 +12,43 @@ describe('KpiCard', () => {
     expect(card).toHaveTextContent('Últimos 30 dias');
   });
 
+  it('na variante embutida, destaca o valor e pinta a dica de verde', () => {
+    render(
+      <KpiCard
+        label="Valor estimado"
+        value="R$ 10"
+        hint="+1% em 30 dias"
+        hintTone="positive"
+        variant="inset"
+        valueTone="highlight"
+      />,
+    );
+
+    const card = screen.getByRole('region', { name: 'Valor estimado' });
+    expect(card.className).toMatch(/inset/);
+    expect(screen.getByText('R$ 10').className).toMatch(/highlight/);
+    expect(screen.getByText('+1% em 30 dias').className).toMatch(/positive/);
+  });
+
+  it('mostra o ícone e o tom de alerta no valor', () => {
+    const { container } = render(
+      <KpiCard
+        label="Cartas faltantes"
+        value={80}
+        unit="para fechar"
+        valueTone="warning"
+        icon="folder"
+        hintTone="accent"
+        hint="no álbum"
+      />,
+    );
+
+    expect(screen.getByRole('region', { name: 'Cartas faltantes' }).className).toMatch(/withIcon/);
+    expect(container.querySelector('svg')).not.toBeNull();
+    expect(screen.getByText('80').className).toMatch(/warning/);
+    expect(screen.getByText('no álbum').className).toMatch(/accent/);
+  });
+
   it('não mostra a dica quando não há', () => {
     render(<KpiCard label="Cartas cadastradas" value={42} />);
 

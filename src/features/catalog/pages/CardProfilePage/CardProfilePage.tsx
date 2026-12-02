@@ -83,7 +83,7 @@ function CardDetails({ card, actions }: { card: CardProfile; actions: CardProfil
         isGuest={actions.isGuest}
         onSeeListings={actions.onSeeListings}
         onAddToCollection={actions.onAddToCollection}
-        favoriteAction={<FavoriteButton cardId={card.id} />}
+        favoriteAction={<FavoriteButton target="cards" id={card.id} />}
       />
       <CardIdentification identification={card.identification} />
     </div>
