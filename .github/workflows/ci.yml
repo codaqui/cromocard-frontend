@@ -105,7 +105,7 @@ jobs:
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           echo "tag=ghcr.io/${OWNER}/cromocard-web:${SHA}" >> "$GITHUB_OUTPUT"
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
       - name: Build da imagem
         uses: docker/build-push-action@v6
