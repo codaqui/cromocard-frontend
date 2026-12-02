@@ -1,4 +1,4 @@
-import type { ChangeEvent, ReactNode } from 'react';
+import type { ChangeEvent, ReactNode, Ref } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
 import type { IconName } from '@/components/Icon/icon-paths';
@@ -28,6 +28,7 @@ interface AlbumCardsToolbarProps {
   onLayoutChange: (layout: CardsLayout) => void;
   selectionFilter: ReactNode;
   elements: ElementsControls;
+  searchRef: Ref<HTMLInputElement>;
 }
 
 interface ElementsControls {
@@ -39,6 +40,7 @@ interface ElementsControls {
 interface TextFiltersProps {
   range: string;
   elements: ElementsControls;
+  searchRef: Ref<HTMLInputElement>;
 }
 
 interface TextField {
@@ -69,12 +71,12 @@ const numberField = (range: string): TextField => ({
   maxLength: CARD_NUMBER_MAX_LENGTH,
 });
 
-function TextFilters({ range, elements }: TextFiltersProps) {
+function TextFilters({ range, elements, searchRef }: TextFiltersProps) {
   return (
     <>
       <label className={cn(styles.field, styles.search)}>
         <Icon name="search" size={16} />
-        <input type="search" {...elementTextProps(elements, searchField)} />
+        <input ref={searchRef} type="search" {...elementTextProps(elements, searchField)} />
       </label>
       <label className={styles.field}>
         <span aria-hidden="true">#</span>
@@ -116,11 +118,11 @@ interface ElementFiltersProps extends TextFiltersProps {
   selectionFilter: ReactNode;
 }
 
-function ElementFilters({ range, selectionFilter, elements }: ElementFiltersProps) {
+function ElementFilters({ range, selectionFilter, elements, searchRef }: ElementFiltersProps) {
   const { values, onChange, options } = elements;
   return (
     <div className={styles.filters}>
-      <TextFilters range={range} elements={elements} />
+      <TextFilters range={range} elements={elements} searchRef={searchRef} />
       {selectionFilter}
       <OptionFilter
         label={texts.languagesFilter}
@@ -195,6 +197,7 @@ export function AlbumCardsToolbar(props: AlbumCardsToolbarProps) {
         range={range}
         selectionFilter={props.selectionFilter}
         elements={props.elements}
+        searchRef={props.searchRef}
       />
       <div className={styles.row}>
         <StatusTabs counts={props.counts} tab={props.tab} onTabChange={props.onTabChange} />

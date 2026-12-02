@@ -394,10 +394,12 @@ describe('AlbumDetailPage', () => {
 
     expect(await screen.findByRole('article', { name: 'Lionel Messi' })).toBeInTheDocument();
     expect(screen.getByText('Exibindo 1 de 54 itens')).toBeInTheDocument();
-    expect(mocked.cards).toHaveBeenLastCalledWith(
-      'copa',
-      { tab: 'ALL', categoryId: undefined, q: 'mess', rarityId: 'rara' },
-      1,
+    await waitFor(() =>
+      expect(mocked.cards).toHaveBeenLastCalledWith(
+        'copa',
+        { tab: 'ALL', categoryId: undefined, q: 'mess', rarityId: 'rara' },
+        1,
+      ),
     );
   });
 
@@ -434,6 +436,8 @@ describe('AlbumDetailPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
 
     expect(search).toHaveValue('');
+    expect(search).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Limpar filtros' })).not.toBeInTheDocument();
     expect(await screen.findByRole('article', { name: 'Carta 1' })).toBeInTheDocument();
   });
 

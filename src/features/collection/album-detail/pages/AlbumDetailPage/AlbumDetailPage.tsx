@@ -50,6 +50,7 @@ function FiltersBar({ album, filters, layout, onLayoutChange }: FiltersBarProps)
       onLayoutChange={onLayoutChange}
       selectionFilter={selectionFilter}
       elements={{ values: filters.elements, onChange: filters.changeElement, options }}
+      searchRef={filters.searchRef}
     />
   );
 }

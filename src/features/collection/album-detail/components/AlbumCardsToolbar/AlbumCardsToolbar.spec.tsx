@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -24,6 +25,7 @@ function renderToolbar(overrides: Partial<ToolbarProps> = {}) {
         languages: [{ id: 'pt', name: 'Português' }],
       },
     },
+    searchRef: createRef<HTMLInputElement>(),
     ...overrides,
   };
   render(<AlbumCardsToolbar {...props} />);
@@ -98,6 +100,15 @@ describe('AlbumCardsToolbar', () => {
     expect(screen.getByRole('textbox', { name: 'Nº (#01 a #54)' })).toHaveAttribute(
       'maxLength',
       '20',
+    );
+  });
+
+  it('CCD037 R5: a busca fica ligada à ref recebida, para o foco voltar a ela', () => {
+    const { searchRef } = renderToolbar();
+
+    expect(searchRef).toHaveProperty(
+      'current',
+      screen.getByRole('searchbox', { name: 'Buscar carta pelo nome ou número' }),
     );
   });
 
