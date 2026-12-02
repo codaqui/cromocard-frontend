@@ -1,7 +1,11 @@
 import { useEffect } from 'react';
 
-import { useCollectionSummary, useMyAlbums } from '../../collection.queries';
-import { useCollectionSharing, useGenerateShareLink, useUpdateSharing } from '../sharing.queries';
+import {
+  useCollectionSummary,
+  useMyAlbums,
+  useUpdateCollectionPrivacy,
+} from '../../collection.queries';
+import { useCollectionSharing, useGenerateShareLink } from '../sharing.queries';
 import type { CollectionSharing } from '../sharing.types';
 
 function needsShareLink(sharing: CollectionSharing | undefined): boolean {
@@ -26,7 +30,7 @@ export function useShareCollection() {
   const sharing = useCollectionSharing();
   const summary = useCollectionSummary();
   const albums = useMyAlbums('recent');
-  const update = useUpdateSharing();
+  const update = useUpdateCollectionPrivacy();
   const generate = useSyncShareLink(sharing.data);
   const queries = [sharing, summary, albums];
 
