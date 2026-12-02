@@ -434,6 +434,10 @@
   --size-shared-album-min: 13rem;
   --size-shared-card-min: 10rem;
   --size-shared-card-min-phone: 7.5rem;
+  --radius-card: 1.5rem;
+  --size-profile-photo: 7.5rem;
+  --size-profile-card: 18.75rem;
+  --size-profile-preview: 10rem;
 }
 
 [data-theme='auth'] {
