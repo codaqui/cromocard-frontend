@@ -9,6 +9,11 @@ export const requestPageLabels = {
   loadError: 'Não foi possível carregar o formulário. Tente de novo.',
   submit: 'Enviar solicitação',
   submitting: 'Enviando…',
+  required: 'OBRIGATÓRIO',
+  nameHint: 'Conforme estampado no papel',
+  franchise: 'Categoria / Franquia da Coleção',
+  tipTitle: 'Dica',
+  photosSubtitle: 'Fotos reais aceleram o processo de checagem do comitê de catalogação',
 };
 
 export const cardRequestLabels = {
@@ -18,27 +23,44 @@ export const cardRequestLabels = {
     'Não achou a carta no catálogo? Informe os dados e envie uma foto da frente para a equipe da CromoCard conferir.',
   identificationTitle: 'Identificação Básica da Carta',
   identificationSubtitle: 'Dados que aparecem impressos na carta',
-  required: 'OBRIGATÓRIO',
   name: 'Nome Oficial da Carta / Cromo',
-  nameHint: 'Conforme estampado no papel',
   number: 'Número no Set / Edição',
   releaseYear: 'Ano de lançamento',
   album: 'Álbum ou Edição Principal',
   albumPlaceholder: 'Escolha o álbum',
   looseCard: 'Carta avulsa (sem álbum)',
   suggestAlbum: '+ Não encontrou o Álbum? Sugerir Álbum',
-  franchise: 'Categoria / Franquia da Coleção',
   rarity: 'Raridade Estimada',
   rarityPlaceholder: 'Escolha a raridade',
   language: 'Idioma da Carta',
   languagePlaceholder: 'Escolha o idioma',
   photosTitle: 'Fotos e Comprovante Visual',
-  photosSubtitle: 'Fotos reais aceleram o processo de checagem do comitê de catalogação',
-  tipTitle: 'Dica',
   tip: 'Use luz difusa e enquadre a carta reta, sem reflexo de flash.',
   front: 'Foto da frente da carta',
   back: 'Foto do verso',
   optional: 'Opcional',
+};
+
+/** Textos do frame 1160-29609 (CCD010). */
+export const albumRequestLabels = {
+  crumb: 'Novo Álbum',
+  title: 'Solicitar álbum',
+  intro:
+    'Não achou o álbum no catálogo? Informe os dados e a equipe da CromoCard analisa o pedido.',
+  identificationTitle: 'Identificação do álbum',
+  identificationSubtitle: 'Dados que aparecem na capa do álbum',
+  name: 'Nome do álbum',
+  totalCards: 'Total de cartas',
+  year: 'Ano de lançamento',
+  publisher: 'Editora ou fabricante',
+  referenceUrl: 'Link de referência (opcional)',
+  language: 'Idioma do álbum',
+  languagePlaceholder: 'Escolha o idioma',
+  coverTitle: 'Foto da capa (opcional)',
+  tip: 'Use luz difusa e enquadre a capa reta, sem reflexo de flash.',
+  cover: 'Foto da capa',
+  previewText: 'Veja como o álbum vai aparecer no catálogo depois de aprovado.',
+  namePlaceholder: 'Nome do álbum',
 };
 
 export const photoFieldLabels = {
@@ -78,6 +100,8 @@ export const sentLabels = {
   status: 'Status',
   anotherCard: 'Solicitar Outra Carta',
   track: (total: number) => `Acompanhar Solicitações (${total})`,
+  anotherAlbum: 'Solicitar outro álbum',
+  trackAlbum: (total: number) => `Acompanhar solicitações (${total})`,
   doubt: 'Ficou com dúvida?',
   help: 'Central de ajuda',
 };

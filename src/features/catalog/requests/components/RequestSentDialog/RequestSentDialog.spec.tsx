@@ -31,6 +31,7 @@ function renderDialog(total?: number) {
             summary={summary}
             total={total}
             anotherLabel="Solicitar Outra Carta"
+            trackLabel={(n) => `Acompanhar Solicitações (${n})`}
             onAnother={onAnother}
           />
         ),

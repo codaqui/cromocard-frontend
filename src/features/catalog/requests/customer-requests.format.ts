@@ -38,3 +38,8 @@ export function joinDetails(details: (string | null | undefined)[]): string {
 export function photosAttachedLabel(hasBack: boolean): string {
   return hasBack ? '2 Fotos Anexadas (Frente e Verso)' : '1 Foto Anexada (Frente)';
 }
+
+/** A linha da capa na confirmação do álbum, no lugar das fotos da carta (CCD010, L10). */
+export function coverAttachedLabel(hasCover: boolean): string {
+  return hasCover ? '1 Foto Anexada (Capa)' : 'Sem foto da capa';
+}

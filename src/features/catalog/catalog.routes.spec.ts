@@ -34,12 +34,19 @@ describe('catalogCustomerRoutes', () => {
     expect(loaded?.Component.name).toBe('CardRequestPage');
   });
 
-  it('CCD023 L17 e L18: Solicitar álbum e Minhas solicitações ficam em construção', () => {
+  it('CCD010 R2: carrega a página Solicitar álbum em /albuns/solicitar', async () => {
+    const route = catalogCustomerRoutes.find(({ path }) => path === paths.albumRequest);
+    const lazy = route?.lazy as (() => Promise<{ Component: { name: string } }>) | undefined;
+
+    const loaded = await lazy?.();
+
+    expect(loaded?.Component.name).toBe('AlbumRequestPage');
+  });
+
+  it('CCD023 L18: Minhas solicitações fica em construção', () => {
     const routePaths = catalogCustomerRoutes.map(({ path }) => path);
 
-    expect(routePaths).toEqual(
-      expect.arrayContaining([paths.albumRequest, paths.myCatalogRequests]),
-    );
+    expect(routePaths).toContain(paths.myCatalogRequests);
   });
 });
 

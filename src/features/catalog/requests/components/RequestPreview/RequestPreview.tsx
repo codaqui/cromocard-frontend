@@ -24,13 +24,15 @@ export function PreviewCard({ item }: { item: PreviewItem }) {
   );
 }
 
-interface RequestPreviewProps {
+export interface RequestPreviewProps {
   description: string;
+  /** O que aparece no lugar do nome ainda vazio ("Nome da carta", "Nome do álbum"). */
+  namePlaceholder: string;
   item: PreviewItem;
 }
 
-/** "Prévia no catálogo", atualizada enquanto o cliente digita, sem preço (CCD023, R13 e L5). */
-export function RequestPreview({ description, item }: RequestPreviewProps) {
+/** "Prévia no catálogo", atualizada enquanto o cliente digita, sem preço (CCD023, R13; CCD010, R12). */
+export function RequestPreview({ description, namePlaceholder, item }: RequestPreviewProps) {
   return (
     <section className={styles.panel} aria-label={labels.title}>
       <h2 className={styles.title}>
@@ -40,7 +42,7 @@ export function RequestPreview({ description, item }: RequestPreviewProps) {
       <p className={styles.description}>{description}</p>
       <div className={styles.showcase}>
         <PreviewCard item={item} />
-        <strong className={styles.name}>{item.name || labels.namePlaceholder}</strong>
+        <strong className={styles.name}>{item.name || namePlaceholder}</strong>
         <span className={styles.details}>{item.details}</span>
       </div>
     </section>

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   albumOptionLabel,
+  coverAttachedLabel,
   joinDetails,
   photosAttachedLabel,
   requestSubtitle,
@@ -55,6 +56,11 @@ describe('textos da prévia e da confirmação', () => {
   it('L16: conta as fotos anexadas', () => {
     expect(photosAttachedLabel(false)).toBe('1 Foto Anexada (Frente)');
     expect(photosAttachedLabel(true)).toBe('2 Fotos Anexadas (Frente e Verso)');
+  });
+
+  it('CCD010 L10: diz se a capa do álbum foi anexada', () => {
+    expect(coverAttachedLabel(true)).toBe('1 Foto Anexada (Capa)');
+    expect(coverAttachedLabel(false)).toBe('Sem foto da capa');
   });
 
   it('junta os detalhes sem os vazios', () => {

@@ -5,30 +5,24 @@ import { LoadingState } from '@/components/LoadingState/LoadingState';
 
 import { cardPreviewOf, cardSentSummaryOf } from '../../card-request.summary';
 import { CardRequestForm } from '../../components/CardRequestForm/CardRequestForm';
-import { MyRequestsPanel } from '../../components/MyRequestsPanel/MyRequestsPanel';
-import { RequestHelpCard } from '../../components/RequestHelpCard/RequestHelpCard';
-import { RequestPageHeader } from '../../components/RequestPageHeader/RequestPageHeader';
-import { RequestPreview } from '../../components/RequestPreview/RequestPreview';
-import { RequestSentDialog } from '../../components/RequestSentDialog/RequestSentDialog';
+import { RequestPageLayout } from '../../components/RequestPageLayout/RequestPageLayout';
 import {
   cardRequestLabels as labels,
   previewLabels,
   requestPageLabels,
   sentLabels,
 } from '../../customer-requests.labels';
-import {
-  useCreateCatalogRequest,
-  useMyCatalogRequests,
-  useRequestOptions,
-} from '../../customer-requests.queries';
-import type { CardRequestOptions, SentSummary } from '../../customer-requests.types';
-import {
-  type CardRequestForm as CardRequestFormApi,
-  useCardRequestForm,
-} from '../../hooks/useCardRequestForm';
-import styles from './CardRequestPage.module.css';
+import { useCreateCatalogRequest, useRequestOptions } from '../../customer-requests.queries';
+import type { RequestOptions, SentSummary } from '../../customer-requests.types';
+import { useCardRequestForm } from '../../hooks/useCardRequestForm';
 
-function useCardRequest(options: CardRequestOptions) {
+const PREVIEW_TEXTS = {
+  description: previewLabels.text,
+  namePlaceholder: previewLabels.namePlaceholder,
+};
+const SENT_TEXTS = { anotherLabel: sentLabels.anotherCard, trackLabel: sentLabels.track };
+
+function useCardRequest(options: RequestOptions) {
   const create = useCreateCatalogRequest();
   const [sent, setSent] = useState<SentSummary | null>(null);
   const form = useCardRequestForm({
@@ -44,70 +38,25 @@ function useCardRequest(options: CardRequestOptions) {
     create.reset();
     setSent(null);
   };
-  return { form, create, sent, requestAnother };
+  const preview = { ...PREVIEW_TEXTS, item: cardPreviewOf(form.values, options) };
+  return { form, create, sent, preview, sentActions: { ...SENT_TEXTS, onAnother: requestAnother } };
 }
 
-function RequestSide({ form, options }: { form: CardRequestFormApi; options: CardRequestOptions }) {
-  const mine = useMyCatalogRequests();
+function CardRequestContent({ options }: { options: RequestOptions }) {
+  const { form, create, ...page } = useCardRequest(options);
   return (
-    <div className={styles.side}>
-      <RequestPreview description={previewLabels.text} item={cardPreviewOf(form.values, options)} />
-      <MyRequestsPanel requests={mine.data?.data ?? []} />
-      <RequestHelpCard />
-    </div>
-  );
-}
-
-type CardRequest = ReturnType<typeof useCardRequest>;
-
-interface CardRequestMainProps {
-  request: CardRequest;
-  options: CardRequestOptions;
-  total?: number;
-}
-
-function CardRequestMain({
-  request: { form, create, sent },
-  options,
-  total,
-}: CardRequestMainProps) {
-  return (
-    <div className={styles.content} inert={sent !== null} data-blurred={sent !== null}>
-      <RequestPageHeader
-        crumb={labels.crumb}
-        title={labels.title}
-        intro={labels.intro}
-        total={total}
-      />
-      <div className={styles.layout}>
+    <RequestPageLayout
+      texts={labels}
+      form={
         <CardRequestForm
           form={form}
           options={options}
           isSubmitting={create.isPending}
           errorMessage={create.error?.message}
         />
-        <RequestSide form={form} options={options} />
-      </div>
-    </div>
-  );
-}
-
-function CardRequestContent({ options }: { options: CardRequestOptions }) {
-  const request = useCardRequest(options);
-  const total = useMyCatalogRequests().data?.meta.total;
-
-  return (
-    <div className={styles.page}>
-      <CardRequestMain request={request} options={options} total={total} />
-      {request.sent && (
-        <RequestSentDialog
-          summary={request.sent}
-          total={total}
-          anotherLabel={sentLabels.anotherCard}
-          onAnother={request.requestAnother}
-        />
-      )}
-    </div>
+      }
+      {...page}
+    />
   );
 }
 
