@@ -278,6 +278,20 @@
   border-top: none;
 }
 
+.labelDialog {
+  width: min(var(--size-dialog-label), 100%);
+}
+
+/* Gerar etiqueta (675-7788): ícone de 40 px em fundo azul. */
+.labelDialog .headerIcon {
+  width: var(--size-control);
+  height: var(--size-control);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
 /* Modal de denunciar perfil no Figma (1160-17495): painel escuro com borda azul fina, título de
    20 px, textos de apoio em cinza-azulado e campos mais escuros que o painel. */
 .outlinedDialog {

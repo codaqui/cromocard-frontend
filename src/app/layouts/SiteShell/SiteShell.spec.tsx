@@ -212,7 +212,7 @@ describe('SiteShell', () => {
     ['CUSTOMER', false],
     ['ADMIN', false],
   ] as const)(
-    'CCD108 R2: o grupo Vendedor com a Visão geral para %s aparece = %s',
+    'CCD108 R2, CCD109 CA23: o grupo Vendedor com a Visão geral e Pedidos e envios para %s aparece = %s',
     (role, shown) => {
       renderShell({ id: '1', role });
 
@@ -221,6 +221,9 @@ describe('SiteShell', () => {
       expect(within(menu).queryByRole('link', { name: 'Visão geral' })?.getAttribute('href')).toBe(
         shown ? paths.seller.overview : undefined,
       );
+      expect(
+        within(menu).queryByRole('link', { name: 'Pedidos e envios' })?.getAttribute('href'),
+      ).toBe(shown ? paths.seller.sales : undefined);
     },
   );
 
