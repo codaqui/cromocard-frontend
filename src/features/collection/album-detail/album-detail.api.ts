@@ -16,10 +16,10 @@ const statusParamOf = (tab: CardStatusTab) => (tab === 'ALL' ? undefined : tab);
 
 export const albumDetailApi = {
   get: (albumId: string) => api.get<CollectionAlbum>(`/collections/me/albums/${albumId}`),
-  cards: (albumId: string, { tab, categoryId }: AlbumCardsFilter, page: number) =>
+  cards: (albumId: string, { tab, ...filters }: AlbumCardsFilter, page: number) =>
     api.getPage<AlbumCard>(`/collections/me/albums/${albumId}/cards`, {
       status: statusParamOf(tab),
-      categoryId,
+      ...filters,
       page,
       pageSize: ALBUM_CARDS_PAGE_SIZE,
     }),
