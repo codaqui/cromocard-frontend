@@ -86,4 +86,14 @@ describe('AccountSecuritySection', () => {
       await screen.findByText('Não foi possível carregar a senha da conta.'),
     ).toBeInTheDocument();
   });
+
+  it('CA3: fechar o aviso "Senha alterada" o tira da tela', async () => {
+    renderSection();
+    await submitChange();
+    expect(await screen.findByText('Senha alterada')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }));
+
+    expect(screen.queryByText('Senha alterada')).not.toBeInTheDocument();
+  });
 });
