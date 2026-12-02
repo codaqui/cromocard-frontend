@@ -51,7 +51,7 @@ describe('useAlbumCards', () => {
   });
 
   it('CA11: começa na página 1 e "Carregar mais" pede a próxima, até a última', async () => {
-    const { result } = renderHook(() => useAlbumCards('copa', 'MISSING'), { wrapper });
+    const { result } = renderHook(() => useAlbumCards('copa', { tab: 'MISSING' }), { wrapper });
 
     await waitFor(() => expect(result.current.hasNextPage).toBe(true));
     await act(() => result.current.fetchNextPage());
@@ -59,8 +59,8 @@ describe('useAlbumCards', () => {
     await waitFor(() => expect(result.current.data?.pages).toHaveLength(2));
     expect(result.current.hasNextPage).toBe(false);
     expect(mocked.cards.mock.calls).toEqual([
-      ['copa', 'MISSING', 1],
-      ['copa', 'MISSING', 2],
+      ['copa', { tab: 'MISSING' }, 1],
+      ['copa', { tab: 'MISSING' }, 2],
     ]);
   });
 });
@@ -92,7 +92,7 @@ function cacheWithCard9() {
     albumId: 'copa',
     counts: { all: 54, owned: 43, missing: 11, duplicateCards: 7, extraCopies: 7 },
   });
-  client.setQueryData(albumDetailKeys.cards('copa', 'ALL'), {
+  client.setQueryData(albumDetailKeys.cards('copa', { tab: 'ALL' }), {
     pages: [{ data: [CARD_9], meta: { page: 1, pageSize: 24, total: 1, totalPages: 1 } }],
     pageParams: [1],
   });
@@ -100,11 +100,11 @@ function cacheWithCard9() {
 }
 
 const card9Of = (client: QueryClient) =>
-  client.getQueryData<{ pages: AlbumCardsPage[] }>(albumDetailKeys.cards('copa', 'ALL'))?.pages[0]
-    ?.data[0];
+  client.getQueryData<{ pages: AlbumCardsPage[] }>(albumDetailKeys.cards('copa', { tab: 'ALL' }))
+    ?.pages[0]?.data[0];
 
 describe('useMarkCard', () => {
-  it('R10: duas marcações seguidas vão na ordem dos cliques e só a última grava a resposta e recarrega as listas', async () => {
+  it('R10 e CCD034 R7: duas marcações seguidas vão na ordem dos cliques e só a última grava a resposta e recarrega as listas e as seleções', async () => {
     const client = cacheWithCard9();
     let answerFirst: (marking: CardMarking) => void = () => undefined;
     mocked.mark
@@ -129,7 +129,11 @@ describe('useMarkCard', () => {
     );
     answerFirst(markingOf('OWNED', 1));
 
-    await waitFor(() => expect(invalidate).toHaveBeenCalledOnce());
+    await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(2));
+    expect(invalidate.mock.calls).toEqual([
+      [{ queryKey: albumDetailKeys.cardLists('copa') }],
+      [{ queryKey: albumDetailKeys.categories('copa') }],
+    ]);
     expect(mocked.mark.mock.calls).toEqual([
       ['carta-9', 'OWNED'],
       ['carta-9', 'DUPLICATE'],

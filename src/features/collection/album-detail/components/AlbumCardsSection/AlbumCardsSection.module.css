@@ -93,3 +93,13 @@
     margin-left: 0;
   }
 }
+
+.emptySelection {
+  padding: var(--space-8) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.clearFilters {
+  margin-top: var(--space-3);
+}

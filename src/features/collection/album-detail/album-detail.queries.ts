@@ -21,9 +21,9 @@ import { countsAfterMarking, markedCard } from './album-detail.marking';
 import { extraCopiesAfterMarking } from './album-detail.progress';
 import type {
   AlbumCard,
+  AlbumCardsFilter,
   AlbumCardsPage,
   CardMarking,
-  CardStatusTab,
   CollectionCardStatus,
 } from './album-detail.types';
 
@@ -39,10 +39,10 @@ export function useCollectionAlbum(albumId: string) {
   });
 }
 
-export function useAlbumCards(albumId: string, tab: CardStatusTab) {
+export function useAlbumCards(albumId: string, filter: AlbumCardsFilter) {
   return useInfiniteQuery({
-    queryKey: albumDetailKeys.cards(albumId, tab),
-    queryFn: ({ pageParam }) => albumDetailApi.cards(albumId, tab, pageParam),
+    queryKey: albumDetailKeys.cards(albumId, filter),
+    queryFn: ({ pageParam }) => albumDetailApi.cards(albumId, filter, pageParam),
     initialPageParam: 1,
     getNextPageParam: nextPageOf,
     placeholderData: keepPreviousData,
@@ -79,6 +79,7 @@ function albumQueue(queryClient: QueryClient, albumId: string) {
     onSettled: () => {
       if (!isLast()) return;
       void queryClient.invalidateQueries({ queryKey: albumDetailKeys.cardLists(albumId) });
+      void queryClient.invalidateQueries({ queryKey: albumDetailKeys.categories(albumId) });
     },
   };
 }

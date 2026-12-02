@@ -37,15 +37,18 @@ const COPA = {
 function cacheWithAlbum() {
   const queryClient = new QueryClient();
   queryClient.setQueryData(albumDetailKeys.detail('copa'), COPA);
-  queryClient.setQueryData(albumDetailKeys.cards('copa', 'ALL'), listOf(card('9'), card('10')));
-  queryClient.setQueryData(albumDetailKeys.cards('copa', 'MISSING'), listOf(card('9')));
-  queryClient.setQueryData(albumDetailKeys.cards('destinos', 'ALL'), listOf(card('9')));
+  queryClient.setQueryData(
+    albumDetailKeys.cards('copa', { tab: 'ALL' }),
+    listOf(card('9'), card('10')),
+  );
+  queryClient.setQueryData(albumDetailKeys.cards('copa', { tab: 'MISSING' }), listOf(card('9')));
+  queryClient.setQueryData(albumDetailKeys.cards('destinos', { tab: 'ALL' }), listOf(card('9')));
   return queryClient;
 }
 
 const statusIn = (queryClient: QueryClient, albumId: string, tab: 'ALL' | 'MISSING') =>
   queryClient
-    .getQueryData<InfiniteData<AlbumCardsPage>>(albumDetailKeys.cards(albumId, tab))
+    .getQueryData<InfiniteData<AlbumCardsPage>>(albumDetailKeys.cards(albumId, { tab }))
     ?.pages[0]?.data.map(({ cardId, status }) => `${cardId}:${status}`);
 
 describe('album-detail.cache', () => {
@@ -112,6 +115,6 @@ describe('album-detail.cache', () => {
     changeCard(queryClient, { albumId: 'copa', cardId: '9' }, (cached) => cached);
 
     expect(queryClient.getQueryData(albumDetailKeys.detail('copa'))).toBeUndefined();
-    expect(queryClient.getQueryData(albumDetailKeys.cards('copa', 'ALL'))).toBeUndefined();
+    expect(queryClient.getQueryData(albumDetailKeys.cards('copa', { tab: 'ALL' }))).toBeUndefined();
   });
 });

@@ -59,7 +59,7 @@ function setup() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(cardSearchKeys.search('mbappé', 'copa'), [result('09'), result('10')]);
   client.setQueryData(albumDetailKeys.detail('copa'), { counts: COUNTS_BEFORE });
-  client.setQueryData<InfiniteData<AlbumCardsPage>>(albumDetailKeys.cards('copa', 'ALL'), {
+  client.setQueryData<InfiniteData<AlbumCardsPage>>(albumDetailKeys.cards('copa', { tab: 'ALL' }), {
     pages: [{ data: [albumCard('09')], meta: { page: 1, pageSize: 24, total: 1, totalPages: 1 } }],
     pageParams: [1],
   });
@@ -88,7 +88,7 @@ describe('useAddCardToCollection', () => {
       null,
     ]);
     const cards = client.getQueryData<InfiniteData<AlbumCardsPage>>(
-      albumDetailKeys.cards('copa', 'ALL'),
+      albumDetailKeys.cards('copa', { tab: 'ALL' }),
     );
     expect(cards?.pages[0]?.data[0]).toMatchObject({ status: 'OWNED', quantity: 1 });
     expect(client.getQueryData<CollectionAlbum>(albumDetailKeys.detail('copa'))?.counts).toEqual(

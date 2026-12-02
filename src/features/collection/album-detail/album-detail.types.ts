@@ -4,6 +4,20 @@ export type CollectionCardStatus = 'OWNED' | 'MISSING' | 'DUPLICATE';
 
 export type CardStatusTab = 'ALL' | CollectionCardStatus;
 
+export interface CardElements {
+  q?: string;
+  number?: string;
+  rarityId?: string;
+  languageId?: string;
+}
+
+export type CardElementKey = keyof CardElements;
+
+export interface AlbumCardsFilter extends CardElements {
+  tab: CardStatusTab;
+  categoryId?: string;
+}
+
 export interface AlbumCardCounts {
   all: number;
   owned: number;
