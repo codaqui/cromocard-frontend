@@ -1,0 +1,61 @@
+import type { AlbumCard, AlbumCardCounts, CardStatusTab } from './album-detail.types';
+
+export const albumDetailTexts = {
+  breadcrumbLabel: 'Caminho',
+  home: 'Início',
+  albums: 'Álbuns',
+  collectionSelect: 'COLEÇÃO:',
+  share: 'Compartilhar progresso',
+  addCard: '+ Adicionar carta',
+  moreActions: 'Mais ações do álbum',
+  searchPlaceholder: 'Buscar carta pelo nome ou número',
+  numberFilter: (range: string) => `Nº (${range})`,
+  teamsFilter: 'Todas as seleções',
+  languagesFilter: 'Todos os idiomas',
+  raritiesFilter: 'Raridades',
+  tabsLabel: 'Cartas por status',
+  sortLabel: 'Ordenar por:',
+  sortValue: (range: string) => `Número (${range})`,
+  gridView: 'Exibir em grade',
+  listView: 'Exibir em lista',
+  cardsTitle: 'Catálogo de Cartas',
+  showing: (shown: number, total: number) => `Exibindo ${shown} de ${total} itens`,
+  markersHint: 'Clique nos marcadores',
+  markersHintOr: 'ou',
+  markersHintEnd: 'para atualizar instantaneamente.',
+  averagePrice: 'Preço médio:',
+  quantity: 'Qtd:',
+  decrease: 'Diminuir a quantidade',
+  increase: 'Aumentar a quantidade',
+  remove: 'Remover da coleção',
+  details: 'Ver Detalhes',
+  markersLabel: 'Status na coleção',
+  loadMore: 'Carregar mais',
+  loadingMore: 'Carregando…',
+  emptyTitle: 'Nenhuma carta cadastrada para este álbum ainda',
+  notFoundTitle: 'Álbum não encontrado',
+  notFoundMessage: 'Este álbum não está na sua coleção.',
+  tipTitle: 'Dica: marque cada carta do álbum',
+  tipMessage:
+    'Marque Possuo, Falta ou Repetida em cada carta: o progresso do álbum é recalculado na hora. As repetidas podem ser anunciadas no marketplace.',
+  buyMissing: 'Comprar Faltantes',
+  cardsCount: (total: number) => `${total} cartas catalogadas`,
+} as const;
+
+export const markerLabels = { OWNED: 'Possuo', MISSING: 'Falta', DUPLICATE: 'Repetida' } as const;
+
+export const cardStatusTabs: { id: CardStatusTab; label: string; count: keyof AlbumCardCounts }[] =
+  [
+    { id: 'ALL', label: 'Todas', count: 'all' },
+    { id: 'OWNED', label: 'Possuo', count: 'owned' },
+    { id: 'MISSING', label: 'Faltantes', count: 'missing' },
+    { id: 'DUPLICATE', label: 'Repetidas', count: 'duplicateCards' },
+  ];
+
+const extraCopiesLabel = (extraCopies: number) =>
+  extraCopies === 1 ? '1 REPETIDA' : `${extraCopies} REPETIDAS`;
+
+export function cardStatusLabel({ status, quantity }: Pick<AlbumCard, 'status' | 'quantity'>) {
+  if (status === 'DUPLICATE') return extraCopiesLabel(quantity - 1);
+  return status === 'OWNED' ? 'NO ÁLBUM' : 'FALTANDO';
+}

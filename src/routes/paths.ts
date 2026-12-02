@@ -17,6 +17,7 @@ export const paths = {
   categories: '/categorias',
   albums: '/albuns',
   albumDetail: '/albuns/:id',
+  albumBuyMissing: '/albuns/:id/comprar-faltantes',
   albumRequest: '/albuns/solicitar',
   albumReset: '/albuns/:id/resetar',
   communities: '/comunidades',
@@ -111,6 +112,10 @@ export function marketplacePathFor({ sort }: { sort: MarketplaceSort }): string 
 
 export function albumDetailPathFor(id: string): string {
   return paths.albumDetail.replace(':id', id);
+}
+
+export function albumBuyMissingPathFor(id: string): string {
+  return paths.albumBuyMissing.replace(':id', id);
 }
 
 export function albumActionPathFor(path: typeof paths.albumReset, id: string): string {

@@ -1,0 +1,132 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.number {
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--color-neutral-soft);
+  color: var(--color-info);
+  font-size: var(--font-size-label);
+  font-weight: 700;
+}
+
+.variant {
+  margin-left: auto;
+  overflow: hidden;
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-soft);
+  color: var(--color-label);
+  font-size: var(--font-size-chip);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.remove {
+  display: inline-flex;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.variant + .remove {
+  margin-left: 0;
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.media > :first-child {
+  aspect-ratio: var(--ratio-album-detail-card);
+  border-radius: 0;
+}
+
+.missing img {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.status {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
+.price {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  left: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1-5) var(--space-3);
+  border-radius: var(--radius-xs);
+  background: var(--color-overlay);
+  color: var(--color-label);
+  font-size: var(--font-size-label);
+}
+
+.price strong {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.missing .price strong {
+  color: var(--color-warning);
+}
+
+.name {
+  overflow: hidden;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtitle {
+  margin-top: calc(-1 * var(--space-2));
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 64rem) {
+  .remove {
+    align-items: center;
+    justify-content: center;
+    min-width: var(--size-control);
+    min-height: var(--size-control);
+  }
+}

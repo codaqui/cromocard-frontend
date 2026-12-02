@@ -19,7 +19,19 @@ export const collectionRoutes: RouteObject[] = [
     },
   },
   underConstructionRoute({ path: paths.albumReset, title: 'Resetar progresso', story: 'CCD035' }),
-  underConstructionRoute({ path: paths.albumDetail, title: 'Álbum', story: 'CCD013' }),
+  {
+    path: paths.albumDetail,
+    lazy: async () => {
+      const { AlbumDetailPage } =
+        await import('./album-detail/pages/AlbumDetailPage/AlbumDetailPage');
+      return { Component: AlbumDetailPage };
+    },
+  },
+  underConstructionRoute({
+    path: paths.albumBuyMissing,
+    title: 'Comprar faltantes',
+    story: 'CCD078',
+  }),
 ];
 
 export const collectionPublicRoutes: RouteObject[] = [

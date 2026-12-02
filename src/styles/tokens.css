@@ -367,6 +367,15 @@
   --size-search: 34rem;
   --size-brand-logo: 1.5rem;
   --size-profile-avatar: 1.375rem;
+  --color-warning-strong: #c98100;
+  --size-album-detail-cover-width: 6rem;
+  --size-album-detail-cover-height: 8rem;
+  --size-album-detail-card-min: 17rem;
+  --size-album-detail-switcher: 20rem;
+  --size-album-detail-tip-text: 35rem;
+  --font-size-album-detail-title: 2.5rem;
+  --line-height-album-detail-title: 1.1;
+  --ratio-album-detail-card: 3 / 4;
   --radius-request-card: 1rem;
   --size-request-input: 3rem;
   --size-request-step: 2rem;
