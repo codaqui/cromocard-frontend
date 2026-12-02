@@ -17,6 +17,7 @@ vi.mock('../../favorites.api', () => ({
 const api = vi.mocked(favoritesApi);
 const CARD_ID = 'card-messi';
 const ALBUM_ID = 'album-destinos';
+const GROUP_ID = 'group-copa';
 const customer: AuthenticatedUser = { id: 'u1', role: 'CUSTOMER' };
 
 function renderButton(target: FavoriteTarget, id: string, user: AuthenticatedUser | null) {
@@ -34,6 +35,8 @@ const renderCard = (user: AuthenticatedUser | null = customer) =>
   renderButton('cards', CARD_ID, user);
 const renderAlbum = (user: AuthenticatedUser | null = customer) =>
   renderButton('albums', ALBUM_ID, user);
+const renderGroup = (user: AuthenticatedUser | null = customer) =>
+  renderButton('groups', GROUP_ID, user);
 
 const button = (name: string | RegExp) => screen.findByRole('button', { name });
 
@@ -161,6 +164,75 @@ describe('FavoriteButton do álbum (CCD055)', () => {
   });
 });
 
+describe('FavoriteButton do grupo (CCD057)', () => {
+  const unavailable = 'Este grupo não está disponível para ser favoritado.';
+  const failed = 'Não foi possível atualizar os favoritos. Tente de novo.';
+
+  it('CA1: favorita o grupo, mostra "♥ Favoritado" e confirma', async () => {
+    renderGroup();
+
+    await userEvent.click(await button('Favoritar'));
+
+    expect(api.status).toHaveBeenCalledWith('groups', GROUP_ID);
+    expect(api.add).toHaveBeenCalledWith('groups', GROUP_ID);
+    expect(await button('Favoritado')).toHaveTextContent('♥ Favoritado');
+    expect(await screen.findByText('Grupo adicionado aos favoritos.')).toBeVisible();
+  });
+
+  it('CA2: num grupo favoritado, remove o favorito e o botão volta a "Favoritar"', async () => {
+    api.status.mockResolvedValue({ favorited: true });
+    renderGroup();
+
+    await userEvent.click(await button('Favoritado'));
+
+    expect(api.remove).toHaveBeenCalledWith('groups', GROUP_ID);
+    expect(await button('Favoritar')).toBeVisible();
+    expect(await screen.findByText('Grupo removido dos favoritos.')).toBeVisible();
+  });
+
+  it('CA4: grupo excluído ou inexistente (404 GROUP_NOT_FOUND) mostra o aviso de indisponível', async () => {
+    api.add.mockRejectedValue(
+      new ApiError({ status: 404, code: 'GROUP_NOT_FOUND', message: 'Grupo não encontrado' }),
+    );
+    renderGroup();
+
+    await userEvent.click(await button('Favoritar'));
+
+    expect(await screen.findByText(unavailable)).toBeVisible();
+    expect(screen.queryByText(failed)).not.toBeInTheDocument();
+    expect(await button('Favoritar')).toBeVisible();
+  });
+
+  it('CA4: grupo suspenso (422 GROUP_UNAVAILABLE) mostra o mesmo aviso de indisponível', async () => {
+    api.add.mockRejectedValue(
+      new ApiError({ status: 422, code: 'GROUP_UNAVAILABLE', message: unavailable }),
+    );
+    renderGroup();
+
+    await userEvent.click(await button('Favoritar'));
+
+    expect(await screen.findByText(unavailable)).toBeVisible();
+    expect(screen.queryByText(failed)).not.toBeInTheDocument();
+    expect(await button('Favoritar')).toBeVisible();
+  });
+
+  it('L10: quem deixou de ser membro (403 NOT_GROUP_MEMBER) vê o aviso genérico de falha', async () => {
+    api.add.mockRejectedValue(
+      new ApiError({
+        status: 403,
+        code: 'NOT_GROUP_MEMBER',
+        message: 'Você não é membro deste grupo',
+      }),
+    );
+    renderGroup();
+
+    await userEvent.click(await button('Favoritar'));
+
+    expect(await screen.findByText(failed)).toBeVisible();
+    expect(screen.queryByText(unavailable)).not.toBeInTheDocument();
+  });
+});
+
 describe('FavoriteButton para o administrador', () => {
   const admin: AuthenticatedUser = { id: 'admin', role: 'ADMIN' };
 
@@ -173,6 +245,13 @@ describe('FavoriteButton para o administrador', () => {
 
   it('não mostra o botão do álbum nem consulta o estado do favorito', () => {
     renderAlbum(admin);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(api.status).not.toHaveBeenCalled();
+  });
+
+  it('não mostra o botão do grupo nem consulta o estado do favorito', () => {
+    renderGroup(admin);
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(api.status).not.toHaveBeenCalled();

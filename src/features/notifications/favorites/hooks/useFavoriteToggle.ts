@@ -1,15 +1,20 @@
 import { useState } from 'react';
 
 import { useAuth } from '@/hooks/useAuth';
-import { ApiError, HTTP_NOT_FOUND } from '@/lib/api-error';
+import { ApiError, HTTP_NOT_FOUND, HTTP_UNPROCESSABLE_ENTITY } from '@/lib/api-error';
 
 import { failedNotice, favoritesTexts as t } from '../favorites.labels';
 import { useFavoriteStatus, useSetFavorite } from '../favorites.queries';
 import type { FavoriteNotice, FavoriteTarget } from '../favorites.types';
 import { useFavoriteNotice } from './useFavoriteNotice';
 
+const UNAVAILABLE_STATUSES: ReadonlySet<number> = new Set([
+  HTTP_NOT_FOUND,
+  HTTP_UNPROCESSABLE_ENTITY,
+]);
+
 const failureNotice = (target: FavoriteTarget, error: unknown): FavoriteNotice =>
-  error instanceof ApiError && error.status === HTTP_NOT_FOUND
+  error instanceof ApiError && UNAVAILABLE_STATUSES.has(error.status)
     ? { message: t.byTarget[target].unavailable, tone: 'warning' }
     : failedNotice;
 

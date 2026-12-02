@@ -20,6 +20,12 @@ const byTarget: Record<FavoriteTarget, TargetTexts> = {
     removed: 'Álbum removido dos favoritos.',
     unavailable: 'Este álbum não está disponível para ser favoritado.',
   },
+  groups: {
+    favorited: 'Favoritado',
+    added: 'Grupo adicionado aos favoritos.',
+    removed: 'Grupo removido dos favoritos.',
+    unavailable: 'Este grupo não está disponível para ser favoritado.',
+  },
 };
 
 const cardsCount = (count: number) => `${count} ${count === 1 ? 'carta' : 'cartas'}`;
@@ -57,6 +63,14 @@ export const favoritesTexts = {
     empty: 'Você ainda não favoritou nenhum álbum.',
     search: 'Buscar álbuns',
     noMatch: 'Nenhum álbum favoritado corresponde à busca.',
+  },
+  group: {
+    muted: 'Silenciado',
+    notificationsOn: 'Notificações ativas',
+    openChat: 'Abrir chat',
+    empty: 'Você ainda não favoritou nenhum grupo.',
+    explore: 'Explorar comunidades',
+    noMatch: 'Nenhum grupo favoritado corresponde à busca.',
   },
 };
 

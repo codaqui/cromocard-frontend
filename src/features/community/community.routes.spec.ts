@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { communityRoutes } from './community.routes';
+import { communityBackofficeRoutes, communityRoutes } from './community.routes';
 
 type LazyRoute = () => Promise<{ Component?: { name: string } }>;
 
@@ -29,4 +29,15 @@ describe('communityRoutes', () => {
     },
     LAZY_LOAD_TIMEOUT_MS,
   );
+});
+
+describe('communityBackofficeRoutes', () => {
+  it('carrega a gestão de comunidades do BackOffice sob demanda', async () => {
+    const [admin] = communityBackofficeRoutes;
+
+    const { Component } = await (admin?.lazy as LazyRoute)();
+
+    expect(admin?.path).toBe('/backoffice/communities');
+    expect(Component?.name).toBe('CommunityAdminPage');
+  });
 });
