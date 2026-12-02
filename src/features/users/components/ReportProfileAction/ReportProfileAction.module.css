@@ -5,7 +5,7 @@
   background: none;
   color: var(--color-text-muted);
   font: inherit;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-label);
   font-weight: 600;
   cursor: pointer;
 }

@@ -32,7 +32,7 @@ function ProfileBadges({ profile }: { profile: PublicProfile }) {
         </Badge>
       </li>
       {profile.payoutVerified && (
-        <li>
+        <li className={styles.payoutBadge}>
           <Badge shape="tag" tone="success">
             {labels.payoutBadge}
           </Badge>
