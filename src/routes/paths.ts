@@ -15,7 +15,7 @@ export const paths = {
   search: '/pesquisar',
   categories: '/categorias',
   albums: '/albuns',
-  albumDetail: '/albuns/:albumId',
+  albumDetail: '/albuns/:id',
   communities: '/comunidades',
   groupChat: '/comunidades/:id',
   help: '/ajuda',
@@ -88,8 +88,8 @@ export function userDetailPathFor(id: string): string {
   return `${paths.backoffice.users}/${id}`;
 }
 
-export function albumDetailPathFor(albumId: string): string {
-  return paths.albumDetail.replace(':albumId', albumId);
+export function albumDetailPathFor(id: string): string {
+  return paths.albumDetail.replace(':id', id);
 }
 
 export function catalogDraftsPathFor(name: string): string {
