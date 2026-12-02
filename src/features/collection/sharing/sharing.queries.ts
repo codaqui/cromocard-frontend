@@ -5,7 +5,7 @@ import { sharingApi } from './sharing.api';
 import type { CollectionSharing, SharedCardsParams } from './sharing.types';
 
 export const sharingKeys = {
-  sharing: () => [...collectionKeys.all, 'sharing'] as const,
+  sharing: collectionKeys.sharing,
   shared: (username: string) => ['shared-collection', username] as const,
   sharedCards: (username: string, albumId: string, params: SharedCardsParams) =>
     [...sharingKeys.shared(username), albumId, params] as const,
@@ -21,10 +21,6 @@ function useSharingMutation<T>(mutationFn: (input: T) => Promise<CollectionShari
     mutationFn,
     onSuccess: (sharing) => queryClient.setQueryData(sharingKeys.sharing(), sharing),
   });
-}
-
-export function useUpdateSharing() {
-  return useSharingMutation((isPublic: boolean) => sharingApi.updateSharing(isPublic));
 }
 
 export function useGenerateShareLink() {
