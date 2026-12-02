@@ -7,6 +7,7 @@ import { accessTokenStore } from '@/lib/access-token';
 import { onUnauthorized, refreshSessionOnce, setSessionRefresher } from '@/lib/http';
 import { decodeAccessToken } from '@/lib/jwt';
 import { disconnectSocket } from '@/lib/socket';
+import { paths } from '@/routes/paths';
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -49,39 +50,46 @@ function useSessionRestore(storeAccessToken: (token: string | null) => void) {
 }
 
 function useSignInOut(storeAccessToken: (token: string) => void, clearSession: () => void) {
-  const [hasSignedOut, setHasSignedOut] = useState(false);
+  const [signedOutRedirect, setSignedOutRedirect] = useState<string>();
 
   const signIn = useCallback(
     (token: string) => {
-      setHasSignedOut(false);
+      setSignedOutRedirect(undefined);
       storeAccessToken(token);
     },
     [storeAccessToken],
   );
 
-  const signOut = useCallback(() => {
-    void authApi.logout().catch(() => undefined);
-    setHasSignedOut(true);
-    clearSession();
-  }, [clearSession]);
+  const signOut = useCallback(
+    (redirectTo: string = paths.home) => {
+      void authApi.logout().catch(() => undefined);
+      setSignedOutRedirect(redirectTo);
+      clearSession();
+    },
+    [clearSession],
+  );
 
-  return { hasSignedOut, signIn, signOut };
+  return { hasSignedOut: signedOutRedirect !== undefined, signedOutRedirect, signIn, signOut };
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [accessToken, storeAccessToken] = useAccessToken();
   const { isRestoringSession, clearSession } = useSessionRestore(storeAccessToken);
-  const { hasSignedOut, signIn, signOut } = useSignInOut(storeAccessToken, clearSession);
+  const { hasSignedOut, signedOutRedirect, signIn, signOut } = useSignInOut(
+    storeAccessToken,
+    clearSession,
+  );
 
   const value = useMemo(
     () => ({
       user: accessToken ? decodeAccessToken(accessToken) : null,
       isRestoringSession,
       hasSignedOut,
+      signedOutRedirect,
       signIn,
       signOut,
     }),
-    [accessToken, isRestoringSession, hasSignedOut, signIn, signOut],
+    [accessToken, isRestoringSession, hasSignedOut, signedOutRedirect, signIn, signOut],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

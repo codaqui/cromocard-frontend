@@ -12,11 +12,14 @@ interface RequireRoleProps {
 }
 
 export function RequireRole({ role }: RequireRoleProps) {
-  const { user, isRestoringSession, hasSignedOut } = useAuth();
+  const { user, isRestoringSession, hasSignedOut, signedOutRedirect } = useAuth();
   const location = useLocation();
 
   if (isRestoringSession) return <LoadingState message="Carregando sessão…" />;
-  if (!user) return <Navigate to={hasSignedOut ? paths.home : loginPathFor(location)} replace />;
+  if (!user) {
+    const target = hasSignedOut ? (signedOutRedirect ?? paths.home) : loginPathFor(location);
+    return <Navigate to={target} replace />;
+  }
   if (![role].flat().includes(user.role))
     return <Navigate to={homePathByRole[user.role]} replace />;
 
