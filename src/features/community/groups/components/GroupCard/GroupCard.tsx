@@ -8,6 +8,7 @@ import { groupPathFor } from '@/routes/paths';
 
 import { accessTypeLabels, memberCountLabel, PENDING_LABEL } from '../../groups.labels';
 import type { GroupCardData } from '../../groups.types';
+import { GroupMuteBell } from '../GroupMuteBell/GroupMuteBell';
 import styles from './GroupCard.module.css';
 
 export interface GroupActionsProps {
@@ -58,7 +59,10 @@ export function GroupCard(props: GroupActionsProps) {
   const { group } = props;
   return (
     <article className={styles.card} aria-label={group.name}>
-      <GroupBadges group={group} />
+      <div className={styles.top}>
+        <GroupBadges group={group} />
+        {group.myRole && <GroupMuteBell group={group} />}
+      </div>
       <h3 className={styles.name}>
         <Link to={groupPathFor(group.id)}>{group.name}</Link>
       </h3>
