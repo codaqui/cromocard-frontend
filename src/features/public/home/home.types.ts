@@ -1,7 +1,4 @@
-interface NamedEntity {
-  id: string;
-  name: string;
-}
+import type { NamedEntity, PublicListing } from '@/types/public-listing';
 
 export interface MostWantedCard {
   card: { id: string; name: string; imageUrl: string | null };
@@ -10,13 +7,4 @@ export interface MostWantedCard {
   fromPrice: string | null;
 }
 
-export interface RecentListing {
-  id: string;
-  price: string;
-  imageUrl: string | null;
-  card: { id: string; name: string };
-  category: NamedEntity | null;
-  album: { id: string; title: string } | null;
-  condition: NamedEntity | null;
-  seller: { id: string; username: string | null };
-}
+export type RecentListing = PublicListing;

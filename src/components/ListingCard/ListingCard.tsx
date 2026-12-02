@@ -2,13 +2,13 @@ import { Link } from 'react-router';
 
 import { listingDetailPathFor } from '@/routes/paths';
 
-import { formatPrice, joinMeta } from '../../home.format';
-import { homeLabels } from '../../home.labels';
-import type { RecentListing } from '../../home.types';
-import { CardThumb } from '../CardThumb/CardThumb';
+import { formatPrice, joinMeta } from './listingCard.format';
+import { listingLabels } from './listingCard.labels';
+import type { PublicListing } from '@/types/public-listing';
+import { CardThumb } from '@/components/CardThumb/CardThumb';
 import styles from './ListingCard.module.css';
 
-export function ListingCard({ listing }: { listing: RecentListing }) {
+export function ListingCard({ listing }: { listing: PublicListing }) {
   const { id, card, category, album, condition, price, seller, imageUrl } = listing;
   return (
     <Link to={listingDetailPathFor(id)} className={styles.card}>
@@ -18,7 +18,7 @@ export function ListingCard({ listing }: { listing: RecentListing }) {
       {condition && <span className={styles.condition}>{condition.name}</span>}
       <span className={styles.footer}>
         <span className={styles.price}>
-          <span className={styles.priceLabel}>{homeLabels.recent.price}</span>
+          <span className={styles.priceLabel}>{listingLabels.price}</span>
           {formatPrice(price)}
         </span>
         {seller.username && <span className={styles.seller}>@{seller.username}</span>}

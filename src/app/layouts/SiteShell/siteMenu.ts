@@ -1,5 +1,4 @@
 import type { IconName } from '@/components/Icon/icon-paths';
-import type { SearchScope } from '@/components/SearchBar/SearchBar';
 import { paths } from '@/routes/paths';
 import type { UserRole } from '@/types/authenticated-user';
 
@@ -29,6 +28,7 @@ export const visitorSecondaryMenu: SiteMenuItem[] = [
 
 export const siteMainMenu: SiteMenuItem[] = [
   { to: paths.home, label: 'Início', icon: 'homeOutline', end: true },
+  { to: paths.marketplace, label: 'Marketplace', icon: 'trendingUp' },
   { to: paths.search, label: 'Pesquisar', icon: 'exploreOutline' },
   { to: paths.categories, label: 'Categorias', icon: 'gridView' },
   { to: paths.albums, label: 'Álbuns', icon: 'bookOutline' },
@@ -71,10 +71,4 @@ export const footerLinks: SiteLink[] = [
   { to: paths.howItWorks, label: 'Como funciona' },
   { to: paths.help, label: 'Central de ajuda' },
   { to: paths.terms, label: 'Termos de Uso e Privacidade' },
-];
-
-export const searchScopes: readonly SearchScope[] = [
-  { value: 'cartas', label: 'Cartas' },
-  { value: 'usuarios', label: 'Usuários' },
-  { value: 'grupos', label: 'Grupos' },
 ];

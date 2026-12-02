@@ -19,4 +19,13 @@ describe('UserIdentity', () => {
     expect(screen.getByText('?')).toBeInTheDocument();
     expect(container.querySelectorAll('span span span')).toHaveLength(1);
   });
+
+  it('CCD002 R9: com foto, mostra a imagem no lugar das iniciais', () => {
+    const { container } = render(
+      <UserIdentity name="charizard_king" avatarUrl="https://cdn/avatar.png" />,
+    );
+
+    expect(container.querySelector('img')).toHaveAttribute('src', 'https://cdn/avatar.png');
+    expect(screen.queryByText('CH')).not.toBeInTheDocument();
+  });
 });
