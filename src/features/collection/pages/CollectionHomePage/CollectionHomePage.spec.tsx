@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/lib/api-error';
@@ -10,7 +11,13 @@ import type { CollectionSummary } from '../../collection.types';
 import { CollectionHomePage } from './CollectionHomePage';
 
 vi.mock('../../collection.api', () => ({
-  collectionApi: { getSummary: vi.fn(), listCards: vi.fn() },
+  collectionApi: { getSummary: vi.fn(), listCards: vi.fn(), listMyAlbums: vi.fn() },
+}));
+
+vi.mock('../../sharing/sharing.api', () => ({
+  sharingApi: {
+    getSharing: vi.fn().mockResolvedValue({ isPublic: false, shareLink: null, username: 'elisa' }),
+  },
 }));
 
 const getSummary = vi.mocked(collectionApi.getSummary);
@@ -66,14 +73,13 @@ describe('CollectionHomePage', () => {
     expect(screen.getByRole('region', { name: 'Cartas da coleção' })).toBeInTheDocument();
   });
 
-  it('CA10: "Editar perfil" leva ao perfil e "Compartilhar coleção" à página em construção da CCD012 (R15)', async () => {
+  it('CA10: "Editar perfil" leva ao perfil e "Compartilhar coleção" abre o modal da CCD012 (R2)', async () => {
     getSummary.mockResolvedValue(summary());
+    vi.mocked(collectionApi.listMyAlbums).mockResolvedValue([]);
     renderPage();
 
-    expect(await screen.findByRole('link', { name: 'Compartilhar coleção' })).toHaveAttribute(
-      'href',
-      paths.collectionShare,
-    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Compartilhar coleção' }));
+    expect(await screen.findByRole('dialog', { name: 'Compartilhar coleção' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Editar perfil' })).toHaveAttribute(
       'href',
       paths.profile,

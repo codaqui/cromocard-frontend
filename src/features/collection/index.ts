@@ -1,4 +1,5 @@
-export { collectionRoutes } from './collection.routes';
+export { collectionPublicRoutes, collectionRoutes } from './collection.routes';
+export { SharedAlbumsSection } from './sharing/components/SharedAlbumsSection/SharedAlbumsSection';
 export {
   AddCardModal,
   type AddCardModalProps,

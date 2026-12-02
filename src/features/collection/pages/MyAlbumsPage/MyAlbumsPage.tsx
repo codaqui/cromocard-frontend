@@ -10,6 +10,7 @@ import { Select } from '@/components/Select/Select';
 import { TextField } from '@/components/TextField/TextField';
 import { Toast } from '@/components/Toast/Toast';
 import { paths } from '@/routes/paths';
+import { cn } from '@/utils/cn';
 
 import {
   ALL_CATEGORIES,
@@ -24,6 +25,7 @@ import { AlbumsIndicators } from '../../components/AlbumsIndicators/AlbumsIndica
 import { AlbumsPrompt } from '../../components/AlbumsPrompt/AlbumsPrompt';
 import { CollectionAlbumCard } from '../../components/CollectionAlbumCard/CollectionAlbumCard';
 import { useAlbumRemovedNotice } from '../../hooks/useAlbumRemovedNotice';
+import { ShareCollectionButton } from '../../sharing/components/ShareCollectionButton/ShareCollectionButton';
 import styles from './MyAlbumsPage.module.css';
 
 const SORT_OPTIONS = ALBUMS_SORTS.map((sort) => ({ value: sort, label: albumsSortLabels[sort] }));
@@ -36,10 +38,10 @@ function isAlbumsSort(value: string): value is AlbumsSort {
 function HeaderActions() {
   return (
     <div className={styles.actions}>
-      <ButtonLink to={paths.collectionShare} variant="secondary" className={styles.withIcon}>
-        <Icon name="share" size={18} />
+      <ShareCollectionButton className={cn(styles.withIcon, styles.share)}>
+        <Icon name="shareOutline" size={18} />
         {albumsLabels.share}
-      </ButtonLink>
+      </ShareCollectionButton>
       <ButtonLink to={paths.albumRequest} className={styles.withIcon}>
         <Icon name="addCircle" size={18} />
         {albumsLabels.request}
