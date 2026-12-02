@@ -144,9 +144,9 @@ export function AuditLogFilters({ controller, shown }: AuditLogFiltersProps) {
       <FiltersHeader titleId={titleId} onClear={controller.clear} />
       <div className={styles.grid}>
         <AdminField controller={controller} />
-        <IpField controller={controller} />
         <WhatFields controller={controller} />
         <WhenAndTargetFields controller={controller} />
+        <IpField controller={controller} />
       </div>
       <CustomRangeFields controller={controller} />
       <QuickFilters

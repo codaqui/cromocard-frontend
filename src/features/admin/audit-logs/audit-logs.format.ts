@@ -1,3 +1,5 @@
+import type { AuditLogSummary } from './audit-logs.types';
+
 const BRASILIA_TIME_ZONE = 'America/Sao_Paulo';
 const SHORT_ID_LENGTH = 8;
 
@@ -68,5 +70,11 @@ export function formatVariation(variation: number | null): string | null {
 }
 
 export function auditLogsFileName(now: Date): string {
-  return `log-de-auditoria-${dateTimeFormatter.format(now).slice(0, 10)}.csv`;
+  return `logs-auditoria-${dateTimeFormatter.format(now).slice(0, 10)}.csv`;
+}
+
+export function summaryHintOf({ dailyAverage, variation }: AuditLogSummary): string {
+  const average = `Média de ${formatAverage(dailyAverage)} ações por dia`;
+  const change = formatVariation(variation);
+  return change ? `${average} • ${change} em relação aos 30 dias anteriores` : average;
 }

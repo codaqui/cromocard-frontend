@@ -4,7 +4,11 @@ import { downloadFile } from '@/lib/download-file';
 
 import { auditLogsApi } from './audit-logs.api';
 import { auditLogsFileName } from './audit-logs.format';
-import type { AuditLogFilters, ListAuditLogsParams } from './audit-logs.types';
+import type {
+  AuditLogFilters,
+  AuditLogsExportResult,
+  ListAuditLogsParams,
+} from './audit-logs.types';
 
 export const auditLogsKeys = {
   all: ['admin', 'audit-logs'] as const,
@@ -38,10 +42,11 @@ export function useAuditLogSummary() {
 export function useExportAuditLogs() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (filters: AuditLogFilters) => {
+    mutationFn: async (filters: AuditLogFilters): Promise<AuditLogsExportResult> => {
       const { blob, total } = await auditLogsApi.export(filters);
-      downloadFile(blob, auditLogsFileName(new Date()));
-      return total;
+      const fileName = auditLogsFileName(new Date());
+      downloadFile(blob, fileName);
+      return { fileName, total };
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: auditLogsKeys.all }),
   });

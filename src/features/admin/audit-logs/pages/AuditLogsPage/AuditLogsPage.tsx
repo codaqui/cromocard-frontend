@@ -48,7 +48,7 @@ export function AuditLogsPage() {
   const controller = useAuditLogFilters();
   const query = useAuditLogs(controller.params);
   const summary = useAuditLogSummary();
-  const exporter = useAuditLogsExport(controller.state.filters);
+  const exporter = useAuditLogsExport(controller.state.filters, query.data?.meta.total);
   const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
 
   return (

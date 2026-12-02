@@ -180,9 +180,10 @@ describe('AuditLogsPage', () => {
     renderPage();
 
     expect(
-      await screen.findByText(/\+12,5% em relação aos 30 dias anteriores/),
+      await screen.findByText(
+        'Média de 42,8 ações por dia • +12,5% em relação aos 30 dias anteriores',
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Média de 42,8 intervenções/)).toBeInTheDocument();
   });
 
   it('CCD102 CA1: extrai os logs filtrados, baixa o CSV e avisa quantos registros saíram', async () => {
@@ -196,14 +197,38 @@ describe('AuditLogsPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Extrair Logs' }));
 
-    expect(await screen.findByText('Arquivo CSV gerado com 2 registros')).toBeInTheDocument();
+    expect(await screen.findByText('Arquivo CSV gerado')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /^logs-auditoria-\d{4}-\d{2}-\d{2}\.csv com 2 registros foi baixado\. A exportação ficou registrada no log\.$/,
+      ),
+    ).toBeInTheDocument();
     expect(vi.mocked(auditLogsApi.export).mock.lastCall?.[0]).toMatchObject({
       action: 'USER_SUSPENDED',
     });
     expect(downloadFile).toHaveBeenCalledWith(
       expect.any(Blob),
-      expect.stringMatching(/^log-de-auditoria-\d{4}-\d{2}-\d{2}\.csv$/),
+      expect.stringMatching(/^logs-auditoria-\d{4}-\d{2}-\d{2}\.csv$/),
     );
+  });
+
+  it('CCD102 R3: mostra "Extraindo…" durante a extração e fecha o aviso', async () => {
+    let finish: (file: { blob: Blob; total: number }) => void = () => undefined;
+    vi.mocked(auditLogsApi.export).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    renderPage();
+    await screen.findByRole('row', { name: /Carla Mendes/ });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Extrair Logs' }));
+    expect(await screen.findByRole('button', { name: 'Extraindo…' })).toBeDisabled();
+
+    finish({ blob: new Blob(['x']), total: 1 });
+    expect(await screen.findByText('Arquivo CSV gerado')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }));
+    expect(screen.queryByText('Arquivo CSV gerado')).not.toBeInTheDocument();
   });
 
   it('CCD102 CA2: sem registros, avisa e não baixa nada', async () => {
@@ -219,8 +244,31 @@ describe('AuditLogsPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Extrair Logs' }));
 
+    expect(await screen.findByText('Não há registros para exportar')).toBeInTheDocument();
     expect(
-      await screen.findByText('Nenhum registro encontrado para os filtros selecionados'),
+      screen.getByText('Os filtros aplicados não têm registros. Nenhum arquivo foi gerado.'),
+    ).toBeInTheDocument();
+    expect(downloadFile).not.toHaveBeenCalled();
+  });
+
+  it('CCD102 CA2: acima de 10.000 registros, pede para refinar os filtros com o total da lista', async () => {
+    vi.mocked(auditLogsApi.export).mockRejectedValue(
+      new ApiError({
+        status: 422,
+        code: 'TOO_MANY_RECORDS',
+        message: 'A exportação passa de 10.000 registros. Refine os filtros e tente de novo',
+      }),
+    );
+    renderPage();
+    await screen.findByRole('row', { name: /Carla Mendes/ });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Extrair Logs' }));
+
+    expect(await screen.findByText('Refine os filtros para exportar')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /^São \d+ registros\. Filtre por período, ação ou administrador para exportar até 10\.000\.$/,
+      ),
     ).toBeInTheDocument();
     expect(downloadFile).not.toHaveBeenCalled();
   });

@@ -31,6 +31,7 @@ export const AUDIT_ACTIONS = [
   'CATALOG_REQUEST_REJECTED',
   'SETTING_UPDATED',
   'DEFAULT_CATEGORIES_UPDATED',
+  'AUDIT_LOGS_EXPORTED',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -46,6 +47,7 @@ export const AUDIT_ENTITY_TYPES = [
   'REPORT',
   'GLOBAL_NOTIFICATION',
   'GLOBAL_SETTING',
+  'AUDIT_LOG',
 ] as const;
 
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
@@ -112,5 +114,10 @@ export interface AuditLogSummary {
 
 export interface AuditLogExportFile {
   blob: Blob;
+  total: number;
+}
+
+export interface AuditLogsExportResult {
+  fileName: string;
   total: number;
 }

@@ -45,6 +45,7 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
   CATALOG_REQUEST_REJECTED: { label: 'Recusou Solicitação de Catálogo', tone: 'warning' },
   SETTING_UPDATED: { label: 'Alterou Configuração Global', tone: 'info' },
   DEFAULT_CATEGORIES_UPDATED: { label: 'Alterou Categorias Padrão', tone: 'info' },
+  AUDIT_LOGS_EXPORTED: { label: 'Extraiu Logs de Auditoria', tone: 'neutral' },
 };
 
 export const AUDIT_ENTITY_TYPE_LABELS: Record<AuditEntityType, string> = {
@@ -58,6 +59,7 @@ export const AUDIT_ENTITY_TYPE_LABELS: Record<AuditEntityType, string> = {
   REPORT: 'Denúncia',
   GLOBAL_NOTIFICATION: 'Notificação Global',
   GLOBAL_SETTING: 'Configuração do Sistema',
+  AUDIT_LOG: 'Log de Auditoria',
 };
 
 export const isAuditAction = (value: string): value is AuditAction =>
