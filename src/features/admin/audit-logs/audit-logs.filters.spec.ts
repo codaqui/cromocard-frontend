@@ -10,7 +10,7 @@ import {
   uuidDraftError,
   withFilters,
   withPreset,
-  withToggledAction,
+  withToggledQuickFilter,
   withUuidDraft,
 } from './audit-logs.filters';
 import { presetRange } from './audit-logs.period';
@@ -48,13 +48,6 @@ describe('audit-logs.filters', () => {
     expect(withUuidDraft(filtered, 'entityId', '').filters.entityId).toBeUndefined();
   });
 
-  it('liga e desliga o filtro rápido de uma ação', () => {
-    const on = withToggledAction(initialFiltersState(NOW), 'USER_ROLE_UPDATED');
-
-    expect(on.filters.action).toBe('USER_ROLE_UPDATED');
-    expect(withToggledAction(on, 'USER_ROLE_UPDATED').filters.action).toBeUndefined();
-  });
-
   it('mantém as datas ao escolher o intervalo personalizado e as remove em todo o período', () => {
     const custom = withPreset(initialFiltersState(NOW), 'CUSTOM', NOW);
 
@@ -83,5 +76,14 @@ describe('audit-logs.filters', () => {
   it('calcula hoje e os últimos 30 dias pelo dia de Brasília', () => {
     expect(presetRange('TODAY', NOW)).toEqual({ from: '2026-11-08', to: '2026-11-08' });
     expect(presetRange('LAST_30_DAYS', NOW)).toEqual({ from: '2026-10-10', to: '2026-11-08' });
+  });
+
+  it('CCD102 CA4: o filtro rápido liga e desliga, e volta para a primeira página', () => {
+    const on = withToggledQuickFilter({ ...initialFiltersState(NOW), page: 3 }, 'BANS');
+
+    expect(on.filters.preset).toBe('BANS');
+    expect(on.page).toBe(1);
+    expect(withToggledQuickFilter(on, 'BANS').filters.preset).toBeUndefined();
+    expect(withToggledQuickFilter(on, 'ROLE_CHANGES').filters.preset).toBe('ROLE_CHANGES');
   });
 });

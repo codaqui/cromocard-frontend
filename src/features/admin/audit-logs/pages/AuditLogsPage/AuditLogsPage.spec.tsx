@@ -372,4 +372,16 @@ describe('AuditLogsPage', () => {
     expect(within(drawer).getByText('Sem motivo registrado')).toBeInTheDocument();
     expect(within(drawer).getByText('{}')).toBeInTheDocument();
   });
+
+  it('CCD102 CA1: fechar o aviso da extração o tira da tela', async () => {
+    vi.mocked(auditLogsApi.export).mockResolvedValue({ blob: new Blob(['x']), total: 2 });
+    renderPage();
+    await screen.findByRole('row', { name: /Carla Mendes/ });
+    await userEvent.click(screen.getByRole('button', { name: 'Extrair Logs' }));
+    expect(await screen.findByText('Arquivo CSV gerado com 2 registros')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }));
+
+    expect(screen.queryByText('Arquivo CSV gerado com 2 registros')).not.toBeInTheDocument();
+  });
 });
