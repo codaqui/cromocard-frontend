@@ -1,6 +1,6 @@
 # Imagem do frontend (cromocard-web). Build a partir da raiz do repositório:
 #   docker build -f docker/Dockerfile -t cromocard-web .
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
