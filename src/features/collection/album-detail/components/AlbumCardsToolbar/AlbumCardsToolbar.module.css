@@ -40,6 +40,20 @@
   font: inherit;
 }
 
+.field input:focus {
+  outline: none;
+}
+
+.field input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.field:focus-within,
+.select:focus-visible {
+  outline: 2px solid var(--color-primary-border);
+  outline-offset: 1px;
+}
+
 .field input::placeholder {
   color: var(--color-text-muted);
   opacity: 1;
