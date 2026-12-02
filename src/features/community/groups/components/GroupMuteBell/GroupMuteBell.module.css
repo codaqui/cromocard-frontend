@@ -1,0 +1,27 @@
+.bell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.bell:hover {
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+
+.bell:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.bell[data-muted='true'] {
+  color: var(--color-danger);
+}
