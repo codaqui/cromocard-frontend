@@ -1,0 +1,19 @@
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-option);
+}
+
+.alert {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
+  font-size: var(--font-size-label);
+}
+
+.link {
+  color: inherit;
+  font-weight: 700;
+}
