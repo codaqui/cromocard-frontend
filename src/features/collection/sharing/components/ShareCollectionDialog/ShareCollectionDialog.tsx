@@ -222,7 +222,7 @@ function SharePanel({ sharing, snapshot, state }: SharePanelProps) {
       <PublicSwitch
         checked={sharing.isPublic}
         disabled={state.update.isPending}
-        onChange={(isPublic) => state.update.mutate(isPublic)}
+        onChange={(isPublic) => state.update.mutate({ isPublic })}
       />
       {message && <AlertMessage message={message} />}
     </div>

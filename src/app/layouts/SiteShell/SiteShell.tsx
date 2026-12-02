@@ -13,6 +13,7 @@ import {
   useCanPublishListing,
   useStripeOnboarding,
 } from '@/features/marketplace';
+import { useApplyAccessibility } from '@/features/accessibility';
 import { NotificationBell, NotificationToasts } from '@/features/notifications';
 import { roleLabels, useMe } from '@/features/users';
 import { useAuth } from '@/hooks/useAuth';
@@ -212,6 +213,7 @@ function RealtimeNotifications() {
 }
 
 export function SiteShell() {
+  useApplyAccessibility();
   return (
     <div className={styles.shell} data-theme="site">
       <SiteTopbar />
