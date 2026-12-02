@@ -12,19 +12,22 @@ import { ShareCollectionDialog } from './ShareCollectionDialog';
 const api = vi.hoisted(() => ({
   getSummary: vi.fn(),
   listMyAlbums: vi.fn(),
+  updatePrivacy: vi.fn(),
   getSharing: vi.fn(),
-  updateSharing: vi.fn(),
   generateShareLink: vi.fn(),
 }));
 
 vi.mock('@/features/collection/collection.api', () => ({
-  collectionApi: { getSummary: api.getSummary, listMyAlbums: api.listMyAlbums },
+  collectionApi: {
+    getSummary: api.getSummary,
+    listMyAlbums: api.listMyAlbums,
+    updatePrivacy: api.updatePrivacy,
+  },
 }));
 
 vi.mock('../../sharing.api', () => ({
   sharingApi: {
     getSharing: api.getSharing,
-    updateSharing: api.updateSharing,
     generateShareLink: api.generateShareLink,
   },
 }));
@@ -155,20 +158,20 @@ describe('ShareCollectionDialog', () => {
 
   it('CA12: ligar "Coleção pública" libera o link e as redes e grava o link', async () => {
     givenSharing({ isPublic: false });
-    api.updateSharing.mockResolvedValue({ ...PUBLIC });
+    api.updatePrivacy.mockResolvedValue({ isPublic: true });
     renderDialog();
     await linkField();
 
     await userEvent.click(screen.getByRole('switch', { name: 'Coleção pública' }));
 
-    expect(api.updateSharing).toHaveBeenCalledWith(true);
+    expect(api.updatePrivacy.mock.calls[0]?.[0]).toEqual({ isPublic: true });
     await waitFor(() => expect(button('WhatsApp')).toBeEnabled());
     expect(screen.getByRole('switch', { name: 'Coleção pública' })).toBeChecked();
     await waitFor(() => expect(api.generateShareLink).toHaveBeenCalledTimes(1));
   });
 
   it('R10: se a API recusar a mudança da coleção pública, mostra a mensagem dela', async () => {
-    api.updateSharing.mockRejectedValue(
+    api.updatePrivacy.mockRejectedValue(
       new ApiError({ status: 500, code: 'INTERNAL', message: 'Não foi possível salvar.' }),
     );
     givenSharing({ shareLink: 'gabriel12' });
