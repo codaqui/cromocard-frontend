@@ -8,7 +8,7 @@
   flex: 1;
   flex-direction: column;
   gap: var(--space-1);
-  min-height: 5.75rem;
+  min-height: var(--size-achievement-card-height);
   padding: var(--space-3) var(--space-2);
   border: 0;
   border-radius: var(--radius-sm);
