@@ -51,6 +51,15 @@ describe('NotificationSettingsPage', () => {
     expect(await screen.findByRole('button', { name: 'Alterar senha' })).toBeInTheDocument();
   });
 
+  it('CCD052 R2: mostra o bloco "Excluir conta" com o botão "Excluir minha conta"', async () => {
+    renderPage();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Excluir conta' }, { timeout: 10_000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Excluir minha conta' })).toBeInTheDocument();
+  });
+
   beforeEach(() => {
     api.getPreferences.mockResolvedValue(allOn());
     api.savePreferences.mockImplementation((preferences) => Promise.resolve(preferences));

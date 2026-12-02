@@ -79,4 +79,16 @@ describe('RequireRole', () => {
     expect(await screen.findByText('Home')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(paths.home);
   });
+
+  it('CCD052: quem saiu com um destino vai para ele', async () => {
+    const router = renderWithProviders({
+      routes: [...routes, { path: '/destino', element: <p>Destino</p> }],
+      initialPath: paths.backoffice.users,
+      hasSignedOut: true,
+      signedOutRedirect: '/destino',
+    });
+
+    expect(await screen.findByText('Destino')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/destino');
+  });
 });
