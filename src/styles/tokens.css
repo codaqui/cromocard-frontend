@@ -338,6 +338,10 @@
   --size-search: 34rem;
   --size-brand-logo: 1.5rem;
   --size-profile-avatar: 1.375rem;
+  --radius-card: 1.5rem;
+  --size-profile-photo: 7.5rem;
+  --size-profile-card: 18.75rem;
+  --size-profile-preview: 10rem;
 }
 
 [data-theme='auth'] {
