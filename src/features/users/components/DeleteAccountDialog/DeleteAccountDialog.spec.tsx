@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -116,6 +116,19 @@ describe('DeleteAccountDialog (CCD052)', () => {
   it('L2: EXCLUIR vai como confirmation; o resto, como a senha', () => {
     expect(toDeleteMeInput('EXCLUIR')).toEqual({ confirmation: 'EXCLUIR' });
     expect(toDeleteMeInput('Senha@1')).toEqual({ password: 'Senha@1' });
+  });
+
+  it('CA2: enviar o formulário sem a caixa marcada não chama a API', async () => {
+    renderSection();
+    await openDialog();
+    const field = screen.getByLabelText(
+      'Para confirmar, digite EXCLUIR ou insira sua senha atual:',
+    );
+    await userEvent.type(field, 'senha-correta');
+
+    fireEvent.submit(field);
+
+    expect(usersApi.deleteMe).not.toHaveBeenCalled();
   });
 
   it('CA2: Enter sem marcar a caixa não envia a exclusão', async () => {
