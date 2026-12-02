@@ -11,6 +11,7 @@ import type { CollectionSummary } from '../../collection.types';
 import { CollectionCardsGrid } from '../../components/CollectionCardsGrid/CollectionCardsGrid';
 import { CollectionSummaryCards } from '../../components/CollectionSummaryCards/CollectionSummaryCards';
 import { FeaturedAlbum } from '../../components/FeaturedAlbum/FeaturedAlbum';
+import { ShareCollectionButton } from '../../sharing/components/ShareCollectionButton/ShareCollectionButton';
 import styles from './CollectionHomePage.module.css';
 
 function subtitleOf({ collector, activeAlbums, averageProgress }: CollectionSummary): string {
@@ -24,9 +25,7 @@ function subtitleOf({ collector, activeAlbums, averageProgress }: CollectionSumm
 function HeaderActions() {
   return (
     <div className={styles.actions}>
-      <ButtonLink to={paths.collectionShare} variant="secondary">
-        {collectionLabels.shareCollection}
-      </ButtonLink>
+      <ShareCollectionButton>{collectionLabels.shareCollection}</ShareCollectionButton>
       <ButtonLink to={paths.profile} variant="secondary">
         {collectionLabels.editProfile}
       </ButtonLink>

@@ -6,7 +6,7 @@ import { adminBackofficeRoutes } from '@/features/admin';
 import { authRoutes, tokenLinkRoutes } from '@/features/auth';
 import { chatRoutes } from '@/features/chat';
 import { catalogBackofficeRoutes, catalogCustomerRoutes, catalogRoutes } from '@/features/catalog';
-import { collectionRoutes } from '@/features/collection';
+import { collectionPublicRoutes, collectionRoutes } from '@/features/collection';
 import { marketplaceCustomerRoutes, marketplaceRoutes } from '@/features/marketplace';
 import { communityBackofficeRoutes, communityRoutes } from '@/features/community';
 import { sellerRoutes } from '@/features/marketplace';
@@ -37,6 +37,7 @@ export const router = createBrowserRouter([
           ...marketplaceRoutes,
           ...communityRoutes,
           ...usersPublicRoutes,
+          ...collectionPublicRoutes,
           ...publicRoutes,
           { path: '*', element: <NotFoundPage /> },
         ],
@@ -46,19 +47,17 @@ export const router = createBrowserRouter([
         children: [
           {
             element: <CustomerLayout />,
-            children: [
-              ...usersRoutes,
-              ...catalogCustomerRoutes,
-              ...marketplaceCustomerRoutes,
-              ...chatRoutes,
-            ],
+            children: [...catalogCustomerRoutes, ...marketplaceCustomerRoutes, ...chatRoutes],
           },
         ],
       },
       {
         element: <RequireRole role={['CUSTOMER', 'SELLER']} />,
         children: [
-          { element: <CustomerLayout />, children: [...collectionRoutes, ...notificationsRoutes] },
+          {
+            element: <CustomerLayout />,
+            children: [...collectionRoutes, ...usersRoutes, ...notificationsRoutes],
+          },
         ],
       },
       {

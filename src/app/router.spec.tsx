@@ -34,14 +34,14 @@ describe('router', () => {
     expect(rolesAllowedAt('/configuracoes')).toEqual(['CUSTOMER', 'SELLER']);
   });
 
-  it('CCD013 R1: o detalhe do álbum aceita só cliente e vendedor; o ADMIN vai ao BackOffice', () => {
-    expect(leafPath('/albuns/copa')).toBe('/albuns/:id');
-    expect(rolesAllowedAt('/albuns/copa')).toEqual(['CUSTOMER', 'SELLER']);
-  });
-
   it('CCD007 R1: o Início aceita só cliente e vendedor; o ADMIN vai ao BackOffice', () => {
     expect(leafPath('/inicio')).toBe('/inicio');
     expect(rolesAllowedAt('/inicio')).toEqual(['CUSTOMER', 'SELLER']);
+  });
+
+  it('CCD013 R1: o detalhe do álbum aceita só cliente e vendedor; o ADMIN vai ao BackOffice', () => {
+    expect(leafPath('/albuns/copa')).toBe('/albuns/:id');
+    expect(rolesAllowedAt('/albuns/copa')).toEqual(['CUSTOMER', 'SELLER']);
   });
 
   it('R1: o perfil da carta é público', () => {

@@ -1,0 +1,16 @@
+export const collectionCardsTexts = {
+  add: 'Adicionar',
+  addLabel: (name: string) => `Adicionar ${name} à coleção`,
+  alreadyInCollection: 'Já está na coleção',
+  updateQuantity: 'Atualizar quantidade',
+  updateQuantityLabel: (name: string) => `Atualizar quantidade de ${name}`,
+  quantityLabel: (name: string) => `Quantidade de ${name}`,
+  save: 'Salvar',
+  cancel: 'Cancelar',
+  quantityUpdated: (quantity: number) => `Quantidade atualizada para ${String(quantity)}`,
+  updateFailed: 'Não foi possível atualizar a quantidade. Verifique a conexão e tente novamente.',
+  addToCollection: 'Adicionar à coleção',
+  inCollection: 'Na coleção',
+  added: 'Carta adicionada à sua coleção',
+  failed: 'Não foi possível adicionar a carta. Verifique a conexão e tente novamente.',
+} as const;

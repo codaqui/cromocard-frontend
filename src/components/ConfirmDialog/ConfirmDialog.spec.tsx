@@ -30,7 +30,7 @@ describe('ConfirmDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Suspender' }));
 
     expect(
-      await screen.findByText('O motivo precisa ter pelo menos 3 caracteres'),
+      await screen.findByText('O motivo precisa ter pelo menos 3 caracteres.'),
     ).toBeInTheDocument();
     expect(onConfirm).not.toHaveBeenCalled();
   });
@@ -55,9 +55,27 @@ describe('ConfirmDialog', () => {
     await userEvent.type(screen.getByLabelText('Motivo'), 'ok');
     await userEvent.click(screen.getByRole('button', { name: 'Suspender' }));
     expect(
-      await screen.findByText('O motivo precisa ter pelo menos 3 caracteres'),
+      await screen.findByText('O motivo precisa ter pelo menos 3 caracteres.'),
     ).toBeInTheDocument();
     expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it('mostra a dica do motivo no campo vazio e o limite de caracteres', async () => {
+    render(
+      <ConfirmDialog
+        {...baseProps}
+        requireReason
+        reasonPlaceholder="Descreva o motivo"
+        reasonMaxLength={255}
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    const reason = screen.getByLabelText('Motivo');
+    expect(reason).toHaveAttribute('placeholder', 'Descreva o motivo');
+    await userEvent.type(reason, 'a'.repeat(260));
+    expect(reason).toHaveValue('a'.repeat(255));
   });
 
   it('confirma com o motivo sem espaços nas pontas', async () => {

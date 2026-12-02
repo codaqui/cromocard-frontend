@@ -3,15 +3,23 @@ import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { Icon } from '@/components/Icon/Icon';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
+import { Toast } from '@/components/Toast/Toast';
 import { cn } from '@/utils/cn';
 
 import { albumFilterTexts } from '../../album-filter/album-filter.labels';
 import { albumDetailTexts as texts, markerLabels } from '../../album-detail.labels';
 import { cardElementsTexts } from '../../card-elements/card-elements.labels';
 import { useAlbumCards } from '../../album-detail.queries';
-import type { AlbumCard, AlbumCardsFilter, CardsLayout } from '../../album-detail.types';
+import type {
+  AlbumCard,
+  AlbumCardActions,
+  AlbumCardsFilter,
+  CardsLayout,
+} from '../../album-detail.types';
+import { useCardMarking } from '../../hooks/useCardMarking';
 import { AlbumCardRow } from '../AlbumCardRow/AlbumCardRow';
 import { AlbumCardTile } from '../AlbumCardTile/AlbumCardTile';
+import { RemoveCardDialog } from '../RemoveCardDialog/RemoveCardDialog';
 import styles from './AlbumCardsSection.module.css';
 
 type CardsQuery = ReturnType<typeof useAlbumCards>;
@@ -45,13 +53,20 @@ function EmptyAlbum() {
   );
 }
 
-function CardsList({ cards, layout }: { cards: AlbumCard[]; layout: CardsLayout }) {
-  const Item = layout === 'grid' ? AlbumCardTile : AlbumCardRow;
+interface CardsView {
+  layout: CardsLayout;
+  actions: AlbumCardActions;
+  isFiltered: boolean;
+  onClearFilters?: () => void;
+}
+
+function CardsList({ cards, view }: { cards: AlbumCard[]; view: CardsView }) {
+  const Item = view.layout === 'grid' ? AlbumCardTile : AlbumCardRow;
   return (
-    <ul className={cn(styles.cards, styles[layout])} aria-label={texts.cardsTitle}>
+    <ul className={cn(styles.cards, styles[view.layout])} aria-label={texts.cardsTitle}>
       {cards.map((card) => (
         <li key={card.cardId}>
-          <Item card={card} />
+          <Item card={card} actions={view.actions} />
         </li>
       ))}
     </ul>
@@ -94,23 +109,20 @@ function NoCardsFound({ onClear }: { onClear: () => void }) {
 
 const isEmptyPage = (query: CardsQuery) => query.data?.pages[0]?.meta.total === 0;
 
-interface CardsContentProps {
-  query: CardsQuery;
-  layout: CardsLayout;
-  onClearFilters?: () => void;
+function EmptyResult({ view }: { view: CardsView }) {
+  return view.onClearFilters ? <NoCardsFound onClear={view.onClearFilters} /> : <EmptySelection />;
 }
 
-function EmptyResult({ onClearFilters }: Pick<CardsContentProps, 'onClearFilters'>) {
-  return onClearFilters ? <NoCardsFound onClear={onClearFilters} /> : <EmptySelection />;
-}
+const showsEmptyResult = (query: CardsQuery, { isFiltered, onClearFilters }: CardsView) =>
+  isEmptyPage(query) && (isFiltered || onClearFilters !== undefined);
 
-function CardsContent({ query, layout, onClearFilters }: CardsContentProps) {
+function CardsContent({ query, view }: { query: CardsQuery; view: CardsView }) {
   if (query.isPending) return <LoadingState />;
   if (query.isError) return <ErrorState message={query.error.message} />;
-  if (isEmptyPage(query)) return <EmptyResult onClearFilters={onClearFilters} />;
+  if (showsEmptyResult(query, view)) return <EmptyResult view={view} />;
   return (
     <>
-      <CardsList cards={query.data.pages.flatMap((page) => page.data)} layout={layout} />
+      <CardsList cards={query.data.pages.flatMap((page) => page.data)} view={view} />
       <LoadMore query={query} />
     </>
   );
@@ -123,6 +135,36 @@ function ShowingCount({ query, tabTotal }: { query: CardsQuery; tabTotal: number
   return <span className={styles.showing}>{texts.showing(shown, tabTotal)}</span>;
 }
 
+function CardsHeading({ query, tabTotal }: { query: CardsQuery; tabTotal: number }) {
+  return (
+    <div className={styles.heading}>
+      <h2 id="album-cards-title" className={styles.title}>
+        {texts.cardsTitle}
+      </h2>
+      <ShowingCount query={query} tabTotal={tabTotal} />
+      <MarkersHint />
+    </div>
+  );
+}
+
+type CardMarkingState = ReturnType<typeof useCardMarking>;
+
+function MarkingFeedback({ marking }: { marking: CardMarkingState }) {
+  const { removal, notice, dismissNotice } = marking;
+  return (
+    <>
+      {removal.card && (
+        <RemoveCardDialog
+          card={removal.card}
+          onConfirm={removal.confirm}
+          onCancel={removal.cancel}
+        />
+      )}
+      <Toast message={notice} tone="danger" onDismiss={dismissNotice} />
+    </>
+  );
+}
+
 export function AlbumCardsSection({
   albumId,
   filter,
@@ -132,17 +174,14 @@ export function AlbumCardsSection({
   onClearFilters,
 }: AlbumCardsSectionProps) {
   const query = useAlbumCards(albumId, filter);
-  const content = { query, layout, onClearFilters };
+  const marking = useCardMarking(albumId);
+  const isFiltered = filter.categoryId !== undefined;
+  const view = { layout, actions: marking.actions, isFiltered, onClearFilters };
   return (
     <section className={styles.section} aria-labelledby="album-cards-title">
-      <div className={styles.heading}>
-        <h2 id="album-cards-title" className={styles.title}>
-          {texts.cardsTitle}
-        </h2>
-        <ShowingCount query={query} tabTotal={tabTotal} />
-        <MarkersHint />
-      </div>
-      {hasCards ? <CardsContent {...content} /> : <EmptyAlbum />}
+      <CardsHeading query={query} tabTotal={tabTotal} />
+      {hasCards ? <CardsContent query={query} view={view} /> : <EmptyAlbum />}
+      <MarkingFeedback marking={marking} />
     </section>
   );
 }

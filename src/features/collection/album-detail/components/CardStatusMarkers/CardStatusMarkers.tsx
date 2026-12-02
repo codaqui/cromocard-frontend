@@ -12,22 +12,31 @@ const markers: { status: CollectionCardStatus; icon: IconName }[] = [
   { status: 'DUPLICATE', icon: 'swapHoriz' },
 ];
 
-/** Mostra o status da carta; marcar fica para a CCD014 (L12), por isso os botões não têm ação. */
-export function CardStatusMarkers({ status }: { status: CollectionCardStatus }) {
+interface CardStatusMarkersProps {
+  status: CollectionCardStatus;
+  onMark: (status: CollectionCardStatus) => void;
+}
+
+/** O marcador do status atual fica selecionado e desabilitado (R5, R14, R15); os outros marcam a carta. */
+export function CardStatusMarkers({ status, onMark }: CardStatusMarkersProps) {
   return (
     <div className={styles.markers} role="group" aria-label={texts.markersLabel}>
-      {markers.map((marker) => (
-        <button
-          key={marker.status}
-          type="button"
-          disabled
-          aria-pressed={marker.status === status}
-          className={cn(styles.marker, marker.status === status && styles[marker.status])}
-        >
-          <Icon name={marker.icon} size={14} />
-          {markerLabels[marker.status]}
-        </button>
-      ))}
+      {markers.map((marker) => {
+        const isCurrent = marker.status === status;
+        return (
+          <button
+            key={marker.status}
+            type="button"
+            disabled={isCurrent}
+            aria-pressed={isCurrent}
+            className={cn(styles.marker, isCurrent && styles[marker.status])}
+            onClick={() => onMark(marker.status)}
+          >
+            <Icon name={marker.icon} size={14} />
+            {markerLabels[marker.status]}
+          </button>
+        );
+      })}
     </div>
   );
 }

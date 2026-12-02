@@ -27,6 +27,10 @@ export function formatPrice(amount: string | null): string {
   return priceFormatterOf(value).format(value);
 }
 
+export function formatPriceWithCents(amount: string): string {
+  return centsPriceFormatter.format(Number(amount));
+}
+
 export function formatPercent(value: number): string {
   return `${percentFormatter.format(Math.floor(value))}%`;
 }

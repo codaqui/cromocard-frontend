@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { profileApi } from './profile.api';
 import { usersApi } from './users.api';
 import type {
   AdminUpdateUserInput,
@@ -42,16 +43,7 @@ export function useUser(id: string) {
 }
 
 export function useMe() {
-  return useQuery({ queryKey: usersKeys.me(), queryFn: usersApi.getMe });
-}
-
-export function useUpdateMe() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: usersApi.updateMe,
-    onSuccess: (user) => queryClient.setQueryData(usersKeys.me(), user),
-  });
+  return useQuery({ queryKey: usersKeys.me(), queryFn: profileApi.getMe });
 }
 
 export function useDeleteMe() {

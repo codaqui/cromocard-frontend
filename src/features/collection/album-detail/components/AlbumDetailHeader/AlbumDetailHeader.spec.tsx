@@ -15,7 +15,8 @@ const COPA: CollectionAlbum = {
   coverUrl: 'https://cdn/copa.png',
   totalCards: 54,
   category: { id: 'futebol', name: 'Futebol' },
-  counts: { all: 54, owned: 44, missing: 10, duplicateCards: 7 },
+  counts: { all: 54, owned: 44, missing: 10, duplicateCards: 7, extraCopies: 7 },
+  estimatedValue: '12785.00',
   collectionAlbums: [
     { albumId: 'copa', title: 'Copa do Mundo 2026' },
     { albumId: 'destinos', title: 'Destinos Brilhantes' },
@@ -81,13 +82,20 @@ describe('AlbumDetailHeader', () => {
     ]);
   });
 
-  it('R13: "+ Adicionar carta" avisa a página; "Compartilhar progresso" e "⋯" ficam sem ação (L12)', async () => {
+  it('R13: "+ Adicionar carta" avisa a página e "Compartilhar progresso" fica ativo (CCD020 R2)', async () => {
     const onAddCard = renderHeader();
 
     await userEvent.click(screen.getByRole('button', { name: '+ Adicionar carta' }));
 
     expect(onAddCard).toHaveBeenCalledOnce();
-    expect(screen.getByRole('button', { name: 'Compartilhar progresso' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Mais ações do álbum' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Compartilhar progresso' })).toBeEnabled();
+  });
+
+  it('CCD035 R2: o "⋯" abre o menu do álbum com "Resetar progresso"', async () => {
+    renderHeader();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mais ações do álbum' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Resetar progresso' })).toBeInTheDocument();
   });
 });
