@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ordersApi } from './orders.api';
 
-const api = vi.hoisted(() => ({ get: vi.fn(), getWithMeta: vi.fn() }));
+const api = vi.hoisted(() => ({ get: vi.fn(), getWithMeta: vi.fn(), post: vi.fn() }));
 
 vi.mock('@/lib/http', () => ({ api }));
 
@@ -29,5 +29,25 @@ describe('ordersApi', () => {
     await ordersApi.detail('o1');
 
     expect(api.get).toHaveBeenCalledWith('/orders/o1');
+  });
+
+  it('CCD110 CA11: confirma o recebimento sem corpo e devolve o detalhe atualizado', async () => {
+    api.post.mockResolvedValue({ id: 'o1', status: 'COMPLETED' });
+
+    const order = await ordersApi.confirmReceipt('o1');
+
+    expect(api.post).toHaveBeenCalledWith('/orders/o1/confirm-receipt');
+    expect(order).toEqual({ id: 'o1', status: 'COMPLETED' });
+  });
+
+  it('CCD110 CA11, CA17: relata o problema com a descrição e devolve o detalhe atualizado', async () => {
+    api.post.mockResolvedValue({ id: 'o1', problemReportedAt: '2026-11-21T13:00:00Z' });
+
+    const order = await ordersApi.reportProblem('o1', 'A carta chegou com a borda dobrada.');
+
+    expect(api.post).toHaveBeenCalledWith('/orders/o1/problem', {
+      description: 'A carta chegou com a borda dobrada.',
+    });
+    expect(order).toEqual({ id: 'o1', problemReportedAt: '2026-11-21T13:00:00Z' });
   });
 });

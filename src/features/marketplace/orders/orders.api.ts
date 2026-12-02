@@ -14,4 +14,7 @@ export const ordersApi = {
     return { items: data, meta };
   },
   detail: (orderId: string) => api.get<OrderDetail>(`/orders/${orderId}`),
+  confirmReceipt: (orderId: string) => api.post<OrderDetail>(`/orders/${orderId}/confirm-receipt`),
+  reportProblem: (orderId: string, description: string) =>
+    api.post<OrderDetail>(`/orders/${orderId}/problem`, { description }),
 };

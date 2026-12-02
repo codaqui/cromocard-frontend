@@ -23,6 +23,18 @@ describe('ButtonLink', () => {
     expect(link).toHaveAttribute('data-variant', 'primary');
   });
 
+  it('no tamanho compacto, usa a classe do botão pequeno', () => {
+    render(
+      <MemoryRouter>
+        <ButtonLink to="/destino" size="sm">
+          Pequeno
+        </ButtonLink>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Pequeno' }).className).toMatch(/sm/);
+  });
+
   it('usa a variante pedida', () => {
     expect(renderLink('secondary')).toHaveAttribute('data-variant', 'secondary');
   });
