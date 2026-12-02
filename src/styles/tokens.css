@@ -97,7 +97,7 @@
   --size-summary-stat-min: 9rem;
   --size-featured-body-min: 20rem;
   --size-progress-max: 37.5rem;
-  --size-album-cover: 11rem;
+  --size-collection-album-cover: 11rem;
   --size-album-card-min: 26rem;
   --size-albums-sort: 14rem;
   --size-albums-search: 18.5rem;
@@ -114,7 +114,7 @@
   --size-result-card: 45rem;
   --size-dialog-large: 64rem;
   --size-dialog-compact: 35rem;
-  --size-dialog-confirm: 30rem;
+  --size-dialog-receipt: 30rem;
   --size-dialog-label: 37.5rem;
   --size-dialog-medium: 38.75rem;
   --size-dialog-form: 42rem;
