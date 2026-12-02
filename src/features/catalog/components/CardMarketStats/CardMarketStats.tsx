@@ -11,7 +11,7 @@ interface CardMarketStatsProps {
   market: CardProfile['market'];
   isGuest: boolean;
   onSeeListings: () => void;
-  onAddToCollection: () => void;
+  collectionAction: ReactNode;
   favoriteAction: ReactNode;
 }
 
@@ -47,9 +47,7 @@ export function CardMarketStats({ market, isGuest, ...actions }: CardMarketStats
       </dl>
       <div className={styles.actions}>
         <Button onClick={actions.onSeeListings}>Ver anúncios ({market.activeListingsCount})</Button>
-        <Button variant="secondary" onClick={actions.onAddToCollection}>
-          Adicionar à coleção
-        </Button>
+        {actions.collectionAction}
         {actions.favoriteAction}
       </div>
       {isGuest && <p className={styles.notice}>{GUEST_NOTICE}</p>}

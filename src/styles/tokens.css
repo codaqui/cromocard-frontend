@@ -130,6 +130,8 @@
   --size-card-search-result: 5.375rem;
   --size-card-search-thumb-width: 2.75rem;
   --size-card-search-thumb-height: 3.625rem;
+  --size-card-search-action: 1.8125rem;
+  --space-card-search-action-x: 0.8125rem;
   --size-dialog-icon: 3rem;
   --size-dialog-close: 2rem;
   --size-drawer: 28rem;
@@ -201,6 +203,7 @@
   --color-neutral-soft: #283643;
   --color-positive: #4ade80;
   --color-positive-soft: rgb(74 222 128 / 0.12);
+  --color-positive-badge: #10382f;
   --color-info-contrast: #003061;
   --color-warning-text: #ffddb7;
   --color-eyebrow: #47d6ff;

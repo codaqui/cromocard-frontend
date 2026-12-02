@@ -17,6 +17,7 @@ const card = (id: string, name: string, title: string): CardSearchResult => ({
   variant: null,
   frontImageUrl: null,
   album: { id: `album-${id}`, title },
+  inCollection: null,
 });
 
 const RESULTS = [
