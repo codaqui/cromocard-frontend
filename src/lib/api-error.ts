@@ -24,6 +24,8 @@ interface ApiErrorProps {
 
 export const HTTP_NOT_FOUND = 404;
 
+export const HTTP_UNPROCESSABLE_ENTITY = 422;
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;

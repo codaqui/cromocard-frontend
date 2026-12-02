@@ -115,7 +115,7 @@ describe('AddCardModal', () => {
     expect(apiMock.get.mock.calls).toEqual([]);
   });
 
-  it('R12: o link do rodapé leva à solicitação de cadastro', async () => {
+  it('R12 e CCD023 CA7: o link do rodapé leva à solicitação de cadastro', async () => {
     const { user } = renderModal();
 
     await user.click(screen.getByRole('link', { name: 'Solicitar cadastro da carta →' }));

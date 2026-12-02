@@ -66,4 +66,13 @@ describe('Select', () => {
     expect(screen.getByRole('combobox', { name: 'Período' })).toBeInTheDocument();
     expect(container.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument();
   });
+
+  it('troca a seta pelo ícone da direita, escondido do leitor de tela', () => {
+    const { container } = render(
+      <Select label="Idioma" trailingIcon="language" options={roleOptions} />,
+    );
+
+    expect(screen.getByRole('combobox', { name: 'Idioma' })).toBeInTheDocument();
+    expect(container.querySelector('select + span svg[aria-hidden="true"]')).toBeInTheDocument();
+  });
 });

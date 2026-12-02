@@ -4,7 +4,21 @@ import { underConstructionRoute } from '@/components/UnderConstructionPage/under
 import { paths } from '@/routes/paths';
 
 export const collectionRoutes: RouteObject[] = [
-  underConstructionRoute({ path: paths.albums, title: 'Álbuns', story: 'CCD008' }),
+  {
+    path: paths.dashboard,
+    lazy: async () => {
+      const { CollectionHomePage } = await import('./pages/CollectionHomePage/CollectionHomePage');
+      return { Component: CollectionHomePage };
+    },
+  },
+  {
+    path: paths.albums,
+    lazy: async () => {
+      const { MyAlbumsPage } = await import('./pages/MyAlbumsPage/MyAlbumsPage');
+      return { Component: MyAlbumsPage };
+    },
+  },
+  underConstructionRoute({ path: paths.albumReset, title: 'Resetar progresso', story: 'CCD035' }),
   {
     path: paths.albumDetail,
     lazy: async () => {
@@ -23,9 +37,24 @@ export const collectionRoutes: RouteObject[] = [
     title: 'Remover da minha coleção',
     story: 'CCD011',
   }),
-  underConstructionRoute({
-    path: paths.cardRequest,
-    title: 'Solicitar cadastro da carta',
-    story: 'CCD023',
-  }),
+];
+
+/** Páginas da coleção abertas sem login, no layout público (CCD012 e CCD020, R9). */
+export const collectionPublicRoutes: RouteObject[] = [
+  {
+    path: paths.sharedCollection,
+    lazy: async () => {
+      const { SharedCollectionPage } =
+        await import('./sharing/pages/SharedCollectionPage/SharedCollectionPage');
+      return { Component: SharedCollectionPage };
+    },
+  },
+  {
+    path: paths.sharedAlbum,
+    lazy: async () => {
+      const { SharedAlbumPage } =
+        await import('./album-share/pages/SharedAlbumPage/SharedAlbumPage');
+      return { Component: SharedAlbumPage };
+    },
+  },
 ];

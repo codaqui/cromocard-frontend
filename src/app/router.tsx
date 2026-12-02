@@ -6,7 +6,7 @@ import { adminBackofficeRoutes } from '@/features/admin';
 import { authRoutes, tokenLinkRoutes } from '@/features/auth';
 import { chatRoutes } from '@/features/chat';
 import { catalogBackofficeRoutes, catalogCustomerRoutes, catalogRoutes } from '@/features/catalog';
-import { collectionRoutes } from '@/features/collection';
+import { collectionPublicRoutes, collectionRoutes } from '@/features/collection';
 import { marketplaceCustomerRoutes, marketplaceRoutes } from '@/features/marketplace';
 import { communityBackofficeRoutes, communityRoutes } from '@/features/community';
 import { sellerRoutes } from '@/features/marketplace';
@@ -37,6 +37,7 @@ export const router = createBrowserRouter([
           ...marketplaceRoutes,
           ...communityRoutes,
           ...usersPublicRoutes,
+          ...collectionPublicRoutes,
           ...publicRoutes,
           { path: '*', element: <NotFoundPage /> },
         ],

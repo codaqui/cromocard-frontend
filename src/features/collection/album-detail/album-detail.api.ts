@@ -24,4 +24,8 @@ export const albumDetailApi = {
   mark: (cardId: string, status: CollectionCardStatus) =>
     api.patch<CardMarking>(`/collections/me/cards/${cardId}`, { status }),
   reset: (albumId: string) => api.post<AlbumReset>(`/collections/me/albums/${albumId}/reset`),
+  setQuantity: (cardId: string, quantity: number) =>
+    api.patch<CardMarking>(`/collections/me/cards/${cardId}`, { quantity }),
+  decrement: (cardId: string) => api.post<CardMarking>(`/collections/me/cards/${cardId}/decrement`),
+  remove: (cardId: string) => api.post<CardMarking>(`/collections/me/cards/${cardId}/remove`),
 };

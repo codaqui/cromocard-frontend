@@ -8,7 +8,7 @@ import { chatTexts, scopeLabels } from '../../chat.labels';
 import { useContacts, useStartConversation } from '../../chat.queries';
 import type { Contact, ContactResult, ContactScope, ConversationSummary } from '../../chat.types';
 import { ContactRow } from '../ContactRow/ContactRow';
-import { FilterPills } from '../FilterPills/FilterPills';
+import { FilterPills } from '@/components/FilterPills/FilterPills';
 import { SearchField } from '../SearchField/SearchField';
 import styles from './NewConversationModal.module.css';
 
@@ -91,7 +91,7 @@ function ContactFilters({ flow }: { flow: Flow }) {
           items={scopes}
           active={flow.scope}
           onChange={flow.setScope}
-          compact
+          variant="compact"
         />
       </div>
     </>

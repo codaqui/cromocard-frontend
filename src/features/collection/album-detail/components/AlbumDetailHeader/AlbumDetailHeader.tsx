@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { Button } from '@/components/Button/Button';
 import { Icon } from '@/components/Icon/Icon';
+import { ShareProgressButton } from '@/features/collection';
 import { albumDetailPathFor, paths } from '@/routes/paths';
 
 import { albumDetailTexts as texts } from '../../album-detail.labels';
@@ -76,14 +77,11 @@ function AlbumMeta({ album }: { album: CollectionAlbum }) {
   );
 }
 
-/** "Compartilhar progresso" aparece sem ação até a CCD020 (L12); o "⋯" abre o menu do álbum (CCD035). */
+/** "Compartilhar progresso" é a CCD020; o "⋯" abre o menu do álbum (CCD035). */
 function HeaderActions({ album, onAddCard }: AlbumDetailHeaderProps) {
   return (
     <div className={styles.actions}>
-      <Button variant="secondary" className={styles.secondary} disabled>
-        <Icon name="share" size={16} />
-        {texts.share}
-      </Button>
+      <ShareProgressButton album={album} label={texts.share} className={styles.secondary} />
       <Button className={styles.add} onClick={onAddCard}>
         <Icon name="addCircle" size={16} />
         {texts.addCard}

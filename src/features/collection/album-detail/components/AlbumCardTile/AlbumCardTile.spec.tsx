@@ -20,7 +20,13 @@ const COURTOIS: AlbumCard = {
   averagePrice: '380.00',
 };
 
-const actions = { mark: vi.fn() };
+const actions = {
+  mark: vi.fn(),
+  setQuantity: vi.fn(),
+  decrement: vi.fn(),
+  askRemove: vi.fn(),
+  isSaving: () => false,
+};
 
 function renderTile(card: AlbumCard) {
   renderWithProviders({
@@ -64,12 +70,14 @@ describe('AlbumCardTile', () => {
     expect(within(tile).getByLabelText('Qtd: 3')).toHaveTextContent('3');
   });
 
-  it('L12: quantidade e lixeira aparecem sem ação até a CCD017 e a CCD018', () => {
+  it('CCD018 R2: o "−" e a lixeira do cartão agem sobre aquela carta', async () => {
     const tile = renderTile(COURTOIS);
 
-    for (const name of ['Diminuir a quantidade', 'Aumentar a quantidade', 'Remover da coleção']) {
-      expect(within(tile).getByRole('button', { name })).toBeDisabled();
-    }
+    await userEvent.click(within(tile).getByRole('button', { name: 'Diminuir a quantidade' }));
+    await userEvent.click(within(tile).getByRole('button', { name: 'Remover da coleção' }));
+
+    expect(actions.decrement).toHaveBeenCalledWith(COURTOIS);
+    expect(actions.askRemove).toHaveBeenCalledWith(COURTOIS);
     expect(
       within(tile).getByRole('link', { name: 'Ver Detalhes de Thibaut Courtois' }),
     ).toHaveAttribute('href', '/cartas/courtois');
@@ -81,5 +89,19 @@ describe('AlbumCardTile', () => {
     await userEvent.click(within(tile).getByRole('button', { name: 'Repetida' }));
 
     expect(actions.mark).toHaveBeenCalledWith(COURTOIS, 'DUPLICATE');
+  });
+
+  it('CCD017 R2: o "+" do cartão muda a quantidade daquela carta', async () => {
+    const tile = renderTile(COURTOIS);
+
+    await userEvent.click(within(tile).getByRole('button', { name: 'Aumentar a quantidade' }));
+
+    expect(actions.setQuantity).toHaveBeenCalledWith(COURTOIS, 2);
+  });
+
+  it('CCD018 CA4: na carta faltante a lixeira fica desabilitada', () => {
+    const tile = renderTile({ ...COURTOIS, status: 'MISSING', quantity: 0 });
+
+    expect(within(tile).getByRole('button', { name: 'Remover da coleção' })).toBeDisabled();
   });
 });

@@ -42,4 +42,22 @@ describe('albumDetailApi', () => {
 
     expect(vi.mocked(api).post.mock.calls).toEqual([['/collections/me/albums/copa/reset']]);
   });
+
+  it('CCD017 R3: grava a quantidade da carta no mesmo recurso', () => {
+    void albumDetailApi.setQuantity('carta-9', 3);
+
+    expect(vi.mocked(api).patch.mock.calls).toEqual([
+      ['/collections/me/cards/carta-9', { quantity: 3 }],
+    ]);
+  });
+
+  it('CCD018 R3: o "−" e a lixeira são ações da carta na coleção', () => {
+    void albumDetailApi.decrement('carta-9');
+    void albumDetailApi.remove('carta-9');
+
+    expect(vi.mocked(api).post.mock.calls).toEqual([
+      ['/collections/me/cards/carta-9/decrement'],
+      ['/collections/me/cards/carta-9/remove'],
+    ]);
+  });
 });

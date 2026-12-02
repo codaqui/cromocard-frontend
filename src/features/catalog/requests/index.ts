@@ -1,1 +1,1 @@
-export { requestsRoutes } from './requests.routes';
+export { requestsCustomerRoutes, requestsRoutes } from './requests.routes';
