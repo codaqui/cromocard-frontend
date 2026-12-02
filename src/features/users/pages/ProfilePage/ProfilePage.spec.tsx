@@ -458,7 +458,7 @@ describe('ProfilePage: formulário de endereço', () => {
       expect(api.createAddress.mock.calls[0]?.[0]).toMatchObject({
         number: '12901',
         isPrimary: true,
-        complement: null,
+        complement: '',
       }),
     );
     expect(await screen.findByText('Endereço salvo')).toBeInTheDocument();

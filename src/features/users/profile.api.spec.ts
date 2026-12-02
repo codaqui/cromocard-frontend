@@ -43,7 +43,7 @@ describe('profileApi', () => {
       zipCode: '01310-100',
       street: 'Avenida Paulista',
       number: '1000',
-      complement: null,
+      complement: '',
       neighborhood: 'Bela Vista',
       city: 'São Paulo',
       state: 'SP',

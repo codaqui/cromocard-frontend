@@ -3,7 +3,7 @@ import { z } from '@/lib/zod';
 import { formatPhone } from '@/utils/formatPhone';
 
 import { BIO_MAX_LENGTH } from './profile.labels';
-import type { AddressInput, MyProfile, UpdateMeInput, UserAddress } from './users.types';
+import type { MyProfile, UpdateMeInput, UserAddress } from './users.types';
 
 const USERNAME = /^[a-z0-9._]{3,30}$/;
 const ZIP_CODE = /^\d{5}-?\d{3}$/;
@@ -96,8 +96,4 @@ export const emptyAddressForm: AddressFormValues = {
 
 export function addressFormValuesOf({ id: _id, complement, ...address }: UserAddress) {
   return { ...address, complement: complement ?? '' } satisfies AddressFormValues;
-}
-
-export function addressInputOf({ complement, ...values }: AddressFormValues): AddressInput {
-  return { ...values, complement: complement || null };
 }

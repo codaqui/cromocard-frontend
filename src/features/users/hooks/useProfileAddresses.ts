@@ -9,7 +9,7 @@ import {
   useRemoveAddress,
   useUpdateAddress,
 } from '../profile.queries';
-import { type AddressFormValues, addressInputOf } from '../profile.schemas';
+import type { AddressFormValues } from '../profile.schemas';
 import type { AddressChanges, UserAddress } from '../users.types';
 
 export type Notify = (message: string) => void;
@@ -19,7 +19,7 @@ interface Editing {
 }
 
 function changesOf(values: AddressFormValues, address: UserAddress): AddressChanges {
-  const { isPrimary, ...input } = addressInputOf(values);
+  const { isPrimary, ...input } = values;
   return isPrimary && !address.isPrimary ? { ...input, isPrimary: true } : input;
 }
 
@@ -39,7 +39,7 @@ function useAddressEditor(notify: Notify) {
   };
   const save = (values: AddressFormValues) => {
     const address = editing?.address;
-    if (!address) return create.mutate(addressInputOf(values), { onSuccess });
+    if (!address) return create.mutate(values, { onSuccess });
     return update.mutate({ id: address.id, changes: changesOf(values, address) }, { onSuccess });
   };
   const isSaving = create.isPending || update.isPending;

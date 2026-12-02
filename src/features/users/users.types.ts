@@ -105,11 +105,11 @@ export interface UpdateMeInput {
   bio?: string | null;
 }
 
-export type AddressInput = Omit<UserAddress, 'id' | 'isPrimary'> & { isPrimary?: boolean };
+type AddressFields = Omit<UserAddress, 'id' | 'isPrimary' | 'complement'> & { complement: string };
 
-export type AddressChanges = Partial<Omit<UserAddress, 'id' | 'isPrimary'>> & {
-  isPrimary?: true;
-};
+export type AddressInput = AddressFields & { isPrimary?: boolean };
+
+export type AddressChanges = Partial<AddressFields> & { isPrimary?: true };
 
 export interface ZipCodeLookup {
   zipCode: string;
