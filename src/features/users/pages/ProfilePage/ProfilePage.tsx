@@ -6,7 +6,6 @@ import { PageIntro } from '@/components/PageIntro/PageIntro';
 import { Toast } from '@/components/Toast/Toast';
 
 import { AvatarUploadDialog } from '../../components/AvatarUploadDialog/AvatarUploadDialog';
-import { DeleteAccountSection } from '../../components/DeleteAccountSection/DeleteAccountSection';
 import { PersonalInfoForm } from '../../components/PersonalInfoForm/PersonalInfoForm';
 import { ProfileAddresses } from '../../components/ProfileAddresses/ProfileAddresses';
 import { ProfileCard } from '../../components/ProfileCard/ProfileCard';
@@ -64,7 +63,6 @@ function ProfileContent({ me }: { me: MyProfile }) {
     <>
       <ProfileSummary me={me} notify={setFeedback} />
       <ProfileAddresses notify={notify} />
-      <DeleteAccountSection />
       <Toast
         message={feedback?.message ?? null}
         detail={feedback?.detail}

@@ -6,7 +6,7 @@ import { deleteAccountTexts as texts } from '../../users.labels';
 import { DeleteAccountDialog } from '../DeleteAccountDialog/DeleteAccountDialog';
 import styles from './DeleteAccountSection.module.css';
 
-/** Bloco "Excluir conta" (CCD052, R2); vai para a página de Configurações quando a CCD051 entrar. */
+/** Bloco "Excluir conta" da página Configurações (CCD052, R2; Figma 1160-41305). */
 export function DeleteAccountSection() {
   const [isOpen, setIsOpen] = useState(false);
 
