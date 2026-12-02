@@ -2,14 +2,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authApi } from './auth.api';
 
-const http = vi.hoisted(() => ({ post: vi.fn().mockResolvedValue(undefined) }));
+const http = vi.hoisted(() => ({
+  get: vi.fn().mockResolvedValue(undefined),
+  post: vi.fn().mockResolvedValue(undefined),
+}));
 
 vi.mock('@/lib/http', () => ({ api: http }));
 
 describe('authApi', () => {
-  beforeEach(() => http.post.mockClear());
+  beforeEach(() => {
+    http.get.mockClear();
+    http.post.mockClear();
+  });
 
-  it('entra com e-mail e senha', async () => {
+  it('entra com login e senha', async () => {
     const input = { login: 'ana@cromocard.dev', password: 'Senha@123', rememberMe: false };
 
     await authApi.login(input);
@@ -67,5 +73,19 @@ describe('authApi', () => {
       token: 'token-senha',
       password: 'Nova@1234',
     });
+  });
+
+  it('CCD051: consulta se a conta tem senha e altera a senha', async () => {
+    const input = {
+      currentPassword: 'Senha@Atual1',
+      newPassword: 'Senha@Nova12',
+      confirmPassword: 'Senha@Nova12',
+    };
+
+    await authApi.getPasswordStatus();
+    await authApi.changePassword(input);
+
+    expect(http.get).toHaveBeenCalledWith('/auth/password');
+    expect(http.post).toHaveBeenCalledWith('/auth/password/change', input);
   });
 });

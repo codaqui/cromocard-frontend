@@ -13,3 +13,22 @@ export const authTabLabels: Record<AuthTab, string> = {
   login: 'Fazer Login',
   register: 'Criar Conta',
 };
+
+export const accountSecurityTexts = {
+  title: 'Conta e segurança',
+  passwordLabel: 'Senha',
+  changePassword: 'Alterar senha',
+  googleLinked: 'Conta vinculada ao Google',
+  loadError: 'Não foi possível carregar a senha da conta.',
+  dialogTitle: 'Alterar senha',
+  rule: 'Use pelo menos 8 caracteres, com letra, número e símbolo.',
+  currentPassword: 'SENHA ATUAL',
+  currentPasswordIncorrect: 'Senha atual • senha atual incorreta',
+  newPassword: 'NOVA SENHA',
+  confirmPassword: 'CONFIRMAR NOVA SENHA',
+  cancel: 'Cancelar',
+  submit: 'Alterar senha',
+  submitting: 'Alterando…',
+  changed: 'Senha alterada',
+  changedDetail: 'Use a senha nova no próximo login.',
+};

@@ -45,3 +45,7 @@ export const authErrorCodes = {
 } as const;
 
 export type AuthErrorCode = (typeof authErrorCodes)[keyof typeof authErrorCodes];
+
+export interface PasswordStatus {
+  hasPassword: boolean;
+}
