@@ -38,6 +38,7 @@ export interface OverlayDialogProps {
    * `compact`: modal pequeno, com borda e sem o botão de fechar, como os avisos do catálogo;
    * `dense`: faixas de cabeçalho e rodapé mais baixas e título de 18 px, como os modais do chat;
    * `search`: modal de busca de 600 px, borda azul e respiro de 28 px, como o Adicionar carta (1160-28449);
+   * `confirm`: confirmação de 500 px, borda azul, respiro de 28 px e título de 20 px, como o Remover álbum (1160-27915).
    * `outlined`: painel escuro com borda azul fina e sem faixas, como o de denunciar perfil (1160-17495).
    */
   variant?: DialogVariant;
@@ -49,7 +50,7 @@ interface OverlayDialogWithPlacementProps extends OverlayDialogProps {
 
 type DialogSize = 'default' | 'confirm' | 'narrow' | 'label' | 'medium' | 'form' | 'wide' | 'large';
 
-type DialogVariant = 'default' | 'framed' | 'compact' | 'dense' | 'search' | 'outlined';
+type DialogVariant = 'default' | 'framed' | 'compact' | 'dense' | 'search' | 'confirm' | 'outlined';
 
 const keepOpen = () => undefined;
 
@@ -163,6 +164,7 @@ const variantClassName: Record<DialogVariant, string | undefined> = {
   compact: styles.compactDialog,
   dense: cn(styles.framedDialog, styles.denseDialog),
   search: styles.searchDialog,
+  confirm: styles.confirmDialog,
   outlined: styles.outlinedDialog,
 };
 

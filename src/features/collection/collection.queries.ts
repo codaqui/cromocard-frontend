@@ -31,6 +31,17 @@ export function useCollectionCards(params: CollectionCardsParams) {
   });
 }
 
+export function useRemoveAlbum(onRemoved: () => void) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: collectionApi.removeAlbum,
+    onSuccess: () => {
+      onRemoved();
+      return queryClient.invalidateQueries({ queryKey: collectionKeys.all });
+    },
+  });
+}
+
 export function useCollectionPrivacy() {
   return useQuery({ queryKey: collectionKeys.privacy(), queryFn: collectionApi.getPrivacy });
 }

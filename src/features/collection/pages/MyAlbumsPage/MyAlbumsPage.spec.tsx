@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,11 +11,12 @@ import type { CollectionAlbum, CollectionSummary } from '../../collection.types'
 import { MyAlbumsPage } from './MyAlbumsPage';
 
 vi.mock('../../collection.api', () => ({
-  collectionApi: { getSummary: vi.fn(), listMyAlbums: vi.fn() },
+  collectionApi: { getSummary: vi.fn(), listMyAlbums: vi.fn(), removeAlbum: vi.fn() },
 }));
 
 const getSummary = vi.mocked(collectionApi.getSummary);
 const listMyAlbums = vi.mocked(collectionApi.listMyAlbums);
+const removeAlbum = vi.mocked(collectionApi.removeAlbum);
 
 const summary: CollectionSummary = {
   collector: { firstName: 'Elisa', memberSince: '2026-10-01' },
@@ -72,6 +73,7 @@ function albumTitles() {
 beforeEach(() => {
   getSummary.mockReset().mockResolvedValue(summary);
   listMyAlbums.mockReset().mockResolvedValue(albums);
+  removeAlbum.mockReset().mockResolvedValue(undefined);
 });
 
 describe('MyAlbumsPage', () => {
@@ -269,5 +271,55 @@ describe('MyAlbumsPage — busca (CCD009)', () => {
     await userEvent.type(searchField(), '2026');
 
     expect(albumTitles()).toEqual(['Pokémon Espada']);
+  });
+});
+
+describe('MyAlbumsPage — remover (CCD011)', () => {
+  async function removeFromMenu(title: string) {
+    const card = await screen.findByRole('article', { name: title });
+    await userEvent.click(within(card).getByRole('button', { name: `Opções do álbum ${title}` }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Remover da minha coleção' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remover álbum' }));
+  }
+
+  it('CA2 e R10: confirmar tira o álbum da lista, atualiza os indicadores e mostra o aviso', async () => {
+    renderPage();
+    await screen.findByRole('article', { name: 'Copa do Mundo 2026' });
+    listMyAlbums.mockResolvedValue([albums[1]!]);
+    getSummary.mockResolvedValue({ ...summary, activeAlbums: 1 });
+
+    await removeFromMenu('Copa do Mundo 2026');
+
+    expect(await screen.findByText('Álbum removido da sua coleção')).toBeVisible();
+    await waitFor(() => expect(albumTitles()).toEqual(['Pokémon Escarlate']));
+    expect(removeAlbum.mock.calls[0]?.[0]).toBe('a1');
+    expect(getSummary).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('CA2: ao remover o último álbum, mostra o vazio da coleção com o aviso', async () => {
+    listMyAlbums.mockResolvedValue([albums[0]!]);
+    renderPage();
+    await screen.findByRole('article', { name: 'Copa do Mundo 2026' });
+    listMyAlbums.mockResolvedValue([]);
+
+    await removeFromMenu('Copa do Mundo 2026');
+
+    expect(await screen.findByRole('region', { name: 'Você ainda não tem álbuns' })).toBeVisible();
+    expect(screen.getByText('Álbum removido da sua coleção')).toBeVisible();
+  });
+
+  it('CA6: com a API fora do ar, mostra o erro no modal e o álbum continua na lista', async () => {
+    removeAlbum.mockRejectedValue(
+      new ApiError({ status: 503, code: 'SERVICE_UNAVAILABLE', message: 'Serviço indisponível.' }),
+    );
+    renderPage();
+
+    await removeFromMenu('Copa do Mundo 2026');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Serviço indisponível.');
+    expect(screen.getByRole('article', { name: 'Copa do Mundo 2026' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+    expect(screen.queryByText('Álbum removido da sua coleção')).not.toBeInTheDocument();
   });
 });
