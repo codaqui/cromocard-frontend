@@ -9,3 +9,4 @@ export {
   ShareProgressButton,
   type ShareableAlbum,
 } from './album-share/components/ShareProgressButton/ShareProgressButton';
+export { PrivacySection } from './components/PrivacySection/PrivacySection';
