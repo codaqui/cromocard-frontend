@@ -5,8 +5,8 @@ import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { LoadingState } from '@/components/LoadingState/LoadingState';
 import type { PaginatedResponse } from '@/types/api';
 
-import { LoadMore } from '../../../components/NotificationList/NotificationList';
-import { favoritesTexts as t } from '../../favorites.labels';
+import { LoadMore } from '../NotificationList/NotificationList';
+import { favoritesTexts as t } from '../../favorites/favorites.labels';
 
 interface PagedFavorites<T> {
   data?: InfiniteData<PaginatedResponse<T>>;
