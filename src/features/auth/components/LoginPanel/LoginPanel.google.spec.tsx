@@ -16,7 +16,7 @@ vi.mock('../../auth.api', () => ({ authApi: { login: vi.fn(), loginWithGoogle: v
 
 const routes = [
   { path: paths.login, element: <LoginPanel /> },
-  { path: paths.profile, element: <p>Home do cliente</p> },
+  { path: paths.dashboard, element: <p>Home do cliente</p> },
 ];
 
 describe('LoginPanel com Google', () => {

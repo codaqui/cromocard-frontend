@@ -2,6 +2,8 @@ import { cn } from '@/utils/cn';
 
 import styles from './FilterPills.module.css';
 
+export type FilterPillsVariant = 'default' | 'compact' | 'rounded';
+
 export interface FilterPill<TId extends string> {
   id: TId;
   label: string;
@@ -13,7 +15,7 @@ interface FilterPillsProps<TId extends string> {
   items: FilterPill<TId>[];
   active: TId;
   onChange: (id: TId) => void;
-  compact?: boolean;
+  variant?: FilterPillsVariant;
 }
 
 interface PillProps<TId extends string> {
@@ -46,10 +48,10 @@ export function FilterPills<TId extends string>({
   items,
   active,
   onChange,
-  compact = false,
+  variant = 'default',
 }: FilterPillsProps<TId>) {
   return (
-    <div className={cn(styles.pills, compact && styles.compact)} role="group" aria-label={label}>
+    <div className={cn(styles.pills, styles[variant])} role="group" aria-label={label}>
       {items.map((item) => (
         <Pill key={item.id} item={item} active={item.id === active} onChange={onChange} />
       ))}

@@ -28,6 +28,19 @@
   font-weight: 600;
 }
 
+.rounded .pill {
+  padding: var(--space-1-5) var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-size: var(--font-size-option);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+}
+
+.rounded .pill:hover {
+  background: var(--color-neutral-soft);
+}
+
 .active,
 .compact .active {
   background: var(--color-primary);
@@ -51,6 +64,18 @@
 .active .count {
   background: var(--color-primary-hover);
   color: var(--color-text);
+}
+
+.rounded .active,
+.rounded .active:hover {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+@media (max-width: 64rem) {
+  .rounded .pill {
+    min-height: var(--size-control);
+  }
 }
 
 @media (max-width: 48rem) {

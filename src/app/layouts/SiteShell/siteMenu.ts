@@ -1,5 +1,5 @@
 import type { IconName } from '@/components/Icon/icon-paths';
-import { paths } from '@/routes/paths';
+import { homePathByRole, paths } from '@/routes/paths';
 import type { UserRole } from '@/types/authenticated-user';
 
 interface SiteMenuItem {
@@ -38,8 +38,12 @@ export const siteMainMenu: SiteMenuItem[] = [
   { to: paths.suggestions, label: 'Sugestões', icon: 'howToVote', hiddenFor: 'ADMIN' },
 ];
 
+const homeFor = (role?: UserRole) => (role && role !== 'ADMIN' ? homePathByRole[role] : paths.home);
+
 export const mainMenuFor = (role?: UserRole) =>
-  siteMainMenu.filter(({ hiddenFor }) => hiddenFor === undefined || hiddenFor !== role);
+  siteMainMenu
+    .filter(({ hiddenFor }) => hiddenFor === undefined || hiddenFor !== role)
+    .map((item) => (item.to === paths.home ? { ...item, to: homeFor(role) } : item));
 
 interface SiteMenuGroup {
   label: string;

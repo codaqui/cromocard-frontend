@@ -1,0 +1,75 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+import type { PaginatedResponse } from '@/types/api';
+
+import { collectionApi } from './collection.api';
+import { collectionKeys, useCollectionCards, useCollectionSummary } from './collection.queries';
+import type {
+  CollectionCardItem,
+  CollectionCardsMeta,
+  CollectionSummary,
+} from './collection.types';
+
+vi.mock('./collection.api', () => ({
+  collectionApi: { getSummary: vi.fn(), listCards: vi.fn() },
+}));
+
+function wrapper({ children }: { children: ReactNode }) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+}
+
+const summary: CollectionSummary = {
+  collector: { firstName: 'Elisa', memberSince: '2026-10-01' },
+  activeAlbums: 4,
+  averageProgress: 70,
+  cards: { total: 264, owned: 184, missing: 80, extraCopies: 28 },
+  estimatedValue: { amount: '0.00', variationPercent: null },
+  featuredAlbum: null,
+};
+
+const emptyPage: PaginatedResponse<CollectionCardItem, CollectionCardsMeta> = {
+  data: [],
+  meta: {
+    page: 1,
+    pageSize: 8,
+    total: 0,
+    totalPages: 0,
+    counts: { all: 0, owned: 0, missing: 0, duplicateCards: 0 },
+    categories: [],
+  },
+};
+
+describe('collectionKeys', () => {
+  it('a chave das cartas inclui os filtros', () => {
+    expect(collectionKeys.cards({ page: 2, status: 'OWNED' })).toEqual([
+      'collection',
+      'cards',
+      { page: 2, status: 'OWNED' },
+    ]);
+  });
+});
+
+describe('useCollectionSummary', () => {
+  it('busca o resumo pela api', async () => {
+    vi.mocked(collectionApi.getSummary).mockResolvedValue(summary);
+    const { result } = renderHook(() => useCollectionSummary(), { wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toEqual(summary);
+  });
+});
+
+describe('useCollectionCards', () => {
+  it('busca a página de cartas com os filtros', async () => {
+    vi.mocked(collectionApi.listCards).mockResolvedValue(emptyPage);
+    const params = { page: 1, pageSize: 8, q: 'pika' };
+    const { result } = renderHook(() => useCollectionCards(params), { wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(collectionApi.listCards).toHaveBeenCalledWith(params);
+  });
+});

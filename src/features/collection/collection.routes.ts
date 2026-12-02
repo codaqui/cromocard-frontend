@@ -4,6 +4,18 @@ import { underConstructionRoute } from '@/components/UnderConstructionPage/under
 import { paths } from '@/routes/paths';
 
 export const collectionRoutes: RouteObject[] = [
+  {
+    path: paths.dashboard,
+    lazy: async () => {
+      const { CollectionHomePage } = await import('./pages/CollectionHomePage/CollectionHomePage');
+      return { Component: CollectionHomePage };
+    },
+  },
+  underConstructionRoute({
+    path: paths.collectionShare,
+    title: 'Compartilhar coleção',
+    story: 'CCD012',
+  }),
   underConstructionRoute({ path: paths.albums, title: 'Álbuns', story: 'CCD008' }),
   {
     path: paths.albumDetail,

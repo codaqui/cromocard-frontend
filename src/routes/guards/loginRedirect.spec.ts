@@ -31,20 +31,20 @@ describe('pathAfterLogin', () => {
     rememberRedirectAfterLogin('/cartas/2');
     vi.spyOn(Date, 'now').mockReturnValue(PENDING_REDIRECT_MAX_AGE_MS + 1);
 
-    expect(pathAfterLogin('', 'CUSTOMER')).toBe('/profile');
+    expect(pathAfterLogin('', 'CUSTOMER')).toBe('/inicio');
   });
 
   it('ignora valor guardado em formato inválido', () => {
     sessionStorage.setItem(PENDING_REDIRECT_KEY, 'null');
 
-    expect(pathAfterLogin('', 'CUSTOMER')).toBe('/profile');
+    expect(pathAfterLogin('', 'CUSTOMER')).toBe('/inicio');
   });
 
   it('esquece a página guardada e cai no destino do papel', () => {
     rememberRedirectAfterLogin('/cartas/2');
     forgetRedirectAfterLogin();
 
-    expect(pathAfterLogin('', 'CUSTOMER')).toBe('/profile');
+    expect(pathAfterLogin('', 'CUSTOMER')).toBe('/inicio');
   });
 
   it('ignora endereço externo guardado', () => {
@@ -63,6 +63,6 @@ describe('pathAfterLogin', () => {
 
     expect(() => rememberRedirectAfterLogin('/cartas/2')).not.toThrow();
     expect(() => forgetRedirectAfterLogin()).not.toThrow();
-    expect(pathAfterLogin('', 'CUSTOMER')).toBe('/profile');
+    expect(pathAfterLogin('', 'CUSTOMER')).toBe('/inicio');
   });
 });
