@@ -3,9 +3,10 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { profileApi } from './profile.api';
 import { usersApi } from './users.api';
-import { useDeleteMe, useMe, usersKeys, useUpdateMe } from './users.queries';
-import type { UserSummary } from './users.types';
+import { useDeleteMe, useMe, usersKeys } from './users.queries';
+import type { MyProfile } from './users.types';
 
 const signOut = vi.fn();
 
@@ -13,13 +14,17 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ signOut }) }));
 
 vi.mock('./users.api', () => ({
   usersApi: {
-    getMe: vi.fn(),
-    updateMe: vi.fn(),
     deleteMe: vi.fn(),
   },
 }));
 
-function buildUser(overrides: Partial<UserSummary> = {}): UserSummary {
+vi.mock('./profile.api', () => ({
+  profileApi: {
+    getMe: vi.fn(),
+  },
+}));
+
+function buildMe(): MyProfile {
   return {
     id: 'user-1',
     name: 'Ana Colecionadora',
@@ -30,10 +35,7 @@ function buildUser(overrides: Partial<UserSummary> = {}): UserSummary {
     createdAt: '2026-10-01T00:00:00.000Z',
     username: null,
     phone: null,
-    lastLoginAt: null,
-    lastLoginIp: null,
-    suspendedUntil: null,
-    ...overrides,
+    profile: { bio: null, avatarUrl: null },
   };
 }
 
@@ -50,31 +52,17 @@ describe('usersKeys', () => {
 
 describe('useMe', () => {
   beforeEach(() => {
-    vi.mocked(usersApi.getMe).mockReset();
+    vi.mocked(profileApi.getMe).mockReset();
   });
 
-  it('busca o próprio perfil', async () => {
-    vi.mocked(usersApi.getMe).mockResolvedValue(buildUser());
+  it('busca o próprio perfil, com a bio e a foto', async () => {
+    vi.mocked(profileApi.getMe).mockResolvedValue(buildMe());
 
     const { result } = renderHook(() => useMe(), { wrapper });
 
-    await waitFor(() => expect(result.current.data?.id).toBe('user-1'));
-  });
-});
-
-describe('useUpdateMe', () => {
-  beforeEach(() => {
-    vi.mocked(usersApi.updateMe).mockReset();
-  });
-
-  it('atualiza o próprio nome', async () => {
-    vi.mocked(usersApi.updateMe).mockResolvedValue(buildUser({ name: 'Ana Silva' }));
-
-    const { result } = renderHook(() => useUpdateMe(), { wrapper });
-    result.current.mutate({ name: 'Ana Silva' });
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(vi.mocked(usersApi.updateMe).mock.calls[0]?.[0]).toEqual({ name: 'Ana Silva' });
+    await waitFor(() =>
+      expect(result.current.data?.profile).toEqual({ bio: null, avatarUrl: null }),
+    );
   });
 });
 

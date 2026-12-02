@@ -6,7 +6,6 @@ import type {
   CreateUserInput,
   ReasonInput,
   SuspendUserInput,
-  UpdateUserInput,
   WarnUserInput,
 } from './users.schemas';
 import type { DeleteMeInput, ListUsersParams, UserDetail, UserSummary } from './users.types';
@@ -17,9 +16,7 @@ export interface WarnUserResult {
 
 export const usersApi = {
   list: (params: ListUsersParams) => api.getPage<UserSummary>('/users', params),
-  getMe: () => api.get<UserSummary>('/users/me'),
   getById: (id: string) => api.get<UserDetail>(`/users/${id}`),
-  updateMe: (input: UpdateUserInput) => api.patch<UserSummary>('/users/me', input),
   deleteMe: (input: DeleteMeInput) => api.delete('/users/me', input),
   create: (input: CreateUserInput) => api.post<UserSummary>('/users', input),
   update: (id: string, input: AdminUpdateUserInput) =>

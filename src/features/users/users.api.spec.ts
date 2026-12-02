@@ -25,19 +25,9 @@ describe('usersApi', () => {
     expect(callsOf('getPage')[0]).toEqual(['/users', { page: 1, pageSize: 20 }]);
   });
 
-  it('getMe busca o próprio usuário', () => {
-    void usersApi.getMe();
-    expect(callsOf('get')[0]).toEqual(['/users/me']);
-  });
-
   it('getById busca o usuário pelo id', () => {
     void usersApi.getById('user-1');
     expect(callsOf('get')[0]).toEqual(['/users/user-1']);
-  });
-
-  it('updateMe envia o patch do próprio usuário', () => {
-    void usersApi.updateMe({ name: 'Ana' });
-    expect(callsOf('patch')[0]).toEqual(['/users/me', { name: 'Ana' }]);
   });
 
   it('deleteMe exclui o próprio usuário', () => {

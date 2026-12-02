@@ -86,3 +86,42 @@ export interface DeleteMeInput {
   password?: string;
   confirmation?: string;
 }
+
+export interface ProfileDetails {
+  bio: string | null;
+  avatarUrl: string | null;
+}
+
+export interface MyProfile {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  status: UserStatus;
+  emailVerified: boolean;
+  createdAt: string;
+  username: string | null;
+  phone: string | null;
+  profile: ProfileDetails;
+}
+
+export interface UpdateMeInput {
+  name?: string;
+  username?: string;
+  phone?: string | null;
+  bio?: string | null;
+}
+
+type AddressFields = Omit<UserAddress, 'id' | 'isPrimary' | 'complement'> & { complement: string };
+
+export type AddressInput = AddressFields & { isPrimary?: boolean };
+
+export type AddressChanges = Partial<AddressFields> & { isPrimary?: true };
+
+export interface ZipCodeLookup {
+  zipCode: string;
+  street: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+}
