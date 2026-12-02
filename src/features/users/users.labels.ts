@@ -75,6 +75,7 @@ export const adminActionLabels: Record<AdminAction, string> = {
   USER_BLOCKED: 'Usuário banido',
   USER_REACTIVATED: 'Usuário reativado',
   USER_DELETED: 'Usuário excluído',
+  USER_SELF_DELETED: 'Conta excluída pelo próprio usuário',
   USER_ACTIVATION_RESENT: 'Link de ativação reenviado',
 };
 
@@ -100,3 +101,25 @@ export const sanctionLabels: Record<SanctionType, { title: string; description: 
       'O status vira Bloqueado, as sessões são encerradas e o usuário não consegue mais entrar.',
   },
 };
+
+/** Textos neutros do bloco e do modal "Excluir conta" (CCD052, R2, R3 e L3), até o frame ser refeito. */
+export const deleteAccountTexts = {
+  sectionTitle: 'Excluir conta',
+  sectionDescription:
+    'Sua conta é desativada e some da plataforma. Você pode reativá-la entrando de novo com o mesmo e-mail.',
+  openButton: 'Excluir minha conta',
+  dialogTitle: 'Excluir sua conta?',
+  consequences:
+    'Sua conta é desativada e some da plataforma. Para voltar, entre de novo com o mesmo e-mail e reative.',
+  effects:
+    'Seu perfil, sua coleção e seus anúncios deixam de aparecer, os anúncios ativos são encerrados e você sai de todos os dispositivos.',
+  securityBadge: 'Autenticação de Segurança',
+  confirmationLabel: 'Para confirmar, digite EXCLUIR ou insira sua senha atual:',
+  awareLabel: 'Entendi o que acontece com a minha conta.',
+  confirmButton: 'Confirmar Exclusão da Conta',
+  cancelButton: 'Cancelar',
+  confirmationRequired: 'Confirme a exclusão com a sua senha atual ou digitando EXCLUIR.',
+} as const;
+
+/** "EXCLUIR" vai como `confirmation` (conta Google); qualquer outro texto, como a senha atual (L2). */
+export const DELETE_CONFIRMATION_WORD = 'EXCLUIR';

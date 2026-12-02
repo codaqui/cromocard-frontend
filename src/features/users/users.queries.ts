@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { useAuth } from '@/hooks/useAuth';
+
 import { usersApi } from './users.api';
 import type {
   AdminUpdateUserInput,
@@ -55,7 +57,9 @@ export function useUpdateMe() {
 }
 
 export function useDeleteMe() {
-  return useMutation({ mutationFn: usersApi.deleteMe });
+  const { signOut } = useAuth();
+
+  return useMutation({ mutationFn: usersApi.deleteMe, onSuccess: signOut });
 }
 
 export function useCreateUser() {

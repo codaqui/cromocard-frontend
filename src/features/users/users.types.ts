@@ -53,6 +53,7 @@ export const ADMIN_ACTIONS = [
   'USER_BLOCKED',
   'USER_REACTIVATED',
   'USER_DELETED',
+  'USER_SELF_DELETED',
   'USER_ACTIVATION_RESENT',
 ] as const;
 
@@ -79,3 +80,9 @@ export interface UserDetail extends UserSummary {
 
 /** O modal de edição abre pela lista (resumo) ou pelo detalhe (com CPF e situação da ativação). */
 export type EditableUser = UserSummary | UserDetail;
+
+/** A senha atual ou, na conta criada pelo Google, "EXCLUIR" (CCD052, L2). */
+export interface DeleteMeInput {
+  password?: string;
+  confirmation?: string;
+}
