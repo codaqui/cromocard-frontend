@@ -228,8 +228,8 @@
   width: min(var(--size-dialog-compact), 100%);
 }
 
-.confirmDialog {
-  width: min(var(--size-dialog-confirm), 100%);
+.receiptDialog {
+  width: min(var(--size-dialog-receipt), 100%);
 }
 
 .denseDialog {
