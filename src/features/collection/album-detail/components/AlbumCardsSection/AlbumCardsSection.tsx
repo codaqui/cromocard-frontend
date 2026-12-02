@@ -7,6 +7,7 @@ import { cn } from '@/utils/cn';
 
 import { albumFilterTexts } from '../../album-filter/album-filter.labels';
 import { albumDetailTexts as texts, markerLabels } from '../../album-detail.labels';
+import { cardElementsTexts } from '../../card-elements/card-elements.labels';
 import { useAlbumCards } from '../../album-detail.queries';
 import type { AlbumCard, AlbumCardsFilter, CardsLayout } from '../../album-detail.types';
 import { AlbumCardRow } from '../AlbumCardRow/AlbumCardRow';
@@ -21,6 +22,7 @@ interface AlbumCardsSectionProps {
   layout: CardsLayout;
   hasCards: boolean;
   tabTotal: number;
+  onClearFilters?: () => void;
 }
 
 function MarkersHint() {
@@ -80,12 +82,32 @@ function EmptySelection() {
   );
 }
 
+function NoCardsFound({ onClear }: { onClear: () => void }) {
+  return (
+    <EmptyState className={styles.emptySelection} title={cardElementsTexts.emptyTitle}>
+      <Button variant="secondary" className={styles.clearFilters} onClick={onClear}>
+        {cardElementsTexts.clearFilters}
+      </Button>
+    </EmptyState>
+  );
+}
+
 const isEmptyPage = (query: CardsQuery) => query.data?.pages[0]?.meta.total === 0;
 
-function CardsContent({ query, layout }: { query: CardsQuery; layout: CardsLayout }) {
+interface CardsContentProps {
+  query: CardsQuery;
+  layout: CardsLayout;
+  onClearFilters?: () => void;
+}
+
+function EmptyResult({ onClearFilters }: Pick<CardsContentProps, 'onClearFilters'>) {
+  return onClearFilters ? <NoCardsFound onClear={onClearFilters} /> : <EmptySelection />;
+}
+
+function CardsContent({ query, layout, onClearFilters }: CardsContentProps) {
   if (query.isPending) return <LoadingState />;
   if (query.isError) return <ErrorState message={query.error.message} />;
-  if (isEmptyPage(query)) return <EmptySelection />;
+  if (isEmptyPage(query)) return <EmptyResult onClearFilters={onClearFilters} />;
   return (
     <>
       <CardsList cards={query.data.pages.flatMap((page) => page.data)} layout={layout} />
@@ -107,8 +129,10 @@ export function AlbumCardsSection({
   layout,
   hasCards,
   tabTotal,
+  onClearFilters,
 }: AlbumCardsSectionProps) {
   const query = useAlbumCards(albumId, filter);
+  const content = { query, layout, onClearFilters };
   return (
     <section className={styles.section} aria-labelledby="album-cards-title">
       <div className={styles.heading}>
@@ -118,7 +142,7 @@ export function AlbumCardsSection({
         <ShowingCount query={query} tabTotal={tabTotal} />
         <MarkersHint />
       </div>
-      {hasCards ? <CardsContent query={query} layout={layout} /> : <EmptyAlbum />}
+      {hasCards ? <CardsContent {...content} /> : <EmptyAlbum />}
     </section>
   );
 }

@@ -70,8 +70,20 @@ const SELECTIONS = [
   { id: 'uruguai', name: 'Uruguai', parentCategoryId: 'futebol', ownedCount: 0 },
 ];
 
-function cardsFor(albumId: string, { tab, categoryId }: AlbumCardsFilter, current: number) {
-  if (categoryId === 'uruguai') return pageOf([], 1, 0);
+const OPTIONS: Record<string, unknown> = {
+  '/collections/me/categories': SELECTIONS,
+  '/rarities': [{ id: 'rara', name: 'Rara' }],
+  '/languages': [{ id: 'en', name: 'Inglês' }],
+};
+
+const hasElements = ({ q, number, rarityId, languageId }: AlbumCardsFilter) =>
+  Boolean(q ?? number ?? rarityId ?? languageId);
+
+function cardsFor(albumId: string, filter: AlbumCardsFilter, current: number) {
+  const { tab, categoryId } = filter;
+  if (categoryId === 'uruguai' || filter.q === 'pele') return pageOf([], 1, 0);
+  if (hasElements(filter))
+    return { ...pageOf([], 1, 1), data: [card(10, { name: 'Lionel Messi' })] };
   if (categoryId) return { ...pageOf([], 1, 1), data: [card(20, { name: 'Lionel Messi' })] };
   if (albumId === 'destinos') {
     return { ...pageOf([], 1, 1), data: [card(1, { name: 'Pikachu' })] };
@@ -105,7 +117,7 @@ describe('AlbumDetailPage', () => {
     mocked.cards.mockImplementation((albumId, filter, current) =>
       Promise.resolve(cardsFor(albumId, filter, current)),
     );
-    vi.mocked(api).get.mockResolvedValue(SELECTIONS);
+    vi.mocked(api).get.mockImplementation((url: string) => Promise.resolve(OPTIONS[url] ?? []));
   });
 
   it('CA1: mostra o cabeçalho e as cartas do álbum em grade, cada uma com o status do cliente', async () => {
@@ -313,6 +325,64 @@ describe('AlbumDetailPage', () => {
     await userEvent.click(trigger);
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('CCD037 CA1: raridade e parte do nome filtram a lista do álbum', async () => {
+    renderPage();
+    await screen.findByRole('article', { name: 'Carta 1' });
+
+    await userEvent.selectOptions(
+      await screen.findByRole('combobox', { name: 'Raridades' }),
+      'rara',
+    );
+    await userEvent.type(
+      screen.getByRole('searchbox', { name: 'Buscar carta pelo nome ou número' }),
+      'mess',
+    );
+
+    expect(await screen.findByRole('article', { name: 'Lionel Messi' })).toBeInTheDocument();
+    expect(screen.getByText('Exibindo 1 de 54 itens')).toBeInTheDocument();
+    expect(mocked.cards).toHaveBeenLastCalledWith(
+      'copa',
+      { tab: 'ALL', categoryId: undefined, q: 'mess', rarityId: 'rara' },
+      1,
+    );
+  });
+
+  it('CCD037 CA8: o Nº e o idioma entram na consulta junto com a aba', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: /^Faltantes/ }));
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Nº (#01 a #54)' }), ' 10 ');
+    await userEvent.selectOptions(
+      await screen.findByRole('combobox', { name: 'Todos os idiomas' }),
+      'en',
+    );
+
+    await waitFor(() =>
+      expect(mocked.cards).toHaveBeenLastCalledWith(
+        'copa',
+        { tab: 'MISSING', categoryId: undefined, number: '10', languageId: 'en' },
+        1,
+      ),
+    );
+  });
+
+  it('CCD037 CA3: sem resultado mostra o aviso, e "Limpar filtros" volta todas as cartas', async () => {
+    renderPage();
+    const search = await screen.findByRole('searchbox', {
+      name: 'Buscar carta pelo nome ou número',
+    });
+
+    await userEvent.type(search, 'pele');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Nenhum card encontrado com estes elementos' }),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+
+    expect(search).toHaveValue('');
+    expect(await screen.findByRole('article', { name: 'Carta 1' })).toBeInTheDocument();
   });
 
   it('CA13: "+ Adicionar carta" abre o modal e a busca procura só nas cartas do álbum', async () => {

@@ -6,7 +6,14 @@ import { cn } from '@/utils/cn';
 
 import { numberRangeOf } from '../../album-detail.format';
 import { albumDetailTexts as texts, cardStatusTabs } from '../../album-detail.labels';
-import type { AlbumCardCounts, CardsLayout, CardStatusTab } from '../../album-detail.types';
+import type {
+  AlbumCardCounts,
+  CardElementKey,
+  CardElements,
+  CardsLayout,
+  CardStatusTab,
+} from '../../album-detail.types';
+import type { CardElementOptions, ElementOption } from '../../card-elements/card-elements.types';
 import styles from './AlbumCardsToolbar.module.css';
 
 interface AlbumCardsToolbarProps {
@@ -17,18 +24,29 @@ interface AlbumCardsToolbarProps {
   layout: CardsLayout;
   onLayoutChange: (layout: CardsLayout) => void;
   selectionFilter: ReactNode;
+  elements: ElementsControls;
 }
 
-const selectFilters = [texts.languagesFilter, texts.raritiesFilter];
+interface ElementsControls {
+  values: CardElements;
+  onChange: (key: CardElementKey, value: string) => void;
+  options: CardElementOptions;
+}
 
-function TextFilters({ range }: { range: string }) {
+interface TextFiltersProps {
+  range: string;
+  elements: ElementsControls;
+}
+
+function TextFilters({ range, elements: { values, onChange } }: TextFiltersProps) {
   return (
     <>
       <label className={cn(styles.field, styles.search)}>
         <Icon name="search" size={16} />
         <input
           type="search"
-          disabled
+          value={values.q ?? ''}
+          onChange={(event) => onChange('q', event.target.value)}
           placeholder={texts.searchPlaceholder}
           aria-label={texts.searchPlaceholder}
         />
@@ -36,7 +54,8 @@ function TextFilters({ range }: { range: string }) {
       <label className={styles.field}>
         <span aria-hidden="true">#</span>
         <input
-          disabled
+          value={values.number ?? ''}
+          onChange={(event) => onChange('number', event.target.value)}
           placeholder={texts.numberFilter(range)}
           aria-label={texts.numberFilter(range)}
         />
@@ -45,20 +64,56 @@ function TextFilters({ range }: { range: string }) {
   );
 }
 
-/** Busca e filtros aparecem como no frame, sem ação, até a CCD024, a CCD025, a CCD028 e a CCD029 (L12, L16). */
-function PendingFilters({ range, selectionFilter }: { range: string; selectionFilter: ReactNode }) {
+interface OptionFilterProps {
+  label: string;
+  value?: string;
+  options: ElementOption[];
+  onChange: (value: string) => void;
+}
+
+function OptionFilter({ label, value, options, onChange }: OptionFilterProps) {
+  return (
+    <span className={styles.selectField}>
+      <select
+        className={styles.select}
+        aria-label={label}
+        value={value ?? ''}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="">{label}</option>
+        {options.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.name}
+          </option>
+        ))}
+      </select>
+      <Icon name="expandMore" size={16} />
+    </span>
+  );
+}
+
+interface ElementFiltersProps extends TextFiltersProps {
+  selectionFilter: ReactNode;
+}
+
+function ElementFilters({ range, selectionFilter, elements }: ElementFiltersProps) {
+  const { values, onChange, options } = elements;
   return (
     <div className={styles.filters}>
-      <TextFilters range={range} />
+      <TextFilters range={range} elements={elements} />
       {selectionFilter}
-      {selectFilters.map((filter) => (
-        <span key={filter} className={styles.selectField}>
-          <select className={styles.select} disabled aria-label={filter}>
-            <option>{filter}</option>
-          </select>
-          <Icon name="expandMore" size={16} />
-        </span>
-      ))}
+      <OptionFilter
+        label={texts.languagesFilter}
+        value={values.languageId}
+        options={options.languages}
+        onChange={(value) => onChange('languageId', value)}
+      />
+      <OptionFilter
+        label={texts.raritiesFilter}
+        value={values.rarityId}
+        options={options.rarities}
+        onChange={(value) => onChange('rarityId', value)}
+      />
     </div>
   );
 }
@@ -116,7 +171,11 @@ export function AlbumCardsToolbar(props: AlbumCardsToolbarProps) {
   const range = numberRangeOf(props.totalCards);
   return (
     <section className={styles.toolbar} aria-label={texts.tabsLabel}>
-      <PendingFilters range={range} selectionFilter={props.selectionFilter} />
+      <ElementFilters
+        range={range}
+        selectionFilter={props.selectionFilter}
+        elements={props.elements}
+      />
       <div className={styles.row}>
         <StatusTabs counts={props.counts} tab={props.tab} onTabChange={props.onTabChange} />
         <div className={styles.view}>

@@ -16,6 +16,14 @@ function renderToolbar(overrides: Partial<ToolbarProps> = {}) {
     layout: 'grid',
     onLayoutChange: vi.fn(),
     selectionFilter: <button type="button">Todas as seleções</button>,
+    elements: {
+      values: { q: 'mess' },
+      onChange: vi.fn(),
+      options: {
+        rarities: [{ id: 'rara', name: 'Rara' }],
+        languages: [{ id: 'pt', name: 'Português' }],
+      },
+    },
     ...overrides,
   };
   render(<AlbumCardsToolbar {...props} />);
@@ -64,17 +72,21 @@ describe('AlbumCardsToolbar', () => {
     expect(screen.getByText('Ordenar por:')).toHaveTextContent('Ordenar por: Número (#01 a #54)');
   });
 
-  it('L12: a busca e os filtros aparecem sem ação até as stories donas', () => {
-    renderToolbar();
+  it('CCD037 R2: a busca, o Nº, o idioma e a raridade ficam ativos e avisam cada mudança', async () => {
+    const { elements } = renderToolbar();
 
-    for (const label of ['Buscar carta pelo nome ou número', 'Nº (#01 a #54)']) {
-      expect(
-        screen.getByRole(label.startsWith('Buscar') ? 'searchbox' : 'textbox', { name: label }),
-      ).toBeDisabled();
-    }
-    for (const label of ['Todos os idiomas', 'Raridades']) {
-      expect(screen.getByRole('combobox', { name: label })).toBeDisabled();
-    }
+    expect(screen.getByRole('searchbox', { name: 'Buscar carta pelo nome ou número' })).toHaveValue(
+      'mess',
+    );
+    await userEvent.type(screen.getByRole('textbox', { name: 'Nº (#01 a #54)' }), '7');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Todos os idiomas' }), 'pt');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Raridades' }), 'rara');
+
+    expect(vi.mocked(elements.onChange).mock.calls).toEqual([
+      ['number', '7'],
+      ['languageId', 'pt'],
+      ['rarityId', 'rara'],
+    ]);
   });
 
   it('CCD034 R2: o filtro Seleção entra na linha de filtros, ativo', () => {
