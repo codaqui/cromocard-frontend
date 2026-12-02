@@ -1,18 +1,30 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
+import { groupMuteApi } from '../../group-mute.api';
 import { groupCard } from '../../groups.fixtures';
 import type { GroupCardData } from '../../groups.types';
 import { GroupCard } from './GroupCard';
 
+vi.mock('../../group-mute.api', () => ({
+  groupMuteApi: {
+    state: vi.fn().mockResolvedValue({ mutedUntil: null, untilReactivated: false }),
+    mute: vi.fn(),
+    unmute: vi.fn(),
+  },
+}));
+
 function renderCard(group: GroupCardData, isJoining = false) {
   const onJoin = vi.fn();
   render(
-    <MemoryRouter>
-      <GroupCard group={group} isJoining={isJoining} onJoin={onJoin} onShare={vi.fn()} />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <GroupCard group={group} isJoining={isJoining} onJoin={onJoin} onShare={vi.fn()} />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
   return onJoin;
 }
@@ -46,5 +58,28 @@ describe('GroupCard', () => {
     renderCard(groupCard({ myRole: 'ADMIN' }));
     expect(screen.getByText('Membro')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Abrir grupo' })).toBeInTheDocument();
+  });
+
+  it('CCD041 R2: o membro tem o sino de silenciar no cartão', async () => {
+    renderCard(groupCard({ myRole: 'MEMBER' }));
+    expect(
+      await screen.findByRole('button', { name: 'Silenciar notificações' }),
+    ).toBeInTheDocument();
+  });
+
+  it('CCD041 CA8: o grupo silenciado mostra o sino cortado no cartão', async () => {
+    vi.mocked(groupMuteApi.state).mockResolvedValueOnce({
+      mutedUntil: '9999-12-31T23:59:59.000Z',
+      untilReactivated: true,
+    });
+    renderCard(groupCard({ myRole: 'MEMBER' }));
+    expect(
+      await screen.findByRole('button', { name: 'Grupo silenciado: reativar notificações' }),
+    ).toBeInTheDocument();
+  });
+
+  it('quem não é membro não vê o sino', () => {
+    renderCard(groupCard());
+    expect(screen.queryByRole('button', { name: /Silenciar|silenciado/ })).not.toBeInTheDocument();
   });
 });
