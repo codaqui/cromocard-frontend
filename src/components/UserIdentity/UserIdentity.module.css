@@ -17,6 +17,7 @@
   color: var(--color-info);
   font-size: var(--font-size-xs);
   font-weight: 700;
+  object-fit: cover;
 }
 
 .text {

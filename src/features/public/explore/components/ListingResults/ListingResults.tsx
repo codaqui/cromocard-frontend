@@ -12,19 +12,29 @@ interface LoadMore {
   onLoadMore: () => void;
 }
 
+export interface EmptyResults {
+  title: string;
+  message: string;
+}
+
+const NO_LISTINGS: EmptyResults = {
+  title: exploreLabels.emptyTitle,
+  message: exploreLabels.emptyMessage,
+};
+
 interface ListingResultsProps {
   listings: PublicListing[];
   loadMore: LoadMore;
   onClearFilters: () => void;
+  empty?: EmptyResults;
 }
 
-function NoListings({ onClearFilters }: Pick<ListingResultsProps, 'onClearFilters'>) {
+function NoListings({
+  onClearFilters,
+  empty = NO_LISTINGS,
+}: Pick<ListingResultsProps, 'onClearFilters' | 'empty'>) {
   return (
-    <EmptyState
-      className={styles.empty}
-      title={exploreLabels.emptyTitle}
-      message={exploreLabels.emptyMessage}
-    >
+    <EmptyState className={styles.empty} title={empty.title} message={empty.message}>
       <Button variant="secondary" onClick={onClearFilters}>
         {exploreLabels.clearFilters}
       </Button>
@@ -41,8 +51,8 @@ function LoadMoreButton({ hasMore, isLoading, onLoadMore }: LoadMore) {
   );
 }
 
-export function ListingResults({ listings, loadMore, onClearFilters }: ListingResultsProps) {
-  if (listings.length === 0) return <NoListings onClearFilters={onClearFilters} />;
+export function ListingResults({ listings, loadMore, ...empty }: ListingResultsProps) {
+  if (listings.length === 0) return <NoListings {...empty} />;
   return (
     <>
       <ul className={styles.grid}>

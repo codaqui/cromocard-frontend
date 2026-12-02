@@ -12,6 +12,7 @@ import { communityBackofficeRoutes, communityRoutes } from '@/features/community
 import { sellerRoutes } from '@/features/marketplace';
 import { notificationsRoutes } from '@/features/notifications';
 import { publicRoutes } from '@/features/public';
+import { searchRoutes } from '@/features/search';
 import { usersBackofficeRoutes, usersPublicRoutes, usersRoutes } from '@/features/users';
 import { RedirectIfAuthenticated } from '@/routes/guards/RedirectIfAuthenticated';
 import { RequireAuth } from '@/routes/guards/RequireAuth';
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
         element: <PublicLayout />,
         children: [
           ...catalogRoutes,
+          ...searchRoutes,
           ...marketplaceRoutes,
           ...communityRoutes,
           ...usersPublicRoutes,

@@ -12,6 +12,8 @@ const FILTER_PARAMS = {
   conditionId: 'condicao',
   minPrice: 'precoMin',
   maxPrice: 'precoMax',
+  sellerId: 'vendedorId',
+  sellerName: 'vendedor',
 } as const satisfies Record<keyof Omit<ExploreFilters, 'sort'>, string>;
 
 type FilterKey = keyof typeof FILTER_PARAMS;
@@ -33,7 +35,7 @@ const isPrice = (value: string) => /^\d+(\.\d{1,2})?$/.test(value);
 function isValid(key: FilterKey, value: string): boolean {
   if (key === 'minPrice' || key === 'maxPrice') return isPrice(value);
   if (key === 'q') return value.trim().length >= MIN_SEARCH_LENGTH;
-  if (key === 'categoryId' || key === 'conditionId') return isUuid(value);
+  if (key === 'categoryId' || key === 'conditionId' || key === 'sellerId') return isUuid(value);
   return value.trim().length > 0;
 }
 

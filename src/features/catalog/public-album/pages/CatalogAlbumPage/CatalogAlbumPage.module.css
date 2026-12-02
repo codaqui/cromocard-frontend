@@ -1,0 +1,12 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.breadcrumb {
+  line-height: var(--line-height-tight);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+}

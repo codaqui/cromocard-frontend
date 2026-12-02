@@ -1,4 +1,5 @@
 .form {
+  position: relative;
   display: flex;
   flex: 0 1 var(--size-search);
   align-items: center;
@@ -28,47 +29,26 @@
   outline: none;
 }
 
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 .form:focus-within {
   box-shadow: 0 0 0 2px var(--color-primary);
 }
 
-.scopes {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.scope {
-  padding: var(--space-1) var(--space-3);
-  border: none;
-  border-radius: var(--radius-xs);
-  background: var(--color-surface-high);
-  color: var(--color-label);
-  font: inherit;
+.hint {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: var(--space-3);
+  color: var(--color-danger);
   font-size: var(--font-size-xs);
   font-weight: 600;
-  cursor: pointer;
-}
-
-.selected {
-  background: var(--color-primary);
-  color: var(--color-primary-contrast);
 }
 
 @media (max-width: 48rem) {
-  .form {
-    flex-wrap: wrap;
-  }
-
   .input {
     font-size: var(--font-size-md);
-  }
-
-  .scopes {
-    flex-basis: 100%;
-  }
-
-  .scope {
-    flex: 1;
   }
 }
 
@@ -78,8 +58,7 @@
     order: 1;
   }
 
-  .input,
-  .scope {
+  .input {
     min-height: var(--size-control);
   }
 }

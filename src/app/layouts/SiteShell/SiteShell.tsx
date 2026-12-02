@@ -5,7 +5,7 @@ import { ButtonLink } from '@/components/ButtonLink/ButtonLink';
 import { Header } from '@/components/Header/Header';
 import { Icon } from '@/components/Icon/Icon';
 import { NavItem } from '@/components/NavItem/NavItem';
-import { SearchBar, type SearchQuery } from '@/components/SearchBar/SearchBar';
+import { SearchBar } from '@/components/SearchBar/SearchBar';
 import { UserMenu } from '@/components/UserMenu/UserMenu';
 import {
   CreateListingTrigger,
@@ -25,7 +25,6 @@ import styles from './SiteShell.module.css';
 import {
   mainMenuFor,
   menuGroupsFor,
-  searchScopes,
   siteSecondaryMenu,
   visitorMainMenu,
   visitorSecondaryMenu,
@@ -192,15 +191,11 @@ function AccountArea({ role }: { role: UserRole }) {
 function SiteTopbar() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const search = ({ term, scope }: SearchQuery) => void navigate(searchPathFor(term, scope));
+  const search = (term: string) => void navigate(searchPathFor(term));
 
   return (
     <Header homePath={paths.home} wrapOnTablet>
-      <SearchBar
-        scopes={searchScopes}
-        label="Buscar cartas, álbuns, usuários e grupos"
-        onSearch={search}
-      />
+      <SearchBar label="Buscar cartas, álbuns, usuários e grupos" onSearch={search} />
       {user ? <AccountArea role={user.role} /> : <GuestActions />}
     </Header>
   );

@@ -24,4 +24,13 @@ describe('catalogRoutes', () => {
 
     expect(loaded?.Component.name).toBe('CardProfilePage');
   });
+
+  it('CA5: carrega a página pública do álbum em /catalogo/albuns/:id', async () => {
+    const route = catalogRoutes.find(({ path }) => path === paths.catalogAlbum);
+    const lazy = route?.lazy as (() => Promise<{ Component: { name: string } }>) | undefined;
+
+    const loaded = await lazy?.();
+
+    expect(loaded?.Component.name).toBe('CatalogAlbumPage');
+  });
 });

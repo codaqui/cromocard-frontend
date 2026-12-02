@@ -4,30 +4,38 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { SearchBar } from './SearchBar';
 
-const scopes = [
-  { value: 'cartas', label: 'Cartas' },
-  { value: 'grupos', label: 'Grupos' },
-];
+const renderBar = () => {
+  const onSearch = vi.fn();
+  render(<SearchBar label="Buscar cartas, álbuns, usuários e grupos" onSearch={onSearch} />);
+  return { onSearch, field: screen.getByRole('searchbox', { name: /Buscar cartas/ }) };
+};
 
 describe('SearchBar', () => {
-  it('começa no primeiro tipo e envia o termo sem espaços nas pontas', async () => {
-    const onSearch = vi.fn();
-    render(<SearchBar scopes={scopes} label="Buscar" onSearch={onSearch} />);
+  it('CCD002 R2: mostra o texto de exemplo do Figma, sem os escopos', () => {
+    const { field } = renderBar();
 
-    expect(screen.getByRole('button', { name: 'Cartas' })).toHaveAttribute('aria-pressed', 'true');
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar' }), '  messi {Enter}');
-
-    expect(onSearch).toHaveBeenCalledWith({ term: 'messi', scope: 'cartas' });
+    expect(field).toHaveAttribute('placeholder', 'Buscar cartas, álbuns, usuários e grupos');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('troca o tipo da busca', async () => {
-    const onSearch = vi.fn();
-    render(<SearchBar scopes={scopes} label="Buscar" onSearch={onSearch} />);
+  it('CCD002 CA1: envia o termo sem os espaços das pontas', async () => {
+    const { onSearch, field } = renderBar();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Grupos' }));
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar' }), 'one piece{Enter}');
+    await userEvent.type(field, '  charizard {Enter}');
 
-    expect(screen.getByRole('button', { name: 'Grupos' })).toHaveAttribute('aria-pressed', 'true');
-    expect(onSearch).toHaveBeenCalledWith({ term: 'one piece', scope: 'grupos' });
+    expect(onSearch).toHaveBeenCalledWith('charizard');
+  });
+
+  it('CCD002 CA9: com 1 caractere não envia e pede pelo menos 2', async () => {
+    const { onSearch, field } = renderBar();
+
+    await userEvent.type(field, ' c {Enter}');
+
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Digite pelo menos 2 caracteres');
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+
+    await userEvent.type(field, 'h{Enter}');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

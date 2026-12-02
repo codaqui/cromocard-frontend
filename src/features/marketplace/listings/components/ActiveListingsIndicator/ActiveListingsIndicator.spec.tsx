@@ -31,8 +31,19 @@ describe('ActiveListingsIndicator', () => {
     renderIndicator();
 
     const link = await screen.findByRole('link', { name: /Anúncios Ativos/ });
-    expect(link).toHaveTextContent('Anúncios Ativos86 cartas14 pausados • 3 esgotados');
+    expect(link).toHaveTextContent('InventárioAnúncios Ativos86 cartas14 pausados • 3 esgotados');
     expect(link).toHaveAttribute('href', `${paths.seller.listings}?aba=ativos`);
+  });
+
+  it('CCD092 CA8, CA9: sem anúncios, avisa que nenhum foi publicado', async () => {
+    vi.mocked(listingsApi.listMine).mockResolvedValue({
+      data: [],
+      meta: { ...meta, counts: { active: 0, paused: 0, soldOut: 0, activeThisWeek: 0 } },
+    });
+    renderIndicator();
+
+    const link = await screen.findByRole('link', { name: /Anúncios Ativos/ });
+    expect(link).toHaveTextContent('0 cartasNenhum anúncio publicado');
   });
 
   it('CA11: leva para Meus Anúncios', async () => {

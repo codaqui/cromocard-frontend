@@ -52,4 +52,20 @@ describe('explore.search-params', () => {
     expect(hasActiveFilters({ maxPrice: '10', sort: '-createdAt' })).toBe(true);
     expect(hasActiveFilters({ sort: 'price' })).toBe(false);
   });
+
+  it('R4: guarda o vendedor escolhido na URL e ignora um id inválido', () => {
+    const filters = {
+      sellerId: '0190a000-0000-7000-8000-000000000001',
+      sellerName: 'tiago_trocas',
+      sort: '-createdAt' as const,
+    };
+
+    const params = searchParamsFromFilters(filters);
+
+    expect(params.toString()).toBe(
+      'vendedorId=0190a000-0000-7000-8000-000000000001&vendedor=tiago_trocas',
+    );
+    expect(filtersFromSearchParams(params)).toEqual(filters);
+    expect(filtersFromSearchParams(new URLSearchParams('vendedorId=abc')).sellerId).toBeUndefined();
+  });
 });

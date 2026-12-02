@@ -16,7 +16,7 @@ import {
   unitsSoldLabel,
 } from '../../seller-metrics.labels';
 import { useTopCards } from '../../seller-metrics.queries';
-import type { SellerPeriod, TopCard, TopCardsSort } from '../../seller-metrics.types';
+import type { SellerPeriodQuery, TopCard, TopCardsSort } from '../../seller-metrics.types';
 import styles from './TopCardsTable.module.css';
 
 function RankedCardCell({ position, card }: TopCard) {
@@ -98,8 +98,8 @@ function TopCardsHeader({ titleId, sort, onSortChange }: SortProps) {
   );
 }
 
-function TopCardsContent({ period, sort }: { period: SellerPeriod; sort: TopCardsSort }) {
-  const query = useTopCards({ period, sort });
+function TopCardsContent({ period, sort }: { period: SellerPeriodQuery; sort: TopCardsSort }) {
+  const query = useTopCards({ ...period, sort });
   if (query.isPending) return <LoadingState message={TOP_CARDS_TEXT.loading} />;
   if (query.isError) {
     return (
@@ -123,13 +123,15 @@ function TopCardsContent({ period, sort }: { period: SellerPeriod; sort: TopCard
   );
 }
 
-export function TopCardsTable({ period = 'month' }: { period?: SellerPeriod }) {
+const CURRENT_MONTH: SellerPeriodQuery = { period: 'month' };
+
+export function TopCardsTable({ query = CURRENT_MONTH }: { query?: SellerPeriodQuery }) {
   const [sort, setSort] = useState<TopCardsSort>('revenue');
   const titleId = useId();
   return (
     <section className={styles.panel} aria-labelledby={titleId}>
       <TopCardsHeader titleId={titleId} sort={sort} onSortChange={setSort} />
-      <TopCardsContent period={period} sort={sort} />
+      <TopCardsContent period={query} sort={sort} />
     </section>
   );
 }
