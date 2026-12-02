@@ -1,25 +1,26 @@
-import type { ReactElement } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { paths } from '@/routes/paths';
 
 import { collectionRoutes } from './collection.routes';
+import { CollectionHomePage } from './pages/CollectionHomePage/CollectionHomePage';
 
-type LazyElement = () => Promise<{ element: ReactElement }>;
+vi.mock('./pages/CollectionHomePage/CollectionHomePage', () => ({
+  CollectionHomePage: () => null,
+}));
 
-describe('collectionRoutes', () => {
-  it('deixa os álbuns da coleção, o detalhe do álbum e a solicitação de carta em construção (CCD008, CCD013, CCD023)', async () => {
-    const pages = await Promise.all(collectionRoutes.map((route) => (route.lazy as LazyElement)()));
+describe('collection.routes', () => {
+  it('R2: o Início carrega sob demanda; Compartilhar coleção (R15), Álbuns, a solicitação de carta e o detalhe do álbum ficam em construção', async () => {
+    const [home] = collectionRoutes;
+    if (typeof home?.lazy !== 'function') throw new Error('o Início precisa de lazy');
 
-    expect(collectionRoutes.map(({ path }) => path)).toEqual([
+    expect(collectionRoutes.map((route) => route.path)).toEqual([
+      paths.dashboard,
+      paths.collectionShare,
       paths.albums,
-      '/albuns/:id',
       paths.cardRequest,
+      paths.albumDetail,
     ]);
-    expect(pages.map(({ element }) => element.props)).toEqual([
-      { title: 'Álbuns', story: 'CCD008' },
-      { title: 'Cartas do álbum', story: 'CCD013' },
-      { title: 'Solicitar cadastro da carta', story: 'CCD023' },
-    ]);
+    expect(await home.lazy()).toEqual({ Component: CollectionHomePage });
   });
 });

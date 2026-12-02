@@ -2,6 +2,8 @@ import type { UserRole } from '@/types/authenticated-user';
 
 export const paths = {
   home: '/',
+  dashboard: '/inicio',
+  collectionShare: '/colecao/compartilhar',
   login: '/login',
   googleLogin: '/login/google',
   register: '/cadastro',
@@ -64,8 +66,8 @@ export const paths = {
 } as const;
 
 export const homePathByRole: Record<UserRole, string> = {
-  CUSTOMER: paths.profile,
-  SELLER: paths.profile,
+  CUSTOMER: paths.dashboard,
+  SELLER: paths.dashboard,
   ADMIN: paths.backoffice.dashboard,
 };
 
@@ -93,10 +95,6 @@ export function userDetailPathFor(id: string): string {
   return `${paths.backoffice.users}/${id}`;
 }
 
-export function albumDetailPathFor(id: string): string {
-  return paths.albumDetail.replace(':id', id);
-}
-
 export function catalogDraftsPathFor(name: string): string {
   const query = new URLSearchParams({ status: 'DRAFT', q: name });
   return `${paths.backoffice.catalog}?${query.toString()}`;
@@ -106,6 +104,10 @@ export type MarketplaceSort = 'recentes';
 
 export function marketplacePathFor({ sort }: { sort: MarketplaceSort }): string {
   return `${paths.marketplace}?${new URLSearchParams({ ordem: sort }).toString()}`;
+}
+
+export function albumDetailPathFor(id: string): string {
+  return paths.albumDetail.replace(':id', id);
 }
 
 export function groupPathFor(id: string): string {

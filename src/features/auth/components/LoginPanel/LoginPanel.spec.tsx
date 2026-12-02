@@ -15,7 +15,7 @@ vi.mock('../../auth.api', () => ({ authApi: { login: vi.fn(), restore: vi.fn() }
 
 const routes = [
   { path: paths.login, element: <LoginPanel /> },
-  { path: paths.profile, element: <p>Home do cliente</p> },
+  { path: paths.dashboard, element: <p>Home do cliente</p> },
   { path: paths.backoffice.dashboard, element: <p>BackOffice</p> },
   { path: '/colecao', element: <p>Página pedida antes do login</p> },
   { path: paths.checkEmail, element: <p>Confirme seu e-mail</p> },

@@ -15,6 +15,10 @@ describe('paths', () => {
     expect(marketplacePathFor({ sort: 'recentes' })).toBe('/marketplace?ordem=recentes');
   });
 
+  it('CCD007 R12: monta o endereço do detalhe do álbum', () => {
+    expect(albumDetailPathFor('a1')).toBe('/albuns/a1');
+  });
+
   it('R2: monta o endereço do perfil da carta', () => {
     expect(cardProfilePathFor('c1')).toBe('/cartas/c1');
   });
