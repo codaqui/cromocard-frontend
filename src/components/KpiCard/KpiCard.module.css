@@ -40,3 +40,75 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
+
+.highlight {
+  color: var(--color-highlight);
+}
+
+.warning {
+  color: var(--color-warning);
+}
+
+.accent {
+  color: var(--color-success);
+}
+
+.withIcon {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-content: center;
+}
+
+.withIcon > :not(.icon) {
+  grid-column: 2;
+}
+
+.icon {
+  display: inline-flex;
+  grid-row: 1 / span 3;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-high);
+  color: var(--color-info);
+}
+
+.positive {
+  color: var(--color-positive);
+}
+
+.inset {
+  gap: var(--space-1);
+  min-width: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  box-shadow: none;
+}
+
+.inset .label {
+  font-size: var(--font-size-chip);
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--color-text-muted);
+}
+
+.inset .value {
+  font-size: var(--font-size-heading);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+}
+
+.inset .hint {
+  font-size: var(--font-size-hint);
+}
+
+.inset .unit {
+  font-size: var(--font-size-hint);
+  font-weight: 600;
+  color: var(--color-text);
+}

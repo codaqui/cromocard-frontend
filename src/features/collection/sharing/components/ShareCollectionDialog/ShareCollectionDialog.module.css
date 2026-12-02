@@ -1,0 +1,192 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.snapshot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: calc(var(--space-4) + var(--space-0-5));
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-share-avatar);
+  height: var(--size-share-avatar);
+  border-radius: var(--radius-pill);
+  background: var(--color-info-soft);
+  color: var(--color-info);
+  font-size: var(--font-size-heading);
+  font-weight: 600;
+}
+
+.snapshotText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--color-eyebrow);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+
+.totals {
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+}
+
+.progress {
+  color: var(--color-label);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-tight);
+}
+
+.label {
+  color: var(--color-text-notice);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+  text-transform: uppercase;
+}
+
+.linkBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.link {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--size-input-dense);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-primary-tint);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+.link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-primary);
+}
+
+.link:disabled {
+  color: var(--color-text-notice);
+}
+
+.copy {
+  flex-shrink: 0;
+  padding-inline: var(--space-3);
+  box-shadow: none;
+  font-size: var(--font-size-caption);
+}
+
+.warning {
+  color: var(--color-warning);
+  font-size: var(--font-size-caption);
+}
+
+.networks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.network {
+  font-size: var(--font-size-caption);
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.public {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.publicText {
+  max-width: var(--size-share-hint);
+}
+
+.publicTitle {
+  color: var(--color-text);
+  font-size: var(--font-size-result-title);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+}
+
+.publicHint {
+  color: var(--color-text-notice);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-tight);
+}
+
+.close {
+  min-height: var(--size-input-dense);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--font-size-caption);
+}
+
+/* Em telas de toque, o interruptor ganha uma área de clique de 40 px sem mudar o desenho. */
+.public [role='switch']::after {
+  position: absolute;
+  inset: calc(var(--space-2) * -1) calc(var(--space-1) * -1);
+  content: '';
+}
+
+@media (max-width: 64rem) {
+  .link,
+  .close {
+    min-height: var(--size-control);
+  }
+}
+
+@media (max-width: 48rem) {
+  .networks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .link {
+    font-size: var(--font-size-md);
+  }
+}

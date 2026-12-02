@@ -7,7 +7,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 
 const routes = [
   { path: paths.login, element: <p>Login</p> },
-  { path: paths.profile, element: <p>Perfil</p> },
+  { path: paths.dashboard, element: <p>Início</p> },
   {
     element: <RequireRole role="ADMIN" />,
     children: [{ path: paths.backoffice.users, element: <p>Usuários do backoffice</p> }],
@@ -32,8 +32,8 @@ describe('RequireRole', () => {
       user: { id: '1', role: 'CUSTOMER' },
     });
 
-    expect(await screen.findByText('Perfil')).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe(paths.profile);
+    expect(await screen.findByText('Início')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(paths.dashboard);
   });
 
   it('CA18: manda o visitante para o login, guardando a página pedida', async () => {

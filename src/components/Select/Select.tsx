@@ -21,6 +21,8 @@ interface SelectProps extends ComponentProps<'select'>, FieldLabelOptions {
   hint?: string;
   error?: string;
   icon?: IconName;
+  /** Ícone no lugar da seta, à direita (ex.: o globo do idioma). */
+  trailingIcon?: IconName;
 }
 
 function SelectOptions({ options, placeholder }: Pick<SelectProps, 'options' | 'placeholder'>) {
@@ -38,27 +40,36 @@ function SelectOptions({ options, placeholder }: Pick<SelectProps, 'options' | '
 
 interface SelectControlProps extends ComponentProps<'select'> {
   icon?: IconName;
+  trailingIcon?: IconName;
   options: SelectOption[];
   placeholder?: string;
 }
 
+function FieldIcon({ name, className }: { name?: IconName; className?: string }) {
+  if (!name) return null;
+  return (
+    <span className={className}>
+      <Icon name={name} size={20} />
+    </span>
+  );
+}
+
 function SelectControl({
   icon,
+  trailingIcon,
   options,
   placeholder,
   className,
   ...selectProps
 }: SelectControlProps) {
+  const iconClasses = [icon && styles.withIcon, trailingIcon && styles.withTrailingIcon];
   return (
     <div className={styles.control}>
-      {icon && (
-        <span className={styles.icon}>
-          <Icon name={icon} size={20} />
-        </span>
-      )}
-      <select className={cn(styles.select, icon && styles.withIcon, className)} {...selectProps}>
+      <FieldIcon name={icon} className={styles.icon} />
+      <select className={cn(styles.select, ...iconClasses, className)} {...selectProps}>
         <SelectOptions options={options} placeholder={placeholder} />
       </select>
+      <FieldIcon name={trailingIcon} className={styles.trailingIcon} />
     </div>
   );
 }

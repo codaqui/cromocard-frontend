@@ -589,7 +589,7 @@ describe('CatalogAdminPage', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Excluir 1 carta' }));
 
       expect(
-        await screen.findByText('O motivo precisa ter pelo menos 3 caracteres'),
+        await screen.findByText('O motivo precisa ter pelo menos 3 caracteres.'),
       ).toBeInTheDocument();
       expect(catalogApi.bulkDeleteCards).not.toHaveBeenCalled();
     });

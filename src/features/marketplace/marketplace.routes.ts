@@ -5,6 +5,7 @@ import { paths } from '@/routes/paths';
 
 import { sellerListingsRoutes } from './listings';
 import { ordersRoutes } from './orders/orders.routes';
+import { salesRoutes } from './sales/sales.routes';
 import { sellerAccountRoutes } from './seller-account';
 
 export const marketplaceRoutes: RouteObject[] = [
@@ -29,15 +30,11 @@ export const marketplaceCustomerRoutes: RouteObject[] = [
     title: 'Denunciar anúncio',
     story: 'CCD082',
   }),
-  underConstructionRoute({
-    path: paths.orderConfirmReceipt,
-    title: 'Confirmar recebimento',
-    story: 'CCD110',
-  }),
 ];
 
 export const sellerRoutes: RouteObject[] = [
   ...sellerAccountRoutes,
   ...sellerListingsRoutes,
+  ...salesRoutes,
   underConstructionRoute({ path: paths.seller.store, title: 'Loja pública', story: 'CCD080' }),
 ];
