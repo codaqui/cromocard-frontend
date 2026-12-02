@@ -5,6 +5,9 @@ import { paths } from '@/routes/paths';
 import { usersBackofficeRoutes, usersPublicRoutes, usersRoutes } from './users.routes';
 
 vi.mock('./pages/ProfilePage/ProfilePage', () => ({ ProfilePage: () => null }));
+vi.mock('./pages/PublicProfilePage/PublicProfilePage', () => ({
+  PublicProfilePage: () => null,
+}));
 vi.mock('./pages/UsersListPage/UsersListPage', () => ({ UsersListPage: () => null }));
 vi.mock('./pages/UserDetailPage/UserDetailPage', () => ({ UserDetailPage: () => null }));
 
@@ -22,6 +25,7 @@ describe('users.routes', () => {
       paths.backoffice.userDetail,
     ]);
     expect(await componentNameOf(usersRoutes[0]!)).toBe('ProfilePage');
+    expect(await componentNameOf(usersPublicRoutes[0]!)).toBe('PublicProfilePage');
     expect(await componentNameOf(usersBackofficeRoutes[0]!)).toBe('UsersListPage');
     expect(await componentNameOf(usersBackofficeRoutes[1]!)).toBe('UserDetailPage');
   });
