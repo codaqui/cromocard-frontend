@@ -19,7 +19,8 @@ export const paths = {
   albums: '/albuns',
   albumDetail: '/albuns/:id',
   communities: '/comunidades',
-  groupChat: '/comunidades/:id',
+  newGroup: '/comunidades/novo',
+  group: '/comunidades/:id',
   help: '/ajuda',
   howItWorks: '/como-funciona',
   settings: '/configuracoes',
@@ -105,12 +106,16 @@ export function albumDetailPathFor(id: string): string {
   return paths.albumDetail.replace(':id', id);
 }
 
-export function cardProfilePathFor(id: string): string {
-  return paths.cardProfile.replace(':id', id);
+export function groupPathFor(id: string): string {
+  return paths.group.replace(':id', id);
 }
 
-export function groupChatPathFor(id: string): string {
-  return paths.groupChat.replace(':id', id);
+export function groupShareUrlFor(id: string): string {
+  return `${window.location.origin}${groupPathFor(id)}`;
+}
+
+export function cardProfilePathFor(id: string): string {
+  return paths.cardProfile.replace(':id', id);
 }
 
 /** Id da seção de anúncios no perfil da carta; o perfil rola até ela quando a URL tem o hash. */
