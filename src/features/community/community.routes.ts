@@ -14,6 +14,17 @@ export const communityBackofficeRoutes: RouteObject[] = [
 ];
 
 export const communityRoutes: RouteObject[] = [
-  underConstructionRoute({ path: paths.communities, title: 'Comunidades', story: 'CCD039' }),
-  underConstructionRoute({ path: paths.groupChat, title: 'Chat do grupo', story: 'CCD044' }),
+  {
+    path: paths.communities,
+    lazy: async () => ({
+      Component: (await import('./groups/pages/CommunitiesPage/CommunitiesPage')).CommunitiesPage,
+    }),
+  },
+  underConstructionRoute({ path: paths.newGroup, title: 'Criar grupo', story: 'CCD043' }),
+  {
+    path: paths.group,
+    lazy: async () => ({
+      Component: (await import('./groups/pages/GroupPage/GroupPage')).GroupPage,
+    }),
+  },
 ];
