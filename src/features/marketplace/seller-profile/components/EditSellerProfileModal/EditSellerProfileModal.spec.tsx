@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -77,6 +77,22 @@ describe('EditSellerProfileModal', () => {
     expect(update.mock.calls[0]?.[0]).toMatchObject({
       avatarUrl: 'http://storage/avatars/logo.png',
     });
+  });
+
+  it('CA3: aceita o logo arrastado para a área', async () => {
+    uploadLogo.mockResolvedValue({ url: 'http://storage/avatars/logo.png', key: 'k' });
+    renderModal();
+    await storeName();
+    const file = new File(['png'], 'arrastado.png', { type: 'image/png' });
+    const area = screen.getByText('Arraste ou clique para enviar');
+
+    fireEvent.dragOver(area);
+    fireEvent.drop(area, { dataTransfer: { files: [] } });
+    expect(uploadLogo).not.toHaveBeenCalled();
+    fireEvent.drop(area, { dataTransfer: { files: [file] } });
+
+    expect(await screen.findByText('✓ arrastado.png')).toBeVisible();
+    expect(uploadLogo.mock.calls[0]?.[0]).toBe(file);
   });
 
   it('CA3: recusa PDF ou imagem acima de 4 MB sem enviar', async () => {

@@ -1,4 +1,4 @@
-import { type ChangeEvent, useId, useState } from 'react';
+import { type ChangeEvent, type DragEvent, useId, useState } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
 
@@ -31,6 +31,17 @@ function useLogoUpload(onChange: (url: string) => void) {
   return { select, fileName, error, isUploading: upload.isPending };
 }
 
+function dropHandlers(onSelect: (file: File) => void) {
+  return {
+    onDragOver: (event: DragEvent) => event.preventDefault(),
+    onDrop: (event: DragEvent) => {
+      event.preventDefault();
+      const file = event.dataTransfer.files[0];
+      if (file) onSelect(file);
+    },
+  };
+}
+
 function LogoPreview({ value, fileName }: { value: string | null; fileName: string | null }) {
   if (fileName) return <span className={styles.file}>{`✓ ${fileName}`}</span>;
   if (value) return <img className={styles.preview} src={value} alt="Logo atual da loja" />;
@@ -60,7 +71,12 @@ export function LogoUpload({ value, onChange }: LogoUploadProps) {
 
   return (
     <div className={styles.field}>
-      <label htmlFor={inputId} className={styles.drop} aria-busy={isUploading}>
+      <label
+        htmlFor={inputId}
+        className={styles.drop}
+        aria-busy={isUploading}
+        {...dropHandlers(select)}
+      >
         <Icon name="addPhoto" size={22} />
         <span className={styles.title}>{SELLER_PROFILE_TEXT.logo}</span>
         <span className={styles.hint}>{SELLER_PROFILE_TEXT.logoHint}</span>
