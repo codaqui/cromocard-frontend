@@ -115,32 +115,24 @@ function ShowingCount({ query, tabTotal }: { query: CardsQuery; tabTotal: number
   return <span className={styles.showing}>{texts.showing(shown, tabTotal)}</span>;
 }
 
-export function AlbumCardsSection({
-  albumId,
-  filter,
-  layout,
-  hasCards,
-  tabTotal,
-}: AlbumCardsSectionProps) {
-  const query = useAlbumCards(albumId, filter);
-  const { actions, removal, notice, dismissNotice } = useCardMarking(albumId);
+function CardsHeading({ query, tabTotal }: { query: CardsQuery; tabTotal: number }) {
   return (
-    <section className={styles.section} aria-labelledby="album-cards-title">
-      <div className={styles.heading}>
-        <h2 id="album-cards-title" className={styles.title}>
-          {texts.cardsTitle}
-        </h2>
-        <ShowingCount query={query} tabTotal={tabTotal} />
-        <MarkersHint />
-      </div>
-      {hasCards ? (
-        <CardsContent
-          query={query}
-          view={{ layout, actions, isFiltered: filter.categoryId !== undefined }}
-        />
-      ) : (
-        <EmptyAlbum />
-      )}
+    <div className={styles.heading}>
+      <h2 id="album-cards-title" className={styles.title}>
+        {texts.cardsTitle}
+      </h2>
+      <ShowingCount query={query} tabTotal={tabTotal} />
+      <MarkersHint />
+    </div>
+  );
+}
+
+type CardMarkingState = ReturnType<typeof useCardMarking>;
+
+function MarkingFeedback({ marking }: { marking: CardMarkingState }) {
+  const { removal, notice, dismissNotice } = marking;
+  return (
+    <>
       {removal.card && (
         <RemoveCardDialog
           card={removal.card}
@@ -149,6 +141,25 @@ export function AlbumCardsSection({
         />
       )}
       <Toast message={notice} tone="danger" onDismiss={dismissNotice} />
+    </>
+  );
+}
+
+export function AlbumCardsSection({
+  albumId,
+  filter,
+  layout,
+  hasCards,
+  tabTotal,
+}: AlbumCardsSectionProps) {
+  const query = useAlbumCards(albumId, filter);
+  const marking = useCardMarking(albumId);
+  const view = { layout, actions: marking.actions, isFiltered: filter.categoryId !== undefined };
+  return (
+    <section className={styles.section} aria-labelledby="album-cards-title">
+      <CardsHeading query={query} tabTotal={tabTotal} />
+      {hasCards ? <CardsContent query={query} view={view} /> : <EmptyAlbum />}
+      <MarkingFeedback marking={marking} />
     </section>
   );
 }
