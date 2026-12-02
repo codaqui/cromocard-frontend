@@ -49,10 +49,6 @@ const phoneSchema = optionalTextSchema(
   normalizePhone,
 );
 
-export const updateUserSchema = z.object({
-  name: nameSchema,
-});
-
 export const createUserSchema = z.object({
   name: nameSchema,
   email: emailSchema,
@@ -94,7 +90,6 @@ export const blockUserSchema = reasonBodySchema.extend({
   reportId: reportIdSchema,
 });
 
-export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type CreateUserFormValues = z.input<typeof createUserSchema>;
 export type AdminUpdateUserInput = z.infer<typeof adminUpdateUserSchema>;
