@@ -1,6 +1,6 @@
 .card {
   display: grid;
-  grid-template-columns: var(--size-album-cover) minmax(0, 1fr);
+  grid-template-columns: var(--size-collection-album-cover) minmax(0, 1fr);
   gap: var(--space-4);
   min-width: 0;
   padding: var(--space-4);
@@ -210,7 +210,7 @@
 
   .cover {
     width: 100%;
-    max-width: var(--size-album-cover);
+    max-width: var(--size-collection-album-cover);
     justify-self: center;
   }
 }
