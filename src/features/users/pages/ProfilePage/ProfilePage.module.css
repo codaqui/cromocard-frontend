@@ -1,10 +1,21 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  max-width: 48rem;
+  gap: var(--space-6);
+  width: 100%;
+  min-width: 0;
+  padding-bottom: var(--space-8);
 }
 
-.title {
-  font-size: var(--font-size-xl);
+.summary {
+  display: grid;
+  grid-template-columns: var(--size-profile-card) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+@media (max-width: 60rem) {
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
