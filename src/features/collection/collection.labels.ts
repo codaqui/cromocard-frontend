@@ -96,6 +96,8 @@ export const albumsLabels = {
   category: (name: string, count: number) => `${name} (${count})`,
   categoriesLabel: 'Filtrar álbuns por categoria',
   sortLabel: 'Ordenar álbuns',
+  search: 'Buscar álbum pelo nome ou ano',
+  noAlbumsFound: (text: string) => `Nenhum álbum encontrado para "${text}"`,
   albums: 'Álbuns',
   albumsUnit: 'coleções',
   albumsHint: 'na sua coleção',
@@ -119,6 +121,13 @@ export const albumsLabels = {
   options: (title: string) => `Opções do álbum ${title}`,
   reset: 'Resetar progresso',
   remove: 'Remover da minha coleção',
+  removeTitle: 'Remover o álbum da sua coleção?',
+  removeMessage: (title: string) =>
+    `${title} sai da sua lista de álbuns e as marcações das cartas são apagadas. O álbum continua no catálogo: você pode adicioná-lo de novo quando quiser.`,
+  removeConfirm: 'Remover álbum',
+  removing: 'Aguarde…',
+  cancel: 'Cancelar',
+  removed: 'Álbum removido da sua coleção',
   emptyTitle: 'Você ainda não tem álbuns',
   emptyMessage:
     'Procure um álbum no catálogo e use "Adicionar à minha coleção". Não achou? Peça o cadastro.',

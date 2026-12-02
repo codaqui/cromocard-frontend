@@ -4,6 +4,8 @@ import {
   albumActionPathFor,
   albumDetailPathFor,
   cardProfilePathFor,
+  catalogAlbumPathFor,
+  groupChatPathFor,
   listingDetailPathFor,
   marketplacePathFor,
   paths,
@@ -18,11 +20,8 @@ describe('paths', () => {
     expect(albumDetailPathFor('a1')).toBe('/albuns/a1');
   });
 
-  it('CCD008 R13: monta os endereços das ações do menu do álbum', () => {
-    expect([
-      albumActionPathFor(paths.albumReset, 'a1'),
-      albumActionPathFor(paths.albumRemove, 'a1'),
-    ]).toEqual(['/albuns/a1/resetar', '/albuns/a1/remover']);
+  it('CCD008 R13: monta o endereço de Resetar progresso do menu do álbum', () => {
+    expect(albumActionPathFor(paths.albumReset, 'a1')).toBe('/albuns/a1/resetar');
   });
 
   it('R2: monta o endereço do perfil da carta', () => {
@@ -31,5 +30,14 @@ describe('paths', () => {
 
   it('CA3: monta o endereço do detalhe do anúncio', () => {
     expect(listingDetailPathFor('l1')).toBe('/anuncios/l1');
+  });
+
+  it('CCD055: monta o endereço da página pública do álbum e o do álbum na coleção', () => {
+    expect(catalogAlbumPathFor('a1')).toBe('/catalogo/albuns/a1');
+    expect(albumDetailPathFor('a1')).toBe('/albuns/a1');
+  });
+
+  it('CCD057 R13: monta o endereço do chat do grupo', () => {
+    expect(groupChatPathFor('g1')).toBe('/comunidades/g1');
   });
 });

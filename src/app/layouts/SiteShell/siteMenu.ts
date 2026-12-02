@@ -58,6 +58,7 @@ export const siteMenuGroups: SiteMenuGroup[] = [
     items: [
       { to: paths.seller.overview, label: 'Visão geral', icon: 'gridView', end: true },
       { to: paths.seller.listings, label: 'Meus anúncios', icon: 'bookOutline' },
+      { to: paths.seller.sales, label: 'Pedidos e envios', icon: 'receiptLong' },
     ],
   },
 ];

@@ -19,8 +19,8 @@ export const paths = {
   albumDetail: '/albuns/:id',
   albumRequest: '/albuns/solicitar',
   albumReset: '/albuns/:id/resetar',
-  albumRemove: '/albuns/:id/remover',
   communities: '/comunidades',
+  groupChat: '/comunidades/:id',
   help: '/ajuda',
   howItWorks: '/como-funciona',
   settings: '/configuracoes',
@@ -42,13 +42,13 @@ export const paths = {
   myOrders: '/pedidos',
   paymentResult: '/pedidos/:id/pagamento',
   orderDetail: '/pedidos/:id',
-  orderConfirmReceipt: '/pedidos/:id/confirmar-recebimento',
   seller: {
     overview: '/vendedor',
     stripeReturn: '/vendedor/stripe/retorno',
     stripeRefresh: '/vendedor/stripe/renovar',
     store: '/vendedor/loja',
     listings: '/vendedor/anuncios',
+    sales: '/vendedor/pedidos',
   },
   backoffice: {
     root: '/backoffice',
@@ -57,6 +57,7 @@ export const paths = {
     userDetail: '/backoffice/users/:id',
     notifications: '/backoffice/notifications',
     catalog: '/backoffice/catalog',
+    orders: '/backoffice/orders',
     communities: '/backoffice/communities',
     reports: '/backoffice/reports',
     requests: '/backoffice/requests',
@@ -106,15 +107,16 @@ export function albumDetailPathFor(id: string): string {
   return paths.albumDetail.replace(':id', id);
 }
 
-export function albumActionPathFor(
-  path: typeof paths.albumReset | typeof paths.albumRemove,
-  id: string,
-): string {
+export function albumActionPathFor(path: typeof paths.albumReset, id: string): string {
   return path.replace(':id', id);
 }
 
 export function cardProfilePathFor(id: string): string {
   return paths.cardProfile.replace(':id', id);
+}
+
+export function groupChatPathFor(id: string): string {
+  return paths.groupChat.replace(':id', id);
 }
 
 /** Id da seção de anúncios no perfil da carta; o perfil rola até ela quando a URL tem o hash. */
@@ -149,7 +151,7 @@ export function listingActionPathFor(
 }
 
 export function orderPathFor(
-  path: typeof paths.paymentResult | typeof paths.orderDetail | typeof paths.orderConfirmReceipt,
+  path: typeof paths.paymentResult | typeof paths.orderDetail,
   id: string,
 ): string {
   return path.replace(':id', id);

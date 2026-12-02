@@ -20,7 +20,7 @@ vi.mock('./sharing/pages/SharedCollectionPage/SharedCollectionPage', () => ({
 }));
 
 describe('collection.routes', () => {
-  it('R2: o Início carrega sob demanda; solicitar, resetar, remover, a solicitação de carta e o detalhe do álbum ficam em construção', async () => {
+  it('R2: o Início carrega sob demanda; solicitar, resetar, a solicitação de carta e o detalhe do álbum ficam em construção', async () => {
     const [home] = collectionRoutes;
     if (typeof home?.lazy !== 'function') throw new Error('o Início precisa de lazy');
 
@@ -29,7 +29,6 @@ describe('collection.routes', () => {
       paths.albums,
       paths.albumRequest,
       paths.albumReset,
-      paths.albumRemove,
       paths.cardRequest,
       paths.albumDetail,
     ]);

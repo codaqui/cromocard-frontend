@@ -21,11 +21,6 @@ export const collectionRoutes: RouteObject[] = [
   underConstructionRoute({ path: paths.albumRequest, title: 'Solicitar álbum', story: 'CCD010' }),
   underConstructionRoute({ path: paths.albumReset, title: 'Resetar progresso', story: 'CCD035' }),
   underConstructionRoute({
-    path: paths.albumRemove,
-    title: 'Remover da minha coleção',
-    story: 'CCD011',
-  }),
-  underConstructionRoute({
     path: paths.cardRequest,
     title: 'Solicitar cadastro da carta',
     story: 'CCD023',

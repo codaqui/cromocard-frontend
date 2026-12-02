@@ -366,7 +366,7 @@ describe('SellerVerificationPanel', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Rejeitar' }));
 
     expect(
-      await within(dialog).findByText('O motivo precisa ter pelo menos 3 caracteres'),
+      await within(dialog).findByText('O motivo precisa ter pelo menos 3 caracteres.'),
     ).toBeInTheDocument();
     expect(sellerVerificationsApi.reject).not.toHaveBeenCalled();
   });

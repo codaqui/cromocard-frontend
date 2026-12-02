@@ -1,12 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { PaginatedResponse } from '@/types/api';
 
 import { collectionApi } from './collection.api';
-import { collectionKeys, useCollectionCards, useCollectionSummary } from './collection.queries';
+import {
+  collectionKeys,
+  useCollectionCards,
+  useCollectionSummary,
+  useRemoveAlbum,
+} from './collection.queries';
 import type {
   CollectionCardItem,
   CollectionCardsMeta,
@@ -14,7 +19,7 @@ import type {
 } from './collection.types';
 
 vi.mock('./collection.api', () => ({
-  collectionApi: { getSummary: vi.fn(), listCards: vi.fn() },
+  collectionApi: { getSummary: vi.fn(), listCards: vi.fn(), removeAlbum: vi.fn() },
 }));
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -72,5 +77,39 @@ describe('useCollectionCards', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(collectionApi.listCards).toHaveBeenCalledWith(params);
+  });
+});
+
+describe('useRemoveAlbum (CCD011)', () => {
+  it('R5 e R11: depois de remover, avisa quem chamou e invalida a lista, o resumo e as cartas', async () => {
+    vi.mocked(collectionApi.removeAlbum).mockResolvedValue(undefined);
+    const queryClient = new QueryClient();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    const onRemoved = vi.fn();
+    const { result } = renderHook(() => useRemoveAlbum(onRemoved), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      ),
+    });
+
+    await act(() => result.current.mutateAsync('a1'));
+
+    expect(vi.mocked(collectionApi.removeAlbum).mock.calls[0]?.[0]).toBe('a1');
+    expect(onRemoved).toHaveBeenCalledOnce();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['collection'] });
+    expect(onRemoved.mock.invocationCallOrder[0]).toBeLessThan(
+      invalidate.mock.invocationCallOrder[0] ?? 0,
+    );
+  });
+
+  it('R7: se a API falha, não avisa nem invalida', async () => {
+    vi.mocked(collectionApi.removeAlbum).mockRejectedValue(new Error('fora do ar'));
+    const onRemoved = vi.fn();
+    const { result } = renderHook(() => useRemoveAlbum(onRemoved), { wrapper });
+
+    await act(() => result.current.mutateAsync('a1').catch(() => undefined));
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(onRemoved).not.toHaveBeenCalled();
   });
 });

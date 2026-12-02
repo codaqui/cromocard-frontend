@@ -15,4 +15,5 @@ export const collectionApi = {
     api.getPage<CollectionCardItem, CollectionCardsMeta>('/collections/me/cards', params),
   listMyAlbums: (sort: AlbumsSort) =>
     api.get<CollectionAlbum[]>('/collections/me/albums', { sort }),
+  removeAlbum: (albumId: string) => api.delete(`/collections/me/albums/${albumId}`),
 };
